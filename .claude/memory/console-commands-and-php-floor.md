@@ -1,6 +1,6 @@
 # Console commands & the PHP 7.4 floor
 
-## PHP version floor is 7.4 — but local Docker runs 8.2 (8.x syntax slips through)
+## PHP version floor is 7.4 on b-1.7 (b-2.0 requires 8.2, #134) — but local Docker runs 8.2 (8.x syntax slips through)
 `composer.json` requires `"php": "^7.4 || ^8.0"` and CI runs the suite on **7.4, 8.0, 8.1, 8.2** (see `.github/workflows/pr-comment.yml`). The Docker dev container runs **PHP 8.2**, so any 8.x-only syntax compiles and passes ALL local tests, then breaks CI on 7.4/8.0. Avoid in `source/`:
 - `readonly` properties (8.1+) and `readonly` promoted constructor params (8.1+)
 - constructor property promotion (8.0+)

@@ -132,7 +132,7 @@ class ListComponentAjax extends Base
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getActionIds() the canonical override target.
      */
-    protected function getActionIds($sId)
+    protected function getActionIds(string $sId)
     {
         return $this->_getActionIds($sId);
     }
@@ -174,7 +174,7 @@ class ListComponentAjax extends Base
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getQuery() the canonical override target.
      */
-    protected function getQuery()
+    protected function getQuery(): string
     {
         return $this->_getQuery();
     }
@@ -210,7 +210,7 @@ class ListComponentAjax extends Base
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getDataQuery() the canonical override target.
      */
-    protected function getDataQuery($sQ)
+    protected function getDataQuery(string $sQ): string
     {
         return $this->_getDataQuery($sQ);
     }
@@ -246,7 +246,7 @@ class ListComponentAjax extends Base
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getCountQuery() the canonical override target.
      */
-    protected function getCountQuery($sQ)
+    protected function getCountQuery(string $sQ): string
     {
         return $this->_getCountQuery($sQ);
     }
@@ -316,7 +316,7 @@ class ListComponentAjax extends Base
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getSortCol() the canonical override target.
      */
-    protected function getSortCol()
+    protected function getSortCol(): int
     {
         return $this->_getSortCol();
     }
@@ -362,7 +362,7 @@ class ListComponentAjax extends Base
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getColNames() the canonical override target.
      */
-    protected function getColNames($sId = null)
+    protected function getColNames(?string $sId = null): array
     {
         return $this->_getColNames($sId);
     }
@@ -405,7 +405,7 @@ class ListComponentAjax extends Base
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getIdentColNames() the canonical override target.
      */
-    protected function getIdentColNames()
+    protected function getIdentColNames(): array
     {
         return $this->_getIdentColNames();
     }
@@ -461,7 +461,7 @@ class ListComponentAjax extends Base
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getVisibleColNames() the canonical override target.
      */
-    protected function getVisibleColNames()
+    protected function getVisibleColNames(): array
     {
         return $this->_getVisibleColNames();
     }
@@ -498,7 +498,7 @@ class ListComponentAjax extends Base
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getQueryCols() the canonical override target.
      */
-    protected function getQueryCols()
+    protected function getQueryCols(): string
     {
         return $this->_getQueryCols();
     }
@@ -550,7 +550,7 @@ class ListComponentAjax extends Base
       *           bypass this name. Issue #108 will eventually invert this and
       *           make buildColsQuery() the canonical override target.
      */
-    protected function buildColsQuery($aIdentCols, $blIdentCols = true)
+    protected function buildColsQuery(array $aIdentCols, bool $blIdentCols = true): string
     {
         return $this->_buildColsQuery($aIdentCols, $blIdentCols);
     }
@@ -590,7 +590,7 @@ class ListComponentAjax extends Base
       *           bypass this name. Issue #108 will eventually invert this and
       *           make isExtendedColumn() the canonical override target.
      */
-    protected function isExtendedColumn($sColumn)
+    protected function isExtendedColumn(string $sColumn): bool
     {
         return $this->_isExtendedColumn($sColumn);
     }
@@ -637,7 +637,7 @@ class ListComponentAjax extends Base
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getExtendedColQuery() the canonical override target.
      */
-    protected function getExtendedColQuery($sViewTable, $sColumn, $iCnt)
+    protected function getExtendedColQuery(string $sViewTable, string $sColumn, int $iCnt): string
     {
         return $this->_getExtendedColQuery($sViewTable, $sColumn, $iCnt);
     }

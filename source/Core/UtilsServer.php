@@ -409,7 +409,7 @@ class UtilsServer extends \OxidEsales\Eshop\Core\Base
      *
      * @return bool true if $sURL is equal to current page URL
      */
-    public function isCurrentUrl($sURL)
+    public function isCurrentUrl(string $sURL): bool
     {
         // Missing protocol, cannot proceed, assuming true.
         if (!$sURL || (strpos($sURL, 'http') !== 0)) {

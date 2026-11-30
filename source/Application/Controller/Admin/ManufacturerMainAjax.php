@@ -121,7 +121,7 @@ class ManufacturerMainAjax extends ListComponentAjax
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getQuery() the canonical override target.
      */
-    protected function getQuery()
+    protected function getQuery(): string
     {
         return $this->_getQuery();
     }

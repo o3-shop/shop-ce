@@ -78,7 +78,7 @@ class CategoryUpdate extends AdminController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getCategoryList() the canonical override target.
      */
-    protected function getCategoryList()
+    protected function getCategoryList(): \OxidEsales\Eshop\Application\Model\CategoryList
     {
         return $this->_getCategoryList();
     }

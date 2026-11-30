@@ -88,6 +88,30 @@ class SystemRequirementsCoverageTest extends \OxidTestCase
     }
 
     /**
+     * O3-Shop 2.0 requires PHP 8.2 (o3-shop/o3-shop#134).
+     *
+     * @covers \OxidEsales\EshopCommunity\Core\SystemRequirements::checkPhpVersion
+     * @dataProvider phpVersionStatusProvider
+     */
+    public function testCheckPhpVersionRequiresPhp82(string $phpVersion, int $expectedStatus): void
+    {
+        $sr = $this->getMockBuilder(SystemRequirements::class)->onlyMethods(['getPhpVersion'])->getMock();
+        $sr->method('getPhpVersion')->willReturn($phpVersion);
+
+        $this->assertSame($expectedStatus, $sr->checkPhpVersion());
+    }
+
+    public function phpVersionStatusProvider(): array
+    {
+        return [
+            '7.4 blocks setup' => ['7.4.33', SystemRequirements::MODULE_STATUS_BLOCKS_SETUP],
+            '8.1 blocks setup' => ['8.1.31', SystemRequirements::MODULE_STATUS_BLOCKS_SETUP],
+            '8.2.0 is fine'    => ['8.2.0', SystemRequirements::MODULE_STATUS_OK],
+            '8.2 latest'       => ['8.2.29', SystemRequirements::MODULE_STATUS_OK],
+        ];
+    }
+
+    /**
      * @covers \OxidEsales\EshopCommunity\Core\SystemRequirements::checkRequestUri
      */
     public function testCheckRequestUriReturns2WhenServerVarPresent(): void

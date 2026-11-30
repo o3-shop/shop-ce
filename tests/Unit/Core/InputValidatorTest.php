@@ -148,19 +148,20 @@ class InputValidatorTest extends UnitTestCase
         $this->assertEquals([], $validator->getFieldValidationErrors());
         $this->assertNull($validator->getFirstValidationError());
 
-        $validator->addValidationError('userid', 'err');
-        $validator->addValidationError('fieldname', 'err');
-        $validator->addValidationError('error', 'err');
+        $error = oxNew(\OxidEsales\Eshop\Core\Exception\StandardException::class, 'err');
+        $validator->addValidationError('userid', $error);
+        $validator->addValidationError('fieldname', $error);
+        $validator->addValidationError('error', $error);
 
         $this->assertEquals(
             [
-                'userid' => ['err'],
-                'fieldname' => ['err'],
-                'error' => ['err'],
+                'userid' => [$error],
+                'fieldname' => [$error],
+                'error' => [$error],
             ],
             $validator->getFieldValidationErrors()
         );
-        $this->assertEquals('err', $validator->getFirstValidationError());
+        $this->assertSame($error, $validator->getFirstValidationError());
     }
 
     /**
