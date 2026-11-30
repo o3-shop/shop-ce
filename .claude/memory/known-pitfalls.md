@@ -112,6 +112,16 @@ type: feedback
 ## The mod_rewrite self-probe runs during Setup BEFORE a DB exists — never read DB-backed `Config` there
 - `SystemRequirements::checkModRewrite()` / `_getModRewriteResponse()` run during the Setup wizard's **System Requirements** step (`STEP_SYSTEMREQ=100`), which is *before* `STEP_DB_INFO=400` — i.e. before the user has entered DB credentials and before any schema exists. In that context `isAdmin()` is `false`, so the host info comes from `$_SERVER` (no Config), and NOTHING in this path may touch the DB. Calling `Registry::getConfig()->getConfigParam('x')` there is a trap: `Config::getConfigParam()` → `init()` → `initVars()` → `_loadVarsFromDb()`, and `initVars()` **throws `DatabaseException`** when the `oxconfig` table is empty/absent → `_handleDbConnectionException()` swaps in the offline page (or rethrows in debug/CLI) → the System Requirements page breaks for **every fresh install**. To read a `config.inc.php` value in any Setup-time code path, use the DB-less `ConfigFile`: `Registry::get(\OxidEsales\Eshop\Core\ConfigFile::class)->getVar('x')` (returns null if unset → cast to bool = false). `checkServerPermissions()` in the same class already reads `sCompileDir` this way for exactly this reason. In unit tests, drive such a flag via `Registry::get(ConfigFile::class)->setVar(...)`, not `getConfig()->setConfigParam(...)`. (Caught in o3-shop/o3-shop#27 self-signed-cert work by the final whole-branch review; the per-task reviews missed it because the unit tests run against an already-installed shop where `Config::init()` succeeds.)
 
+## Switching b-1.7 <-> b-2.0 in the same checkout (2026-11-26)
+
+- `source/tmp/container_cache.php` survives the branch switch and references classes
+  that only exist on the other branch (e.g. `ModuleConfigurationRefreshService`), so
+  `oe:cache:clear` itself fatals and `./docker.sh test` aborts. Delete that file first.
+- The first `composer install` after switching to the Symfony 5.4 lock can die with
+  `include(.../symfony/lock/Factory.php)` (stale 3.4 classmap); a second
+  `./docker.sh start` succeeds.
+- Symfony 5 command `execute()` without `return` -> TypeError; `ServicesCommandsProvider`
+  routes such commands through `setCode()` (null -> exit 0) for 6.4-era modules.
 ## A database migration runs WITHOUT the shop bootstrap — no `oxNew()`, no `Registry`
 - `vendor/bin/oe-eshop-db_migrate` / `oe-eshop-doctrine_migration` boot only the composer autoloader + the migration wrapper. `source/bootstrap.php` is never included, so `oxfunctions.php` is absent and **`oxNew()` is undefined**. Anything reaching `Registry::getX()` from a migration dies with `Call to undefined function oxNew()`. That is why no migration in this repo has ever cleared a cache or touched a model.
 - What IS available and safe to use inside a migration: `new \OxidEsales\Facts\Facts()` (→ `getSourcePath()`), `new \OxidEsales\EshopCommunity\Core\ConfigFile(<source>/config.inc.php)` (→ `getVar('sCompileDir')` etc., no bootstrap needed), plain Doctrine, and **static** methods on `EshopCommunity\` classes (a static call loads the class without running a constructor). Reference the `EshopCommunity\` class directly, never the `OxidEsales\Eshop\` unified-namespace alias.
@@ -190,3 +200,24 @@ type: feedback
 - `WorkingTreeGate` runs `git status --porcelain`, so **untracked** files (e.g. local `tasks/` notes) abort the cut too. Keeping them is fine: add the path to `.git/info/exclude` (local only, nothing committed) instead of moving or deleting them.
 - Some o3-documentation pages (e.g. `source/User/Installation/Update.md`) have CRLF line endings: a `sed 's/…$/…/'` silently doesn't match. Use `LC_ALL=C sed -i '' $'s/old\r$/new\r/'` and check `git diff` afterwards.
 - A final cut right after an RC with no new commits only bumps the exact pins (metapackage → shop-ce, o3-shop → metapackage) from `-RC<n>` to the final; no leaf gets a new tag (each is `reuse-latest-tag` or `unchanged`).
+- OrbStack starts `docker exec` sessions with umask 0000, so the testing library's
+  MySQL defaults file (`/tmp/testing_lib*.cnf`) was world-writable, MySQL ignored it
+  ("World-writable config file ... is ignored") and fell back to the socket ->
+  `./docker.sh test` died in the bootstrap's test-DB install. `run-tests.sh` now sets
+  `umask 022` first; keep it.
+
+## Dependabot (composer) on b-2.0 needs `version` + advisory ignores in composer.json (2026-11-26)
+- Dependabot resolves composer.json WITHOUT git info, so the root would be `1.0.0+no-version-set`
+  and o3-shop/shop-composer-plugin (`o3-shop/shop-ce ^1.2.0 || dev-*`) refuses it. `dev-*` is NOT a
+  wildcard in Composer, it's a literal branch name: the shop only ever satisfies the plugin via a
+  1.x branch alias. Hence `"version": "dev-b-1.7"` on b-2.0 (= what bin/composer-root-version.php
+  already gives CI). A `dev-b-2.0` -> `2.0-dev` alias would break CI AND Dependabot.
+- RELEASE TRAP: Composer/Packagist skip a TAG whose name doesn't match a hardcoded `version`
+  ("tag does not match version in composer.json"). Before tagging 2.0.x, remove/adjust the field,
+  and shop-composer-plugin needs a release accepting `^2.0` or a real 2.0 shop can't install it.
+- Composer >= 2.9 blocks packages with security advisories. `config.policy.advisories.ignore`
+  must list the advisory's package: o3-shop/smarty AND smarty/smarty (namespace generator), plus
+  the dev-only symfony/dom-crawler and symfony/polyfill-intl-idn. `on-audit: false` keeps
+  `composer audit` reporting them. Composer 2.2 (CI/Docker) ignores the `policy` key silently.
+- Reproduce Dependabot locally: copy composer.json+lock to a dir without .git and run the
+  latest composer.phar `update --dry-run --no-scripts --no-plugins`.

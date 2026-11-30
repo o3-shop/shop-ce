@@ -30,7 +30,7 @@ runned.txt
 
 # Composer
 /vendor/
-composer.lock
+# composer.lock is committed so Dependabot can see transitive dependencies.
 # Local checkout of the o3-shop/paypal-checkout module (composer path repo)
 /local-modules/
 # Testing library

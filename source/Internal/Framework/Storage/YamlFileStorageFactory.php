@@ -25,7 +25,7 @@ namespace OxidEsales\EshopCommunity\Internal\Framework\Storage;
 
 use Symfony\Component\Config\FileLocatorInterface;
 use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\Lock\Factory;
+use Symfony\Component\Lock\LockFactory as Factory;
 
 class YamlFileStorageFactory implements FileStorageFactoryInterface
 {
