@@ -72,7 +72,7 @@ jobs:
 
     strategy:
       matrix:
-        php-version: ['8.2']
+        php-version: ['8.2', '8.3', '8.4', '8.5']
       fail-fast: false
 
     services:
@@ -118,7 +118,7 @@ jobs:
       - name: 📦 Cache Composer Downloads
         uses: actions/cache@v6
         with:
-          # composer.lock is committed and pinned to the PHP 7.4 platform floor
+          # composer.lock is committed and pinned to the PHP 8.2 platform floor
           # (config.platform.php), so `composer install` resolves the same tree
           # on every matrix leg. We cache only Composer's download cache and let
           # `vendor` rebuild fresh, so a re-resolve is never masked by a stale tree.

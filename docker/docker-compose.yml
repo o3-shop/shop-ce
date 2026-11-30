@@ -22,6 +22,9 @@ services:
   shop:
     build:
       dockerfile: Dockerfile
+      args:
+        # O3SHOP_PHP_VERSION=8.4 ./docker.sh rebuild  (supported: 8.2 - 8.5)
+        PHP_VERSION: "${O3SHOP_PHP_VERSION:-8.2}"
     volumes:
       - ./../:/var/www/html
     environment:

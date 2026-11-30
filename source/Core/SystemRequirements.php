@@ -722,7 +722,7 @@ class SystemRequirements
 
         $minimalRequiredVersion = '8.2.0';
         $minimalRecommendedVersion = $minimalRequiredVersion;
-        $maximalRecommendedVersion = '8.2.9999';
+        $maximalRecommendedVersion = '8.5.9999';
 
         $installedPhpVersion = $this->getPhpVersion();
 

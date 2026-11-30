@@ -1,4 +1,5 @@
-FROM php:8.2-apache
+ARG PHP_VERSION=8.2
+FROM php:${PHP_VERSION}-apache
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
@@ -36,10 +37,11 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
         soap \
         bz2 \
         intl \
-        opcache \
         calendar \
         exif \
-        zip
+        zip \
+    # OPcache is compiled into PHP since 8.5 and cannot be installed as an extension there
+    && (php -m | grep -qi '^Zend OPcache$' || docker-php-ext-install opcache)
 
 RUN pecl install xdebug \
     && docker-php-ext-enable xdebug \

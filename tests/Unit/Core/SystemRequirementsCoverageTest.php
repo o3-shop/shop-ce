@@ -108,6 +108,10 @@ class SystemRequirementsCoverageTest extends \OxidTestCase
             '8.1 blocks setup' => ['8.1.31', SystemRequirements::MODULE_STATUS_BLOCKS_SETUP],
             '8.2.0 is fine'    => ['8.2.0', SystemRequirements::MODULE_STATUS_OK],
             '8.2 latest'       => ['8.2.29', SystemRequirements::MODULE_STATUS_OK],
+            '8.3'              => ['8.3.28', SystemRequirements::MODULE_STATUS_OK],
+            '8.4'              => ['8.4.15', SystemRequirements::MODULE_STATUS_OK],
+            '8.5'              => ['8.5.0', SystemRequirements::MODULE_STATUS_OK],
+            'newer than 8.5'   => ['8.6.0', SystemRequirements::MODULE_STATUS_FITS_MINIMUM_REQUIREMENTS],
         ];
     }
 
