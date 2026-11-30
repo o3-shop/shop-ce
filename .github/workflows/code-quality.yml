@@ -6,7 +6,7 @@ on:
   # their own — the PR covers them — which also stops the double run (push +
   # pull_request) for same-repo PRs.
   push:
-    branches: [b-1.7, b-1.6]
+    branches: [b-1.7, b-1.6, b-2.0]
   pull_request:
 
 # A new commit on the same ref cancels the superseded, still-running job —
