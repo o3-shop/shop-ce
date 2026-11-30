@@ -21,7 +21,7 @@
         }
     ],
     "require": {
-        "php": "^7.4 || ^8.0",
+        "php": "^8.2",
         "ext-pdo": "*",
         "ext-json": "*",
         "phpmailer/phpmailer": "^v6.5.0",
@@ -123,7 +123,7 @@
     },
     "config": {
         "platform": {
-            "php": "7.4.33"
+            "php": "8.2.0"
         },
         "allow-plugins": {
             "o3-shop/shop-composer-plugin": true,

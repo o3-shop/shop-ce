@@ -59,7 +59,7 @@ class ContentSeo extends ObjectSeo
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getType() the canonical override target.
      */
-    protected function getType()
+    protected function getType(): string
     {
         return $this->_getType();
     }
@@ -91,7 +91,7 @@ class ContentSeo extends ObjectSeo
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getEncoder() the canonical override target.
      */
-    protected function getEncoder()
+    protected function getEncoder(): \OxidEsales\Eshop\Application\Model\SeoEncoderContent
     {
         return $this->_getEncoder();
     }

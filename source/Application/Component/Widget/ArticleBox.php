@@ -299,7 +299,7 @@ class ArticleBox extends \OxidEsales\Eshop\Application\Component\Widget\WidgetCo
      *           so downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function addDynParamsToLink($sAddDynParams, $oArticle)
+    protected function addDynParamsToLink(string $sAddDynParams, \OxidEsales\Eshop\Application\Model\Article $oArticle): bool
     {
         return $this->_addDynParamsToLink($sAddDynParams, $oArticle);
     }
@@ -351,7 +351,7 @@ class ArticleBox extends \OxidEsales\Eshop\Application\Component\Widget\WidgetCo
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function getArticleById($sArticleId)
+    protected function getArticleById(string $sArticleId): \OxidEsales\Eshop\Application\Model\Article
     {
         return $this->_getArticleById($sArticleId);
     }

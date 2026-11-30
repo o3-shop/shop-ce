@@ -11,7 +11,7 @@ type: reference
 - Imports ordered alphabetically, no unused imports
 
 ## PHP version and type safety
-- Supported runtime: **PHP 7.4 – 8.x** (`composer.json` requires `"^7.4 || ^8.0"`). Every line of new code MUST run on the lowest supported version (7.4).
+- Supported runtime: **b-1.7 / 1.x: PHP 7.4 – 8.x** (`"^7.4 || ^8.0"`), every line of new code MUST run on 7.4. **b-2.0 / 2.x: PHP 8.2+** (`"^8.2"`, o3-shop/o3-shop#134) — the 7.4 constraints below apply only to code that goes to 1.x.
 - **All NEW code is strictly typed.** Concretely, every NEW file:
   - Starts with `declare(strict_types=1);`
   - Uses parameter type declarations on every method/function

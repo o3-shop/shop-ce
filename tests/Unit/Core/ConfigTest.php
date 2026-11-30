@@ -1755,6 +1755,8 @@ class ConfigTest extends OxidTestCase
 
         $oConfig = oxNew('oxConfig');
         $oConfig->setConfigParam('sShopURL', $this->shopUrl);
+        // The SSL URL comes from the environment (O3SHOP_CONF_SSLSHOPURL) otherwise.
+        $oConfig->setConfigParam('sSSLShopURL', $this->shopUrl);
         $oConfig->init();
 
         $this->setToRegistryOxUtilsUrlMock('index.php');
