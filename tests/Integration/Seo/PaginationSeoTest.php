@@ -57,7 +57,7 @@ class PaginationSeoTest extends \OxidEsales\TestingLibrary\UnitTestCase
         parent::setUp();
 
         $this->origTheme = $this->getConfig()->getConfigParam('sTheme');
-        $this->activateTheme('azure');
+        $this->activateTheme('wave');
 
         $this->getConfig()->saveShopConfVar('bool', 'blEnableSeoCache', false);
 

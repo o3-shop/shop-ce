@@ -86,7 +86,7 @@ class RestrictedAddressTest extends \OxidTestCase
         return [
             ['/log/EXCEPTION_LOG.txt'],
             ['/log/anything'],
-            ['/Application/views/azure/tpl/widget/rss.tpl'],
+            ['/Application/views/wave/tpl/widget/rss.tpl'],
             ['/pkg.info'],
             ['/op.ini'],
             ['/.htaccess'],
@@ -110,7 +110,7 @@ class RestrictedAddressTest extends \OxidTestCase
     {
         return [
             ['/op.ini.php'],
-            ['/Application/views/azure/tpl/widget/rss.tpl.whatever'],
+            ['/Application/views/wave/tpl/widget/rss.tpl.whatever'],
         ];
     }
 
