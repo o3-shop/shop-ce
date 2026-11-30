@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   project configuration first.
 
 ### Changed
+- **Breaking:** O3-Shop 2.0 requires PHP 8.2 or newer; PHP 7.4, 8.0 and 8.1 are no longer supported (setup blocks them, CI tests 8.2) (o3-shop/o3-shop#134)
 - `oe:module:install-configuration` now refreshes the stored settings of the shops where the
   module is already active and exits non-zero when a refresh failed. It takes the same run lock
   and pre-write backup as `oe:module:refresh-settings --from-metadata`, restores the backup when
