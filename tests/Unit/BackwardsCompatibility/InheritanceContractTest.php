@@ -489,7 +489,17 @@ PHP;
         if ($allowsNull || $t === null) {
             return null;
         }
-        if ($t instanceof ReflectionUnionType || $t instanceof ReflectionIntersectionType) {
+        if ($t instanceof ReflectionUnionType) {
+            // first member we can build a value for (native types on method(), o3-shop/o3-shop#108)
+            foreach ($t->getTypes() as $member) {
+                $value = $this->defaultValueForType($member, false);
+                if ($value !== null) {
+                    return $value;
+                }
+            }
+            return null;
+        }
+        if ($t instanceof ReflectionIntersectionType) {
             return null;
         }
         if (!$t instanceof ReflectionNamedType) {
@@ -508,7 +518,14 @@ PHP;
             case 'array':
             case 'iterable':
                 return [];
+            case 'object':
+                return new \stdClass();
             default:
+                // class-typed parameter: an instance without running its constructor is enough for dispatch
+                if (!$t->isBuiltin() && class_exists($t->getName())) {
+                    $class = new ReflectionClass($t->getName());
+                    return $class->isAbstract() ? null : $class->newInstanceWithoutConstructor();
+                }
                 return null;
         }
     }

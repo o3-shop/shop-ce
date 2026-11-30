@@ -109,12 +109,32 @@ class MigrationsRunner
     }
 
     /**
-     * Opens a DBAL connection with a short connect timeout and runs a trivial
-     * query. Never throws — any failure means "no usable database".
-     *
      * @return bool whether the database is reachable.
      */
     protected function canConnectToDatabase(): bool
+    {
+        return $this->runStaticCheckInSubprocess('isDatabaseReachable');
+    }
+
+    /**
+     * Runs a static check of this class in a fresh PHP process with the shop's
+     * autoloader. Not in-process: after an update that moved packages, Composer's
+     * autoloader still holds the old paths (seen: Doctrine\Common\EventManager not found).
+     */
+    private function runStaticCheckInSubprocess(string $method): bool
+    {
+        $code = 'require $argv[1]; exit(\\' . self::class . '::' . $method . '() ? 0 : 1);';
+
+        return $this->runPhp(['-r', $code, (new Facts())->getVendorPath() . '/autoload.php']) === 0;
+    }
+
+    /**
+     * Opens a DBAL connection with a short connect timeout and runs a trivial
+     * query. Never throws — any failure means "no usable database".
+     *
+     * @internal called by canConnectToDatabase() in a fresh PHP process
+     */
+    public static function isDatabaseReachable(): bool
     {
         $facts = new Facts();
         $connection = null;
@@ -147,6 +167,14 @@ class MigrationsRunner
      * @return bool whether the shop reports itself as launched.
      */
     protected function isShopLaunched(): bool
+    {
+        return $this->runStaticCheckInSubprocess('isShopLaunchedCheck');
+    }
+
+    /**
+     * @internal called by isShopLaunched() in a fresh PHP process
+     */
+    public static function isShopLaunchedCheck(): bool
     {
         return BootstrapContainerFactory::getBootstrapContainer()
             ->get(ShopStateServiceInterface::class)
@@ -195,8 +223,19 @@ class MigrationsRunner
     {
         $binaryPath = (new Facts())->getVendorPath() . '/bin/' . $binaryName;
 
-        $commandParts = array_merge([PHP_BINARY, $binaryPath], $arguments);
-        $command = implode(' ', array_map('escapeshellarg', $commandParts));
+        return $this->runPhp(array_merge([$binaryPath], $arguments));
+    }
+
+    /**
+     * Runs PHP_BINARY with the given arguments in a fresh process, streaming its output.
+     *
+     * @param string[] $arguments
+     *
+     * @return int the subprocess exit code.
+     */
+    protected function runPhp(array $arguments): int
+    {
+        $command = implode(' ', array_map('escapeshellarg', array_merge([PHP_BINARY], $arguments)));
 
         $exitCode = 0;
         passthru($command, $exitCode);

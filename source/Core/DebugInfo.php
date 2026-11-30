@@ -66,18 +66,16 @@ class DebugInfo
             }
             $log .= '<br />';
 
-            if (version_compare(PHP_VERSION, '5.2.0', '>=')) {
-                $kb = (int) (memory_get_usage(true) / 1024);
-                $mb = round($kb / 1024, 3);
-                $log .= 'System memory usage: ' . $mb . ' MB';
+            $kb = (int) (memory_get_usage(true) / 1024);
+            $mb = round($kb / 1024, 3);
+            $log .= 'System memory usage: ' . $mb . ' MB';
 
-                if (function_exists('memory_get_peak_usage')) {
-                    $peakKb = (int) (memory_get_peak_usage(true) / 1024);
-                    $peakMb = round($peakKb / 1024, 3);
-                    $log .= ' (peak: ' . $peakMb . ' MB)';
-                }
-                $log .= '<br />';
+            if (function_exists('memory_get_peak_usage')) {
+                $peakKb = (int) (memory_get_peak_usage(true) / 1024);
+                $peakMb = round($peakKb / 1024, 3);
+                $log .= ' (peak: ' . $peakMb . ' MB)';
             }
+            $log .= '<br />';
         }
 
         return $log;

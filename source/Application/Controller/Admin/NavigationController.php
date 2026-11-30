@@ -265,7 +265,7 @@ class NavigationController extends AdminController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make doStartUpChecks() the canonical override target.
      */
-    protected function doStartUpChecks()
+    protected function doStartUpChecks(): array
     {
         return $this->_doStartUpChecks();
     }

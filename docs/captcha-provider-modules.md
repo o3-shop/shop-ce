@@ -2,7 +2,7 @@
 
 ## Overview
 
-O3-Shop ships a pluggable CAPTCHA layer **in core**: the provider seam (`CaptchaProviderInterface`), the provider locator + service, the admin configuration screen, the storefront form hooks, and a no-op `NullCaptchaProvider`. Core deliberately ships **no** concrete third-party provider, so it carries no external CAPTCHA dependency and stays PHP 7.4-compatible.
+O3-Shop ships a pluggable CAPTCHA layer **in core**: the provider seam (`CaptchaProviderInterface`), the provider locator + service, the admin configuration screen, the storefront form hooks, and a no-op `NullCaptchaProvider`. Core deliberately ships **no** concrete third-party provider, so it carries no external CAPTCHA dependency.
 
 Providers themselves ship as **modules**. Google reCAPTCHA v2 and v3 are provided by the separate **`o3-shop/recaptcha-module`** (PHP 8.0+, because it depends on `google/recaptcha`) — the reference implementation of this guide. Any module can add its own provider without touching core; the admin then selects it from a dropdown and configures its credentials through the standard admin interface.
 
@@ -186,7 +186,7 @@ If your provider needs a third-party library, declare it — and any matching `p
 }
 ```
 
-`google/recaptcha` requires PHP 8.0+, so the module declares `php: ">=8.0"`; shops on PHP 7.4 simply can't install/activate it, while core itself stays 7.4-clean.
+`google/recaptcha` requires PHP 8.0+, so the module declares `php: ">=8.0"` (O3-Shop 2.0 itself requires PHP 8.2).
 
 ---
 

@@ -214,4 +214,80 @@ class MigrationsRunnerTest extends \OxidTestCase
             'Views must not run when migration fails'
         );
     }
+
+    /**
+     * Build a runner that records runPhp() calls and returns the given exit code,
+     * exposing canConnectToDatabase() for direct testing.
+     */
+    private function makePhpRecordingRunner(int $exitCode): MigrationsRunner
+    {
+        return new class ($exitCode) extends MigrationsRunner {
+            public array $calls = [];
+            private int $exitCode;
+
+            public function __construct(int $exitCode)
+            {
+                $this->exitCode = $exitCode;
+            }
+
+            public function exposeCanConnectToDatabase(): bool
+            {
+                return $this->canConnectToDatabase();
+            }
+
+            public function exposeIsShopLaunched(): bool
+            {
+                return $this->isShopLaunched();
+            }
+
+            protected function runPhp(array $arguments): int
+            {
+                $this->calls[] = $arguments;
+
+                return $this->exitCode;
+            }
+        };
+    }
+
+    /**
+     * The probe must not run in Composer's process: after an update that moved
+     * packages, Composer's in-process autoloader still holds the old paths
+     * (seen: 'Class "Doctrine\Common\EventManager" not found' on 1.7 -> 2.0).
+     */
+    public function testDatabaseProbeRunsInASubprocessWithTheShopAutoloader(): void
+    {
+        $runner = $this->makePhpRecordingRunner(0);
+
+        $this->assertTrue($runner->exposeCanConnectToDatabase());
+        $this->assertCount(1, $runner->calls);
+        [$flag, $code, $autoloader] = $runner->calls[0];
+        $this->assertSame('-r', $flag);
+        $this->assertStringContainsString('MigrationsRunner::isDatabaseReachable()', $code);
+        $this->assertStringEndsWith('/autoload.php', $autoloader);
+    }
+
+    public function testLaunchCheckRunsInASubprocess(): void
+    {
+        $runner = $this->makePhpRecordingRunner(0);
+
+        $this->assertTrue($runner->exposeIsShopLaunched());
+        $this->assertStringContainsString('MigrationsRunner::isShopLaunchedCheck()', $runner->calls[0][1]);
+        $this->assertFalse($this->makePhpRecordingRunner(1)->exposeIsShopLaunched());
+    }
+
+    public function testDatabaseIsUnreachableWhenTheProbeSubprocessFails(): void
+    {
+        $this->assertFalse($this->makePhpRecordingRunner(1)->exposeCanConnectToDatabase());
+    }
+
+    public function testShopBinaryRunsThroughRunPhp(): void
+    {
+        $runner = $this->makePhpRecordingRunner(0);
+
+        (fn () => $this->runShopBinary('oe-eshop-db_migrate', ['migrations:migrate']))->call($runner);
+
+        $this->assertCount(1, $runner->calls);
+        $this->assertStringEndsWith('/bin/oe-eshop-db_migrate', $runner->calls[0][0]);
+        $this->assertSame('migrations:migrate', $runner->calls[0][1]);
+    }
 }
