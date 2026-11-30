@@ -33,6 +33,13 @@ use OxidEsales\EshopCommunity\Internal\Framework\Module\Setup\Bridge\ModuleActiv
 class ViewConfig extends \OxidEsales\Eshop\Core\Base
 {
     /**
+     * Basket reservation time left, in seconds.
+     *
+     * @var float|int|null
+     */
+    protected $_dBasketTimeLeft = null;
+
+    /**
      * Active shop object. Can only be accessed when it is assigned
      *
      * @var \OxidEsales\Eshop\Application\Model\Shop
