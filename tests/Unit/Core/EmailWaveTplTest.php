@@ -928,7 +928,7 @@ class EmailWaveTplTest extends \OxidTestCase
         $aParams['email'] = 'user@oxid-esales.com';
 
         /** @var oxShop|PHPUnit\Framework\MockObject\MockObject $oShop */
-        $oShop = $this->getMock(\OxidEsales\Eshop\Application\Model\OxidEsalesshopApplicationControllerAdminShopController::class, ['getImageUrl']);
+        $oShop = $this->getMock(\OxidEsales\Eshop\Application\Model\Shop::class, ['getImageUrl']);
         $oShop->expects($this->any())->method('getImageUrl');
         //$oShop->loadInLang( 1, $this->getConfig()->getBaseShopId() );
         $oShop->oxshops__oxorderemail = new oxField('order@oxid-esales.com');

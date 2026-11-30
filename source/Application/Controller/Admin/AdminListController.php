@@ -212,7 +212,7 @@ class AdminListController extends AdminController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    public function getViewListSize()
+    public function getViewListSize(): int
     {
         return $this->_getViewListSize();
     }
@@ -248,7 +248,7 @@ class AdminListController extends AdminController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function getUserDefListSize()
+    protected function getUserDefListSize(): int
     {
         return $this->_getUserDefListSize();
     }
@@ -337,7 +337,7 @@ class AdminListController extends AdminController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function calcListItemsCount($sql)
+    protected function calcListItemsCount(string $sql)
     {
         $this->_calcListItemsCount($sql);
     }
@@ -378,7 +378,7 @@ class AdminListController extends AdminController
      *           so downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function setCurrentListPosition($page = null)
+    protected function setCurrentListPosition(?string $page = null)
     {
         $this->_setCurrentListPosition($page);
     }
@@ -478,7 +478,7 @@ class AdminListController extends AdminController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function buildSelectString($listObject = null)
+    protected function buildSelectString(?object $listObject = null): string
     {
         return $this->_buildSelectString($listObject);
     }
@@ -520,7 +520,7 @@ class AdminListController extends AdminController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make processFilter() the canonical override target.
      */
-    protected function processFilter($fieldValue)
+    protected function processFilter(string $fieldValue): string
     {
         return $this->_processFilter($fieldValue);
     }
@@ -568,7 +568,7 @@ class AdminListController extends AdminController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make buildFilter() the canonical override target.
      */
-    protected function buildFilter($value, $isSearchValue)
+    protected function buildFilter(string $value, bool $isSearchValue): string
     {
         return $this->_buildFilter($value, $isSearchValue);
     }
@@ -601,7 +601,7 @@ class AdminListController extends AdminController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make isSearchValue() the canonical override target.
      */
-    protected function isSearchValue($fieldValue)
+    protected function isSearchValue(string $fieldValue): bool
     {
         return $this->_isSearchValue($fieldValue);
     }
@@ -689,7 +689,7 @@ class AdminListController extends AdminController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function prepareWhereQuery($whereQuery, $fullQuery)
+    protected function prepareWhereQuery(array $whereQuery, string $fullQuery): string
     {
         return $this->_prepareWhereQuery($whereQuery, $fullQuery);
     }

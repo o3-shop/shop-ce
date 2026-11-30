@@ -540,7 +540,7 @@ class SystemRequirements
      *
      * @return integer
      */
-    public function checkModRewrite()
+    public function checkModRewrite(): int
     {
         $iModStat = null;
         $aHostInfo = $this->_getShopHostInfo();

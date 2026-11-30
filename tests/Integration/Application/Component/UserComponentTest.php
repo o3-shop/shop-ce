@@ -50,7 +50,7 @@ class modcmp_user extends oxcmp_user
 {
     protected $_oParent;
 
-    public function getLogoutLink()
+    public function getLogoutLink(): string
     {
         $this->_oParent = new modcmp_user_parent();
 

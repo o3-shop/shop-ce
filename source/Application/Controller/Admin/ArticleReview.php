@@ -145,7 +145,7 @@ class ArticleReview extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getReviewList() the canonical override target.
      */
-    protected function getReviewList($article)
+    protected function getReviewList(\OxidEsales\Eshop\Application\Model\Article $article): \OxidEsales\Eshop\Core\Model\ListModel
     {
         return $this->_getReviewList($article);
     }

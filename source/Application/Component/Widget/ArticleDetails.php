@@ -272,7 +272,7 @@ class ArticleDetails extends \OxidEsales\Eshop\Application\Component\Widget\Widg
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function getParentProduct($sParentId)
+    protected function getParentProduct(string $sParentId): \OxidEsales\Eshop\Application\Model\Article
     {
         return $this->_getParentProduct($sParentId);
     }
@@ -335,7 +335,7 @@ class ArticleDetails extends \OxidEsales\Eshop\Application\Component\Widget\Widg
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function processProduct($oProduct)
+    protected function processProduct(object $oProduct)
     {
         $this->_processProduct($oProduct);
     }
@@ -825,7 +825,7 @@ class ArticleDetails extends \OxidEsales\Eshop\Application\Component\Widget\Widg
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getSubject() the canonical override target.
      */
-    protected function getSubject($iLang)
+    protected function getSubject(int $iLang): object
     {
         return $this->_getSubject($iLang);
     }
@@ -1161,7 +1161,7 @@ class ArticleDetails extends \OxidEsales\Eshop\Application\Component\Widget\Widg
      *           _additionalChecksForArticle()) so downstream overrides in the class chain
      *           are preserved. Template-method refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function additionalChecksForArticle($myUtils, $myConfig)
+    protected function additionalChecksForArticle(\OxidEsales\Eshop\Core\Utils $myUtils, \OxidEsales\Eshop\Core\Config $myConfig)
     {
         $this->_additionalChecksForArticle($myUtils, $myConfig);
     }
