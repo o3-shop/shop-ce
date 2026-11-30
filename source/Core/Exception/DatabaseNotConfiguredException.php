@@ -33,7 +33,7 @@ class DatabaseNotConfiguredException extends \OxidEsales\Eshop\Core\Exception\Da
      * @param int        $code
      * @param \Exception $previous Previous exception thrown by the underlying DBAL
      */
-    public function __construct($message, $code, \Exception $previous = null)
+    public function __construct($message, $code, ?\Exception $previous = null)
     {
         if (!$previous) {
             $previous = new \Exception();

@@ -107,7 +107,10 @@ class RevocationMainTest extends UnitTestCase
         $submission = $this->seedSubmission(self::TEST_OXID_PREFIX . 'delete', false);
         $oxid = $submission->getId();
 
-        $controller = $this->makeControllerEditing($oxid);
+        // the admin deletes via the list controller (top.oxid.admin.deleteThis -> RevocationList::deleteEntry())
+        // init() re-renders the list and, without an admin session, redirects and exits the PHP process
+        $controller = $this->createPartialMock(\OxidEsales\Eshop\Application\Controller\Admin\RevocationList::class, ['init']);
+        $controller->setEditObjectId($oxid);
         $controller->deleteEntry();
 
         $remaining = (int) DatabaseProvider::getDb()->getOne(

@@ -50,6 +50,11 @@ final class ContainerTest extends TestCase
         ContainerFactory::resetContainer();
 
         $this->container = ContainerFactory::getInstance()->getContainer();
+
+        // a run that was killed before tearDown() leaves the test import in the project services
+        $this->cleanUpGeneratedServices();
+        ContainerFactory::resetContainer();
+        $this->container = ContainerFactory::getInstance()->getContainer();
     }
 
     public function tearDown(): void
@@ -72,8 +77,11 @@ final class ContainerTest extends TestCase
         $testContainer = (new TestContainerFactory())->create();
         $testContainer->compile();
         foreach ($testContainer->getDefinitions() as $key => $definition) {
-            $testContainer->get($key);
-        };
+            // private services are removed or inlined when the container is compiled (Symfony 5)
+            if ($definition->isPublic()) {
+                $testContainer->get($key);
+            }
+        }
         $this->assertTrue(true);
     }
 
@@ -152,7 +160,11 @@ final class ContainerTest extends TestCase
         $projectYamlDao = $this->getProjectYmlDao();
 
         $projectConfigurationFile = $projectYamlDao->loadProjectConfigFile();
-        $projectConfigurationFile->removeImport($this->testServicesYml);
+        // ProjectYamlDao stores imports relative to the generated services file
+        $projectConfigurationFile->removeImport(\Symfony\Component\Filesystem\Path::makeRelative(
+            $this->testServicesYml,
+            \dirname($this->container->get(ContextInterface::class)->getGeneratedServicesFilePath())
+        ));
         $projectYamlDao->saveProjectConfigFile($projectConfigurationFile);
     }
 

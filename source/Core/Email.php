@@ -2595,11 +2595,14 @@ class Email extends PHPMailer
      */
     private function idnToAscii($idn)
     {
-        if (function_exists('idn_to_ascii')) {
-            $parts = explode('@', $idn);
-            return $parts[0] . '@' . idn_to_ascii($parts[1]);
+        $parts = explode('@', (string) $idn, 2);
+        // no domain to convert; idn_to_ascii('') throws a ValueError since PHP 8.4
+        if (!function_exists('idn_to_ascii') || !isset($parts[1]) || $parts[1] === '') {
+            return $idn;
         }
 
-        return $idn;
+        $asciiDomain = idn_to_ascii($parts[1]);
+
+        return $asciiDomain === false ? $idn : $parts[0] . '@' . $asciiDomain;
     }
 }

@@ -1131,7 +1131,7 @@ class UserComponent extends BaseController
      */
     private function deleteExistingGuestUser(string $newName): void
     {
-        $existingUser = oxNew(User::class);
+        $existingUser = oxNew(\OxidEsales\Eshop\Application\Model\User::class);
         $existingUser->load($existingUser->getIdByUserName($newName));
         if ($this->isGuestUser($existingUser)) {
             $existingUser->delete();

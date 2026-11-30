@@ -512,9 +512,9 @@ final class RefreshModuleSettingsCommandTest extends TestCase
         ModuleConfigurationMergingServiceInterface $mergingService,
         ModuleConfigurationDaoInterface $metadataDao,
         ModuleConfigurationRefreshServiceInterface $refreshService,
-        ModuleConfigurationHandlingServiceInterface $handlingService = null,
+        ?ModuleConfigurationHandlingServiceInterface $handlingService = null,
         ?string $configurationDirectory = null,
-        ShopConfigurationCacheInterface $shopConfigurationCache = null,
+        ?ShopConfigurationCacheInterface $shopConfigurationCache = null,
         array $contextShopIds = [1]
     ): CommandTester {
         $stateService = $this->createMock(ModuleStateServiceInterface::class);

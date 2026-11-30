@@ -91,7 +91,13 @@ class ComponentInstallerTest extends TestCase
         /** @var ProjectYamlDao $projectYamlDao */
         $projectYamlDao = $this->get(ProjectYamlDaoInterface::class);
         $DIconfig = $projectYamlDao->loadProjectConfigFile();
-        $DIconfig->removeImport($this->servicesFilePath);
+        // ProjectYamlDao stores imports relative to the generated services file
+        $generatedServicesDirectory = \dirname(
+            BootstrapContainerFactory::getBootstrapContainer()->get(BasicContextInterface::class)->getGeneratedServicesFilePath()
+        );
+        $DIconfig->removeImport(
+            \Symfony\Component\Filesystem\Path::makeRelative(__DIR__ . '/' . $this->servicesFilePath, $generatedServicesDirectory)
+        );
         $projectYamlDao->saveProjectConfigFile($DIconfig);
     }
 }

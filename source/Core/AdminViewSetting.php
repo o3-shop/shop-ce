@@ -45,7 +45,7 @@ class AdminViewSetting
         return $session->hasVariable(self::ALL_MENU_ITEMS) && $session->getVariable(self::ALL_MENU_ITEMS);
     }
 
-    public function canHaveRestrictedView(array $restrictedViewElements, array $rightElements, \DOMXPath $xPath = null)
+    public function canHaveRestrictedView(array $restrictedViewElements, array $rightElements, ?\DOMXPath $xPath = null)
     {
         $filterTypes = [RightsRolesElement::TYPE_READONLY, RightsRolesElement::TYPE_EDITABLE];
 
@@ -57,7 +57,7 @@ class AdminViewSetting
             count($availableRestrictedViewElements);
     }
 
-    protected function getDisplayableMenuItems($availableRestrictedViewElements, $availableRightElements, \DOMXPath $xPath = null)
+    protected function getDisplayableMenuItems($availableRestrictedViewElements, $availableRightElements, ?\DOMXPath $xPath = null)
     {
         return !$xPath ?
             array_intersect_key($availableRestrictedViewElements, $availableRightElements) :

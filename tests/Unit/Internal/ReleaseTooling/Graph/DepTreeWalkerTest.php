@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 
 class DepTreeWalkerTest extends TestCase
 {
-    private function walker(array $fixtures, callable $refResolver = null): DepTreeWalker
+    private function walker(array $fixtures, ?callable $refResolver = null): DepTreeWalker
     {
         return new DepTreeWalker(
             new ManifestArrayFetcher($fixtures),

@@ -69,7 +69,7 @@ class UtfTest extends \OxidTestCase
         parent::setUp();
 
         $this->_sOrigTheme = $this->getConfig()->getConfigParam('sTheme');
-        $this->getConfig()->setConfigParam('sTheme', 'azure');
+        $this->getConfig()->setConfigParam('sTheme', 'wave');
     }
 
     /**
@@ -1167,7 +1167,7 @@ class UtfTest extends \OxidTestCase
         $expectedArticle->link = 'artlink';
         $expectedArticle->guid = 'artlink';
         $expectedArticle->isGuidPermalink = true;
-        $expectedArticle->description = '&lt;img src=&#039;' . $articleMock->getThumbnailUrl() . '&#039; border=0 align=&#039;left&#039; hspace=5&gt;' . $shortDescription;
+        $expectedArticle->description = '&lt;img src=&#039;' . $articleMock->getThumbnailUrl() . '&#039; border=&#039;0&#039; align=&#039;left&#039; hspace=&#039;5&#039;&gt;' . $shortDescription;
         $expectedArticle->date = 'Tue, 06 Sep 2011 09:46:42 +0200';
 
         $this->assertEquals([$expectedArticle], $rssFeed->UNITgetArticleItems($articleList));
@@ -1178,13 +1178,15 @@ class UtfTest extends \OxidTestCase
         $sValue = 'agentūrų Литовские für';
         $oRss = oxNew('oxrssfeed');
 
-        $oCfg = $this->getMock(\OxidEsales\Eshop\Core\Config::class, ['getActiveShop']);
-        $oShop = oxNew('oxShop');
-        $oShop->oxshops__oxname = new oxField($sValue);
-        $oCfg->expects($this->any())->method('getActiveShop')->will($this->returnValue($oShop));
-
-        $oRss->setConfig($oCfg);
-        $this->assertEquals($sValue . '/Test', $oRss->UNITprepareFeedName('Test'));
+        // RssFeed reads the shop from Registry::getConfig(); a config set with setConfig() is not used.
+        $shop = \OxidEsales\Eshop\Core\Registry::getConfig()->getActiveShop();
+        $originalName = $shop->oxshops__oxname;
+        $shop->oxshops__oxname = new oxField($sValue);
+        try {
+            $this->assertEquals($sValue . '/Test', $oRss->UNITprepareFeedName('Test'));
+        } finally {
+            $shop->oxshops__oxname = $originalName;
+        }
     }
 
     public function testOxRssFeedLoadSearchArticles()
@@ -1200,11 +1202,10 @@ class UtfTest extends \OxidTestCase
     {
         $value = 'agentūЛитовfür';
 
-        $shop = oxNew('oxShop');
+        // RssFeed reads the shop from Registry::getConfig(); a config set with setConfig() is not used.
+        $shop = \OxidEsales\Eshop\Core\Registry::getConfig()->getActiveShop();
+        $originalName = $shop->oxshops__oxname;
         $shop->oxshops__oxname = new oxField('Test Shop');
-
-        $config = $this->getMock(\OxidEsales\Eshop\Core\Config::class, ['getActiveShop']);
-        $config->expects($this->any())->method('getActiveShop')->will($this->returnValue($shop));
 
         $rssFeedMock = $this->getMock(RssFeed::class, ['_getSearchParamsTranslation']);
         $rssFeedMock->method('_getSearchParamsTranslation')->will(
@@ -1214,10 +1215,12 @@ class UtfTest extends \OxidTestCase
                 }
             )
         );
-        $rssFeedMock->setConfig($config);
-
         $expectedSearchArticleTitle = 'Test Shop/SEARCH_FOR_PRODUCTS_CATEGORY_VENDOR_MANUFACTURERtssscat' . $value . 'man';
-        $this->assertEquals($expectedSearchArticleTitle, $rssFeedMock->getSearchArticlesTitle('tsss', 'cat', $value, 'man'));
+        try {
+            $this->assertEquals($expectedSearchArticleTitle, $rssFeedMock->getSearchArticlesTitle('tsss', 'cat', $value, 'man'));
+        } finally {
+            $shop->oxshops__oxname = $originalName;
+        }
     }
 
     public function testOxSearchGetWhereWithSearchIngLongDescSecondLanguage()

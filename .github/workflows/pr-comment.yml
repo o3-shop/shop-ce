@@ -62,6 +62,36 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ github.event.workflow_run.id }}
 
+      - name: 📥 Download Test Results 8.3
+        if: steps.pr.outputs.pr_number != ''
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: test-result-8.3
+          path: ./test-results
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
+
+      - name: 📥 Download Test Results 8.4
+        if: steps.pr.outputs.pr_number != ''
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: test-result-8.4
+          path: ./test-results
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
+
+      - name: 📥 Download Test Results 8.5
+        if: steps.pr.outputs.pr_number != ''
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: test-result-8.5
+          path: ./test-results
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
+
       - name: 💬 Post Consolidated PR Comment
         if: steps.pr.outputs.pr_number != ''
         uses: actions/github-script@v9
@@ -90,7 +120,7 @@ jobs:
             // Check for test results
             commentBody += '### 📊 Coverage Report\n';
             let hasFailures = false;
-            const phpVersions = ['8.2'];
+            const phpVersions = ['8.2', '8.3', '8.4', '8.5'];
             
             phpVersions.forEach(version => {
               try {

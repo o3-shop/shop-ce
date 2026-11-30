@@ -46,7 +46,7 @@ class CategoryTreeTest extends UnitTestCase
      */
     public function testRenderDifferentTemplate()
     {
-        $this->setConfigParam('sTheme', 'azure');
+        $this->setConfigParam('sTheme', 'wave');
         \OxidEsales\EshopCommunity\Internal\Container\ContainerFactory::getInstance()->resetContainer();
 
         $categoryTree = oxNew('OxidEsales\EshopCommunity\Application\Component\Widget\CategoryTree');

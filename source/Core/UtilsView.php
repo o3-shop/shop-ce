@@ -241,7 +241,7 @@ class UtilsView extends \OxidEsales\Eshop\Core\Base
      * @param ?string $oxid Current object id
      * @return string
      */
-    public function getRenderedContent(string $description, array $context, string $oxid = null): string
+    public function getRenderedContent(string $description, array $context, ?string $oxid = null): string
     {
         if ($this->skipSmartyRender()) {
             return $description;

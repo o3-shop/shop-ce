@@ -396,7 +396,7 @@ namespace OxidEsales\EshopCommunity\Core {
             $done = false;
             if ($picFolderPath && is_dir($picFolderPath)) {
                 try {
-                    $done = oxNew(\OxidEsales\EshopCommunity\Core\FileSystem\FileSystem::class)
+                    $done = oxNew(\OxidEsales\Eshop\Core\FileSystem\FileSystem::class)
                         ->createDirIfNotExists($dir, $picFolderPath);
                 } catch (\InvalidArgumentException | \RuntimeException $e) {
                     $done = false;

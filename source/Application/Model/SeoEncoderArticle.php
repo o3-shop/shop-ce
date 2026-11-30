@@ -149,7 +149,7 @@ class SeoEncoderArticle extends SeoEncoder
                 $sTitle = $this->_prepareArticleTitle($oArticle);
 
                 // create uri for all categories
-                $sSeoUri = Registry::get(SeoEncoderRecomm::class)->getRecommUri($oRecomm, $iLang);
+                $sSeoUri = Registry::get(\OxidEsales\Eshop\Application\Model\SeoEncoderRecomm::class)->getRecommUri($oRecomm, $iLang);
                 $sSeoUri = $this->_processSeoUrl($sSeoUri . $sTitle, $oArticle->getId(), $iLang);
 
                 $aStdParams = ['recommid' => $oRecomm->getId(), 'listtype' => $this->_getListType()];
@@ -252,7 +252,7 @@ class SeoEncoderArticle extends SeoEncoder
 
         // writing category path
         $sSeoUri = $this->_processSeoUrl(
-            Registry::get(SeoEncoderCategory::class)->getCategoryUri($oCategory, $iLang) . $sTitle,
+            Registry::get(\OxidEsales\Eshop\Application\Model\SeoEncoderCategory::class)->getCategoryUri($oCategory, $iLang) . $sTitle,
             $oArticle->getId(),
             $iLang
         );
@@ -586,7 +586,7 @@ class SeoEncoderArticle extends SeoEncoder
                 $sTitle = $this->_prepareArticleTitle($oArticle);
 
                 // create uri for all categories
-                $sSeoUri = Registry::get(SeoEncoderVendor::class)->getVendorUri($oVendor, $iLang);
+                $sSeoUri = Registry::get(\OxidEsales\Eshop\Application\Model\SeoEncoderVendor::class)->getVendorUri($oVendor, $iLang);
                 $sSeoUri = $this->_processSeoUrl($sSeoUri . $sTitle, $oArticle->getId(), $iLang);
 
                 $aStdParams = ['cnid' => 'v_' . $oVendor->getId(), 'listtype' => $this->_getListType()];
@@ -689,7 +689,7 @@ class SeoEncoderArticle extends SeoEncoder
                 $sTitle = $this->_prepareArticleTitle($oArticle);
 
                 // create uri for all categories
-                $sSeoUri = Registry::get(SeoEncoderManufacturer::class)->getManufacturerUri($oManufacturer, $iLang);
+                $sSeoUri = Registry::get(\OxidEsales\Eshop\Application\Model\SeoEncoderManufacturer::class)->getManufacturerUri($oManufacturer, $iLang);
                 $sSeoUri = $this->_processSeoUrl($sSeoUri . $sTitle, $oArticle->getId(), $iLang);
 
                 $aStdParams = ['mnid' => $oManufacturer->getId(), 'listtype' => $this->_getListType()];

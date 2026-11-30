@@ -203,7 +203,7 @@ class VendorList extends ListModel
     {
         // only when SEO id on and in front end
         if (Registry::getUtils()->seoIsActive() && !$this->isAdmin()) {
-            $oEncoder = Registry::get(SeoEncoderVendor::class);
+            $oEncoder = Registry::get(\OxidEsales\Eshop\Application\Model\SeoEncoderVendor::class);
 
             // preparing root vendor category
             if ($this->_oRoot) {

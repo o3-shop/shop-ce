@@ -41,6 +41,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   - Most `method()`s still delegate to `_method()`. An override of only `_method()` keeps working, but its return value now has to match the declared type of `method()` (TypeError otherwise).
   - Calls with arguments of the wrong type (`null` for a non-nullable parameter, an array for a string, …) throw a TypeError; scalars are still coerced (no `strict_types`).
   - Left untyped on purpose: methods that override an untyped parent or interface method, methods without `@return`, and return types the core itself does not keep (e.g. `Curl::execute()` returns `false` on failure, the SEO encoders' `getAltUri()` can return `null`).
+- the v2 dev setup (`docker/entrypoint.sh`) and CI install O3-Theme 2.x (Twig, branch `b-2.0` of
+  `o3-shop/o3-Theme`); `main` stays the Smarty 1.x line. An existing `source/Application/views/o3-theme`
+  checkout is kept as is: switch it with `git -C source/Application/views/o3-theme switch b-2.0`.
 - `oe:module:install-configuration` now refreshes the stored settings of the shops where the
   module is already active and exits non-zero when a refresh failed. It takes the same run lock
   and pre-write backup as `oe:module:refresh-settings --from-metadata`, restores the backup when

@@ -158,7 +158,7 @@ class InstallModuleConfigurationCommandTest extends ModuleCommandsTestCase
         $this->assertStringContainsString(InstallModuleConfigurationCommand::MESSAGE_INSTALLATION_FAILED, $consoleOutput);
     }
 
-    private function executeModuleInstallCommand(string $moduleSourcePath, string $moduleTargetPath = null): string
+    private function executeModuleInstallCommand(string $moduleSourcePath, ?string $moduleTargetPath = null): string
     {
         $input = [
             'command' => 'oe:module:install-configuration',

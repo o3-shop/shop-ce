@@ -79,7 +79,7 @@ final class StringInputParserTest extends TestCase
             /** Regardless of execution status, continue to assertion */
         }
 
-        $this->assertFileNotExists($this->testFile);
+        $this->assertFileDoesNotExist($this->testFile);
     }
 
     public function testParseRangeWithInvalidInputWillWriteToLog(): void
@@ -103,12 +103,12 @@ final class StringInputParserTest extends TestCase
             /** Regardless of execution status, continue to assertion */
         }
 
-        $this->assertFileNotExists($this->testFile);
+        $this->assertFileDoesNotExist($this->testFile);
     }
 
     private function checkTestingEnvironment(): void
     {
-        $this->assertFileNotExists($this->testFile);
+        $this->assertFileDoesNotExist($this->testFile);
         eval($this->getEvalExpressionWithInjection('array()'));
         $this->assertFileExists($this->testFile);
         $this->removeTestFile();

@@ -28,7 +28,7 @@ class TranslateSalutationLogic
      *
      * @return string
      */
-    public function translateSalutation(string $sIdent = null): string
+    public function translateSalutation(?string $sIdent = null): string
     {
         if (empty($sIdent)) {
             return '';

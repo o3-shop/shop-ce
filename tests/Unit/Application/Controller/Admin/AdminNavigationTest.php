@@ -62,7 +62,7 @@ class AdminNavigationTest extends \OxidTestCase
     public function testRenderReturnsTemplateAndExposesRoleElementsList(): void
     {
         \oxTestModules::addModuleObject(
-            RightsRolesElementsList::class,
+            \OxidEsales\Eshop\Application\Model\RightsRolesElementsList::class,
             new AdminNavigationTest_StubElementsList()
         );
 
@@ -87,7 +87,7 @@ class AdminNavigationTest extends \OxidTestCase
     public function testSaveCapturesPostedRoleElementsAgainstCurrentUser(): void
     {
         \oxTestModules::addModuleObject(
-            RightsRolesElementsList::class,
+            \OxidEsales\Eshop\Application\Model\RightsRolesElementsList::class,
             new AdminNavigationTest_StubElementsList()
         );
 
@@ -119,7 +119,7 @@ class AdminNavigationTest extends \OxidTestCase
     public function testSaveTreatsMissingPostAsEmptySettings(): void
     {
         \oxTestModules::addModuleObject(
-            RightsRolesElementsList::class,
+            \OxidEsales\Eshop\Application\Model\RightsRolesElementsList::class,
             new AdminNavigationTest_StubElementsList()
         );
 

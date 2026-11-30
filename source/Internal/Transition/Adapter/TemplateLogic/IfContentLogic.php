@@ -32,7 +32,7 @@ class IfContentLogic
      *
      * @return mixed
      */
-    public function getContent(string $sIdent = null, string $sOxid = null)
+    public function getContent(?string $sIdent = null, ?string $sOxid = null)
     {
         static $aContentCache = [];
 
@@ -66,7 +66,7 @@ class IfContentLogic
      *
      * @return mixed a parsed copy of the content, or false
      */
-    public function getParsedContent(string $ident = null, string $oxid = null)
+    public function getParsedContent(?string $ident = null, ?string $oxid = null)
     {
         $content = $this->getContent($ident, $oxid);
         if (!$content) {

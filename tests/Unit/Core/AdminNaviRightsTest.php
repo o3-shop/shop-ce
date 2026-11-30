@@ -66,7 +66,7 @@ class AdminNaviRightsTest extends \OxidTestCase
 
         // Subclass to inject a steered list of "hidden" rights without going to DB.
         $rights = new class () extends AdminNaviRights {
-            protected function getMenuItemRights(\DOMXPath $xPath = null)
+            protected function getMenuItemRights(?\DOMXPath $xPath = null)
             {
                 return [
                     'hidden_one'  => RightsRolesElement::TYPE_HIDDEN,
@@ -89,7 +89,7 @@ class AdminNaviRightsTest extends \OxidTestCase
         $doc->loadXML('<root><menu id="a"/><menu id="b"/></root>');
 
         $rights = new class () extends AdminNaviRights {
-            protected function getMenuItemRights(\DOMXPath $xPath = null)
+            protected function getMenuItemRights(?\DOMXPath $xPath = null)
             {
                 return [
                     'a' => RightsRolesElement::TYPE_EDITABLE,
@@ -109,7 +109,7 @@ class AdminNaviRightsTest extends \OxidTestCase
             {
                 return new \stdClass();
             }
-            protected function getMenuItemRights(\DOMXPath $xPath = null)
+            protected function getMenuItemRights(?\DOMXPath $xPath = null)
             {
                 return ['blocked_view' => RightsRolesElement::TYPE_HIDDEN];
             }
@@ -129,7 +129,7 @@ class AdminNaviRightsTest extends \OxidTestCase
             {
                 return new \stdClass();
             }
-            protected function getMenuItemRights(\DOMXPath $xPath = null)
+            protected function getMenuItemRights(?\DOMXPath $xPath = null)
             {
                 return ['allowed_view' => RightsRolesElement::TYPE_EDITABLE];
             }
@@ -150,7 +150,7 @@ class AdminNaviRightsTest extends \OxidTestCase
             {
                 return null; // not logged in
             }
-            protected function getMenuItemRights(\DOMXPath $xPath = null)
+            protected function getMenuItemRights(?\DOMXPath $xPath = null)
             {
                 throw new \LogicException('must not be reached when user is missing');
             }
@@ -170,7 +170,7 @@ class AdminNaviRightsTest extends \OxidTestCase
             {
                 return new \stdClass();
             }
-            protected function getMenuItemRights(\DOMXPath $xPath = null)
+            protected function getMenuItemRights(?\DOMXPath $xPath = null)
             {
                 throw new \LogicException('must not be reached when view id is missing');
             }

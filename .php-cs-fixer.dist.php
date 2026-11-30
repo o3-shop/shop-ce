@@ -26,6 +26,8 @@ return (new PhpCsFixer\Config())
     ->setRiskyAllowed(true)
     ->setRules([
         '@PSR12' => true,
+        // PHP 8.4 deprecates implicitly nullable parameters (`Type $x = null`)
+        'nullable_type_declaration_for_default_null_value' => true,
 
         // Basic rules for better code quality
         'array_syntax' => ['syntax' => 'short'],

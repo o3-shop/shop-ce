@@ -62,7 +62,7 @@ class RevocationMain extends AdminDetailsController
     {
         $oxid = $this->getEditObjectId();
         if ($oxid && $oxid !== '-1') {
-            $submission = oxNew(O3Revocation::class);
+            $submission = oxNew(\OxidEsales\Eshop\Application\Model\O3Revocation::class);
             if ($submission->load($oxid)) {
                 $this->_aViewData['edit'] = $submission;
             }
@@ -115,7 +115,7 @@ class RevocationMain extends AdminDetailsController
         if (!$oxid || $oxid === '-1') {
             return null;
         }
-        $submission = oxNew(O3Revocation::class);
+        $submission = oxNew(\OxidEsales\Eshop\Application\Model\O3Revocation::class);
         if (!$submission->load($oxid)) {
             return null;
         }

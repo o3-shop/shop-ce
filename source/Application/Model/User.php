@@ -2346,7 +2346,7 @@ class User extends BaseModel
                     ':oxuserid' => $sUserId,
                     ':oxemail' => $sRecEmail,
                 ]);
-                $oInvUser = oxNew(User::class);
+                $oInvUser = oxNew(\OxidEsales\Eshop\Application\Model\User::class);
                 if ($oInvUser->load($sUserId)) {
                     $blSet = $oInvUser->setCreditPointsForInviter();
                 }

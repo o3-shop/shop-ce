@@ -157,7 +157,7 @@ class ModuleTemplatePathCalculatorTest extends UnitTestCase
             $templatePathCalculator->calculateModuleTemplatePath('first.tpl');
             $this->fail('An exception should have been thrown');
         } catch (StandardException $exception) {
-            $this->assertRegExp('@^Cannot find template@i', $exception->getMessage());
+            $this->assertMatchesRegularExpression('@^Cannot find template@i', $exception->getMessage());
         }
     }
 

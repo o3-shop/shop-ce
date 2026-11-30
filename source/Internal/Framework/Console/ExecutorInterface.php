@@ -35,5 +35,5 @@ interface ExecutorInterface
      * @param InputInterface|null  $input
      * @param OutputInterface|null $output
      */
-    public function execute(InputInterface $input = null, OutputInterface $output = null);
+    public function execute(?InputInterface $input = null, ?OutputInterface $output = null);
 }

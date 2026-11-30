@@ -29,7 +29,6 @@ use oxField;
 use OxidEsales\Eshop\Application\Component\UserComponent;
 use OxidEsales\Eshop\Application\Model\Address;
 use OxidEsales\Eshop\Application\Model\User;
-use OxidEsales\Eshop\Core\Config;
 use OxidEsales\Eshop\Core\Registry;
 use OxidEsales\Eshop\Core\Session;
 use oxRegistry;
@@ -120,16 +119,16 @@ class UserComponentTest extends \OxidTestCase
         $oConfig = $this->getMock(\OxidEsales\Eshop\Core\Config::class, ['getShopHomeURL']);
         $oConfig->expects($this->atLeastOnce())->method('getShopHomeURL')->will($this->returnValue('testUrl'));
 
-        $oParent = $this->getMock(\OxidEsales\Eshop\Application\Controller\FrontendController::class, ['getClassName', 'isEnabledPrivateSales']);
-        $oParent->expects($this->atLeastOnce())->method('getClassName')->will($this->returnValue('test'));
+        $oParent = $this->getMock(\OxidEsales\Eshop\Application\Controller\FrontendController::class, ['getClassKey', 'isEnabledPrivateSales']);
+        $oParent->expects($this->atLeastOnce())->method('getClassKey')->will($this->returnValue('test'));
         $oParent->expects($this->atLeastOnce())->method('isEnabledPrivateSales')->will($this->returnValue(true));
 
         try {
             // testing..
-            $oView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser', 'getConfig', 'getParent'], [], '', false);
+            $oView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser', 'getParent'], [], '', false);
             $oView->expects($this->atLeastOnce())->method('getUser')->will($this->returnValue(false));
             $oView->expects($this->atLeastOnce())->method('getParent')->will($this->returnValue($oParent));
-            $oView->expects($this->atLeastOnce())->method('getConfig')->will($this->returnValue($oConfig));
+            Registry::set(\OxidEsales\Eshop\Core\Config::class, $oConfig);
             $oView->render();
         } catch (Exception $oExcp) {
             $this->assertEquals('testUrlcl=account', $oExcp->getMessage(), 'Error in oxscloginoxcmpuser::render()');
@@ -155,15 +154,15 @@ class UserComponentTest extends \OxidTestCase
         $oUser = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['isTermsAccepted']);
         $oUser->expects($this->any())->method('isTermsAccepted')->will($this->throwException(new Exception('isTermsAccepted')));
 
-        $oParent = $this->getMock(\OxidEsales\Eshop\Application\Controller\FrontendController::class, ['getClassName', 'isEnabledPrivateSales']);
-        $oParent->expects($this->atLeastOnce())->method('getClassName')->will($this->returnValue('test'));
+        $oParent = $this->getMock(\OxidEsales\Eshop\Application\Controller\FrontendController::class, ['getClassKey', 'isEnabledPrivateSales']);
+        $oParent->expects($this->atLeastOnce())->method('getClassKey')->will($this->returnValue('test'));
         $oParent->expects($this->atLeastOnce())->method('isEnabledPrivateSales')->will($this->returnValue(true));
 
         // testing..
-        $oView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser', 'getConfig', '_checkTermVersion', 'getParent'], [], '', false);
+        $oView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser', '_checkTermVersion', 'getParent'], [], '', false);
         $oView->expects($this->any())->method('getUser')->will($this->returnValue($oUser));
         $oView->expects($this->any())->method('getParent')->will($this->returnValue($oParent));
-        $oView->expects($this->any())->method('getConfig')->will($this->returnValue($oConfig));
+        Registry::set(\OxidEsales\Eshop\Core\Config::class, $oConfig);
 
         try {
             $this->assertFalse($oView->render());
@@ -192,15 +191,15 @@ class UserComponentTest extends \OxidTestCase
         $oUser = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['isTermsAccepted']);
         $oUser->expects($this->any())->method('isTermsAccepted')->will($this->returnValue(false));
 
-        $oParent = $this->getMock(\OxidEsales\Eshop\Application\Controller\FrontendController::class, ['getClassName']);
-        $oParent->expects($this->atLeastOnce())->method('getClassName')->will($this->returnValue('test'));
+        $oParent = $this->getMock(\OxidEsales\Eshop\Application\Controller\FrontendController::class, ['getClassKey']);
+        $oParent->expects($this->atLeastOnce())->method('getClassKey')->will($this->returnValue('test'));
 
         try {
             // testing..
-            $oView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser', 'getConfig', 'getParent'], [], '', false);
+            $oView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser', 'getParent'], [], '', false);
             $oView->expects($this->any())->method('getUser')->will($this->returnValue($oUser));
             $oView->expects($this->any())->method('getParent')->will($this->returnValue($oParent));
-            $oView->expects($this->any())->method('getConfig')->will($this->returnValue($oConfig));
+            Registry::set(\OxidEsales\Eshop\Core\Config::class, $oConfig);
             $oView->render();
         } catch (Exception $oExcp) {
             $this->assertEquals('testUrlcl=account&term=1', $oExcp->getMessage(), 'Error in oxscloginoxcmpuser::render()');
@@ -375,7 +374,7 @@ class UserComponentTest extends \OxidTestCase
         $oConfig->expects($this->any())->method('isSsl')->will($this->returnValue(false));
 
         $oView = $this->getMock(\OxidEsales\EshopCommunity\Tests\Integration\Application\Component\modcmp_user::class, ['getConfig']);
-        $oView->expects($this->any())->method('getConfig')->will($this->returnValue($oConfig));
+        Registry::set(\OxidEsales\Eshop\Core\Config::class, $oConfig);
 
         $this->setRequestParameter('cl', 'testclass');
         $this->setRequestParameter('cnid', 'catid');
@@ -398,7 +397,7 @@ class UserComponentTest extends \OxidTestCase
         $oConfig->expects($this->any())->method('isSsl')->will($this->returnValue(true));
 
         $oView = $this->getMock(\OxidEsales\EshopCommunity\Tests\Integration\Application\Component\modcmp_user::class, ['getConfig']);
-        $oView->expects($this->any())->method('getConfig')->will($this->returnValue($oConfig));
+        Registry::set(\OxidEsales\Eshop\Core\Config::class, $oConfig);
         $this->setRequestParameter('cl', 'testclass');
         $this->setRequestParameter('cnid', 'catid');
         $this->setRequestParameter('mnid', 'manId');
@@ -417,21 +416,21 @@ class UserComponentTest extends \OxidTestCase
         $oS->expects($this->atLeastOnce())->method('checkSessionChallenge')->will($this->returnValue(false));
         Registry::set(Session::class, $oS);
 
-        $oCU = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser', 'getSession']);
+        $oCU = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser']);
         $oCU->expects($this->never())->method('getUser')->will($this->returnValue(false));
-        $oCU->method('getSession')->will($this->returnValue($oS));
+        Registry::set(Session::class, $oS);
 
-        $this->assertSame(null, $oCU->UNITchangeUser_noRedirect());
+        $this->assertSame(false, $oCU->UNITchangeUser_noRedirect());
 
         $oS = $this->getMock(Session::class, ['checkSessionChallenge']);
         $oS->expects($this->atLeastOnce())->method('checkSessionChallenge')->will($this->returnValue(true));
         Registry::set(Session::class, $oS);
 
-        $oCU = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser', 'getSession']);
+        $oCU = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser']);
         $oCU->expects($this->atLeastOnce())->method('getUser')->will($this->returnValue(false));
-        $oCU->method('getSession')->will($this->returnValue($oS));
+        Registry::set(Session::class, $oS);
 
-        $this->assertSame(null, $oCU->UNITchangeUser_noRedirect());
+        $this->assertSame(false, $oCU->UNITchangeUser_noRedirect());
     }
 
     /**
@@ -516,8 +515,8 @@ class UserComponentTest extends \OxidTestCase
         $oUser = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['inGroup', 'isLoadedFromCookie']);
         $oUser->expects($this->once())->method('inGroup')->will($this->returnValue(false));
         $oUser->expects($this->atLeastOnce())->method('isLoadedFromCookie')->will($this->returnValue('testUser'));
-        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getSession', 'getUser']);
-        $oUserView->expects($this->atLeastOnce())->method('getSession')->will($this->returnValue($oSession));
+        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser']);
+        Registry::set(Session::class, $oSession);
         $oUserView->expects($this->atLeastOnce())->method('getUser')->will($this->returnValue($oUser));
         $oUserView->UNITloadSessionUser();
     }
@@ -529,8 +528,10 @@ class UserComponentTest extends \OxidTestCase
      */
     public function testLoadSessionUserIfUserIsNotSet()
     {
-        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getSession', 'getUser']);
-        $oUserView->expects($this->never())->method('getSession');
+        $session = $this->getMock(Session::class, ['getBasket']);
+        $session->expects($this->never())->method('getBasket');
+        Registry::set(Session::class, $session);
+        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser']);
         $oUserView->expects($this->atLeastOnce())->method('getUser')->will($this->returnValue(false));
         $this->assertNull($oUserView->UNITloadSessionUser());
     }
@@ -602,9 +603,8 @@ class UserComponentTest extends \OxidTestCase
         $oUser = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['inGroup']);
         $oUser->expects($this->once())->method('inGroup')->will($this->returnValue(false));
 
-        $aMockFnc = ['getSession'];
-        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, $aMockFnc);
-        $oUserView->expects($this->atLeastOnce())->method('getSession')->will($this->returnValue($oSession));
+        Registry::set(Session::class, $oSession);
+        $oUserView = oxNew(\OxidEsales\Eshop\Application\Component\UserComponent::class);
         $this->assertEquals('payment', $oUserView->UNITafterLogin($oUser));
     }
 
@@ -663,7 +663,7 @@ class UserComponentTest extends \OxidTestCase
         $oSession = $this->getMock(Session::class, ['getBasket']);
         $oSession->expects($this->atLeastOnce())->method('getBasket')->will($this->returnValue($oBasket));
         $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getSession']);
-        $oUserView->expects($this->atLeastOnce())->method('getSession')->will($this->returnValue($oSession));
+        Registry::set(Session::class, $oSession);
         $oUserView->UNITafterLogout();
         $this->assertNull(oxRegistry::getSession()->getVariable('paymentid'));
         $this->assertNull(oxRegistry::getSession()->getVariable('sShipSet'));
@@ -709,8 +709,8 @@ class UserComponentTest extends \OxidTestCase
      */
     public function testChangeUser()
     {
-        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['_changeUser_noRedirect']);
-        $oUserView->expects($this->once())->method('_changeUser_noRedirect')->will($this->returnValue(true));
+        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['changeUserWithoutRedirect']);
+        $oUserView->expects($this->once())->method('changeUserWithoutRedirect')->will($this->returnValue(true));
         $this->assertEquals('payment', $oUserView->changeUser());
     }
 
@@ -721,8 +721,8 @@ class UserComponentTest extends \OxidTestCase
      */
     public function testChangeUserIfNotRegisteredUser()
     {
-        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['_changeUser_noRedirect']);
-        $oUserView->expects($this->once())->method('_changeUser_noRedirect')->will($this->returnValue(false));
+        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['changeUserWithoutRedirect']);
+        $oUserView->expects($this->once())->method('changeUserWithoutRedirect')->will($this->returnValue(false));
         $this->assertFalse($oUserView->changeUser());
     }
 
@@ -733,8 +733,8 @@ class UserComponentTest extends \OxidTestCase
      */
     public function testChangeUserTestValues()
     {
-        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['_changeUser_noRedirect']);
-        $oUserView->expects($this->once())->method('_changeUser_noRedirect')->will($this->returnValue(true));
+        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['changeUserWithoutRedirect']);
+        $oUserView->expects($this->once())->method('changeUserWithoutRedirect')->will($this->returnValue(true));
         $this->assertEquals('account_user', $oUserView->changeuser_testvalues());
     }
 
@@ -745,8 +745,8 @@ class UserComponentTest extends \OxidTestCase
      */
     public function testChangeUserTestValuesOnError()
     {
-        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['_changeUser_noRedirect']);
-        $oUserView->expects($this->once())->method('_changeUser_noRedirect')->will($this->returnValue(null));
+        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['changeUserWithoutRedirect']);
+        $oUserView->expects($this->once())->method('changeUserWithoutRedirect')->will($this->returnValue(null));
         $this->assertEquals(null, $oUserView->changeuser_testvalues());
     }
 
@@ -982,11 +982,11 @@ class UserComponentTest extends \OxidTestCase
         $oSession->expects($this->atLeastOnce())->method('checkSessionChallenge')->will($this->returnValue(true));
         Registry::set(Session::class, $oSession);
 
-        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser', '_getDelAddressData', 'getSession']);
+        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser', '_getDelAddressData']);
         $oUserView->expects($this->atLeastOnce())->method('_getDelAddressData');
         $oUserView->expects($this->atLeastOnce())->method('getUser')->will($this->returnValue(new oxUser()));
-        $oUserView->expects($this->any())->method('getSession')->will($this->returnValue($oSession));
-        $this->assertNull($oUserView->UNITchangeUser_noRedirect());
+        Registry::set(Session::class, $oSession);
+        $this->assertFalse($oUserView->UNITchangeUser_noRedirect());
     }
 
     /**
@@ -1001,11 +1001,11 @@ class UserComponentTest extends \OxidTestCase
         $oSession->expects($this->atLeastOnce())->method('checkSessionChallenge')->will($this->returnValue(true));
         Registry::set(Session::class, $oSession);
 
-        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser', '_getDelAddressData', 'getSession']);
+        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser', '_getDelAddressData']);
         $oUserView->expects($this->atLeastOnce())->method('_getDelAddressData');
         $oUserView->expects($this->atLeastOnce())->method('getUser')->will($this->returnValue(new oxUser()));
-        $oUserView->expects($this->any())->method('getSession')->will($this->returnValue($oSession));
-        $this->assertNull($oUserView->UNITchangeUser_noRedirect());
+        Registry::set(Session::class, $oSession);
+        $this->assertFalse($oUserView->UNITchangeUser_noRedirect());
     }
 
     /**
@@ -1020,11 +1020,11 @@ class UserComponentTest extends \OxidTestCase
         $oSession->expects($this->atLeastOnce())->method('checkSessionChallenge')->will($this->returnValue(true));
         Registry::set(Session::class, $oSession);
 
-        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser', '_getDelAddressData', 'getSession']);
+        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Component\UserComponent::class, ['getUser', '_getDelAddressData']);
         $oUserView->expects($this->atLeastOnce())->method('_getDelAddressData');
         $oUserView->expects($this->atLeastOnce())->method('getUser')->will($this->returnValue(new oxUser()));
-        $oUserView->expects($this->any())->method('getSession')->will($this->returnValue($oSession));
-        $this->assertNull($oUserView->UNITchangeUser_noRedirect());
+        Registry::set(Session::class, $oSession);
+        $this->assertFalse($oUserView->UNITchangeUser_noRedirect());
     }
 
     /**
@@ -1181,9 +1181,9 @@ class UserComponentTest extends \OxidTestCase
         $oSession->expects($this->atLeastOnce())->method('checkSessionChallenge')->will($this->returnValue(true));
         Registry::set(Session::class, $oSession);
 
-        $oUserView = $this->getMock($this->getProxyClassName('oxcmp_user'), ['getSession', 'getUser', '_getDelAddressData']);
+        $oUserView = $this->getMock($this->getProxyClassName('oxcmp_user'), ['getUser', '_getDelAddressData']);
         $oUserView->expects($this->atLeastOnce())->method('_getDelAddressData')->will($this->returnValue(null));
-        $oUserView->expects($this->any())->method('getSession')->will($this->returnValue($oSession));
+        Registry::set(Session::class, $oSession);
         $oUserView->expects($this->atLeastOnce())->method('getUser')->will($this->returnValue($oUser));
         $this->assertTrue($oUserView->UNITchangeUser_noRedirect());
 
@@ -1221,9 +1221,9 @@ class UserComponentTest extends \OxidTestCase
         $oSession->expects($this->atLeastOnce())->method('checkSessionChallenge')->will($this->returnValue(true));
         Registry::set(Session::class, $oSession);
 
-        $oUserView = $this->getMock($this->getProxyClassName('oxcmp_user'), ['getSession', 'getUser', '_getDelAddressData']);
+        $oUserView = $this->getMock($this->getProxyClassName('oxcmp_user'), ['getUser', '_getDelAddressData']);
         $oUserView->expects($this->atLeastOnce())->method('_getDelAddressData')->will($this->returnValue(null));
-        $oUserView->expects($this->any())->method('getSession')->will($this->returnValue($oSession));
+        Registry::set(Session::class, $oSession);
         $oUserView->expects($this->atLeastOnce())->method('getUser')->will($this->returnValue($oUser));
         $this->assertTrue($oUserView->UNITchangeUser_noRedirect());
         $this->assertEquals('oldId', $oUser->oxuser__oxid->value);
@@ -1315,9 +1315,9 @@ class UserComponentTest extends \OxidTestCase
         $oSession->expects($this->atLeastOnce())->method('checkSessionChallenge')->will($this->returnValue(true));
         Registry::set(Session::class, $oSession);
 
-        $oUserView = $this->getMock($this->getProxyClassName('oxcmp_user'), ['getSession', 'getUser', '_getBillingAddressData']);
+        $oUserView = $this->getMock($this->getProxyClassName('oxcmp_user'), ['getUser', '_getBillingAddressData']);
         $oUserView->expects($this->any())->method('_getBillingAddressData')->will($this->returnValue(null));
-        $oUserView->expects($this->any())->method('getSession')->will($this->returnValue($oSession));
+        Registry::set(Session::class, $oSession);
         $oUserView->expects($this->atLeastOnce())->method('getUser')->will($this->returnValue($user));
         $this->assertTrue($oUserView->UNITchangeUser_noRedirect());
     }
@@ -1373,9 +1373,9 @@ class UserComponentTest extends \OxidTestCase
         $oSession->expects($this->atLeastOnce())->method('checkSessionChallenge')->will($this->returnValue(true));
         Registry::set(Session::class, $oSession);
 
-        $oUserView = $this->getMock($this->getProxyClassName('oxcmp_user'), ['getSession', 'getUser', '_getBillingAddressData']);
+        $oUserView = $this->getMock($this->getProxyClassName('oxcmp_user'), ['getUser', '_getBillingAddressData']);
         $oUserView->expects($this->any())->method('_getBillingAddressData')->will($this->returnValue(null));
-        $oUserView->expects($this->any())->method('getSession')->will($this->returnValue($oSession));
+        Registry::set(Session::class, $oSession);
         $oUserView->expects($this->atLeastOnce())->method('getUser')->will($this->returnValue($user));
         $this->assertTrue($oUserView->UNITchangeUser_noRedirect());
     }
@@ -1481,10 +1481,10 @@ class UserComponentTest extends \OxidTestCase
 
         $oView = $this->createPartialMock(
             $this->getProxyClassName('oxcmp_user'),
-            ['_getDelAddressData', 'getUser', 'getSession']
+            ['_getDelAddressData', 'getUser']
         );
         $oView->expects($this->atLeastOnce())->method('getUser')->willReturn($oUser);
-        $oView->expects($this->atLeastOnce())->method('getSession')->willReturn($oSession);
+        Registry::set(Session::class, $oSession);
 
         $this->assertFalse($oView->UNITchangeUser_noRedirect());
     }
@@ -1709,28 +1709,9 @@ class UserComponentTest extends \OxidTestCase
     {
         $unsecureLocation = '/some/unsecure/location';
         $templateName = 'start.tpl';
-        $remoteUrl = "$unsecureLocation/$templateName";
-        $userComponent = $this->createPartialMock(modcmp_user::class, [
-            'getConfig',
-        ]);
-        $configMock = $this->createMock(Config::class);
-        $configMock->method('getRequestParameter')
-            ->withConsecutive(
-                ['anid'],
-                ['cnid'],
-                ['mnid'],
-                ['tpl']
-            )
-            ->willReturnOnConsecutiveCalls(
-                null,
-                null,
-                null,
-                $remoteUrl
-            );
-        $userComponent->method('getConfig')
-            ->willReturn($configMock);
+        $this->setRequestParameter('tpl', "$unsecureLocation/$templateName");
 
-        $logoutLink = $userComponent->getLogoutLink();
+        $logoutLink = (new modcmp_user())->getLogoutLink();
 
         $this->assertStringContainsString($templateName, $logoutLink);
         $this->assertStringNotContainsString($unsecureLocation, $logoutLink);

@@ -999,7 +999,7 @@ class Basket extends Base
 
         // list of active delivery costs
         if ($myConfig->getConfigParam('bl_perfLoadDelivery')) {
-            $aDeliveryList = Registry::get(DeliveryList::class)->getDeliveryList(
+            $aDeliveryList = Registry::get(\OxidEsales\Eshop\Application\Model\DeliveryList::class)->getDeliveryList(
                 $this,
                 $oUser,
                 $this->_findDelivCountry(),
@@ -1948,7 +1948,7 @@ class Basket extends Base
             $oUser = $this->getUser();
 
             // choosing first preferred delivery set
-            list(, $sActShipSet) = Registry::get(DeliverySetList::class)->getDeliverySetData(null, $oUser, $this);
+            list(, $sActShipSet) = Registry::get(\OxidEsales\Eshop\Application\Model\DeliverySetList::class)->getDeliverySetData(null, $oUser, $this);
             // in case nothing was found and no user set - choosing default
             $this->_sShippingSetId = $sActShipSet ? $sActShipSet : ($oUser ? null : 'oxidstandard');
         } elseif (!$this->isAdmin() && $sActPaymentId == 'oxempty') {

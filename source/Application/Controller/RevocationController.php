@@ -160,7 +160,7 @@ class RevocationController extends FrontendController
             __METHOD__ . ' - Revocation submit passed validation; persisting.'
         );
 
-        $submission = oxNew(O3Revocation::class);
+        $submission = oxNew(\OxidEsales\Eshop\Application\Model\O3Revocation::class);
         $submission->assign([
             'oxshopid' => Registry::getConfig()->getShopId(),
             'oxlang' => (int) Registry::getLang()->getBaseLanguage(),

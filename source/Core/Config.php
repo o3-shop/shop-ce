@@ -2210,7 +2210,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
             $this->sLogDir = 'log/';
             $logDir = $shopDir . $this->sLogDir;
             if ($shopDir && strpos($shopDir, '<') === false) {
-                oxNew(\OxidEsales\EshopCommunity\Core\FileSystem\FileSystem::class)
+                oxNew(\OxidEsales\Eshop\Core\FileSystem\FileSystem::class)
                     ->createDirIfNotExists($logDir, $shopDir);
             }
             return $logDir;
