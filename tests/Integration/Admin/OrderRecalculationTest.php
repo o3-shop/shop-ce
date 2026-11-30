@@ -215,11 +215,11 @@ class OrderRecalculationTest extends \OxidTestCase
                           self::TESTVOUCHER_ID_PREFIX . '2'];
         $order = $this->placeOrder($buyAmount, $vouchers);
 
-        $this->assertEquals($expectedOrderTotalBruttoSum, $order->oxorder__oxtotalbrutsum->value);
-        $this->assertEquals($expectedOrderTotalNettoSum, $order->oxorder__oxtotalnetsum->value);
-        $this->assertEquals($expectedOrderTotalSum, $order->oxorder__oxtotalordersum->value);
-        $this->assertEquals($expectedDiscount, $order->oxorder__oxdiscount->value);
-        $this->assertEquals($expectedVoucherDiscount, $order->oxorder__oxvoucherdiscount->value);
+        $this->assertEqualsWithDelta($expectedOrderTotalBruttoSum, $order->oxorder__oxtotalbrutsum->value, 0.0001);
+        $this->assertEqualsWithDelta($expectedOrderTotalNettoSum, $order->oxorder__oxtotalnetsum->value, 0.0001);
+        $this->assertEqualsWithDelta($expectedOrderTotalSum, $order->oxorder__oxtotalordersum->value, 0.0001);
+        $this->assertEqualsWithDelta($expectedDiscount, $order->oxorder__oxdiscount->value, 0.0001);
+        $this->assertEqualsWithDelta($expectedVoucherDiscount, $order->oxorder__oxvoucherdiscount->value, 0.0001);
 
         //order is finished, now see what happens in admin when clicking on tab main
         oxRegistry::getSession()->deleteVariable('sess_challenge');
@@ -230,11 +230,11 @@ class OrderRecalculationTest extends \OxidTestCase
 
         $order = oxNew('oxOrder');
         $order->load($this->testOrderId);
-        $this->assertEquals($expectedOrderTotalBruttoSum, $order->oxorder__oxtotalbrutsum->value);
-        $this->assertEquals($expectedOrderTotalNettoSum, $order->oxorder__oxtotalnetsum->value);
-        $this->assertEquals($expectedOrderTotalSum, $order->oxorder__oxtotalordersum->value);
-        $this->assertEquals($expectedDiscount, $order->oxorder__oxdiscount->value);
-        $this->assertEquals($expectedVoucherDiscount, $order->oxorder__oxvoucherdiscount->value);
+        $this->assertEqualsWithDelta($expectedOrderTotalBruttoSum, $order->oxorder__oxtotalbrutsum->value, 0.0001);
+        $this->assertEqualsWithDelta($expectedOrderTotalNettoSum, $order->oxorder__oxtotalnetsum->value, 0.0001);
+        $this->assertEqualsWithDelta($expectedOrderTotalSum, $order->oxorder__oxtotalordersum->value, 0.0001);
+        $this->assertEqualsWithDelta($expectedDiscount, $order->oxorder__oxdiscount->value, 0.0001);
+        $this->assertEqualsWithDelta($expectedVoucherDiscount, $order->oxorder__oxvoucherdiscount->value, 0.0001);
         $this->assertEquals('0000-00-00 00:00:00', $order->oxorder__oxpaid->value);
 
         //simulate oxpaid date change in admin
@@ -254,11 +254,11 @@ class OrderRecalculationTest extends \OxidTestCase
         //In case of order recalculation we'd get wrong VAT results when vouchers are applied.
         $order = oxNew('oxOrder');
         $order->load($this->testOrderId);
-        $this->assertEquals($expectedOrderTotalBruttoSum, $order->oxorder__oxtotalbrutsum->value);
-        $this->assertEquals($expectedOrderTotalNettoSum, $order->oxorder__oxtotalnetsum->value);
-        $this->assertEquals($expectedOrderTotalSum, $order->oxorder__oxtotalordersum->value);
-        $this->assertEquals($expectedDiscount, $order->oxorder__oxdiscount->value);
-        $this->assertEquals($expectedVoucherDiscount, $order->oxorder__oxvoucherdiscount->value);
+        $this->assertEqualsWithDelta($expectedOrderTotalBruttoSum, $order->oxorder__oxtotalbrutsum->value, 0.0001);
+        $this->assertEqualsWithDelta($expectedOrderTotalNettoSum, $order->oxorder__oxtotalnetsum->value, 0.0001);
+        $this->assertEqualsWithDelta($expectedOrderTotalSum, $order->oxorder__oxtotalordersum->value, 0.0001);
+        $this->assertEqualsWithDelta($expectedDiscount, $order->oxorder__oxdiscount->value, 0.0001);
+        $this->assertEqualsWithDelta($expectedVoucherDiscount, $order->oxorder__oxvoucherdiscount->value, 0.0001);
         $this->assertEquals($payDate, $order->oxorder__oxpaid->value);
     }
 

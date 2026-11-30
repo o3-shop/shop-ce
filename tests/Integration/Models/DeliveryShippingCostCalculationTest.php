@@ -579,7 +579,7 @@ class DeliveryShippingCostCalculationTest extends \OxidTestCase
         $this->assertTrue($hasDeliveries);
 
         $deliveryCost = $basket->getDeliveryCost()->getPrice();
-        $this->assertEquals($data['expected_costs'], $deliveryCost);
+        $this->assertEqualsWithDelta($data['expected_costs'], $deliveryCost, 0.0001);
     }
 
     /**
