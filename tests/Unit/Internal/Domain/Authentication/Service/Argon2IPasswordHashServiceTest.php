@@ -33,9 +33,7 @@ use PHPUnit\Framework\TestCase;
 class Argon2IPasswordHashServiceTest extends TestCase
 {
     /**
-     * Currently, Continuous Integration does not have Argon2I compiled into PHP 7.2. This leads to failing tests
-     * due to skipTestIfArgon2IAvailable(). As a fast solution we skip all
-     * tests of this class until Argon2I will be available.
+     * Argon2I is optional in PHP builds (libargon2); skip the class where it is not compiled in.
      */
     protected function setUp(): void
     {

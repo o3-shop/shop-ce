@@ -441,25 +441,15 @@ PHP;
         if ($t->allowsNull()) {
             return 'return null;';
         }
-        // PHP 7.4 compatibility: use switch instead of match (PHP 8+).
-        switch ($name) {
-            case 'int':
-                return 'return 0;';
-            case 'float':
-                return 'return 0.0;';
-            case 'bool':
-                return 'return false;';
-            case 'string':
-                return 'return "";';
-            case 'array':
-            case 'iterable':
-                return 'return [];';
-            case 'self':
-            case 'static':
-                return 'return $this;';
-            default:
-                return 'return null;';
-        }
+        return match ($name) {
+            'int' => 'return 0;',
+            'float' => 'return 0.0;',
+            'bool' => 'return false;',
+            'string' => 'return "";',
+            'array', 'iterable' => 'return [];',
+            'self', 'static' => 'return $this;',
+            default => 'return null;',
+        };
     }
 
     /**
@@ -477,14 +467,7 @@ PHP;
         return $args;
     }
 
-    /**
-     * PHP 7.4 doesn't have `mixed` as a return type — it would be parsed
-     * as a relative class name. Drop the declared return type; the
-     * `@return mixed` docblock keeps static analysers happy.
-     *
-     * @return mixed
-     */
-    private function defaultValueForType(?ReflectionType $t, bool $allowsNull)
+    private function defaultValueForType(?ReflectionType $t, bool $allowsNull): mixed
     {
         if ($allowsNull || $t === null) {
             return null;
@@ -505,29 +488,18 @@ PHP;
         if (!$t instanceof ReflectionNamedType) {
             return null;
         }
-        // PHP 7.4 compatibility: use switch instead of match (PHP 8+).
-        switch ($t->getName()) {
-            case 'int':
-                return 0;
-            case 'float':
-                return 0.0;
-            case 'bool':
-                return false;
-            case 'string':
-                return '';
-            case 'array':
-            case 'iterable':
-                return [];
-            case 'object':
-                return new \stdClass();
-            default:
-                // class-typed parameter: an instance without running its constructor is enough for dispatch
-                if (!$t->isBuiltin() && class_exists($t->getName())) {
-                    $class = new ReflectionClass($t->getName());
-                    return $class->isAbstract() ? null : $class->newInstanceWithoutConstructor();
-                }
-                return null;
-        }
+        return match ($t->getName()) {
+            'int' => 0,
+            'float' => 0.0,
+            'bool' => false,
+            'string' => '',
+            'array', 'iterable' => [],
+            'object' => new \stdClass(),
+            // class-typed parameter: an instance without running its constructor is enough for dispatch
+            default => (!$t->isBuiltin() && class_exists($t->getName()) && !(new ReflectionClass($t->getName()))->isAbstract())
+                ? (new ReflectionClass($t->getName()))->newInstanceWithoutConstructor()
+                : null,
+        };
     }
 
     private function resolveCurrentFile(ReflectionMethod $m): string
