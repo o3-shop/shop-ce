@@ -51,10 +51,32 @@ class PluginSmartyOxMailToTest extends \OxidTestCase
         $sMailTo = 'admin@my-o3-shop.com?cc=cc@my-o3-shop.com&bcc=bcc@my-o3-shop.com&followupto=followupto@my-o3-shop.com';
         $sMailTo .= '&subject=subject&newsgroups=newsgroups';
 
-        $sString = 'document.write(\'<a href="mailto:' . $sMailTo . '" extra>text</a>\');';
+        $sString = '<a href="mailto:' . str_replace('&', '&amp;', $sMailTo) . '" extra>text</a>';
         $sEncodedString = '%' . wordwrap(current(unpack('H*', $sString)), 2, '%', true);
-        $sExpected = '<script type="text/javascript">eval(decodeURIComponent(\'' . $sEncodedString . '\'))</script>';
+        $sExpected = '<script type="text/javascript">document.write(decodeURIComponent(\'' . $sEncodedString . '\'))</script>';
 
         $this->assertEquals($sExpected, smarty_function_oxmailto($aParams, $oSmarty));
+    }
+
+    /**
+     * CVE-2018-25047 pattern: text and address must not break out of the
+     * generated JavaScript or HTML (o3-shop/o3-shop#289).
+     */
+    public function testSmartyFunctionOxMailToEscapesTextAndAddress()
+    {
+        $aParams = [
+            'encode' => 'javascript',
+            'address' => 'a@b.c"><img src=x onerror=alert(1)>',
+            'text' => "x');alert(1);//<b>",
+        ];
+
+        $sResult = smarty_function_oxmailto($aParams, new Smarty());
+
+        $this->assertStringNotContainsString('eval(', $sResult);
+        $sDecoded = rawurldecode(preg_replace("/.*decodeURIComponent\\('(.*)'\\).*/s", '$1', $sResult));
+        $this->assertStringNotContainsString("x');alert(1)", $sDecoded);
+        $this->assertStringNotContainsString('<b>', $sDecoded);
+        $this->assertStringNotContainsString('"><img', $sDecoded);
+        $this->assertStringContainsString('x&#039;);alert(1);//&lt;b&gt;</a>', $sDecoded);
     }
 }
