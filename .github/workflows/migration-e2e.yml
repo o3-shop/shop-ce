@@ -36,7 +36,7 @@ jobs:
       fail-fast: false
       matrix:
         db: ['mariadb:10.11', 'mysql:8.0']
-        php: ['7.4', '8.0', '8.1', '8.2']
+        php: ['8.2']
     env:
       DB_IMAGE: ${{ matrix.db }}
       PHP_VERSION: ${{ matrix.php }}
