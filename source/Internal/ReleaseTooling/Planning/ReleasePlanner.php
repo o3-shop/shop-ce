@@ -113,10 +113,10 @@ class ReleasePlanner
         // edits this package's own composer.json (a "downstream edit"). The
         // walk is leaves-first, so a child is always resolved before its
         // parent and the force-decision cascades up the tiers: bumping
-        // shop-ce forces the metapackage to re-tag, which in turn forces its
-        // dependents. Without this, an intermediate node (e.g. the
-        // metapackage) would "reuse" its latest tag while a constraint edit
-        // to its composer.json went un-tagged (orphaned).
+        // shop-ce forces every package whose pin on it must change to
+        // re-tag, which in turn forces their dependents. Without this, an
+        // intermediate node would "reuse" its latest tag while a constraint
+        // edit to its composer.json went un-tagged (orphaned).
         $candidates = [];
         $chosen = [];   // package => chosen version (children resolved before parents)
         $changed = [];  // package => did the chosen version differ from from_pin?

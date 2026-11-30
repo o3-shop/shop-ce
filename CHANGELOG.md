@@ -32,6 +32,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   project configuration first.
 
 ### Changed
+- the v2 dev setup (`docker/entrypoint.sh`) and CI install O3-Theme 2.x (Twig, branch `b-2.0` of
+  `o3-shop/o3-Theme`); `main` stays the Smarty 1.x line. An existing `source/Application/views/o3-theme`
+  checkout is kept as is: switch it with `git -C source/Application/views/o3-theme switch b-2.0`.
 - **Breaking:** O3-Shop 2.0 requires PHP 8.2 or newer; PHP 7.4, 8.0 and 8.1 are no longer supported (setup blocks them, CI tests 8.2) (o3-shop/o3-shop#134)
 - **Breaking:** the non-underscore `method()` counterparts of the deprecated `_method()` shims declare native parameter and return types taken from their PHPDoc (147 parameters, 101 return types on 135 methods), and core overrides of them were adjusted (o3-shop/o3-shop#108). For module authors:
   - An override of such a `method()` must declare a compatible return type (fatal error otherwise); its parameters may stay untyped.

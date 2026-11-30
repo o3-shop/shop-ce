@@ -17,10 +17,11 @@ the map still says `b-1.6` aborts on `BranchGate` with
 `expected 'b-1.6' (release branch for this repo)`. There is no CLI override;
 the map must be edited.
 
-The nine shop-line repos (`o3-shop`, `shop-ce`, `shop-metapackage-ce`,
-`testing-library`, `shop-facts`, `shop-ide-helper`,
+The shop-line repos (`o3-shop`, `shop-ce`, `testing-library`, `shop-facts`, `shop-ide-helper`,
 `shop-unified-namespace-generator`, `shop-doctrine-migration-wrapper`,
-`shop-demodata-installer`) branch per shop minor and move as a group. The
+`shop-demodata-installer`; up to 1.7 also `shop-metapackage-ce`, which the
+2.0 line drops, o3-shop/o3-shop#149) branch per shop minor and move as a group.
+Opening the 2.0 line = create `b-2.0` on each of them, then point the map at it. The
 `b-1.0` / `b-7.0.x` / `b-6.5.x` / `support/2.6` / `main` groups version
 independently and never move with the shop line.
 

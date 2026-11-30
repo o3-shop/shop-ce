@@ -26,7 +26,7 @@ namespace OxidEsales\EshopCommunity\Internal\Framework\Storage;
 use Symfony\Component\Config\Exception\FileLocatorFileNotFoundException;
 use Symfony\Component\Config\FileLocatorInterface;
 use Symfony\Component\Filesystem\Filesystem;
-use Symfony\Component\Lock\Factory;
+use Symfony\Component\Lock\LockFactory as Factory;
 use Symfony\Component\Yaml\Yaml;
 
 class YamlFileStorage implements ArrayStorageInterface

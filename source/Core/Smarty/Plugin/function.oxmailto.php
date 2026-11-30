@@ -32,6 +32,7 @@ function smarty_function_oxmailto($aParams, &$oSmarty)
     if (isset($aParams['encode']) && $aParams['encode'] == 'javascript') {
         $sAddress = isset($aParams['address']) ? $aParams['address'] : '';
         $sText = $sAddress;
+        $sExtra = '';
 
         $aMailParms = [];
         foreach ($aParams as $sVarName => $sValue) {
@@ -61,9 +62,12 @@ function smarty_function_oxmailto($aParams, &$oSmarty)
             $sAddress .= $aMailParms[$iCtr];
         }
 
-        $sString = 'document.write(\'<a href="mailto:' . $sAddress . '" ' . $sExtra . '>' . $sText . '</a>\');';
+        // CVE-2018-25047 pattern: escape address and text, and write the link
+        // instead of eval()-ing a JavaScript string built from them.
+        $sString = '<a href="mailto:' . htmlspecialchars($sAddress, ENT_QUOTES | ENT_SUBSTITUTE) . '" ' . $sExtra . '>'
+            . htmlspecialchars($sText, ENT_QUOTES | ENT_SUBSTITUTE) . '</a>';
         $sEncodedString = '%' . wordwrap(current(unpack('H*', $sString)), 2, '%', true);
-        return '<script type="text/javascript">eval(decodeURIComponent(\'' . $sEncodedString . '\'))</script>';
+        return '<script type="text/javascript">document.write(decodeURIComponent(\'' . $sEncodedString . '\'))</script>';
     } else {
         include_once $oSmarty->_get_plugin_filepath('function', 'mailto');
         return smarty_function_mailto($aParams, $oSmarty);
