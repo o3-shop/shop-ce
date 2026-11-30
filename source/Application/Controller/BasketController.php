@@ -43,6 +43,13 @@ use Psr\Log\LoggerInterface;
 class BasketController extends FrontendController
 {
     /**
+     * Count of available wrappings and greeting cards.
+     *
+     * @var int|null
+     */
+    protected $_iWrapCnt = null;
+
+    /**
      * Current class template name.
      *
      * @var string

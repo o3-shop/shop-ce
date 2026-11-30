@@ -464,6 +464,14 @@ case "$1" in
     cs-fixer)
         run_php_cs_fixer || exit 127
         ;;
+    phpstan)
+        shift
+        cd "$MY_DIR/docker" && check_docker_compose && $DOCKER_COMPOSE exec shop vendor/bin/phpstan analyse --memory-limit=2G "$@" || exit 127
+        ;;
+    rector)
+        shift
+        cd "$MY_DIR/docker" && check_docker_compose && $DOCKER_COMPOSE exec shop vendor/bin/rector process --dry-run "$@" || exit 127
+        ;;
     xdebug)
         shift
         toggle_xdebug "$@" || exit 127
@@ -491,6 +499,8 @@ case "$1" in
         echo "  test-all     Run php-cs-fixer, then full test suite"
         echo "  test-all-coverage  Run php-cs-fixer, then full test suite with coverage report"
         echo "  cs-fixer     Run php-cs-fixer on the entire codebase"
+        echo "  phpstan      Run PHPStan (new errors only; old ones are in phpstan-baseline.neon)"
+        echo "  rector       Show Rector's proposed refactorings (dry run)"
         echo "  xdebug       Toggle step debugging: $0 xdebug <on|off|status>"
         echo "  quarantine   Run slow/special @group quarantine tests only"
         echo "  playwright   Run the Playwright browser test suite (auto-installs deps on first run)"

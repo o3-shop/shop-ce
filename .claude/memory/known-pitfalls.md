@@ -228,3 +228,9 @@ type: feedback
 - Feature checks that look for `.tpl` files in the theme are wrong under Twig (revocation asset validator, fixed): key them on the theme's engine.
 - Local Playwright: `SHOP_CONTAINER=o3shop-shop-ce-shop-1` (default `o3shop-app` does not exist; the revocation and menu specs then fail on `docker exec`).
 - Local Playwright on Node 26: `npx playwright install` downloads but hangs/silently fails while extracting (folder has only ABOUT/LICENSE). Fix: curl the zip from the URL `DEBUG=pw:install` prints and `unzip` it into `~/Library/Caches/ms-playwright/chromium_headless_shell-<rev>/` + `touch INSTALLATION_COMPLETE`.
+
+## Worktree folder names must not contain dots (2026-11-30)
+`docker.sh` builds the Compose project name from the worktree folder (`o3shop-<folder>`), and Compose rejects `.`. A worktree at `.claude/worktrees/b-2.0-foo` fails `./docker.sh start` with "invalid project name" after it has already created a DB. Name the folder `b-2-0-foo`; the branch can keep its dots (`git worktree add .claude/worktrees/b-2-0-foo -b b-2.0-foo`). Worktree stacks also need the main repo's stack (shared MariaDB) running first.
+
+## `internal-shim-call-sites-exclusions.json` is keyed by line number (2026-11-30)
+Inserting lines above an excluded `$this->method(` call site (e.g. a new property declaration at the top of the class) makes `InternalShimCallSitesTest` report it as a new violation. Shift the `line` of every exclusion entry below your insertion by the number of inserted lines; don't add new entries.

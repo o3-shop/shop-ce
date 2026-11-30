@@ -167,6 +167,13 @@ if (!class_exists('Conf', false)) {
     class Conf // phpcs:ignore
     {
         /**
+         * Config key from config.inc.php.
+         *
+         * @var string|null
+         */
+        public $sConfigKey = null;
+
+        /**
          * Conf constructor.
          */
         public function __construct()

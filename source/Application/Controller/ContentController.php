@@ -38,6 +38,13 @@ use OxidEsales\Eshop\Core\UtilsView;
 class ContentController extends FrontendController
 {
     /**
+     * Delivery list cache.
+     *
+     * @var \OxidEsales\Eshop\Application\Model\DeliveryList|null
+     */
+    protected $_oDelList = null;
+
+    /**
      * Content id.
      *
      * @var string

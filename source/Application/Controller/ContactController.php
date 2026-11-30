@@ -37,6 +37,13 @@ use OxidEsales\EshopCommunity\Internal\Framework\Form\FormField;
 class ContactController extends FrontendController
 {
     /**
+     * User data posted to the contact form.
+     *
+     * @var array|null
+     */
+    protected $_oUserData = null;
+
+    /**
      * Entered user data.
      *
      * @var array
