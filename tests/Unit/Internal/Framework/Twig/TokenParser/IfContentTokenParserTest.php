@@ -60,7 +60,7 @@ class IfContentTokenParserTest extends TestCase
     }
 
     /**
-     * @covers IfContentTokenParser::getTag
+     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\IfContentTokenParser::getTag
      */
     public function testGetTag(): void
     {
@@ -68,7 +68,7 @@ class IfContentTokenParserTest extends TestCase
     }
 
     /**
-     * @covers IfContentTokenParser::parse
+     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\IfContentTokenParser::parse
      */
     public function testParse(): void
     {
@@ -89,7 +89,7 @@ class IfContentTokenParserTest extends TestCase
     }
 
     /**
-     * @covers IfContentTokenParser::decideBlockEnd
+     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\IfContentTokenParser::decideBlockEnd
      */
     public function testDecideBlockEnd(): void
     {

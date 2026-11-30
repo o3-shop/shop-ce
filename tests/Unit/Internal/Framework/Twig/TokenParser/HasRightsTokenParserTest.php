@@ -55,7 +55,7 @@ class HasRightsTokenParserTest extends TestCase
     }
 
     /**
-     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\HasRightsParser:getTag
+     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\HasRightsTokenParser::getTag
      */
     public function testGetTag()
     {
@@ -63,7 +63,7 @@ class HasRightsTokenParserTest extends TestCase
     }
 
     /**
-     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\HasRightsParser:decideMyTagFork
+     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\HasRightsTokenParser::decideMyTagFork
      */
     public function testDecideMyTagForkIncorrect()
     {
@@ -72,7 +72,7 @@ class HasRightsTokenParserTest extends TestCase
     }
 
     /**
-     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\HasRightsParser:decideMyTagFork
+     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\HasRightsTokenParser::decideMyTagFork
      */
     public function testDecideMyTagForkCorrect()
     {
@@ -81,7 +81,7 @@ class HasRightsTokenParserTest extends TestCase
     }
 
     /**
-     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\HasRightsParser:parse
+     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\HasRightsTokenParser::parse
      */
     public function testParse()
     {
@@ -100,7 +100,7 @@ class HasRightsTokenParserTest extends TestCase
     }
 
     /**
-     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\HasRightsParser:parse
+     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\HasRightsTokenParser::parse
      */
     public function testParseException()
     {

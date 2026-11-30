@@ -46,7 +46,7 @@ class IncludeExtensionTest extends TestCase
      * @param array $parameters
      * @param array $expected
      *
-     * @covers       IncludeExtension::includeDynamicPrefix
+     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\Extensions\IncludeExtension::includeDynamicPrefix
      * @dataProvider getIncludeDynamicPrefixTests
      */
     public function testIncludeDynamicPrefix(array $parameters, array $expected): void
@@ -58,7 +58,7 @@ class IncludeExtensionTest extends TestCase
      * @param array  $parameters
      * @param string $expected
      *
-     * @covers       IncludeExtension::renderForCache
+     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\Extensions\IncludeExtension::renderForCache
      * @dataProvider getRenderForCacheTests
      */
     public function testRenderForCache(array $parameters, string $expected): void

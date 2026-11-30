@@ -61,7 +61,7 @@ class CaptureTokenParserTest extends TestCase
     }
 
     /**
-     * @covers CaptureTokenParser::getTag
+     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\CaptureTokenParser::getTag
      */
     public function testGetTag()
     {
@@ -69,7 +69,7 @@ class CaptureTokenParserTest extends TestCase
     }
 
     /**
-     * @covers CaptureTokenParser::decideBlockEnd
+     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\CaptureTokenParser::decideBlockEnd
      */
     public function testDecideBlockEnd()
     {
@@ -83,7 +83,7 @@ class CaptureTokenParserTest extends TestCase
     /**
      * @param $source
      *
-     * @covers       CaptureTokenParser::parse
+     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\CaptureTokenParser::parse
      * @dataProvider templateSourceCodeProvider
      */
     public function testParse($source)
@@ -116,7 +116,7 @@ class CaptureTokenParserTest extends TestCase
     }
 
     /**
-     * @covers CaptureTokenParser::parse
+     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\CaptureTokenParser::parse
      */
     public function testTwigErrorSyntaxIsThrown()
     {
@@ -128,7 +128,7 @@ class CaptureTokenParserTest extends TestCase
     }
 
     /**
-     * @covers CaptureTokenParser::parse
+     * @covers \OxidEsales\EshopCommunity\Internal\Framework\Twig\TokenParser\CaptureTokenParser::parse
      */
     public function testParseException()
     {
