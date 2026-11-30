@@ -75,9 +75,11 @@ final class StringInputParser
         try {
             $stringWithRangeParams = preg_replace(['/^(range\()/i', '/(\))$/i'], '', $input);
             $params = explode(',', $stringWithRangeParams);
+            // numeric bounds as numbers: since PHP 8.3 range('1', '5') returns the characters '1' … '5'
+            $toBound = static fn (string $value) => is_numeric($value) ? $value + 0 : $value;
             $result = range(
-                $this->cleanString($params[0]),
-                $this->cleanString($params[1]),
+                $toBound($this->cleanString($params[0])),
+                $toBound($this->cleanString($params[1])),
                 !empty($params[2]) ? (int)$this->cleanString($params[2]) : 1
             );
         } catch (\Throwable $exception) {
