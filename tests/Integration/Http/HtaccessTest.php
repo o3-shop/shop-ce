@@ -54,6 +54,24 @@ class HtaccessTest extends \OxidEsales\TestingLibrary\UnitTestCase
     }
 
     /**
+     * Files in the compile dir (compiled templates, the DI container, caches) must never be served.
+     * source/tmp/.htaccess got lost in a5515bc8 and every release since v1.5.1 served them with 200.
+     */
+    public function testFilesInTheCompileDirAreNotPubliclyAvailable(): void
+    {
+        $file = $this->getConfig()->getConfigParam('sCompileDir') . '/o3_htaccess_probe.txt';
+        file_put_contents($file, 'must not be served');
+
+        try {
+            $response = $this->callCurl('/tmp/o3_htaccess_probe.txt');
+        } finally {
+            unlink($file);
+        }
+
+        $this->assertHttpCode($response, 'Files in tmp/ are not publicly available.', '403 Forbidden');
+    }
+
+    /**
      * Data provider for the testHtAccess test.
      *
      * @return array The test cases to look at.
