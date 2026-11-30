@@ -190,3 +190,7 @@ type: feedback
 - `WorkingTreeGate` runs `git status --porcelain`, so **untracked** files (e.g. local `tasks/` notes) abort the cut too. Keeping them is fine: add the path to `.git/info/exclude` (local only, nothing committed) instead of moving or deleting them.
 - Some o3-documentation pages (e.g. `source/User/Installation/Update.md`) have CRLF line endings: a `sed 's/…$/…/'` silently doesn't match. Use `LC_ALL=C sed -i '' $'s/old\r$/new\r/'` and check `git diff` afterwards.
 - A final cut right after an RC with no new commits only bumps the exact pins (metapackage → shop-ce, o3-shop → metapackage) from `-RC<n>` to the final; no leaf gets a new tag (each is `reuse-latest-tag` or `unchanged`).
+
+## Worktree folder names must not contain dots (2026-11-30)
+`docker.sh` builds the Compose project name from the worktree folder (`o3shop-<folder>`), and Compose rejects `.`. A worktree at `.claude/worktrees/b-2.0-foo` fails `./docker.sh start` with "invalid project name" after it has already created a DB. Name the folder `b-2-0-foo`; the branch can keep its dots (`git worktree add .claude/worktrees/b-2-0-foo -b b-2.0-foo`). Worktree stacks also need the main repo's stack (shared MariaDB) running first.
+Three unit tests hardcode `localhost:8080` (`RssfeedTest::testPrepareUrlSeoOff/On`, `ConfigTest::testGetShopSecureHomeUrl`) and therefore fail in every worktree stack (port 9xxx). They pass in the main stack; not a regression.
