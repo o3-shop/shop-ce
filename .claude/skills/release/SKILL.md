@@ -87,11 +87,11 @@ BASE_VERSION=${TO%%-*}                          # v1.7.3
 cd "$SHOP_CE"                                   # bin/release below is relative to it
 ```
 
-1. **Refuse an existing `--to`.** Check the three repos tagged at `--to`; after
-   a half-failed run, `shop-ce` or the metapackage can have it while
-   `o3-shop` doesn't:
+1. **Refuse an existing `--to`.** Check the two repos tagged at `--to`; after
+   a half-failed run, `shop-ce` can have it while `o3-shop` doesn't (2.0 has
+   no `shop-metapackage-ce`, o3-shop/o3-shop#149):
    ```bash
-   for r in o3-shop shop-ce shop-metapackage-ce; do
+   for r in o3-shop shop-ce; do
      git ls-remote --tags --refs "$GH/$r.git" "refs/tags/$TO"
    done
    ```
@@ -151,8 +151,8 @@ Exit codes: `0` OK, `2` usage error, `3` pre-flight abort, `4` plan error
 failure.
 
 **2b. Locate the local clones** of every package with a cut row
-(`cut-new-tag …`) or a constraint edit, plus `o3-shop/o3-shop`,
-`o3-shop/shop-ce` and `o3-shop/shop-metapackage-ce`. Clones are siblings in
+(`cut-new-tag …`) or a constraint edit, plus `o3-shop/o3-shop` and
+`o3-shop/shop-ce`. Clones are siblings in
 `BASE` or nested inside shop-ce (`testing-library`, `shop-demodata-ce`,
 `tinymce-editor`, the themes under `source/Application/views/`). Key each one by
 the `name` in its `composer.json`, which is the package name:
@@ -194,7 +194,6 @@ clones the run may fast-forward. On a yes:
 bin/release --from "$FROM" --to "$TO" --dry-run \
   --repo-path o3-shop/o3-shop=/abs/path/o3-shop \
   --repo-path o3-shop/shop-ce="$SHOP_CE" \
-  --repo-path o3-shop/shop-metapackage-ce=/abs/path/shop-metapackage-ce \
   [--repo-path <package>=<path> for every other cut or edited package] \
   > "$LOG_DIR/release-gates.log" 2>&1; echo "REAL_EXIT=$?"
 ```

@@ -91,7 +91,7 @@ class ReleaseNotesAggregator
             // provider. GitHub's generate-notes API rejects caret/tilde
             // constraints (`^v1.0.0`) with HTTP 400; we normalize to
             // the canonical o3-shop tag form (`v1.0.0`). Exact pins
-            // (shop-ce, the metapackage) pass through unchanged; only
+            // (shop-ce, bundled modules) pass through unchanged; only
             // caret/tilde pins (themes, dev-tooling) are rewritten to
             // their floor tag.
             $previousTag = TagFromConstraint::resolve($state->fromPin())
