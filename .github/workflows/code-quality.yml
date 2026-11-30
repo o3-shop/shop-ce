@@ -67,6 +67,30 @@ jobs:
         if: steps.cs_check.outcome == 'failure'
         run: exit 1
 
+  phpstan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 🐘 Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:2.2
+          coverage: none
+
+      - name: 📥 Install Dependencies
+        run: |
+          export COMPOSER_ROOT_VERSION=$(php bin/composer-root-version.php)
+          cp .env.ci .env
+          cp source/config.inc.php.dist source/config.inc.php
+          composer install --prefer-dist --no-progress
+
+      # Fails only on errors that are not in phpstan-baseline.neon.
+      - name: 🔍 Run PHPStan
+        run: vendor/bin/phpstan analyse --memory-limit=2G --no-progress
+
   test:
     runs-on: ubuntu-latest
 

@@ -41,6 +41,8 @@ Adminer: http://localhost:8081 | Mailpit: http://localhost:8025
 | `./docker.sh stop` | Stop Docker containers |
 | `./docker.sh rebuild` | Rebuild containers from scratch |
 | `./docker.sh cs-fixer` | Run php-cs-fixer on the codebase |
+| `./docker.sh phpstan` | Run PHPStan; `--generate-baseline` only after fixing, never to hide new errors |
+| `./docker.sh rector` | Rector dry run (body-only rules; signatures stay for OXID 6.4 modules) |
 | `./docker.sh test --fast tests/Unit/Path/Test.php` | Run a single test file (fast, no reinstall) |
 | `./docker.sh test` | Run full unit test suite |
 | `./docker.sh test-all` | cs-fixer + full test suite |
