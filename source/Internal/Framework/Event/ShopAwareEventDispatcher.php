@@ -45,11 +45,12 @@ class ShopAwareEventDispatcher extends EventDispatcher
     }
 
     /**
+     * Skips listeners of shop aware subscribers that are not active in the current shop.
+     * Symfony 5 calls callListeners() (doDispatch() was removed in Symfony 5.0).
+     *
      * @param callable[] $listeners
-     * @param string     $eventName
-     * @param object     $event
      */
-    protected function doDispatch($listeners, $eventName, object $event)
+    protected function callListeners(iterable $listeners, string $eventName, object $event)
     {
         foreach ($listeners as $listener) {
             if ($event->isPropagationStopped()) {
