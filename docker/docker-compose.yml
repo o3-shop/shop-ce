@@ -30,6 +30,9 @@ services:
       # Scan the compiled-in default conf.d (leading ':') PLUS the bind-mounted
       # xdebug dir, so ./docker.sh xdebug on|off takes effect without a rebuild.
       PHP_INI_SCAN_DIR: ":/var/www/html/docker/xdebug"
+      # Apache also listens on these inside the container, so the shop URL works from inside too (entrypoint).
+      O3SHOP_PORT_HTTP: "${O3SHOP_PORT_HTTP:-8080}"
+      O3SHOP_PORT_HTTPS: "${O3SHOP_PORT_HTTPS:-8443}"
     ports:
       - "${O3SHOP_PORT_HTTP:-8080}:80"
       - "${O3SHOP_PORT_HTTPS:-8443}:443"

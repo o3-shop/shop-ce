@@ -140,12 +140,26 @@ install_dependencies() {
 }
 
 # Function to configure and start Apache
+# listen_on_host_port <container port> <host port> <vhost file>: idempotent, no-op if the host port is empty or equal
+listen_on_host_port() {
+    local container_port="$1" host_port="$2" vhost="$3"
+    [ -z "$host_port" ] || [ "$host_port" = "$container_port" ] && return 0
+    grep -qx "Listen ${host_port}" /etc/apache2/ports.conf || echo "Listen ${host_port}" >> /etc/apache2/ports.conf
+    sed -i -E "s/<VirtualHost (\*|_default_):${container_port}>/<VirtualHost \1:${container_port} \1:${host_port}>/" "$vhost"
+}
+
 start_apache() {
     log "${YELLOW}Configuring and starting Apache...${NC}"
     
     # Enable Apache modules
     a2enmod rewrite || handle_error "Failed to enable Apache rewrite module"
     a2enmod ssl || handle_error "Failed to enable Apache ssl module"
+
+    # The shop URL names the host port (e.g. http://localhost:8080). Listen on it inside the container too, so
+    # requests the shop or the tests make to their own URL from inside the container (HTTP integration tests,
+    # dynamic image generator) reach Apache instead of failing with "connection refused" (cURL error 7).
+    listen_on_host_port 80 "${O3SHOP_PORT_HTTP:-}" /etc/apache2/sites-available/000-default.conf
+    listen_on_host_port 443 "${O3SHOP_PORT_HTTPS:-}" /etc/apache2/sites-available/default-ssl.conf
 
     log "${GREEN}Starting Apache...${NC}"
     rm /tmp/o3setup-running
