@@ -428,10 +428,11 @@ class RssfeedTest extends \OxidTestCase
 
         $oCfg = $this->getMock(\OxidEsales\Eshop\Core\Config::class, ['getShopUrl']);
         $oCfg->expects($this->any())->method('getShopUrl')->will($this->returnValue('http://localhost:8090/?'));
+        // _getShopUrl() reads Registry::getConfig(), not the feed's own config.
+        \OxidEsales\Eshop\Core\Registry::set(\OxidEsales\Eshop\Core\Config::class, $oCfg);
 
         $oRss = oxNew('oxrssfeed');
-        $oRss->setConfig($oCfg);
-        $this->assertEquals('http://localhost:8080/?cl=rss&amp;fnc=topshop&amp;lang=1extra', $oRss->UNITprepareUrl('cl=rss&amp;fnc=topshop', 'asd'));
+        $this->assertEquals('http://localhost:8090/?cl=rss&amp;fnc=topshop&amp;lang=1extra', $oRss->UNITprepareUrl('cl=rss&amp;fnc=topshop', 'asd'));
     }
 
     public function testPrepareUrlSeoOn()
@@ -449,9 +450,11 @@ class RssfeedTest extends \OxidTestCase
         $oRss = $this->getMock(\OxidEsales\Eshop\Application\Model\RssFeed::class, ['getConfig']);
         $oRss->expects($this->any())->method('getConfig')->will($this->returnValue($oCfg));
 
+        // _getShopUrl() reads Registry::getConfig(), not the feed's own config.
+        \OxidEsales\Eshop\Core\Registry::set(\OxidEsales\Eshop\Core\Config::class, $oCfg);
         \OxidEsales\Eshop\Core\Registry::getSeoEncoder()->setConfig($oCfg);
 
-        $this->assertEquals('http://localhost:8080/?cl=rss&amp;fnc=topshop&amp;lang=1 - SEO - rss/asd/extra', $oRss->UNITprepareUrl('cl=rss&amp;fnc=topshop', 'asd'));
+        $this->assertEquals('http://localhost:8090/?cl=rss&amp;fnc=topshop&amp;lang=1 - SEO - rss/asd/extra', $oRss->UNITprepareUrl('cl=rss&amp;fnc=topshop', 'asd'));
     }
 
     public function testPrepareFeedName()
