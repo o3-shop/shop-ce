@@ -66,19 +66,24 @@ class MailtoExtension extends AbstractExtension
             throw new RuntimeError("mailto: 'encode' parameter must be none, javascript or hex");
         }
 
+        if ($encode === 'hex') {
+            return $this->mailHex($address, $text, $extra);
+        }
+
+        // The function is registered as safe for HTML, so escape here
+        // (o3-shop/o3-shop#289, same pattern as Smarty's CVE-2018-25047).
+        $link = '<a href="mailto:' . $this->escape($address) . "\" $extra>" . $this->escape($text) . '</a>';
+
         switch ($encode) {
             case 'javascript':
-                return $this->mailJavascript($address, $text, $extra);
+                return $this->mailJavascript($link);
 
             case 'javascript_charcode':
-                return $this->mailJavascriptCharcode($address, $text, $extra);
-
-            case 'hex':
-                return $this->mailHex($address, $text, $extra);
+                return $this->mailJavascriptCharcode($link);
 
             default:
                 // no encoding
-                return "<a href=\"mailto:$address\" $extra>$text</a>";
+                return $link;
         }
     }
 
@@ -119,42 +124,26 @@ class MailtoExtension extends AbstractExtension
     }
 
     /**
-     * Encode using javascript
-     *
-     * @param string $address
-     * @param string $text
-     * @param string $extra
-     *
-     * @return string
+     * Encode using javascript: the escaped link is written, never eval()'d.
      */
-    private function mailJavascript(string $address, string $text, string $extra): string
+    private function mailJavascript(string $link): string
     {
-        $string = "document.write('<a href=\"mailto:$address\" $extra>$text</a>');";
-
         $jsEncode = '';
-        for ($x = 0; $x < strlen($string); $x++) {
-            $jsEncode .= '%' . bin2hex($string[$x]);
+        for ($x = 0; $x < strlen($link); $x++) {
+            $jsEncode .= '%' . bin2hex($link[$x]);
         }
 
-        return "<script type=\"text/javascript\">eval(unescape('$jsEncode'))</script>";
+        return "<script type=\"text/javascript\">document.write(unescape('$jsEncode'))</script>";
     }
 
     /**
      * Encode using charcode
-     *
-     * @param string $address
-     * @param string $text
-     * @param string $extra
-     *
-     * @return string
      */
-    private function mailJavascriptCharcode(string $address, string $text, string $extra): string
+    private function mailJavascriptCharcode(string $link): string
     {
-        $string = "<a href=\"mailto:$address\" $extra>$text</a>";
-
         $ord = [];
-        for ($x = 0, $y = strlen($string); $x < $y; $x++) {
-            $ord[] = ord($string[$x]);
+        for ($x = 0, $y = strlen($link); $x < $y; $x++) {
+            $ord[] = ord($link[$x]);
         }
 
         return
@@ -188,7 +177,7 @@ class MailtoExtension extends AbstractExtension
             if (preg_match('!\w!', $address[$x])) {
                 $addressEncode .= '%' . bin2hex($address[$x]);
             } else {
-                $addressEncode .= $address[$x];
+                $addressEncode .= $this->escape($address[$x]);
             }
         }
 
@@ -200,5 +189,10 @@ class MailtoExtension extends AbstractExtension
         $mailto = '&#109;&#97;&#105;&#108;&#116;&#111;&#58;';
 
         return "<a href=\"$mailto$addressEncode\" $extra>$textEncode</a>";
+    }
+
+    private function escape(string $value): string
+    {
+        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE);
     }
 }
