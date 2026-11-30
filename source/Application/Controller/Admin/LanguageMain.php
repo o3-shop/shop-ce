@@ -254,7 +254,7 @@ class LanguageMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getLanguageInfo() the canonical override target.
      */
-    protected function getLanguageInfo($sOxId)
+    protected function getLanguageInfo(string $sOxId): array
     {
         return $this->_getLanguageInfo($sOxId);
     }
@@ -286,7 +286,7 @@ class LanguageMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make setLanguages() the canonical override target.
      */
-    protected function setLanguages($aLangData)
+    protected function setLanguages(array $aLangData)
     {
         $this->_setLanguages($aLangData);
     }
@@ -332,7 +332,7 @@ class LanguageMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getLanguages() the canonical override target.
      */
-    protected function getLanguages()
+    protected function getLanguages(): array
     {
         return $this->_getLanguages();
     }
@@ -461,7 +461,7 @@ class LanguageMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make assignDefaultLangParams() the canonical override target.
      */
-    protected function assignDefaultLangParams($aLanguages)
+    protected function assignDefaultLangParams(array $aLanguages): array
     {
         return $this->_assignDefaultLangParams($aLanguages);
     }
@@ -494,7 +494,7 @@ class LanguageMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make setDefaultLang() the canonical override target.
      */
-    protected function setDefaultLang($sOxId)
+    protected function setDefaultLang(string $sOxId)
     {
         $this->_setDefaultLang($sOxId);
     }
@@ -543,7 +543,7 @@ class LanguageMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getAvailableLangBaseId() the canonical override target.
      */
-    protected function getAvailableLangBaseId()
+    protected function getAvailableLangBaseId(): int
     {
         return $this->_getAvailableLangBaseId();
     }
@@ -585,7 +585,7 @@ class LanguageMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make checkLangTranslations() the canonical override target.
      */
-    protected function checkLangTranslations($sOxId)
+    protected function checkLangTranslations(string $sOxId)
     {
         $this->_checkLangTranslations($sOxId);
     }
@@ -627,7 +627,7 @@ class LanguageMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make checkMultilangFieldsExistsInDb() the canonical override target.
      */
-    protected function checkMultilangFieldsExistsInDb($sOxId)
+    protected function checkMultilangFieldsExistsInDb(string $sOxId): bool
     {
         return $this->_checkMultilangFieldsExistsInDb($sOxId);
     }
@@ -681,7 +681,7 @@ class LanguageMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make addNewMultilangFieldsToDb() the canonical override target.
      */
-    protected function addNewMultilangFieldsToDb()
+    protected function addNewMultilangFieldsToDb(): void
     {
         $this->_addNewMultilangFieldsToDb();
     }
@@ -719,7 +719,7 @@ class LanguageMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make checkLangExists() the canonical override target.
      */
-    protected function checkLangExists($sAbbr)
+    protected function checkLangExists(string $sAbbr): bool
     {
         return $this->_checkLangExists($sAbbr);
     }
@@ -759,7 +759,7 @@ class LanguageMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make sortLangParamsByBaseIdCallback() the canonical override target.
      */
-    protected function sortLangParamsByBaseIdCallback($oLang1, $oLang2)
+    protected function sortLangParamsByBaseIdCallback(object $oLang1, object $oLang2): int
     {
         return $this->_sortLangParamsByBaseIdCallback($oLang1, $oLang2);
     }
@@ -817,7 +817,7 @@ class LanguageMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make validateInput() the canonical override target.
      */
-    protected function validateInput()
+    protected function validateInput(): bool
     {
         return $this->_validateInput();
     }

@@ -199,7 +199,7 @@ class ArticlePictures extends AdminDetailsController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function resetMasterPicture($oArticle, $iIndex, $blDeleteMaster = false)
+    protected function resetMasterPicture(\OxidEsales\Eshop\Application\Model\Article $oArticle, int $iIndex, bool $blDeleteMaster = false)
     {
         $this->_resetMasterPicture($oArticle, $iIndex, $blDeleteMaster);
     }
@@ -236,7 +236,7 @@ class ArticlePictures extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make deleteMainIcon() the canonical override target.
      */
-    protected function deleteMainIcon($oArticle)
+    protected function deleteMainIcon(\OxidEsales\Eshop\Application\Model\Article $oArticle)
     {
         $this->_deleteMainIcon($oArticle);
     }
@@ -273,7 +273,7 @@ class ArticlePictures extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make deleteThumbnail() the canonical override target.
      */
-    protected function deleteThumbnail($oArticle)
+    protected function deleteThumbnail(\OxidEsales\Eshop\Application\Model\Article $oArticle)
     {
         $this->_deleteThumbnail($oArticle);
     }
@@ -313,7 +313,7 @@ class ArticlePictures extends AdminDetailsController
      *           so downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function cleanupCustomFields($oArticle)
+    protected function cleanupCustomFields(\OxidEsales\Eshop\Application\Model\Article $oArticle)
     {
         $this->_cleanupCustomFields($oArticle);
     }

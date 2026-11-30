@@ -186,7 +186,7 @@ class CategoriesComponent extends BaseController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getActCat() the canonical override target.
      */
-    protected function getActCat()
+    protected function getActCat(): string
     {
         return $this->_getActCat();
     }
@@ -229,7 +229,7 @@ class CategoriesComponent extends BaseController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function loadCategoryTree($sActCat)
+    protected function loadCategoryTree(string $sActCat)
     {
         $this->_loadCategoryTree($sActCat);
     }
@@ -274,7 +274,7 @@ class CategoriesComponent extends BaseController
      *           so downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function loadManufacturerTree($sActManufacturer)
+    protected function loadManufacturerTree(string $sActManufacturer)
     {
         $this->_loadManufacturerTree($sActManufacturer);
     }
@@ -375,7 +375,7 @@ class CategoriesComponent extends BaseController
      *           so downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function addAdditionalParams($oProduct, $sActCat, $sActManufacturer, $sActVendor)
+    protected function addAdditionalParams(\OxidEsales\Eshop\Application\Model\Article $oProduct, string $sActCat, string $sActManufacturer, string $sActVendor): string
     {
         return $this->_addAdditionalParams($oProduct, $sActCat, $sActManufacturer, $sActVendor);
     }
@@ -426,7 +426,7 @@ class CategoriesComponent extends BaseController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function getDefaultParams($oProduct)
+    protected function getDefaultParams(\OxidEsales\Eshop\Application\Model\Article $oProduct): array
     {
         return $this->_getDefaultParams($oProduct);
     }
