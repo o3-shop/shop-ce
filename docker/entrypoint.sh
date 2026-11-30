@@ -413,9 +413,10 @@ main() {
     install_testing_library || exit 127
     install_demodata || exit 127
     install_tinymce_editor || exit 127
-    setup_db || exit 127
+    # Clone the themes before setup_db: bin/o3-setup activates the default theme.
     install_theme || exit 127
     install_o3_theme || exit 127
+    setup_db || exit 127
     start_apache || exit 127
 }
 
