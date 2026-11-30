@@ -193,7 +193,8 @@ class DatabaseTest extends UnitTestCase
         $connection = DatabaseProvider::getDb();
 
         $result = $connection->getRow("SHOW VARIABLES LIKE  'character_set_connection';");
-        $this->assertSame('utf8', $result[1]);
+        // 'utf8' is called 'utf8mb3' by MariaDB 10.6+ and MySQL 8.0.30+
+        $this->assertContains($result[1], ['utf8', 'utf8mb3']);
     }
 
     /**

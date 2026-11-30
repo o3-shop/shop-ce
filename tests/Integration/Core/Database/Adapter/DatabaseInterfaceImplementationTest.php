@@ -1143,7 +1143,8 @@ abstract class DatabaseInterfaceImplementationTest extends DatabaseInterfaceImpl
 
     public function testCharsetIsUtf8()
     {
-        $character_set = 'utf8';
+        // 'utf8' is called 'utf8mb3' by MariaDB 10.6+ and MySQL 8.0.30+
+        $character_set = $this->database->getOne("SHOW CHARACTER SET LIKE 'utf8mb3'") ? 'utf8mb3' : 'utf8';
 
         $configFile = Registry::get('oxConfigFile');
         $this->resetDbProperty(oxDb::getInstance());
@@ -1234,6 +1235,9 @@ abstract class DatabaseInterfaceImplementationTest extends DatabaseInterfaceImpl
      */
     protected function getExpectedColumnsByTestMetaColumns()
     {
+        // 'utf8' is called 'utf8mb3' by MariaDB 10.6+ and MySQL 8.0.30+
+        $utf8 = $this->database->getOne("SHOW CHARACTER SET LIKE 'utf8mb3'") ? 'utf8mb3' : 'utf8';
+
         return [
             [
                 'name'           => 'OXINT',
@@ -1257,8 +1261,8 @@ abstract class DatabaseInterfaceImplementationTest extends DatabaseInterfaceImpl
                 'binary'         => false,
                 'unsigned'       => false,
                 'comment'        => 'a column with type CHAR',
-                'characterSet'   => 'utf8',
-                'collation'      => 'utf8_general_ci',
+                'characterSet'   => $utf8,
+                'collation'      => $utf8 . '_general_ci',
             ],
             [
                 'name'           => 'OXTIME',
@@ -1305,8 +1309,8 @@ abstract class DatabaseInterfaceImplementationTest extends DatabaseInterfaceImpl
                 'unsigned'       => false,
                 'has_default'    => false,
                 'comment'        => 'a column with type TEXT',
-                'characterSet'   => 'utf8',
-                'collation'      => 'utf8_general_ci',
+                'characterSet'   => $utf8,
+                'collation'      => $utf8 . '_general_ci',
             ],
             [
                 'name'           => 'OXID',
@@ -1319,8 +1323,8 @@ abstract class DatabaseInterfaceImplementationTest extends DatabaseInterfaceImpl
                 'unsigned'       => false,
                 'has_default'    => false,
                 'comment'        => 'a column with type CHAR',
-                'characterSet'   => 'utf8',
-                'collation'      => 'utf8_general_ci',
+                'characterSet'   => $utf8,
+                'collation'      => $utf8 . '_general_ci',
             ],
             [
                 'name'           => 'OXBLOB',

@@ -348,7 +348,10 @@ class DatabaseTest extends DatabaseInterfaceImplementationTest
     public function testQuoteIdentifierWithInvalidValues($identifier, $expectedMessage)
     {
         $this->expectException('OxidEsales\EshopCommunity\Core\Exception\DatabaseException');
-        $this->expectExceptionMessage($expectedMessage);
+        // MySQL names the clause 'order clause', MariaDB 'ORDER BY'
+        $this->expectExceptionMessageMatches(
+            '/' . preg_quote($expectedMessage, '/') . ' in \'(order clause|ORDER BY)\'/'
+        );
 
         $quotedIdentifier = $this->database->quoteIdentifier($identifier);
 
@@ -361,12 +364,12 @@ class DatabaseTest extends DatabaseInterfaceImplementationTest
             [
                 // A arbitrary string will be converted in a column name
                 'SELECT * from oxuser',
-                'Unknown column \'SELECT * from oxuser\' in \'order clause\'',
+                'Unknown column \'SELECT * from oxuser\'',
             ],
             [
                 // A arbitrary string, which contains a backtick, will be converted in a column name
                 'columnName ` columnName',
-                'Unknown column \'columnName  columnName\' in \'order clause\'',
+                'Unknown column \'columnName  columnName\'',
             ],
         ];
     }
@@ -531,6 +534,7 @@ class DatabaseTest extends DatabaseInterfaceImplementationTest
             'port'     => 'myDatabasePort',
             'driverOptions' => [
                 PDO::MYSQL_ATTR_INIT_COMMAND => "SET @@SESSION.sql_mode=''",
+                PDO::ATTR_STRINGIFY_FETCHES  => true,
                 'testkey'                    => 'testvalue',
             ],
         ];
