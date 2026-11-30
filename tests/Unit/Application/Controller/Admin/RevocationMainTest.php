@@ -139,7 +139,7 @@ class RevocationMainTest extends \OxidTestCase
     public function testRenderStashesLoadedSubmissionInViewData(): void
     {
         $stub = new RevocationMainTest_StubSubmission();
-        \oxTestModules::addModuleObject(O3Revocation::class, $stub);
+        \oxTestModules::addModuleObject(\OxidEsales\Eshop\Application\Model\O3Revocation::class, $stub);
 
         $controller = $this->getMock(RevocationMain::class, ['getEditObjectId']);
         $controller->expects($this->any())
@@ -156,7 +156,7 @@ class RevocationMainTest extends \OxidTestCase
     public function testRenderSkipsLoadForResetSentinelOxid(): void
     {
         $stub = new RevocationMainTest_StubSubmission();
-        \oxTestModules::addModuleObject(O3Revocation::class, $stub);
+        \oxTestModules::addModuleObject(\OxidEsales\Eshop\Application\Model\O3Revocation::class, $stub);
 
         $controller = $this->getMock(RevocationMain::class, ['getEditObjectId']);
         $controller->expects($this->any())
@@ -171,7 +171,7 @@ class RevocationMainTest extends \OxidTestCase
     public function testResendOnSuccessClearsSendFailedAndLogsNotice(): void
     {
         $stub = new RevocationMainTest_StubSubmission();
-        \oxTestModules::addModuleObject(O3Revocation::class, $stub);
+        \oxTestModules::addModuleObject(\OxidEsales\Eshop\Application\Model\O3Revocation::class, $stub);
 
         $mailer = new RevocationMainTest_StubMailer();
         RevocationMainTest_StubMailer::$sentReturns = true;
@@ -196,7 +196,7 @@ class RevocationMainTest extends \OxidTestCase
     public function testResendOnFailureMarksSendFailedAndLogsError(): void
     {
         $stub = new RevocationMainTest_StubSubmission();
-        \oxTestModules::addModuleObject(O3Revocation::class, $stub);
+        \oxTestModules::addModuleObject(\OxidEsales\Eshop\Application\Model\O3Revocation::class, $stub);
 
         $mailer = new RevocationMainTest_StubMailer();
         RevocationMainTest_StubMailer::$sentReturns = false;
@@ -220,7 +220,7 @@ class RevocationMainTest extends \OxidTestCase
     public function testResendCatchesMailerExceptionAndLogsErrorTwice(): void
     {
         $stub = new RevocationMainTest_StubSubmission();
-        \oxTestModules::addModuleObject(O3Revocation::class, $stub);
+        \oxTestModules::addModuleObject(\OxidEsales\Eshop\Application\Model\O3Revocation::class, $stub);
 
         $mailer = new RevocationMainTest_StubMailer();
         RevocationMainTest_StubMailer::$throws = new \RuntimeException('SMTP unreachable');
@@ -246,7 +246,7 @@ class RevocationMainTest extends \OxidTestCase
     {
         $stub = new RevocationMainTest_StubSubmission();
         RevocationMainTest_StubSubmission::$loadReturns = false;
-        \oxTestModules::addModuleObject(O3Revocation::class, $stub);
+        \oxTestModules::addModuleObject(\OxidEsales\Eshop\Application\Model\O3Revocation::class, $stub);
 
         $mailer = new RevocationMainTest_StubMailer();
         Registry::set(Email::class, $mailer);
@@ -267,7 +267,7 @@ class RevocationMainTest extends \OxidTestCase
     public function testResendIsNoopForResetSentinelOxid(): void
     {
         $stub = new RevocationMainTest_StubSubmission();
-        \oxTestModules::addModuleObject(O3Revocation::class, $stub);
+        \oxTestModules::addModuleObject(\OxidEsales\Eshop\Application\Model\O3Revocation::class, $stub);
 
         $mailer = new RevocationMainTest_StubMailer();
         Registry::set(Email::class, $mailer);

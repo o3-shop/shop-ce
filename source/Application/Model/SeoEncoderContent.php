@@ -98,7 +98,7 @@ class SeoEncoderContent extends SeoEncoder
                     if ($sParentId && $sParentId != 'oxrootid') {
                         $oParentCat = oxNew(Category::class);
                         if ($oParentCat->loadInLang($iLang, $oCat->oxcategories__oxparentid->value)) {
-                            $sSeoUrl .= Registry::get(SeoEncoderCategory::class)->getCategoryUri($oParentCat);
+                            $sSeoUrl .= Registry::get(\OxidEsales\Eshop\Application\Model\SeoEncoderCategory::class)->getCategoryUri($oParentCat);
                         }
                     }
                 }

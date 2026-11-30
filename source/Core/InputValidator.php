@@ -476,7 +476,7 @@ class InputValidator extends \OxidEsales\Eshop\Core\Base
         $debitInformation = $this->_cleanDebitInformation($debitInformation);
         $bankCode = $debitInformation['lsblz'];
         $accountNumber = $debitInformation['lsktonr'];
-        $sepaValidator = oxNew(SepaValidator::class);
+        $sepaValidator = oxNew(\OxidEsales\Eshop\Core\SepaValidator::class);
 
         if ($sepaValidator->isValidBIC($bankCode)) {
             $validateResult = true;

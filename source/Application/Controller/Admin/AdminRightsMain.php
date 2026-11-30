@@ -34,13 +34,13 @@ class AdminRightsMain extends AdminDetailsController
         parent::render();
 
         if (Registry::getRequest()->getRequestEscapedParameter('aoc')) {
-            $rightsUserAjax = oxNew(AdminRightsMainAjax::class);
+            $rightsUserAjax = oxNew(\OxidEsales\Eshop\Application\Controller\Admin\AdminRightsMainAjax::class);
             $this->addTplParam('oxajax', $rightsUserAjax->getColumns());
 
             return 'popups/adminrights_user.tpl';
         }
 
-        $roleElementsList = oxNew(RightsRolesElementsList::class);
+        $roleElementsList = oxNew(\OxidEsales\Eshop\Application\Model\RightsRolesElementsList::class);
         $role = oxNew(RightsRoles::class);
 
         $soxId = $this->getEditObjectId();
@@ -101,7 +101,7 @@ class AdminRightsMain extends AdminDetailsController
         $this->setEditObjectId($rightsRole->getId());
 
         /** @var RightsRolesElementsList $rightsRolesElementsList */
-        $rightsRolesElementsList = oxNew(RightsRolesElementsList::class);
+        $rightsRolesElementsList = oxNew(\OxidEsales\Eshop\Application\Model\RightsRolesElementsList::class);
         $rightsRolesElementsList->setNaviSettings(
             Registry::getRequest()->getRequestEscapedParameter('roleElements') ?? [],
             $this->getEditObjectId()

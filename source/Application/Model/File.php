@@ -248,7 +248,7 @@ class File extends BaseModel
         $sBaseDir = $this->_getBaseDownloadDirPath();
         $sAbsDir = $sBaseDir . DIRECTORY_SEPARATOR . $sDir;
 
-        oxNew(\OxidEsales\EshopCommunity\Core\FileSystem\FileSystem::class)
+        oxNew(\OxidEsales\Eshop\Core\FileSystem\FileSystem::class)
             ->createDirIfNotExists($sAbsDir, $sBaseDir);
 
         return $sDir;

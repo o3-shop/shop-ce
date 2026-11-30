@@ -451,7 +451,7 @@ class Payment extends MultiLanguageModel
             }
             if (
                 count(
-                    Registry::get(DeliverySetList::class)
+                    Registry::get(\OxidEsales\Eshop\Application\Model\DeliverySetList::class)
                     ->getDeliverySetList(
                         $oUser,
                         $oUser->getActiveCountry()
@@ -482,7 +482,7 @@ class Payment extends MultiLanguageModel
         $dBasketPrice = $dBasketPrice / $oCur->rate;
 
         if ($sShipSetId) {
-            $aPaymentList = Registry::get(PaymentList::class)->getPaymentList($sShipSetId, $dBasketPrice, $oUser);
+            $aPaymentList = Registry::get(\OxidEsales\Eshop\Application\Model\PaymentList::class)->getPaymentList($sShipSetId, $dBasketPrice, $oUser);
 
             if (!array_key_exists($this->getId(), $aPaymentList)) {
                 $this->_iPaymentError = -3;

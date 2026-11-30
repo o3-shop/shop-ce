@@ -2331,7 +2331,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
         }
 
         $this->_blSkipDiscounts = false;
-        if (Registry::get(DiscountList::class)->hasSkipDiscountCategories()) {
+        if (Registry::get(\OxidEsales\Eshop\Application\Model\DiscountList::class)->hasSkipDiscountCategories()) {
             $oDb = DatabaseProvider::getDb();
             $sO2CView = Registry::get(TableViewNameGenerator::class)->getViewName('oxobject2category', $this->getLanguage());
             $sViewName = Registry::get(TableViewNameGenerator::class)->getViewName('oxcategories', $this->getLanguage());
@@ -3611,7 +3611,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
     {
         // apply discounts
         if (!$this->skipDiscounts()) {
-            $oDiscountList = Registry::get(DiscountList::class);
+            $oDiscountList = Registry::get(\OxidEsales\Eshop\Application\Model\DiscountList::class);
             $aDiscounts = $oDiscountList->getArticleDiscounts($this, $this->getArticleUser());
 
             reset($aDiscounts);
@@ -4140,7 +4140,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
         $this->_applyCurrency($oPrice);
         // apply discounts
         if (!$this->skipDiscounts()) {
-            $oDiscountList = Registry::get(DiscountList::class);
+            $oDiscountList = Registry::get(\OxidEsales\Eshop\Application\Model\DiscountList::class);
             $aDiscounts = $oDiscountList->getArticleDiscounts($this, $this->getArticleUser());
 
             reset($aDiscounts);

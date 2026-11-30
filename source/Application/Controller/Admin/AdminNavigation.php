@@ -41,7 +41,7 @@ class AdminNavigation extends AdminDetailsController
 
         $this->addTplParam('oxid', $this->getEditObjectId());
 
-        $roleElementsList = oxNew(RightsRolesElementsList::class);
+        $roleElementsList = oxNew(\OxidEsales\Eshop\Application\Model\RightsRolesElementsList::class);
         $this->addTplParam('roleElementsList', $roleElementsList);
 
         return 'adminnavigation.tpl';
@@ -52,7 +52,7 @@ class AdminNavigation extends AdminDetailsController
         $this->setEditObjectId(Registry::getSession()->getUser()->getId());
 
         /** @var RightsRolesElementsList $rightsRolesElementsList */
-        $rightsRolesElementsList = oxNew(RightsRolesElementsList::class);
+        $rightsRolesElementsList = oxNew(\OxidEsales\Eshop\Application\Model\RightsRolesElementsList::class);
         $rightsRolesElementsList->setNaviSettings(
             Registry::getRequest()->getRequestEscapedParameter('roleElements') ?? [],
             $this->getEditObjectId()

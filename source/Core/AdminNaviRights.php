@@ -24,8 +24,6 @@ use DOMNode;
 use DOMXPath;
 use OxidEsales\Eshop\Core\Controller\BaseController;
 use OxidEsales\EshopCommunity\Application\Model\RightsRolesElement;
-use OxidEsales\EshopCommunity\Application\Model\RightsRolesElementsList;
-use OxidEsales\EshopCommunity\Core\Exception\AccessDeniedException;
 
 class AdminNaviRights extends Base
 {
@@ -67,7 +65,7 @@ class AdminNaviRights extends Base
         }
 
         if ($this->isDenied($view)) {
-            throw oxNew(AccessDeniedException::class);
+            throw oxNew(\OxidEsales\Eshop\Core\Exception\AccessDeniedException::class);
         }
     }
 
@@ -113,14 +111,14 @@ class AdminNaviRights extends Base
 
     protected function getRoleRights()
     {
-        return oxNew(RightsRolesElementsList::class)->getElementsByUserId(
+        return oxNew(\OxidEsales\Eshop\Application\Model\RightsRolesElementsList::class)->getElementsByUserId(
             Registry::getConfig()->getUser()->getId()
         );
     }
 
     protected function getRestrictedViewRights(bool $showAllMenuItem, array $roleRights, DOMXPath $xPath = null)
     {
-        $restrictedViewElements = oxNew(RightsRolesElementsList::class)->getRestrictedViewElements();
+        $restrictedViewElements = oxNew(\OxidEsales\Eshop\Application\Model\RightsRolesElementsList::class)->getRestrictedViewElements();
         $adminViewSettings = oxNew(AdminViewSetting::class);
 
         if (!$showAllMenuItem &&

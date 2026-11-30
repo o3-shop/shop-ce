@@ -23,7 +23,6 @@ namespace OxidEsales\EshopCommunity\Tests\Unit\Application\Controller\Admin;
 use OxidEsales\Eshop\Application\Controller\Admin\NavigationTree;
 use OxidEsales\Eshop\Application\Model\RightsRoles;
 use OxidEsales\EshopCommunity\Application\Controller\Admin\AdminRightsMain;
-use OxidEsales\EshopCommunity\Application\Model\RightsRolesElementsList;
 
 /**
  * Stub RightsRoles model captures the assign/save calls so save() flow
@@ -115,7 +114,7 @@ class AdminRightsMainTest extends \OxidTestCase
     {
         \oxTestModules::addModuleObject(RightsRoles::class, new AdminRightsMainTest_StubRole());
         \oxTestModules::addModuleObject(
-            RightsRolesElementsList::class,
+            \OxidEsales\Eshop\Application\Model\RightsRolesElementsList::class,
             new AdminRightsMainTest_StubElementsList()
         );
 
@@ -142,7 +141,7 @@ class AdminRightsMainTest extends \OxidTestCase
     {
         \oxTestModules::addModuleObject(RightsRoles::class, new AdminRightsMainTest_StubRole());
         \oxTestModules::addModuleObject(
-            RightsRolesElementsList::class,
+            \OxidEsales\Eshop\Application\Model\RightsRolesElementsList::class,
             new AdminRightsMainTest_StubElementsList()
         );
 
@@ -194,7 +193,7 @@ class AdminRightsMainTest extends \OxidTestCase
     {
         \oxTestModules::addModuleObject(RightsRoles::class, new AdminRightsMainTest_StubRole());
         \oxTestModules::addModuleObject(
-            RightsRolesElementsList::class,
+            \OxidEsales\Eshop\Application\Model\RightsRolesElementsList::class,
             new AdminRightsMainTest_StubElementsList()
         );
 

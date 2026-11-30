@@ -202,7 +202,7 @@ class ManufacturerList extends ListModel
     {
         // only when SEO id on and in front end
         if (Registry::getUtils()->seoIsActive() && !$this->isAdmin()) {
-            $oEncoder = Registry::get(SeoEncoderManufacturer::class);
+            $oEncoder = Registry::get(\OxidEsales\Eshop\Application\Model\SeoEncoderManufacturer::class);
 
             // preparing root manufacturer category
             if ($this->_oRoot) {
