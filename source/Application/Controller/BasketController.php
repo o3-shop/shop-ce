@@ -468,7 +468,7 @@ class BasketController extends FrontendController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function setWrappingInfo($oBasket, $aWrapping)
+    protected function setWrappingInfo(\OxidEsales\Eshop\Application\Model\Basket $oBasket, array $aWrapping)
     {
         $this->_setWrappingInfo($oBasket, $aWrapping);
     }

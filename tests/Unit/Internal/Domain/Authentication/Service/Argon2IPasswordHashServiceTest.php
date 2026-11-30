@@ -48,7 +48,6 @@ class Argon2IPasswordHashServiceTest extends TestCase
 
     public function testHashForGivenPasswordIsEncryptedWithProperAlgorithm()
     {
-        $this->skipTestIfArgon2INotAvailable();
         $passwordHashService = $this->getPasswordHashService();
         $hash = $passwordHashService->hash('secret');
         $info = password_get_info($hash);
@@ -58,7 +57,6 @@ class Argon2IPasswordHashServiceTest extends TestCase
 
     public function testHashForEmptyPasswordIsEncryptedWithProperAlgorithm()
     {
-        $this->skipTestIfArgon2INotAvailable();
         $passwordHashService = $this->getPasswordHashService();
         $hash = $passwordHashService->hash('');
         $info = password_get_info($hash);
@@ -68,7 +66,6 @@ class Argon2IPasswordHashServiceTest extends TestCase
 
     public function testConsecutiveHashingTheSamePasswordProducesDifferentHashes()
     {
-        $this->skipTestIfArgon2INotAvailable();
         $password = 'secret';
 
         $passwordHashService = $this->getPasswordHashService();
@@ -80,20 +77,11 @@ class Argon2IPasswordHashServiceTest extends TestCase
 
     /**
      * Invalid values as a memory cost value of 2^32 + 1 can cause the method hash to fail.
-     * PHP 8+ throws \ValueError; PHP 7.x emits a warning (converted by PHPUnit's error handler).
+     * PHP 8 throws \ValueError.
      */
     public function testHashThrowsExceptionOnInvalidSettings()
     {
-        $this->skipTestIfArgon2INotAvailable();
-
-        if (PHP_MAJOR_VERSION >= 8) {
-            $this->expectException(\ValueError::class);
-        } else {
-            // PHP 7.4: password_hash() emits a warning for invalid settings and
-            // returns false/null, but the method's `: string` return type then
-            // triggers a TypeError which supersedes the warning.
-            $this->expectException(\TypeError::class);
-        }
+        $this->expectException(\ValueError::class);
 
         $passwordPolicyMock = $this->getPasswordPolicyMock();
 
@@ -109,7 +97,6 @@ class Argon2IPasswordHashServiceTest extends TestCase
 
     public function testPasswordNeedsRehashReturnsTrueOnChangedAlgorithm()
     {
-        $this->skipTestIfArgon2INotAvailable();
         $passwordHashedWithOriginalAlgorithm = password_hash('secret', PASSWORD_BCRYPT);
         $passwordHashService = $this->getPasswordHashService();
 
@@ -120,7 +107,6 @@ class Argon2IPasswordHashServiceTest extends TestCase
 
     public function testHashWithValidCostOption()
     {
-        $this->skipTestIfArgon2INotAvailable();
         $passwordHashService = $this->getPasswordHashService();
         $hash = $passwordHashService->hash('secret');
 
@@ -165,18 +151,6 @@ class Argon2IPasswordHashServiceTest extends TestCase
             ->getMock();
 
         return $passwordPolicyMock;
-    }
-
-    /**
-     * PHP > 7.2 is compiled by default with support for ARGON2I. Instead of checking for the constant PASSWORD_ARGON2I,
-     * we check for the PHP version in order to run this test and get an alarm if ARGON2I is not compiled into
-     * the PHP version on the server.
-     */
-    private function skipTestIfArgon2INotAvailable()
-    {
-        if (version_compare(PHP_VERSION, '7.2') < 0) {
-            $this->markTestSkipped('The password hashing algorithm "PASSWORD_ARGON2I" is not available');
-        }
     }
 
     /**

@@ -25,8 +25,9 @@ namespace OxidEsales\EshopCommunity\Internal\ReleaseTooling\Snapshot;
 /**
  * Result of Algorithm Step 1 — the anchor map for a given `--from`
  * tag. The map is recursive across the o3-shop subset of the
- * dependency tree, so it includes `shop-metapackage-ce` (a first-class
- * release candidate) alongside the packages it pins.
+ * dependency tree. For a `--from` up to v1.7.x it includes
+ * `shop-metapackage-ce` and the packages it pins; from 2.0 on, o3-shop
+ * pins the components directly (o3-shop/o3-shop#149).
  */
 final class FromSnapshot
 {

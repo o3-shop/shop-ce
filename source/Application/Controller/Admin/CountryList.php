@@ -116,7 +116,7 @@ class CountryList extends AdminListController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getSecondSortFieldName() the canonical override target.
      */
-    protected function getSecondSortFieldName()
+    protected function getSecondSortFieldName(): string
     {
         return $this->_getSecondSortFieldName();
     }

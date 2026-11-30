@@ -320,7 +320,7 @@ class ArticleList extends AdminListController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function buildSelectString($listObject = null)
+    protected function buildSelectString($listObject = null): string
     {
         return $this->_buildSelectString($listObject);
     }

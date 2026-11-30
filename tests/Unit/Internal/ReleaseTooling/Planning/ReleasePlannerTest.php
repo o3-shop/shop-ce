@@ -110,106 +110,74 @@ class ReleasePlannerTest extends TestCase
         $this->assertSame('v1.6.1-RC1', $edits[0]->update()->newConstraint());
     }
 
-    public function testFoldedOutWalkMakesMetapackageACandidateAndCascadesConstraints(): void
+    public function testFirstReleaseWithoutMetapackageLeavesItOutOfThePlan(): void
     {
-        // Folded-out topology: o3-shop → metapackage → shop-ce. The
-        // metapackage is a first-class candidate; when shop-ce re-tags,
-        // the metapackage's pin on it is bumped, and when the metapackage
-        // re-tags, o3-shop's pin on the metapackage is bumped.
+        // The 2.0 transition (o3-shop/o3-shop#149): the --from tag still has
+        // the thin o3-shop -> shop-metapackage-ce -> shop-ce chain, but the
+        // release branch has o3-shop pin shop-ce directly. Candidates come
+        // from the release-branch walk, so the metapackage is no candidate
+        // and gets no edit; o3-shop's own shop-ce pin is bumped instead.
         $manifests = [
-            // --from snapshot (thin o3-shop)
-            'o3-shop/o3-shop|v1.6.0' => [
-                'require' => ['o3-shop/shop-metapackage-ce' => 'v1.6.0'],
+            // --from snapshot (thin o3-shop, metapackage era)
+            'o3-shop/o3-shop|v1.7.3' => [
+                'require' => ['o3-shop/shop-metapackage-ce' => 'v1.7.3'],
             ],
-            'o3-shop/shop-metapackage-ce|v1.6.0' => [
-                'require' => ['o3-shop/shop-ce' => 'v1.6.0'],
+            'o3-shop/shop-metapackage-ce|v1.7.3' => [
+                'require' => ['o3-shop/shop-ce' => 'v1.7.3'],
             ],
-            // walk on the release branch (folded-out)
+            // walk on the release branch (no metapackage)
             'o3-shop/o3-shop|b-1.6' => [
-                'require' => ['o3-shop/shop-metapackage-ce' => 'v1.6.0'],
-            ],
-            'o3-shop/shop-metapackage-ce|b-1.6' => [
-                'require' => ['o3-shop/shop-ce' => 'v1.6.0'],
+                'require' => ['o3-shop/shop-ce' => 'v1.7.3'],
             ],
             'o3-shop/shop-ce|b-1.6' => ['require' => []],
         ];
 
         $planner = $this->wirePlanner(
             $manifests,
-            [
-                'o3-shop/shop-ce' => ['v1.6.0' => 'sha-ce'],
-                'o3-shop/shop-metapackage-ce' => ['v1.6.0' => 'sha-meta'],
-            ],
-            [
-                'o3-shop/shop-ce' => ['b-1.6' => 'sha-ce-newer'],               // changed
-                'o3-shop/shop-metapackage-ce' => ['b-1.6' => 'sha-meta-newer'], // changed
-            ]
+            ['o3-shop/shop-ce' => ['v1.7.3' => 'sha-ce']],
+            ['o3-shop/shop-ce' => ['b-1.6' => 'sha-ce-newer']]
         );
 
-        $plan = $planner->plan('v1.6.0', 'v1.6.1-RC1', []);
+        $plan = $planner->plan('v1.7.3', 'v2.0.0-RC1', []);
 
         $byPackage = [];
         foreach ($plan->candidates() as $c) {
             $byPackage[$c->package()] = $c;
         }
+        $this->assertArrayNotHasKey('o3-shop/shop-metapackage-ce', $byPackage);
+        $this->assertSame('v1.7.3', $byPackage['o3-shop/shop-ce']->fromPin());
+        $this->assertSame('v2.0.0-RC1', $byPackage['o3-shop/shop-ce']->chosenVersion());
 
-        // The metapackage is a first-class release candidate, tagged at the
-        // shop version (--to verbatim) in lockstep with shop-ce / o3-shop.
-        $this->assertArrayHasKey('o3-shop/shop-metapackage-ce', $byPackage);
-        $this->assertSame('cut-new-tag', $byPackage['o3-shop/shop-metapackage-ce']->caseLabel());
-        $metaChosen = $byPackage['o3-shop/shop-metapackage-ce']->chosenVersion();
-        $this->assertSame('v1.6.1-RC1', $metaChosen, 'metapackage tags at --to verbatim');
-
-        // shop-ce uses --to verbatim.
-        $this->assertSame('v1.6.1-RC1', $byPackage['o3-shop/shop-ce']->chosenVersion());
-
-        // Cascade: index edits by "<parent>|<dep>".
-        $edits = [];
-        foreach ($plan->constraintEdits() as $e) {
-            $edits[$e->parentPackage() . '|' . $e->depPackage()] = $e;
-        }
-
-        // metapackage's pin on shop-ce bumped to the new shop-ce tag.
-        $this->assertArrayHasKey('o3-shop/shop-metapackage-ce|o3-shop/shop-ce', $edits);
-        $this->assertSame(
-            'v1.6.1-RC1',
-            $edits['o3-shop/shop-metapackage-ce|o3-shop/shop-ce']->update()->newConstraint()
-        );
-
-        // o3-shop's pin on the metapackage bumped to the new metapackage tag.
-        $this->assertArrayHasKey('o3-shop/o3-shop|o3-shop/shop-metapackage-ce', $edits);
-        $this->assertSame(
-            'v1.6.0',
-            $edits['o3-shop/o3-shop|o3-shop/shop-metapackage-ce']->update()->oldConstraint()
-        );
-        $this->assertSame(
-            $metaChosen,
-            $edits['o3-shop/o3-shop|o3-shop/shop-metapackage-ce']->update()->newConstraint()
-        );
+        $edits = $plan->constraintEdits();
+        $this->assertCount(1, $edits);
+        $this->assertSame('o3-shop/o3-shop', $edits[0]->parentPackage());
+        $this->assertSame('o3-shop/shop-ce', $edits[0]->depPackage());
+        $this->assertSame('v1.7.3', $edits[0]->update()->oldConstraint());
+        $this->assertSame('v2.0.0-RC1', $edits[0]->update()->newConstraint());
     }
 
     public function testParentForcedToRetagWhenChildConstraintEdited(): void
     {
-        // The metapackage's latest tag (RC5) == its b-1.6 HEAD, so the
-        // resolver would REUSE RC5. But shop-ce changed (v1.6.0 -> RC6) and
-        // the metapackage's b-1.6 still pins shop-ce at the stale "v1.6.0",
-        // so the metapackage's composer.json WILL be edited. It must
-        // therefore be forced to cut a new tag rather than reuse RC5 —
-        // otherwise the shop-ce bump would be orphaned (committed but never
-        // tagged). The cascade then bumps o3-shop's pin on the metapackage.
+        // tinymce-editor's latest tag (v1.0.3) == its branch HEAD, so the
+        // resolver would REUSE v1.0.3. But shop-ce changed (v1.6.0 -> RC6)
+        // and tinymce-editor's branch still pins shop-ce at the stale
+        // "v1.6.0", so its composer.json WILL be edited. It must therefore
+        // be forced to cut a new tag rather than reuse v1.0.3 — otherwise
+        // the shop-ce bump would be orphaned (committed but never tagged).
+        // The cascade then bumps o3-shop's pin on tinymce-editor.
         $manifests = [
             // --from snapshot
             'o3-shop/o3-shop|v1.6.0' => [
-                'require' => ['o3-shop/shop-metapackage-ce' => 'v1.6.0'],
+                'require' => ['o3-shop/tinymce-editor' => 'v1.0.0'],
             ],
-            'o3-shop/shop-metapackage-ce|v1.6.0' => [
+            'o3-shop/tinymce-editor|v1.0.0' => [
                 'require' => ['o3-shop/shop-ce' => 'v1.6.0'],
             ],
-            // walk on the release branch (folded-out; stale shop-ce pin)
+            // walk on the release branch (stale shop-ce pin)
             'o3-shop/o3-shop|b-1.6' => [
-                'require' => ['o3-shop/shop-metapackage-ce' => 'v1.6.0'],
+                'require' => ['o3-shop/tinymce-editor' => 'v1.0.0'],
             ],
-            'o3-shop/shop-metapackage-ce|b-1.6' => [
+            'o3-shop/tinymce-editor|b-1.6' => [
                 'require' => ['o3-shop/shop-ce' => 'v1.6.0'],
             ],
             'o3-shop/shop-ce|b-1.6' => ['require' => []],
@@ -219,16 +187,14 @@ class ReleasePlannerTest extends TestCase
             $manifests,
             [
                 'o3-shop/shop-ce' => ['v1.6.0' => 'sha-ce-0', 'v1.6.1-RC6' => 'sha-ce-6'],
-                'o3-shop/shop-metapackage-ce' => ['v1.6.0' => 'sha-m0', 'v1.6.1-RC5' => 'sha-m5'],
+                'o3-shop/tinymce-editor' => ['v1.0.0' => 'sha-t0', 'v1.0.3' => 'sha-t3'],
             ],
             [
-                'o3-shop/shop-ce' => ['b-1.6' => 'sha-ce-6'],               // == RC6 tag: resolver reuses RC6
-                'o3-shop/shop-metapackage-ce' => ['b-1.6' => 'sha-m5'],    // == RC5 tag: resolver would reuse RC5
+                'o3-shop/shop-ce' => ['b-1.6' => 'sha-ce-6'],          // == RC6 tag: resolver reuses RC6
+                'o3-shop/tinymce-editor' => ['b-1.6' => 'sha-t3'],    // == v1.0.3 tag: resolver would reuse it
             ]
         );
 
-        // No --bump needed: the metapackage tags at --to verbatim, so the
-        // forced re-tag lands at the shop version (v1.6.1-RC8).
         $plan = $planner->plan('v1.6.0', 'v1.6.1-RC8', []);
 
         $byPackage = [];
@@ -240,19 +206,19 @@ class ReleasePlannerTest extends TestCase
         $this->assertNull($byPackage['o3-shop/shop-ce']->tagCut());
         $this->assertSame('v1.6.1-RC6', $byPackage['o3-shop/shop-ce']->chosenVersion());
 
-        // metapackage: resolver would reuse RC5, but a downstream edit forces a cut.
-        $meta = $byPackage['o3-shop/shop-metapackage-ce'];
-        $this->assertNotNull($meta->tagCut(), 'metapackage must be forced to cut a new tag');
-        $this->assertSame('v1.6.1-RC8', $meta->chosenVersion());
-        $this->assertSame('cut-new-tag (downstream changed)', $meta->caseLabel());
+        // tinymce-editor: resolver would reuse v1.0.3, but a downstream edit forces a cut.
+        $tinymce = $byPackage['o3-shop/tinymce-editor'];
+        $this->assertNotNull($tinymce->tagCut(), 'tinymce-editor must be forced to cut a new tag');
+        $this->assertSame('v1.0.4', $tinymce->chosenVersion());
+        $this->assertSame('cut-new-tag (downstream changed)', $tinymce->caseLabel());
 
-        // Cascade edits: metapackage's shop-ce pin -> RC6; o3-shop's metapackage pin -> RC8.
+        // Cascade edits: tinymce-editor's shop-ce pin -> RC6; o3-shop's tinymce-editor pin -> v1.0.4.
         $edits = [];
         foreach ($plan->constraintEdits() as $e) {
             $edits[$e->parentPackage() . '|' . $e->depPackage()] = $e->update()->newConstraint();
         }
-        $this->assertSame('v1.6.1-RC6', $edits['o3-shop/shop-metapackage-ce|o3-shop/shop-ce'] ?? null);
-        $this->assertSame('v1.6.1-RC8', $edits['o3-shop/o3-shop|o3-shop/shop-metapackage-ce'] ?? null);
+        $this->assertSame('v1.6.1-RC6', $edits['o3-shop/tinymce-editor|o3-shop/shop-ce'] ?? null);
+        $this->assertSame('v1.0.4', $edits['o3-shop/o3-shop|o3-shop/tinymce-editor'] ?? null);
     }
 
     public function testPlannerEmitsAggregatedNotesUsingProvidedNotesProvider(): void

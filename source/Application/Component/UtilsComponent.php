@@ -251,7 +251,7 @@ class UtilsComponent extends BaseController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make toList() the canonical override target.
      */
-    protected function toList($sListType, $sProductId, $dAmount, $aSel)
+    protected function toList(string $sListType, string $sProductId, float $dAmount, array $aSel)
     {
         return $this->_toList($sListType, $sProductId, $dAmount, $aSel);
     }

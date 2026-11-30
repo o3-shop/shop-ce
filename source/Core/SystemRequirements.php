@@ -540,7 +540,7 @@ class SystemRequirements
      *
      * @return integer
      */
-    public function checkModRewrite()
+    public function checkModRewrite(): int
     {
         $iModStat = null;
         $aHostInfo = $this->_getShopHostInfo();
@@ -720,7 +720,7 @@ class SystemRequirements
     {
         $requirementFits = null;
 
-        $minimalRequiredVersion = '7.4.0';
+        $minimalRequiredVersion = '8.2.0';
         $minimalRecommendedVersion = $minimalRequiredVersion;
         $maximalRecommendedVersion = '8.2.9999';
 

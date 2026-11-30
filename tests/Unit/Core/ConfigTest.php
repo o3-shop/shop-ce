@@ -1408,6 +1408,8 @@ class ConfigTest extends OxidTestCase
     {
         $oConfig = oxNew('oxConfig');
         $oConfig->init();
+        // getTemplatePath() finds Smarty .tpl files; O3-Theme 2.x is Twig, wave is Smarty.
+        $oConfig->setConfigParam('sTheme', 'wave');
 
         $sDir = $this->_getViewsPath($oConfig) . 'tpl/page/shop/start.tpl';
 
@@ -1755,6 +1757,8 @@ class ConfigTest extends OxidTestCase
 
         $oConfig = oxNew('oxConfig');
         $oConfig->setConfigParam('sShopURL', $this->shopUrl);
+        // The SSL URL comes from the environment (O3SHOP_CONF_SSLSHOPURL) otherwise.
+        $oConfig->setConfigParam('sSSLShopURL', $this->shopUrl);
         $oConfig->init();
 
         $this->setToRegistryOxUtilsUrlMock('index.php');

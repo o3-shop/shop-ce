@@ -346,7 +346,7 @@ class BasketComponent extends BaseController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function getRedirectUrl()
+    protected function getRedirectUrl(): string
     {
         return $this->_getRedirectUrl();
     }
@@ -456,12 +456,12 @@ class BasketComponent extends BaseController
       *           make getItems() the canonical override target.
      */
     protected function getItems(
-        $sProductId = null,
-        $dAmount = null,
-        $aSel = null,
-        $aPersParam = null,
-        $blOverride = false
-    ) {
+        ?string $sProductId = null,
+        ?float $dAmount = null,
+        ?array $aSel = null,
+        ?array $aPersParam = null,
+        bool $blOverride = false
+    ): array|bool {
         return $this->_getItems($sProductId, $dAmount, $aSel, $aPersParam, $blOverride);
     }
 
@@ -559,7 +559,7 @@ class BasketComponent extends BaseController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make setLastCall() the canonical override target.
      */
-    protected function setLastCall($sCallName, $aProductInfo, $aBasketInfo)
+    protected function setLastCall(string $sCallName, array $aProductInfo, array $aBasketInfo)
     {
         $this->_setLastCall($sCallName, $aProductInfo, $aBasketInfo);
     }
@@ -587,7 +587,7 @@ class BasketComponent extends BaseController
      *           overrides in the class chain are preserved. Template-method refactor tracked
      *           in o3-shop/o3-shop#108.
      */
-    protected function setLastCallFnc($sCallName)
+    protected function setLastCallFnc(string $sCallName)
     {
         $this->_setLastCallFnc($sCallName);
     }
@@ -615,7 +615,7 @@ class BasketComponent extends BaseController
      *           overrides in the class chain are preserved. Template-method refactor tracked
      *           in o3-shop/o3-shop#108.
      */
-    protected function getLastCallFnc()
+    protected function getLastCallFnc(): string
     {
         return $this->_getLastCallFnc();
     }

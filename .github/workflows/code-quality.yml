@@ -6,7 +6,7 @@ on:
   # their own — the PR covers them — which also stops the double run (push +
   # pull_request) for same-repo PRs.
   push:
-    branches: [b-1.7, b-1.6]
+    branches: [b-1.7, b-1.6, b-2.0]
   pull_request:
 
 # A new commit on the same ref cancels the superseded, still-running job —
@@ -96,7 +96,7 @@ jobs:
 
     strategy:
       matrix:
-        php-version: ['7.4', '8.0', '8.1', '8.2']
+        php-version: ['8.2']
       fail-fast: false
 
     services:
@@ -142,10 +142,10 @@ jobs:
       - name: 📦 Cache Composer Downloads
         uses: actions/cache@v6
         with:
-          # composer.lock is gitignored, so CI resolves to the latest deps on
-          # every run. Caching `vendor` would freeze a stale tree (a lockless
-          # `composer install` no-ops when packages are already present), so we
-          # cache only Composer's download cache and let `vendor` rebuild fresh.
+          # composer.lock is committed and pinned to the PHP 7.4 platform floor
+          # (config.platform.php), so `composer install` resolves the same tree
+          # on every matrix leg. We cache only Composer's download cache and let
+          # `vendor` rebuild fresh, so a re-resolve is never masked by a stale tree.
           path: ~/.cache/composer
           key: ${{ runner.os }}-php-${{ matrix.php-version }}-composer-${{ hashFiles('composer.json') }}
           restore-keys: |
@@ -164,7 +164,12 @@ jobs:
           composer install --prefer-dist --no-progress
           echo "::endgroup::"
           echo "::group::Install O3-Theme"
-          composer require o3-shop/o3-theme:dev-main --prefer-dist --no-progress
+          # O3-Theme 2.x (Twig) for the b-2.0 line, cloned like docker/entrypoint.sh
+          # does: main is the Smarty 1.x line, and composer cannot install 2.x here
+          # while this line's root version is still dev-b-1.7 (2.x needs shop-ce ^2.0).
+          git clone --branch b-2.0 --depth 1 https://github.com/o3-shop/o3-Theme.git source/Application/views/o3-theme
+          mkdir -p source/out
+          ln -sfn ../Application/views/o3-theme/out/o3-theme source/out/o3-theme
           echo "::endgroup::"
           echo "::group::Apt Intall"
           sudo apt-get update
@@ -384,7 +389,9 @@ jobs:
           echo "COMPOSER_ROOT_VERSION=${root_version}" >> "$GITHUB_ENV"
           export COMPOSER_ROOT_VERSION="${root_version}"
           composer install --prefer-dist --no-progress --optimize-autoloader
-          composer require o3-shop/o3-theme:dev-main --prefer-dist --no-progress
+          # O3-Theme 2.x (Twig) for the b-2.0 line, cloned like docker/entrypoint.sh
+          # (see the unit job); its out/ symlink is set in the wave step below.
+          git clone --branch b-2.0 --depth 1 https://github.com/o3-shop/o3-Theme.git source/Application/views/o3-theme
 
       - name: 🧩 Clone satellites (testing-library, demodata) + symlinks
         env:

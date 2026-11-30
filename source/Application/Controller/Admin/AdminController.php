@@ -185,7 +185,7 @@ class AdminController extends BaseController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getEditShop() the canonical override target.
      */
-    protected function getEditShop($sShopId)
+    protected function getEditShop(string $sShopId): \OxidEsales\Eshop\Application\Model\Shop
     {
         return $this->_getEditShop($sShopId);
     }
@@ -279,7 +279,7 @@ class AdminController extends BaseController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function getServiceProtocol()
+    protected function getServiceProtocol(): string
     {
         return $this->_getServiceProtocol();
     }

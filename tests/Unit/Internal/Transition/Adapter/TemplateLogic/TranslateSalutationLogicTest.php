@@ -64,4 +64,20 @@ class TranslateSalutationLogicTest extends UnitTestCase
         $this->setLanguage($languageId);
         $this->assertEquals($expected, $this->translateSalutationLogic->translateSalutation($ident));
     }
+
+    /**
+     * A customer without salutation must not be looked up (like Smarty's oxmultilangsal), or every address and
+     * order mail logs "translation for  not found".
+     */
+    public function testEmptySalutationIsNotTranslated(): void
+    {
+        $language = $this->getMockBuilder(\OxidEsales\Eshop\Core\Language::class)
+            ->onlyMethods(['translateString'])
+            ->getMock();
+        $language->expects($this->never())->method('translateString');
+        \OxidEsales\Eshop\Core\Registry::set(\OxidEsales\Eshop\Core\Language::class, $language);
+
+        $this->assertSame('', $this->translateSalutationLogic->translateSalutation(''));
+        $this->assertSame('', $this->translateSalutationLogic->translateSalutation(null));
+    }
 }

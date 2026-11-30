@@ -20,10 +20,14 @@ declare(strict_types=1);
  *
  * This script bridges that gap. Run it ONCE, before `composer update`, on an
  * existing install. It rewrites the root composer.json to the self-contained
- * shape by inlining the *currently installed* metapackage's own `require` and
- * `replace` (read from vendor/, so the exact pinned set is preserved — no
- * versions are hard-coded here), then removes the metapackage self-require.
- * Afterwards `composer update` resolves the same component set directly.
+ * shape by inlining the *currently installed* metapackage's `o3-shop/*`
+ * components and its `replace` (read from vendor/, so the installed component
+ * versions are kept — no versions are hard-coded here), then removes the
+ * metapackage self-require. The metapackage's third-party pins (symfony,
+ * doctrine, …) are NOT copied: they are a frozen OXID 6.4.3 snapshot that
+ * blocks 2.0; shop-ce's own ranges decide those (o3-shop/o3-shop#149).
+ * Afterwards `composer update` resolves the same components directly; to move
+ * to 2.0, replace the `o3-shop/*` entries with those of o3-shop/o3-shop v2.0.
  *
  * Safe to re-run: if the metapackage require is already gone it does nothing.
  *
@@ -43,8 +47,9 @@ const METAPACKAGE = 'o3-shop/shop-metapackage-ce';
  * Fold a metapackage's dependency set into a root composer manifest.
  *
  * Pure transformation so it can be unit-tested without touching the filesystem.
- * The metapackage's pins win on conflict (it is the compilation), and the
- * metapackage self-require is always dropped.
+ * Only `o3-shop/*` requires move over; the metapackage's pins win on conflict
+ * (it is the compilation), the root's own other requires stay untouched, and
+ * the metapackage self-require is always dropped.
  *
  * @param array $root        decoded root composer.json
  * @param array $metapackage decoded metapackage composer.json
@@ -57,8 +62,8 @@ function foldMetapackageIntoRoot(array $root, array $metapackage): array
 
     $addedRequire = 0;
     foreach (($metapackage['require'] ?? []) as $package => $constraint) {
-        if ($package === METAPACKAGE) {
-            continue; // never re-introduce the metapackage itself
+        if ($package === METAPACKAGE || strpos($package, 'o3-shop/') !== 0) {
+            continue; // never re-introduce the metapackage; no third-party pins
         }
         $require[$package] = $constraint;
         $addedRequire++;
@@ -153,7 +158,7 @@ function main(array $argv): void
 
     info('Folding ' . METAPACKAGE . ' into ' . $rootFile . ':');
     info("  - remove require '" . METAPACKAGE . "'");
-    info("  - inline {$counts['require']} pinned require entries from the metapackage");
+    info("  - inline {$counts['require']} o3-shop/* component pins from the metapackage (third-party pins are dropped)");
     info("  - add {$counts['replace']} replace entr" . ($counts['replace'] === 1 ? 'y' : 'ies'));
 
     if ($dryRun) {

@@ -103,16 +103,9 @@ class SessionTest extends \OxidTestCase
      * When unit testing session-related code in a CLI environment, appropriate PHP ini settings combined
      * with passing false to session_cache_limiter can allow sessions to be started
      * even if output has been already sent.
-     *
-     * @requires PHP 5.3.9
      */
     public function testGetNewSessionID()
     {
-        // Can only be run above 5.3.9 version as there is session regeneration bug.
-        if (version_compare(PHP_VERSION, '5.3.9', '<')) {
-            return;
-        }
-
         $oSession = $this->_getSessionMock();
         $oSession->setIsNewSession('test');
 
