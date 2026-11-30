@@ -143,6 +143,7 @@ if [ "$ALL_FAILURES_MODE" = true ]; then
 fi
 
 # Run the tests and store exit code
+PHPUNIT_OUTPUT=$(mktemp)
 if [ "$FAST_MODE" = true ]; then
     # Fast mode: call phpunit directly, skipping the runtests wrapper's
     # redundant UNC regeneration. Uses the bootstrap which handles shop init.
@@ -152,11 +153,19 @@ if [ "$FAST_MODE" = true ]; then
         $CONFIG_FLAG \
         $GROUP_FLAGS \
         $COVERAGE_FLAGS \
-        $TEST_TARGETS
+        $TEST_TARGETS | tee "$PHPUNIT_OUTPUT"
 else
-    runtests $TEST_TARGETS --colors=always $CONFIG_FLAG $GROUP_FLAGS $COVERAGE_FLAGS
+    runtests $TEST_TARGETS --colors=always $CONFIG_FLAG $GROUP_FLAGS $COVERAGE_FLAGS | tee "$PHPUNIT_OUTPUT"
 fi
-TEST_EXIT_CODE=$?
+TEST_EXIT_CODE=${PIPESTATUS[0]}
+
+# A test that calls exit() ends PHPUnit with code 0 before it prints its summary, and a run that matched no test
+# exits 0 as well. Only a run that printed PHPUnit's OK summary counts as passed.
+if [ $TEST_EXIT_CODE -eq 0 ] && ! sed 's/\x1b\[[0-9;]*m//g' "$PHPUNIT_OUTPUT" | grep -qE '^OK( \(|, but)'; then
+    echo -e "${RED}PHPUnit exited with 0 but printed no OK summary (aborted run or no tests executed).${NC}"
+    TEST_EXIT_CODE=1
+fi
+rm -f "$PHPUNIT_OUTPUT"
 
 # Record end time
 END_TIME=$(date +%s)
