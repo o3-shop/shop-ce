@@ -160,7 +160,11 @@ final class ContainerTest extends TestCase
         $projectYamlDao = $this->getProjectYmlDao();
 
         $projectConfigurationFile = $projectYamlDao->loadProjectConfigFile();
-        $projectConfigurationFile->removeImport($this->testServicesYml);
+        // ProjectYamlDao stores imports relative to the generated services file
+        $projectConfigurationFile->removeImport(\Symfony\Component\Filesystem\Path::makeRelative(
+            $this->testServicesYml,
+            \dirname($this->container->get(ContextInterface::class)->getGeneratedServicesFilePath())
+        ));
         $projectYamlDao->saveProjectConfigFile($projectConfigurationFile);
     }
 
