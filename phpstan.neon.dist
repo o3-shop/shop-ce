@@ -1,0 +1,20 @@
+includes:
+    - phpstan-baseline.neon
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+
+parameters:
+    # Raise the level step by step; the baseline holds the findings that
+    # already exist, so CI only fails on errors that new code introduces.
+    level: 1
+    paths:
+        - source/Application
+        - source/Core
+        - source/Internal
+        - source/Setup
+        - source/migration
+    excludePaths:
+        - source/Application/views
+    scanFiles:
+        - source/oxfunctions.php
+        - source/overridablefunctions.php
+    reportUnmatchedIgnoredErrors: false

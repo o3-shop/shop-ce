@@ -54,6 +54,20 @@ use stdClass;
 class Basket extends Base
 {
     /**
+     * Set while order articles are added for an order recalculation.
+     *
+     * @var bool|null
+     */
+    protected $_isForOrderRecalculation = null;
+
+    /**
+     * Formatted discounts, see formatDiscount().
+     *
+     * @var array|null
+     */
+    public $aDiscounts = null;
+
+    /**
      * Array or BasketItem objects
      *
      * @var array

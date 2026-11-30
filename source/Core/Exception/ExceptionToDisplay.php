@@ -28,6 +28,13 @@ namespace OxidEsales\EshopCommunity\Core\Exception;
 class ExceptionToDisplay implements \OxidEsales\Eshop\Core\Contract\IDisplayError
 {
     /**
+     * Arguments for sprintf() on the message.
+     *
+     * @var array|null
+     */
+    protected $_aMessageArgs = null;
+
+    /**
      * Language const of a Message
      *
      * @var string

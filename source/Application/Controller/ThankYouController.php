@@ -35,6 +35,13 @@ use OxidEsales\Eshop\Core\Registry;
 class ThankYouController extends FrontendController
 {
     /**
+     * Order cache.
+     *
+     * @var \OxidEsales\Eshop\Application\Model\Order|null
+     */
+    protected $_oOrder = null;
+
+    /**
      * User basket object
      *
      * @var Basket
