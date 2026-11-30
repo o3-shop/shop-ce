@@ -39,13 +39,13 @@ use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Composer\TagFromConstraint
  * etc.) or when a child fetch 404s, the recursion silently skips that
  * subtree — the caller still gets every pin it COULD harvest.
  *
- * `o3-shop/shop-metapackage-ce` is an ordinary node in this walk: the
- * thin `o3-shop` project requires it, so it lands in `from_pin[]` as a
- * release candidate and is recursed into to harvest the packages it
- * pins (shop-ce, themes, bundled modules, framework deps). A `--from`
- * where o3-shop instead pins those packages directly (a fold-in-era
- * tag) is handled by the same recursion — the metapackage simply
- * won't appear.
+ * `o3-shop/shop-metapackage-ce` is an ordinary node in this walk: a
+ * `--from` up to v1.7.x has the thin `o3-shop` project require it, so it
+ * lands in `from_pin[]` and is recursed into to harvest the packages it
+ * pins (shop-ce, themes, bundled modules). From 2.0 on, o3-shop pins
+ * those packages directly (o3-shop/o3-shop#149) and the same recursion
+ * simply never meets the metapackage. It is never a release candidate
+ * on the 2.0 line: candidates come from the release-branch walk.
  *
  * The output `FromSnapshot` is pure data.
  *
