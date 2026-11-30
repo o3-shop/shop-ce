@@ -47,7 +47,7 @@
         "o3-shop/shop-composer-plugin": "^v1.2.0",
         "o3-shop/shop-unified-namespace-generator": "^v1.0.0",
         "o3-shop/shop-facts": "^v1.0.0",
-        "composer/composer": "~2.2.0",
+        "composer/composer": "^2.11",
         "symfony/process": "^5.4",
         "twig/twig": "~3.11.0 || ~3.10.0"
     },
