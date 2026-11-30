@@ -47,3 +47,4 @@ Shared memory for all Claude agents working in this repository. Read this first,
 - [oe:migrate:status / oe:migrate:verify](migration-status-verify-commands.md) — #205 CLI; CE migration state read from oxmigrations_ce (doctrine 2.3.5 stores bare version timestamps) vs source/migration/data/Version*.php
 - [Migration E2E matrix](migration-e2e-matrix.md) — #206 tests/Migration/e2e/: OXID 6.4.3 fixture build gotchas, dev-b-1.7 branch-alias, MySQL 8 decode-via-MariaDB-sidecar, phase-based driver + 8-cell GHA matrix
 - [Composer advisory blocking + Smarty](composer-advisory-blocking-smarty.md) — Composer ≥2.9 blocks o3-shop/smarty; ignore-id in the project root, replace must stay
+- [Low local coverage = partial run](local-coverage-gate-partial-run.md) — stopOnFailure ends the run early; ~65 % locally vs ~90 % CI means a failing test, rerun with --all-failures
