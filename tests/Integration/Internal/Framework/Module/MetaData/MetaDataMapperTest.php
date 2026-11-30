@@ -201,9 +201,9 @@ class MetaDataMapperTest extends TestCase
             'lang'                    => 'en',
             'thumbnail'               => 'picture.png',
             'version'                 => '1.0',
-            'author'                  => 'OXID eSales AG',
-            'url'                     => 'https://www.oxid-esales.com',
-            'email'                   => 'info@oxid-esales.com',
+            'author'                  => 'O3-Shop',
+            'url'                     => 'https://www.o3-shop.com',
+            'email'                   => 'info@o3-shop.com',
             'extend'                  => [
                 'OxidEsales\Eshop\Application\Model\Payment' => 'TestModuleMetaData21\Payment',
                 'OxidEsales\Eshop\Application\Model\Article' => 'TestModuleMetaData21\Article',

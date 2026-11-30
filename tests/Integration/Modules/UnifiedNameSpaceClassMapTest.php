@@ -118,7 +118,7 @@ class UnifiedNameSpaceClassMapTest extends BaseModuleTestCase
      *
      * @dataProvider dataProviderForTestUnifiedNamespaceModules
      */
-    public function testUnifiedNamespaceModules($modulesToActivate, $expectedInheritanceChain, $expectedInheritanceChainPE, $expectedInheritanceChainEE, $expectedTitle)
+    public function testUnifiedNamespaceModules($modulesToActivate, $expectedInheritanceChain, $expectedTitle)
     {
         foreach ($modulesToActivate as $moduleId) {
             $this->installAndActivateModule($moduleId);
@@ -126,16 +126,7 @@ class UnifiedNameSpaceClassMapTest extends BaseModuleTestCase
 
         $createdContentController = oxNew('Content');
 
-        $expectedInheritanceChainEdition = $expectedInheritanceChain;
-
-        if ($this->getTestConfig()->getShopEdition() == 'PE') {
-            $expectedInheritanceChainEdition = $expectedInheritanceChainPE;
-        }
-        if ($this->getTestConfig()->getShopEdition() == 'EE') {
-            $expectedInheritanceChainEdition = $expectedInheritanceChainEE;
-        }
-
-        $this->assertObjectHasInheritances($createdContentController, $expectedInheritanceChainEdition);
+        $this->assertObjectHasInheritances($createdContentController, $expectedInheritanceChain);
 
         $resultTitle = $createdContentController->getTitle();
         $this->assertSame($expectedTitle, $resultTitle);
