@@ -152,7 +152,7 @@ EOT;
         // This should trigger the event that deletes the cachefile
         $dao->saveProjectConfigFile($projectYaml);
 
-        $this->assertFileNotExists($context->getContainerCacheFilePath());
+        $this->assertFileDoesNotExist($context->getContainerCacheFilePath());
 
         ContainerFactory::resetContainer();
         ContainerFactory::getInstance()->getContainer();
