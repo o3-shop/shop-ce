@@ -194,3 +194,6 @@ type: feedback
 ## Worktree folder names must not contain dots (2026-11-30)
 `docker.sh` builds the Compose project name from the worktree folder (`o3shop-<folder>`), and Compose rejects `.`. A worktree at `.claude/worktrees/b-2.0-foo` fails `./docker.sh start` with "invalid project name" after it has already created a DB. Name the folder `b-2-0-foo`; the branch can keep its dots (`git worktree add .claude/worktrees/b-2-0-foo -b b-2.0-foo`). Worktree stacks also need the main repo's stack (shared MariaDB) running first.
 Three unit tests hardcode `localhost:8080` (`RssfeedTest::testPrepareUrlSeoOff/On`, `ConfigTest::testGetShopSecureHomeUrl`) and therefore fail in every worktree stack (port 9xxx). They pass in the main stack; not a regression.
+
+## `internal-shim-call-sites-exclusions.json` is keyed by line number (2026-11-30)
+Inserting lines above an excluded `$this->method(` call site (e.g. a new property declaration at the top of the class) makes `InternalShimCallSitesTest` report it as a new violation. Shift the `line` of every exclusion entry below your insertion by the number of inserted lines; don't add new entries.

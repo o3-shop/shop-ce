@@ -37,6 +37,13 @@ use OxidEsales\Eshop\Core\Str;
 class ToolsList extends AdminListController
 {
     /**
+     * SQL statements split by _prepareSQL().
+     *
+     * @var array|null
+     */
+    public $aSQLs = null;
+
+    /**
      * Current class template name
      *
      * @var string

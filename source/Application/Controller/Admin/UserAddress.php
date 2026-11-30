@@ -34,6 +34,13 @@ use OxidEsales\Eshop\Core\Registry;
 class UserAddress extends AdminDetailsController
 {
     /**
+     * ID of the address saved last.
+     *
+     * @var string|null
+     */
+    public $sSavedOxid = null;
+
+    /**
      * If true, means that address was deleted
      *
      * @var bool

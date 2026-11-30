@@ -29,6 +29,13 @@ use Exception;
 class SeoEncoder extends \OxidEsales\Eshop\Core\Base
 {
     /**
+     * Static URL cache.
+     *
+     * @var array|null
+     */
+    protected $_aStaticUrlCache = null;
+
+    /**
      * Strings that cannot be used in SEO URLs as this may cause
      * compatability/access problems
      *

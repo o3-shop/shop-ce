@@ -38,6 +38,13 @@ use OxidEsales\Eshop\Core\Registry;
 class ReviewController extends ArticleDetailsController
 {
     /**
+     * Article count of the active recommendation list.
+     *
+     * @var int|null
+     */
+    protected $_iAllArtCnt = null;
+
+    /**
      * Review user object
      *
      * @var User
