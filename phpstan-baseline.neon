@@ -17027,7 +17027,7 @@ parameters:
 				since v6\.4\.0 \(2018\-10\-15\); This method will be removed completely\. Use \\OxidEsales\\Eshop\\Core\\Registry\:\:getConfig\(\)\.$#
 			'''
 			identifier: method.deprecated
-			count: 18
+			count: 16
 			path: source/Core/Email.php
 
 		-
@@ -19086,12 +19086,6 @@ parameters:
 			path: source/Core/Smarty/Plugin/function.oxmailto.php
 
 		-
-			message: '#^Variable \$sExtra might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Core/Smarty/Plugin/function.oxmailto.php
-
-		-
 			message: '#^Variable \$blTranslationNotFound might not be defined\.$#'
 			identifier: variable.undefined
 			count: 2
@@ -20298,7 +20292,7 @@ parameters:
 				since v6\.4 \(2019\-10\-10\); Use TemplateRendererBridgeInterface$#
 			'''
 			identifier: method.deprecated
-			count: 1
+			count: 2
 			path: source/Core/UtilsView.php
 
 		-
@@ -20488,7 +20482,7 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method fetch\(\) of interface Doctrine\\DBAL\\Driver\\ResultStatement\:
+				#^Call to deprecated method fetch\(\) of class Doctrine\\DBAL\\ForwardCompatibility\\Result\:
 				Use fetchNumeric\(\), fetchAssociative\(\) or fetchOne\(\) instead\.$#
 			'''
 			identifier: method.deprecated
@@ -20497,7 +20491,7 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method fetchAll\(\) of interface Doctrine\\DBAL\\Driver\\ResultStatement\:
+				#^Call to deprecated method fetchAll\(\) of class Doctrine\\DBAL\\ForwardCompatibility\\Result\:
 				Use fetchAllNumeric\(\), fetchAllAssociative\(\) or fetchFirstColumn\(\) instead\.$#
 			'''
 			identifier: method.deprecated
@@ -20506,7 +20500,7 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method fetch\(\) of interface Doctrine\\DBAL\\Driver\\ResultStatement\:
+				#^Call to deprecated method fetch\(\) of class Doctrine\\DBAL\\ForwardCompatibility\\Result\:
 				Use fetchNumeric\(\), fetchAssociative\(\) or fetchOne\(\) instead\.$#
 			'''
 			identifier: method.deprecated
@@ -20515,7 +20509,7 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method fetchAll\(\) of interface Doctrine\\DBAL\\Driver\\ResultStatement\:
+				#^Call to deprecated method fetchAll\(\) of class Doctrine\\DBAL\\ForwardCompatibility\\Result\:
 				Use fetchAllNumeric\(\), fetchAllAssociative\(\) or fetchFirstColumn\(\) instead\.$#
 			'''
 			identifier: method.deprecated
@@ -20524,7 +20518,7 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method fetchAll\(\) of interface Doctrine\\DBAL\\Driver\\ResultStatement\:
+				#^Call to deprecated method fetchAll\(\) of class Doctrine\\DBAL\\ForwardCompatibility\\Result\:
 				Use fetchAllNumeric\(\), fetchAllAssociative\(\) or fetchFirstColumn\(\) instead\.$#
 			'''
 			identifier: method.deprecated
@@ -20533,7 +20527,7 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method fetch\(\) of interface Doctrine\\DBAL\\Driver\\ResultStatement\:
+				#^Call to deprecated method fetch\(\) of class Doctrine\\DBAL\\ForwardCompatibility\\Result\:
 				Use fetchNumeric\(\), fetchAssociative\(\) or fetchOne\(\) instead\.$#
 			'''
 			identifier: method.deprecated
@@ -20632,15 +20626,6 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: source/Internal/Framework/Module/Configuration/DataMapper/ModuleConfigurationDataMapper.php
-
-		-
-			message: '''
-				#^Call to deprecated method root\(\) of class Symfony\\Component\\Config\\Definition\\Builder\\TreeBuilder\:
-				since Symfony 4\.3, pass the root name to the constructor instead$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: source/Internal/Framework/Module/Configuration/Definition/TreeBuilderFactory.php
 
 		-
 			message: '''
@@ -20770,7 +20755,7 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method fetch\(\) of interface Doctrine\\DBAL\\Driver\\ResultStatement\:
+				#^Call to deprecated method fetch\(\) of class Doctrine\\DBAL\\ForwardCompatibility\\Result\:
 				Use fetchNumeric\(\), fetchAssociative\(\) or fetchOne\(\) instead\.$#
 			'''
 			identifier: method.deprecated
@@ -20821,7 +20806,7 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated method fetchAll\(\) of interface Doctrine\\DBAL\\Driver\\ResultStatement\:
+				#^Call to deprecated method fetchAll\(\) of class Doctrine\\DBAL\\ForwardCompatibility\\Result\:
 				Use fetchAllNumeric\(\), fetchAllAssociative\(\) or fetchFirstColumn\(\) instead\.$#
 			'''
 			identifier: method.deprecated
@@ -20836,6 +20821,36 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: source/Internal/Framework/Smarty/SmartyContext.php
+
+		-
+			message: '''
+				#^Call to deprecated method setPrivate\(\) of class Symfony\\Component\\DependencyInjection\\Alias\:
+				since Symfony 5\.2, use setPublic\(\) instead$#
+			'''
+			identifier: method.deprecated
+			count: 2
+			path: source/Internal/Framework/Twig/DependencyInjection/Compiler/TwigLoaderPass.php
+
+		-
+			message: '#^Call to deprecated function strftime\(\)\.$#'
+			identifier: function.deprecated
+			count: 1
+			path: source/Internal/Framework/Twig/Extensions/Filters/DateFormatExtension.php
+
+		-
+			message: '#^Variable \$value in isset\(\) always exists and is always null\.$#'
+			identifier: isset.variable
+			count: 1
+			path: source/Internal/Framework/Twig/Extensions/PhpFunctionsExtension.php
+
+		-
+			message: '''
+				#^Call to deprecated method setEscaper\(\) of class Twig\\Extension\\EscaperExtension\:
+				since Twig 3\.10$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: source/Internal/Framework/Twig/TwigEngine.php
 
 		-
 			message: '''
@@ -20871,10 +20886,13 @@ parameters:
 			path: source/Internal/Transition/Adapter/TemplateLogic/FormatPriceLogic.php
 
 		-
-			message: '#^Class Twig\\Environment not found\.$#'
-			identifier: class.notFound
+			message: '''
+				#^Call to deprecated method parseThroughSmarty\(\) of class OxidEsales\\EshopCommunity\\Core\\UtilsView\:
+				since v6\.4 \(2019\-10\-10\); Use getRenderedContent\(\)$#
+			'''
+			identifier: method.deprecated
 			count: 1
-			path: source/Internal/Transition/Adapter/TemplateLogic/InsertNewBasketItemLogicTwig.php
+			path: source/Internal/Transition/Adapter/TemplateLogic/IfContentLogic.php
 
 		-
 			message: '#^Variable \$blTranslationNotFound might not be defined\.$#'
