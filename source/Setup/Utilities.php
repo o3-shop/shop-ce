@@ -487,7 +487,7 @@ class Utilities extends Core
      * @param ConsoleOutput $output Add a possibility to provide a custom output handler.
      * @param Facts|null    $facts  A possible facts mock
      */
-    public function executeExternalDatabaseMigrationCommand(ConsoleOutput $output = null, Facts $facts = null)
+    public function executeExternalDatabaseMigrationCommand(?ConsoleOutput $output = null, ?Facts $facts = null)
     {
         $migrations = $this->createMigrations($facts);
         $migrations->setOutput($output);
@@ -507,7 +507,7 @@ class Utilities extends Core
      *
      * @return int Exit code of the activation command.
      */
-    public function executeExternalThemeActivateCommand(Facts $facts = null)
+    public function executeExternalThemeActivateCommand(?Facts $facts = null)
     {
         $facts = $facts ?: new Facts();
         $console = $facts->getSourcePath() . '/../bin/oe-console';
@@ -718,7 +718,7 @@ class Utilities extends Core
      *
      * @return Migrations
      */
-    protected function createMigrations(Facts $facts = null)
+    protected function createMigrations(?Facts $facts = null)
     {
         $migrationsBuilder = new MigrationsBuilder();
 

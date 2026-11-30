@@ -45,7 +45,7 @@ class ModuleInstaller extends \OxidEsales\Eshop\Core\Base
      * @param \OxidEsales\Eshop\Core\Module\ModuleCache             $moduleCache
      * @param \OxidEsales\Eshop\Core\Module\ModuleExtensionsCleaner $moduleCleaner
      */
-    public function __construct(\OxidEsales\Eshop\Core\Module\ModuleCache $moduleCache = null, $moduleCleaner = null)
+    public function __construct(?\OxidEsales\Eshop\Core\Module\ModuleCache $moduleCache = null, $moduleCleaner = null)
     {
         $this->setModuleCache($moduleCache);
     }

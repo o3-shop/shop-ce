@@ -119,7 +119,7 @@ class QueryLogger implements SQLLogger
      *
      * @return array
      */
-    private function getQueryData($query, array $params = null): array
+    private function getQueryData($query, ?array $params = null): array
     {
         $backTraceInfo = $this->getQueryTrace();
         $queryData = [

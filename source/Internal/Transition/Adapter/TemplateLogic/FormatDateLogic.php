@@ -30,7 +30,7 @@ class FormatDateLogic
      *
      * @return string
      */
-    public function formdate($oConvObject, string $sFieldType = null, bool $blPassedValue = false): ?string
+    public function formdate($oConvObject, ?string $sFieldType = null, bool $blPassedValue = false): ?string
     {
         // creating fake bject
         if ($blPassedValue || is_string($oConvObject)) {

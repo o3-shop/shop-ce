@@ -81,7 +81,7 @@ class AdminNaviRights extends Base
             $menuItemRights[$view->getViewId()] == RightsRolesElement::TYPE_HIDDEN;
     }
 
-    protected function getMenuItemRights(DOMXPath $xPath = null)
+    protected function getMenuItemRights(?DOMXPath $xPath = null)
     {
         $controllersWithoutViewRights = [
             'adminnavigation',
@@ -116,7 +116,7 @@ class AdminNaviRights extends Base
         );
     }
 
-    protected function getRestrictedViewRights(bool $showAllMenuItem, array $roleRights, DOMXPath $xPath = null)
+    protected function getRestrictedViewRights(bool $showAllMenuItem, array $roleRights, ?DOMXPath $xPath = null)
     {
         $restrictedViewElements = oxNew(\OxidEsales\Eshop\Application\Model\RightsRolesElementsList::class)->getRestrictedViewElements();
         $adminViewSettings = oxNew(AdminViewSetting::class);

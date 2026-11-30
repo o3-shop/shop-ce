@@ -46,7 +46,7 @@ class ControllerClassNameResolver implements ClassNameResolverInterface
      * @param \OxidEsales\Eshop\Core\Routing\ShopControllerMapProvider   $shopControllerMapProvider   Shop map.
      * @param \OxidEsales\Eshop\Core\Routing\ModuleControllerMapProvider $moduleControllerMapProvider Module map.
      */
-    public function __construct(ControllerMapProviderInterface $shopControllerMapProvider = null, ControllerMapProviderInterface $moduleControllerMapProvider = null)
+    public function __construct(?ControllerMapProviderInterface $shopControllerMapProvider = null, ?ControllerMapProviderInterface $moduleControllerMapProvider = null)
     {
         $this->shopControllerMapProvider = $shopControllerMapProvider;
         $this->moduleControllerMapProvider = $moduleControllerMapProvider;
