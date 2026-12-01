@@ -418,6 +418,18 @@ EOF
     log "${GREEN}tinymce-editor module ready${NC}"
 }
 
+# Needs the project configuration from setup_db; same step as the CI E2E job.
+register_tinymce_editor() {
+    # Each run writes a var/configuration backup, so only register once.
+    if grep -qs '^  o3-tinymce-editor:' var/configuration/shops/1.yaml; then
+        log "tinymce-editor: module configuration already registered"
+        return 0
+    fi
+    log "${YELLOW}Registering tinymce-editor module configuration...${NC}"
+    php bin/oe-console oe:module:install-configuration source/modules/o3-shop/tinymce-editor \
+        || handle_error "Failed to register the tinymce-editor module configuration"
+}
+
 # Main execution
 main() {
     echo "setup is running" > /tmp/o3setup-running
@@ -433,6 +445,7 @@ main() {
     install_theme || exit 127
     install_o3_theme || exit 127
     setup_db || exit 127
+    register_tinymce_editor || exit 127
     fix_writable_dirs || exit 127
     start_apache || exit 127
 }
