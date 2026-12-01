@@ -164,15 +164,9 @@ if (!class_exists('Conf', false)) {
      * because MySQL 8 removed ENCODE and DECODE methods
      *
      */
+    #[\AllowDynamicProperties]
     class Conf // phpcs:ignore
     {
-        /**
-         * Config key from config.inc.php.
-         *
-         * @var string|null
-         */
-        public $sConfigKey = null;
-
         /**
          * Conf constructor.
          */

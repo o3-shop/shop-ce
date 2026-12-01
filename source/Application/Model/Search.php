@@ -36,15 +36,9 @@ use OxidEsales\Eshop\Core\TableViewNameGenerator;
  * Implements search
  *
  */
+#[\AllowDynamicProperties]
 class Search extends Base
 {
-    /**
-     * Active page number.
-     *
-     * @var int|null
-     */
-    public $iActPage = null;
-
     /**
      * Active language id
      *

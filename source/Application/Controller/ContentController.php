@@ -35,15 +35,9 @@ use OxidEsales\Eshop\Core\UtilsView;
 /**
  * CMS - loads pages and displays it
  */
+#[\AllowDynamicProperties]
 class ContentController extends FrontendController
 {
-    /**
-     * Delivery list cache.
-     *
-     * @var \OxidEsales\Eshop\Application\Model\DeliveryList|null
-     */
-    protected $_oDelList = null;
-
     /**
      * Content id.
      *

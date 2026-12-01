@@ -34,15 +34,9 @@ use OxidEsales\Eshop\Core\Str;
  * Returns template, that arranges two other templates ("tools_list.tpl"
  * and "tools_main.tpl") to frame.
  */
+#[\AllowDynamicProperties]
 class ToolsList extends AdminListController
 {
-    /**
-     * SQL statements split by _prepareSQL().
-     *
-     * @var array|null
-     */
-    public $aSQLs = null;
-
     /**
      * Current class template name
      *

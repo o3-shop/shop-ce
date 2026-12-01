@@ -31,15 +31,9 @@ use OxidEsales\Eshop\Core\Registry;
  * Collects user address settings, updates it on user submit, etc.
  * Admin Menu: User Administration -> Users -> Addresses.
  */
+#[\AllowDynamicProperties]
 class UserAddress extends AdminDetailsController
 {
-    /**
-     * ID of the address saved last.
-     *
-     * @var string|null
-     */
-    public $sSavedOxid = null;
-
     /**
      * If true, means that address was deleted
      *

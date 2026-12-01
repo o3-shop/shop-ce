@@ -34,15 +34,9 @@ use OxidEsales\EshopCommunity\Internal\Framework\Form\FormField;
  * fulfils all required fields all information is sent to shop owner by
  * email. O3-Shop -> CONTACT.
  */
+#[\AllowDynamicProperties]
 class ContactController extends FrontendController
 {
-    /**
-     * User data posted to the contact form.
-     *
-     * @var array|null
-     */
-    protected $_oUserData = null;
-
     /**
      * Entered user data.
      *

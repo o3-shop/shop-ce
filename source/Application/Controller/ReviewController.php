@@ -35,15 +35,9 @@ use OxidEsales\Eshop\Core\Registry;
  * Review of chosen article.
  * Collects article review data, saves new review to DB.
  */
+#[\AllowDynamicProperties]
 class ReviewController extends ArticleDetailsController
 {
-    /**
-     * Article count of the active recommendation list.
-     *
-     * @var int|null
-     */
-    protected $_iAllArtCnt = null;
-
     /**
      * Review user object
      *
