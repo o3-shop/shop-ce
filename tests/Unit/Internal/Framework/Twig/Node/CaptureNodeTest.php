@@ -56,7 +56,7 @@ class CaptureNodeTest extends NodeTestCase
 // line 1
 \$captureContent = \\Twig\\Extension\\CoreExtension::captureOutput((function () use (&\$context, \$macros, \$blocks) {
     yield "Lorem Ipsum";
-    return; yield '';
+    return; yield;
 })());
 \$context['twig']['capture']["foo"] = \$captureContent;
 unset(\$captureContent);
@@ -73,7 +73,7 @@ EOF
 // line 1
 \$captureContent = \\Twig\\Extension\\CoreExtension::captureOutput((function () use (&\$context, \$macros, \$blocks) {
     yield "Lorem Ipsum";
-    return; yield '';
+    return; yield;
 })());
 if ("foo" != '') {
 \$context["foo"] = \$captureContent;
@@ -92,7 +92,7 @@ EOF
 // line 1
 \$captureContent = \\Twig\\Extension\\CoreExtension::captureOutput((function () use (&\$context, \$macros, \$blocks) {
     yield "Lorem Ipsum";
-    return; yield '';
+    return; yield;
 })());
 if ("foo" != '' && isset(\$captureContent)) {
 if (!isset(\$context["foo"])) {

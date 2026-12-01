@@ -51,12 +51,12 @@ class IncludeChainTokenParser extends IncludeTokenParser
         $expression = $this->parseTemplateExpression();
         [$variables, $only, $ignoreMissing] = $this->parseArguments();
 
-        return new IncludeNode($expression, $variables, $only, $ignoreMissing, $token->getLine(), $this->getTag());
+        return new IncludeNode($expression, $variables, $only, $ignoreMissing, $token->getLine());
     }
 
     protected function parseTemplateExpression(): Node
     {
-        $expression = $this->parser->getExpressionParser()->parseExpression();
+        $expression = $this->parser->parseExpression();
         if (
             $this->templateChainResolver !== null
             && $expression instanceof ConstantExpression

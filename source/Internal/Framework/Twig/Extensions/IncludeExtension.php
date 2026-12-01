@@ -33,6 +33,7 @@ use OxidEsales\EshopCommunity\Internal\Transition\Adapter\TemplateLogic\IncludeD
 use Twig\Environment;
 use Twig\Extension\AbstractExtension;
 use Twig\Extension\CoreExtension;
+use Twig\Markup;
 use Twig\TokenParser\TokenParserInterface;
 use Twig\TwigFunction;
 
@@ -102,6 +103,8 @@ class IncludeExtension extends AbstractExtension
      *
      * @param mixed $template a name, a template object or a list of them
      * @param mixed $variables
+     *
+     * @return string|Markup newer Twig 3 releases return the rendered template as Markup
      */
     public function include(
         Environment $env,
@@ -111,7 +114,7 @@ class IncludeExtension extends AbstractExtension
         bool $withContext = true,
         bool $ignoreMissing = false,
         bool $sandboxed = false
-    ): string {
+    ): string|Markup {
         $resolve = function ($name) {
             return is_string($name) ? $this->templateChainResolver->getLastChild($name) : $name;
         };
