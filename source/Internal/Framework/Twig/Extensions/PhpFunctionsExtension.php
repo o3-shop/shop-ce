@@ -43,7 +43,7 @@ class PhpFunctionsExtension extends AbstractExtension
     {
         return [
             new TwigFunction('count', 'count', ['deprecated' => true, 'alternative' => 'length']),
-            new TwigFunction('empty', 'empty', ['deprecated' => true, 'alternative' => 'length']),
+            new TwigFunction('empty', [$this, 'twigEmpty'], ['deprecated' => true, 'alternative' => 'length']),
             new TwigFunction('isset', [$this, 'twigIsset'], ['deprecated' => true, 'alternative' => 'is defined']),
         ];
     }
@@ -56,5 +56,15 @@ class PhpFunctionsExtension extends AbstractExtension
     public function twigIsset($value = null): bool
     {
         return isset($value);
+    }
+
+    /**
+     * PHP's empty() is a language construct, not a callable, so it needs a wrapper.
+     *
+     * @param mixed $value
+     */
+    public function twigEmpty($value = null): bool
+    {
+        return empty($value);
     }
 }
