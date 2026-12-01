@@ -176,12 +176,8 @@ class ArticleExtend extends AdminDetailsController
         $soxId = $this->getEditObjectId();
         $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
         // checkbox handling
-        if (!isset($aParams['oxarticles__oxissearch'])) {
-            $aParams['oxarticles__oxissearch'] = 0;
-        }
-        if (!isset($aParams['oxarticles__oxblfixedprice'])) {
-            $aParams['oxarticles__oxblfixedprice'] = 0;
-        }
+        $aParams['oxarticles__oxissearch'] ??= 0;
+        $aParams['oxarticles__oxblfixedprice'] ??= 0;
 
         // new way of handling bundled articles
         //#1517C - remove possibility to add Bundled Product

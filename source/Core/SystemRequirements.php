@@ -194,7 +194,7 @@ class SystemRequirements
     public function __call($sMethod, $aArgs)
     {
         if (defined('OXID_PHP_UNIT')) {
-            if (substr($sMethod, 0, 4) == 'UNIT') {
+            if (str_starts_with($sMethod, 'UNIT')) {
                 $sMethod = str_replace('UNIT', '_', $sMethod);
             }
             if (method_exists($this, $sMethod)) {
@@ -203,7 +203,7 @@ class SystemRequirements
         }
 
         throw new \OxidEsales\Eshop\Core\Exception\SystemComponentException(
-            "Function '$sMethod' does not exist or is not accessible! (" . get_class($this) . ')' . PHP_EOL
+            "Function '$sMethod' does not exist or is not accessible! (" . static::class . ')' . PHP_EOL
         );
     }
 
@@ -310,7 +310,7 @@ class SystemRequirements
     public function checkServerPermissions($sPath = null, $iMinPerm = 777)
     {
         clearstatcache();
-        $sPath = $sPath ? $sPath : getShopBasePath();
+        $sPath = $sPath ?: getShopBasePath();
 
         // special config file check
         $sFullPath = $sPath . 'config.inc.php';
@@ -325,7 +325,7 @@ class SystemRequirements
         $sTmp = "$sPath/tmp/";
         $config = new \OxidEsales\Eshop\Core\ConfigFile(getShopBasePath() . '/config.inc.php');
         $sCfgTmp = $config->getVar('sCompileDir');
-        if ($sCfgTmp && strpos($sCfgTmp, '<sCompileDir') === false) {
+        if ($sCfgTmp && !str_contains($sCfgTmp, '<sCompileDir')) {
             $sTmp = $sCfgTmp;
         }
 
@@ -493,7 +493,7 @@ class SystemRequirements
         if (!$iPort) {
             $iPort = $blSsl ? 443 : 80;
         }
-        $sScript = rtrim(dirname(dirname($sScript)), '/') . '/';
+        $sScript = rtrim(dirname($sScript, 2), '/') . '/';
 
         return [
             'host' => $_SERVER['HTTP_HOST'],
@@ -584,9 +584,9 @@ class SystemRequirements
             //   - 'mod_rewrite_off' -> the request reached oxseo.php unrewritten, mod_rewrite is genuinely off
             //   - neither marker    -> a redirect / reverse proxy / TLS terminator (e.g. DDEV) answered;
             //                          we cannot tell, so warn instead of blocking the install
-            if (strpos($sOut, 'mod_rewrite_on') !== false) {
+            if (str_contains($sOut, 'mod_rewrite_on')) {
                 $iModStat = static::MODULE_STATUS_OK;
-            } elseif (strpos($sOut, 'mod_rewrite_off') !== false) {
+            } elseif (str_contains($sOut, 'mod_rewrite_off')) {
                 $iModStat = static::MODULE_STATUS_BLOCKS_SETUP;
             } else {
                 $iModStat = static::MODULE_STATUS_UNABLE_TO_DETECT;
@@ -738,9 +738,7 @@ class SystemRequirements
             $requirementFits = static::MODULE_STATUS_OK;
         }
 
-        if (is_null($requirementFits)) {
-            $requirementFits = static::MODULE_STATUS_FITS_MINIMUM_REQUIREMENTS;
-        }
+        $requirementFits ??= static::MODULE_STATUS_FITS_MINIMUM_REQUIREMENTS;
 
         return $requirementFits;
     }
@@ -924,9 +922,7 @@ class SystemRequirements
      */
     public function checkMemoryLimit($sMemLimit = null)
     {
-        if ($sMemLimit === null) {
-            $sMemLimit = @ini_get('memory_limit');
-        }
+        $sMemLimit ??= @ini_get('memory_limit');
 
         if ($sMemLimit) {
             $sDefLimit = $this->_getMinimumMemoryLimit();
@@ -1101,7 +1097,7 @@ class SystemRequirements
     {
         $iterator = static::iterateThroughSystemRequirementsInfo($systemRequirementsInfo);
 
-        foreach ($iterator as list($groupId, $moduleId, $moduleState)) {
+        foreach ($iterator as [$groupId, $moduleId, $moduleState]) {
             $systemRequirementsInfo[$groupId][$moduleId] = $filterFunction($groupId, $moduleId, $moduleState);
         }
 
@@ -1136,7 +1132,7 @@ class SystemRequirements
     {
         $iterator = static::iterateThroughSystemRequirementsInfo($systemRequirementsInfo);
 
-        foreach ($iterator as list($groupId, $moduleId, $moduleState)) {
+        foreach ($iterator as [$groupId, $moduleId, $moduleState]) {
             if ($moduleState === static::MODULE_STATUS_BLOCKS_SETUP) {
                 return false;
             }

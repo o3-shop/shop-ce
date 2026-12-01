@@ -65,9 +65,7 @@ class TwigContext implements TwigContextInterface
         $templateDirectory = $this->utilsView->getTemplateDirs();
         $directories = array_filter(
             $templateDirectory,
-            function ($directory) {
-                return is_dir($directory);
-            }
+            is_dir(...)
         );
 
         return $directories;

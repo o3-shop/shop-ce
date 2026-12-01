@@ -113,7 +113,7 @@ class AccountRecommlistController extends AccountController
         if (!$oActList && $oLists->count()) {
             $this->_iAllArtCnt = $oUser->getRecommListsCount();
             $iNrofCatArticles = (int) Registry::getConfig()->getConfigParam('iNrofCatArticles');
-            $iNrofCatArticles = $iNrofCatArticles ? $iNrofCatArticles : 10;
+            $iNrofCatArticles = $iNrofCatArticles ?: 10;
             $this->_iCntPages = ceil($this->_iAllArtCnt / $iNrofCatArticles);
         }
 

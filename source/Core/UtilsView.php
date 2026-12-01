@@ -178,7 +178,7 @@ class UtilsView extends \OxidEsales\Eshop\Core\Base
     {
         //default
         $destination = 'default';
-        $customDestination = $customDestination ? $customDestination : \OxidEsales\Eshop\Core\Registry::getConfig()->getRequestParameter('CustomError');
+        $customDestination = $customDestination ?: \OxidEsales\Eshop\Core\Registry::getConfig()->getRequestParameter('CustomError');
         if ($useCustomDestination && $customDestination) {
             $destination = $customDestination;
         }
@@ -296,7 +296,7 @@ class UtilsView extends \OxidEsales\Eshop\Core\Base
     {
         startProfile('parseThroughSmarty');
 
-        if (!is_array($sDesc) && strpos($sDesc, '[{') === false) {
+        if (!is_array($sDesc) && !str_contains($sDesc, '[{')) {
             stopProfile('parseThroughSmarty');
 
             return $sDesc;

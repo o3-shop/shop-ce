@@ -340,7 +340,7 @@ class User extends BaseModel
     public function getUserCountry($sCountryId = null, $iLang = null)
     {
         if ($this->_oUserCountryTitle == null || $sCountryId) {
-            $sId = $sCountryId ? $sCountryId : $this->oxuser__oxcountryid->value;
+            $sId = $sCountryId ?: $this->oxuser__oxcountryid->value;
             $oDb = DatabaseProvider::getDb();
             $sViewName = Registry::get(TableViewNameGenerator::class)->getViewName('oxcountry', $iLang);
 
@@ -416,7 +416,7 @@ class User extends BaseModel
      */
     public function getUserAddresses($sUserId = null)
     {
-        $sUserId = isset($sUserId) ? $sUserId : $this->getId();
+        $sUserId ??= $this->getId();
         if (!isset($this->_aAddresses[$sUserId])) {
             $oUserAddressList = oxNew(UserAddressList::class);
             $oUserAddressList->load($sUserId);
@@ -1285,7 +1285,7 @@ class User extends BaseModel
         // saving new values
         if ($this->save()) {
             // assigning automatically to specific groups
-            $sCountryId = isset($aInvAddress['oxuser__oxcountryid']) ? $aInvAddress['oxuser__oxcountryid'] : '';
+            $sCountryId = $aInvAddress['oxuser__oxcountryid'] ?? '';
             $this->_setAutoGroups($sCountryId);
         }
     }
@@ -1800,7 +1800,7 @@ class User extends BaseModel
 
         // choosing possible user rights index
         $sAuthUserID = $this->isAdmin() ? Registry::getSession()->getVariable('auth') : null;
-        $sAuthUserID = $sAuthUserID ? $sAuthUserID : Registry::getSession()->getVariable('usr');
+        $sAuthUserID = $sAuthUserID ?: Registry::getSession()->getVariable('usr');
         if ($sAuthUserID) {
             $authRightsSql = 'select oxrights from ' . $this->getViewName() . ' where oxid = :oxid';
             $sAuthRights = $oDb->getOne($authRightsSql, [
@@ -1957,7 +1957,7 @@ class User extends BaseModel
 
         // load only lists which we show on screen
         $iNrofCatArticles = Registry::getConfig()->getConfigParam('iNrofCatArticles');
-        $iNrofCatArticles = $iNrofCatArticles ? $iNrofCatArticles : 10;
+        $iNrofCatArticles = $iNrofCatArticles ?: 10;
 
         $oRecommList = oxNew(ListModel::class);
         $oRecommList->init('oxrecommlist');
@@ -2268,9 +2268,7 @@ class User extends BaseModel
     {
         $oState = $this->_getStateObject();
 
-        if (is_null($sId)) {
-            $sId = $this->getStateId();
-        }
+        $sId ??= $this->getStateId();
 
         return $oState->getTitleById($sId);
     }
@@ -2677,7 +2675,7 @@ class User extends BaseModel
         $ids = $database->getCol('SELECT oxid FROM oxaddress WHERE oxuserid = :oxuserid', [
             ':oxuserid' => $this->getId(),
         ]);
-        array_walk($ids, [$this, 'deleteItemById'], Address::class);
+        array_walk($ids, $this->deleteItemById(...), Address::class);
     }
 
     /**
@@ -2691,7 +2689,7 @@ class User extends BaseModel
         $ids = $database->getCol('SELECT oxid FROM oxuserbaskets WHERE oxuserid = :oxuserid', [
             ':oxuserid' => $this->getId(),
         ]);
-        array_walk($ids, [$this, 'deleteItemById'], UserBasket::class);
+        array_walk($ids, $this->deleteItemById(...), UserBasket::class);
     }
 
     /**
@@ -2707,7 +2705,7 @@ class User extends BaseModel
             ':oxparentid' => $this->getId(),
             ':notoxtype' => 'o',
         ]);
-        array_walk($ids, [$this, 'deleteItemById'], Remark::class);
+        array_walk($ids, $this->deleteItemById(...), Remark::class);
     }
 
     /**
@@ -2721,7 +2719,7 @@ class User extends BaseModel
         $ids = $database->getCol('SELECT oxid FROM oxrecommlists WHERE oxuserid = :oxuserid ', [
             ':oxuserid' => $this->getId(),
         ]);
-        array_walk($ids, [$this, 'deleteItemById'], RecommendationList::class);
+        array_walk($ids, $this->deleteItemById(...), RecommendationList::class);
     }
 
     /**
@@ -2735,7 +2733,7 @@ class User extends BaseModel
         $ids = $database->getCol('SELECT oxid FROM oxnewssubscribed WHERE oxuserid = :oxuserid ', [
             ':oxuserid' => $this->getId(),
         ]);
-        array_walk($ids, [$this, 'deleteItemById'], NewsSubscribed::class);
+        array_walk($ids, $this->deleteItemById(...), NewsSubscribed::class);
     }
 
     /**
@@ -2749,7 +2747,7 @@ class User extends BaseModel
         $ids = $database->getCol('select oxid from oxreviews where oxuserid = :oxuserid', [
             ':oxuserid' => $this->getId(),
         ]);
-        array_walk($ids, [$this, 'deleteItemById'], Review::class);
+        array_walk($ids, $this->deleteItemById(...), Review::class);
     }
 
     /**
@@ -2763,7 +2761,7 @@ class User extends BaseModel
         $ids = $database->getCol('SELECT oxid FROM oxratings WHERE oxuserid = :oxuserid', [
             ':oxuserid' => $this->getId(),
         ]);
-        array_walk($ids, [$this, 'deleteItemById'], Rating::class);
+        array_walk($ids, $this->deleteItemById(...), Rating::class);
     }
 
     /**
@@ -2777,7 +2775,7 @@ class User extends BaseModel
         $ids = $database->getCol('SELECT oxid FROM oxpricealarm WHERE oxuserid = :oxuserid', [
             ':oxuserid' => $this->getId(),
         ]);
-        array_walk($ids, [$this, 'deleteItemById'], PriceAlarm::class);
+        array_walk($ids, $this->deleteItemById(...), PriceAlarm::class);
     }
 
     /**

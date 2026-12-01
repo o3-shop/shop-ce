@@ -99,9 +99,7 @@ class ManufacturerMain extends AdminDetailsController
         $soxId = $this->getEditObjectId();
         $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
 
-        if (!isset($aParams['oxmanufacturers__oxactive'])) {
-            $aParams['oxmanufacturers__oxactive'] = 0;
-        }
+        $aParams['oxmanufacturers__oxactive'] ??= 0;
 
         $oManufacturer = oxNew(Manufacturer::class);
 
@@ -137,9 +135,7 @@ class ManufacturerMain extends AdminDetailsController
         $soxId = $this->getEditObjectId();
         $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
 
-        if (!isset($aParams['oxmanufacturers__oxactive'])) {
-            $aParams['oxmanufacturers__oxactive'] = 0;
-        }
+        $aParams['oxmanufacturers__oxactive'] ??= 0;
 
         $oManufacturer = oxNew(Manufacturer::class);
 

@@ -98,21 +98,17 @@ class RightsRolesElementsList extends ListModel
             array_combine(
                 array_filter(
                     array_map(
-                        function (array $qbItem) {
-                            return $qbItem['elementid'];
-                        },
+                        fn (array $qbItem) => $qbItem['elementid'],
                         $queryBuilder->execute()->fetchAllAssociative()
                     ),
-                    [$this, 'filterEmptyButZero']
+                    $this->filterEmptyButZero(...)
                 ),
                 array_filter(
                     array_map(
-                        function (array $qbItem) {
-                            return (int) $qbItem['type'];
-                        },
+                        fn (array $qbItem) => (int) $qbItem['type'],
                         $queryBuilder->execute()->fetchAllAssociative()
                     ),
-                    [$this, 'filterEmptyButZero']
+                    $this->filterEmptyButZero(...)
                 )
             );
     }
@@ -140,21 +136,17 @@ class RightsRolesElementsList extends ListModel
         return  array_combine(
             array_filter(
                 array_map(
-                    function (array $qbItem) {
-                        return $qbItem['elementid'];
-                    },
+                    fn (array $qbItem) => $qbItem['elementid'],
                     $queryBuilder->execute()->fetchAllAssociative()
                 ),
-                [$this, 'filterEmptyButZero']
+                $this->filterEmptyButZero(...)
             ),
             array_filter(
                 array_map(
-                    function (array $qbItem) {
-                        return (int)  $qbItem['type'];
-                    },
+                    fn (array $qbItem) => (int)  $qbItem['type'],
                     $queryBuilder->execute()->fetchAllAssociative()
                 ),
-                [$this, 'filterEmptyButZero']
+                $this->filterEmptyButZero(...)
             )
         );
     }
@@ -167,22 +159,18 @@ class RightsRolesElementsList extends ListModel
             array_filter(
                 array_map(
                     /** @var $item RightsRolesElement */
-                    function ($item) {
-                        return $item->getFieldData('elementid');
-                    },
+                    fn ($item) => $item->getFieldData('elementid'),
                     $this->getArray()
                 ),
-                [$this, 'filterEmptyButZero']
+                $this->filterEmptyButZero(...)
             ),
             array_filter(
                 array_map(
                     /** @var $item RightsRolesElement */
-                    function ($item) {
-                        return $item->getFieldData('type');
-                    },
+                    fn ($item) => $item->getFieldData('type'),
                     $this->getArray()
                 ),
-                [$this, 'filterEmptyButZero']
+                $this->filterEmptyButZero(...)
             )
         );
     }

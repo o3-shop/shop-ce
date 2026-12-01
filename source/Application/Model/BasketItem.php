@@ -505,7 +505,7 @@ class BasketItem extends Base
     public function getArticle($blCheckProduct = false, $sProductId = null, $blDisableLazyLoading = false)
     {
         if ($this->_oArticle === null || (!$this->_oArticle->isOrderArticle() && $blDisableLazyLoading)) {
-            $sProductId = $sProductId ? $sProductId : $this->_sProductId;
+            $sProductId = $sProductId ?: $this->_sProductId;
             if (!$sProductId) {
                 //this exception may not be caught, anyhow this is a critical exception
                 /** @var ArticleException $oEx */
@@ -1077,9 +1077,7 @@ class BasketItem extends Base
         if ($iOldLang !== null && $iOldLang != $iLanguageId) {
             try {
                 $this->_setArticle($this->getProductId());
-            } catch (NoArticleException $oEx) {
-                Registry::getUtilsView()->addErrorToDisplay($oEx);
-            } catch (ArticleInputException $oEx) {
+            } catch (NoArticleException|ArticleInputException $oEx) {
                 Registry::getUtilsView()->addErrorToDisplay($oEx);
             }
         }

@@ -264,7 +264,7 @@ class Curl
      */
     public function setOption($name, $value)
     {
-        if (strpos($name, 'CURLOPT_') !== 0 || !defined($constant = strtoupper($name))) {
+        if (!str_starts_with($name, 'CURLOPT_') || !defined($constant = strtoupper($name))) {
             /**
              * @var \OxidEsales\Eshop\Core\Exception\StandardException $exception
              */
@@ -461,7 +461,7 @@ class Curl
      */
     protected function _prepareQueryParameters($params) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        return array_map([$this, '_htmlDecode'], array_filter($params));
+        return array_map($this->_htmlDecode(...), array_filter($params));
     }
 
     /**

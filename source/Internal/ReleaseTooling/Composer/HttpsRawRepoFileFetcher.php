@@ -46,10 +46,10 @@ class HttpsRawRepoFileFetcher implements RawRepoFileFetcher
         ]);
         $body = @file_get_contents($url, false, $context);
         $statusLine = $http_response_header[0] ?? '';
-        if (strpos($statusLine, ' 404 ') !== false) {
+        if (str_contains($statusLine, ' 404 ')) {
             return null;
         }
-        if ($body === false || strpos($statusLine, ' 200 ') === false) {
+        if ($body === false || !str_contains($statusLine, ' 200 ')) {
             throw new RawRepoFetchException(sprintf(
                 'could not fetch %s (%s)',
                 $url,

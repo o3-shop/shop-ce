@@ -219,9 +219,7 @@ class ArticleStock extends AdminDetailsController
             ($aParams['price'] >= $oArticle->$sPriceField->value) &&
             ($aParams['pricetype'] == 'oxprice2article__oxaddabs')
         ) {
-            if (is_null($sOXID)) {
-                $sOXID = $oArticlePrice->getId();
-            }
+            $sOXID ??= $oArticlePrice->getId();
             $this->_aViewData['errorscaleprice'][] = $sOXID;
         }
     }

@@ -729,9 +729,7 @@ class Basket extends Base
                 $iAmnt = $oDiscount->getBundleAmount($oBasketItem->getAmount());
                 if ($iAmnt) {
                     //init array element
-                    if (!isset($aBundles[$oDiscount->oxdiscount__oxitmartid->value])) {
-                        $aBundles[$oDiscount->oxdiscount__oxitmartid->value] = 0;
-                    }
+                    $aBundles[$oDiscount->oxdiscount__oxitmartid->value] ??= 0;
 
                     if ($oDiscount->oxdiscount__oxitmmultiple->value) {
                         $aBundles[$oDiscount->oxdiscount__oxitmartid->value] += $iAmnt;
@@ -769,9 +767,7 @@ class Basket extends Base
 
         foreach ($aDiscounts as $oDiscount) {
             if ($oDiscount->oxdiscount__oxitmartid->value) {
-                if (!isset($aBundles[$oDiscount->oxdiscount__oxitmartid->value])) {
-                    $aBundles[$oDiscount->oxdiscount__oxitmartid->value] = 0;
-                }
+                $aBundles[$oDiscount->oxdiscount__oxitmartid->value] ??= 0;
 
                 $aBundles[$oDiscount->oxdiscount__oxitmartid->value] += $oDiscount->getBundleAmount($dAmount);
             }
@@ -802,10 +798,7 @@ class Basket extends Base
                 $aArtBundles = $this->_getArticleBundles($oBasketItem);
                 // adding bundles to basket
                 $this->_addBundlesToBasket($aArtBundles);
-            } catch (NoArticleException $oEx) {
-                $this->removeItem($key);
-                Registry::getUtilsView()->addErrorToDisplay($oEx);
-            } catch (ArticleInputException $oEx) {
+            } catch (NoArticleException|ArticleInputException $oEx) {
                 $this->removeItem($key);
                 Registry::getUtilsView()->addErrorToDisplay($oEx);
             }
@@ -1605,15 +1598,11 @@ class Basket extends Base
 
                 // variant handling
                 if (($sParentId = $oArticle->getParentId()) && $myConfig->getConfigParam('blVariantParentBuyable')) {
-                    if (!isset($this->_aBasketSummary->aArticles[$sParentId])) {
-                        $this->_aBasketSummary->aArticles[$sParentId] = 0;
-                    }
+                    $this->_aBasketSummary->aArticles[$sParentId] ??= 0;
                     $this->_aBasketSummary->aArticles[$sParentId] += $oBasketItem->getAmount();
                 }
 
-                if (!isset($this->_aBasketSummary->aArticles[$oBasketItem->getProductId()])) {
-                    $this->_aBasketSummary->aArticles[$oBasketItem->getProductId()] = 0;
-                }
+                $this->_aBasketSummary->aArticles[$oBasketItem->getProductId()] ??= 0;
 
                 $this->_aBasketSummary->aArticles[$oBasketItem->getProductId()] += $oBasketItem->getAmount();
                 $this->_aBasketSummary->iArticleCount += $oBasketItem->getAmount();
@@ -1935,9 +1924,9 @@ class Basket extends Base
             $oUser = $this->getUser();
 
             // choosing first preferred delivery set
-            list(, $sActShipSet) = Registry::get(\OxidEsales\Eshop\Application\Model\DeliverySetList::class)->getDeliverySetData(null, $oUser, $this);
+            [, $sActShipSet] = Registry::get(\OxidEsales\Eshop\Application\Model\DeliverySetList::class)->getDeliverySetData(null, $oUser, $this);
             // in case nothing was found and no user set - choosing default
-            $this->_sShippingSetId = $sActShipSet ? $sActShipSet : ($oUser ? null : 'oxidstandard');
+            $this->_sShippingSetId = $sActShipSet ?: ($oUser ? null : 'oxidstandard');
         } elseif (!$this->isAdmin() && $sActPaymentId == 'oxempty') {
             // in case 'oxempty' is payment id - delivery set must be reset
             $this->_sShippingSetId = null;
@@ -1973,12 +1962,7 @@ class Basket extends Base
                         $oProduct->setSelectlist($aSelectlist);
                     }
                 }
-            } catch (NoArticleException $oEx) {
-                Registry::getUtilsView()->addErrorToDisplay($oEx);
-                $this->removeItem($sItemKey);
-                $this->calculateBasket(true);
-                continue;
-            } catch (ArticleInputException $oEx) {
+            } catch (NoArticleException|ArticleInputException $oEx) {
                 Registry::getUtilsView()->addErrorToDisplay($oEx);
                 $this->removeItem($sItemKey);
                 $this->calculateBasket(true);
@@ -2074,7 +2058,7 @@ class Basket extends Base
     {
         // if user want some specific cost - return it
         if ($sId) {
-            return isset($this->_aCosts[$sId]) ? $this->_aCosts[$sId] : null;
+            return $this->_aCosts[$sId] ?? null;
         }
 
         return $this->_aCosts;
@@ -2159,9 +2143,7 @@ class Basket extends Base
 
         $oUtils = Registry::getUtils();
         foreach ((array)$this->_aDiscountedVats as $sKey => $dVat) {
-            if (!isset($aVats[$sKey])) {
-                $aVats[$sKey] = 0;
-            }
+            $aVats[$sKey] ??= 0;
             // add prices of the same discounts
             $aVats[$sKey] += $oUtils->fRound($dVat, $this->_oCurrency);
         }
@@ -2933,9 +2915,7 @@ class Basket extends Base
         }
 
         // avoiding double check...
-        if ($blCanAdd === null) {
-            $blCanAdd = $this->_sBasketCategoryId ? $this->_isProductInRootCategory($sProductId, $this->getBasketRootCatId()) : true;
-        }
+        $blCanAdd ??= $this->_sBasketCategoryId ? $this->_isProductInRootCategory($sProductId, $this->getBasketRootCatId()) : true;
 
         return $blCanAdd;
     }
@@ -2959,7 +2939,7 @@ class Basket extends Base
         $sParentId = $oDb->getOne('select oxparentid from oxarticles where oxid = :oxid', [
             ':oxid' => $sProductId,
         ]);
-        $sProductId = $sParentId ? $sParentId : $sProductId;
+        $sProductId = $sParentId ?: $sProductId;
 
         $sQ = "select 1 from {$sO2CTable}
                  left join {$sCatTable} on {$sCatTable}.oxid = {$sO2CTable}.oxcatnid

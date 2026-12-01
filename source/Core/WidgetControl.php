@@ -123,9 +123,9 @@ class WidgetControl extends \OxidEsales\Eshop\Core\ShopControl
     {
         $config = $this->getConfig();
         $activeViewsIds = $config->getActiveViewsIds();
-        $activeViewsIds = array_map('strtolower', $activeViewsIds);
+        $activeViewsIds = array_map(strtolower(...), $activeViewsIds);
         $classKey = Registry::getControllerClassNameResolver()->getIdByClassName($class);
-        $classKey = !is_null($classKey) ? $classKey : $class; //fallback
+        $classKey ??= $class; //fallback
 
         // if exists views chain, initializing these view at first
         if (is_array($viewsChain) && !empty($viewsChain)) {
@@ -152,7 +152,7 @@ class WidgetControl extends \OxidEsales\Eshop\Core\ShopControl
 
         if (!is_a($widgetViewObject, WidgetController::class)) {
             /** @var ObjectException $exception */
-            $exception = oxNew(ObjectException::class, get_class($widgetViewObject) . ' is not an instance of ' . WidgetController::class);
+            $exception = oxNew(ObjectException::class, $widgetViewObject::class . ' is not an instance of ' . WidgetController::class);
             throw $exception;
         }
 

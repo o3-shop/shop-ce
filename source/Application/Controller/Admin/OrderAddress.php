@@ -81,7 +81,7 @@ class OrderAddress extends AdminDetailsController
 
         foreach ($aData as $sName => $sValue) {
             // if field type matches ...
-            if (strpos($sName, $sTypeToProcess) !== false) {
+            if (str_contains($sName, $sTypeToProcess)) {
                 // storing which fields must be unset ...
                 $aFields[] = $sName;
 

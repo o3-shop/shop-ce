@@ -45,12 +45,10 @@ class Core
      */
     public function getInstance($sInstanceName)
     {
-        if (strpos($sInstanceName, '\\') === false) {
+        if (!str_contains($sInstanceName, '\\')) {
             $sInstanceName = $this->getClass($sInstanceName);
         }
-        if (!isset(Core::$_aInstances[$sInstanceName])) {
-            Core::$_aInstances[$sInstanceName] = new $sInstanceName();
-        }
+        Core::$_aInstances[$sInstanceName] ??= new $sInstanceName();
 
         return Core::$_aInstances[$sInstanceName];
     }
@@ -69,7 +67,7 @@ class Core
     public function __call($sMethod, $aArgs)
     {
         if (defined('OXID_PHP_UNIT')) {
-            if (substr($sMethod, 0, 4) == 'UNIT') {
+            if (str_starts_with($sMethod, 'UNIT')) {
                 $sMethod = str_replace('UNIT', '_', $sMethod);
             }
             if (method_exists($this, $sMethod)) {
@@ -77,7 +75,7 @@ class Core
             }
         }
 
-        throw new \OxidEsales\Eshop\Core\Exception\SystemComponentException("Function '$sMethod' does not exist or is not accessible! (" . get_class($this) . ')' . PHP_EOL);
+        throw new \OxidEsales\Eshop\Core\Exception\SystemComponentException("Function '$sMethod' does not exist or is not accessible! (" . static::class . ')' . PHP_EOL);
     }
 
     /**

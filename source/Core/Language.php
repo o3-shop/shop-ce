@@ -285,9 +285,9 @@ class Language extends \OxidEsales\Eshop\Core\Base
                 if ('saveinnlang' == $this->getConfig()->getActiveView()->getFncName()) {
                     $iLang = \OxidEsales\Eshop\Core\Registry::getConfig()->getRequestParameter('new_lang');
                 }
-                $iLang = ($iLang === null) ? \OxidEsales\Eshop\Core\Registry::getConfig()->getRequestParameter('editlanguage') : $iLang;
-                $iLang = ($iLang === null) ? \OxidEsales\Eshop\Core\Registry::getSession()->getVariable('editlanguage') : $iLang;
-                $iLang = ($iLang === null) ? $this->getBaseLanguage() : $iLang;
+                $iLang ??= \OxidEsales\Eshop\Core\Registry::getConfig()->getRequestParameter('editlanguage');
+                $iLang ??= \OxidEsales\Eshop\Core\Registry::getSession()->getVariable('editlanguage');
+                $iLang ??= $this->getBaseLanguage();
 
                 // validating language
                 $this->_iEditLanguageId = $this->validateLanguage($iLang);
@@ -313,9 +313,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
     {
         $myConfig = $this->getConfig();
 
-        if (is_null($iLanguage)) {
-            $iLanguage = $this->_iBaseLanguageId;
-        }
+        $iLanguage ??= $this->_iBaseLanguageId;
 
         $aLanguages = [];
         $aConfLanguages = $myConfig->getConfigParam('aLanguages');
@@ -335,7 +333,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
 
                 if ($val) {
                     $oLang = new stdClass();
-                    $oLang->id = isset($aLangParams[$key]['baseId']) ? $aLangParams[$key]['baseId'] : $i;
+                    $oLang->id = $aLangParams[$key]['baseId'] ?? $i;
                     $oLang->oxid = $key;
                     $oLang->abbr = $key;
                     $oLang->name = $val;
@@ -353,7 +351,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
         }
 
         if ($blSort && is_array($aLangParams)) {
-            uasort($aLanguages, [$this, '_sortLanguagesCallback']);
+            uasort($aLanguages, $this->_sortLanguagesCallback(...));
         }
 
         return $aLanguages;
@@ -492,7 +490,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
     protected function _collectSimilar($aData, $sKey, $aCollection = []) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
         foreach ($aData as $sValKey => $sValue) {
-            if (strpos($sValKey, $sKey) === 0) {
+            if (str_starts_with($sValKey, $sKey)) {
                 $aCollection[$sValKey] = $sValue;
             }
         }
@@ -514,8 +512,8 @@ class Language extends \OxidEsales\Eshop\Core\Base
     {
         startProfile('getSimilarByKey');
 
-        $iLang = isset($iLang) ? $iLang : $this->getTplLanguage();
-        $blAdmin = isset($blAdmin) ? $blAdmin : $this->isAdmin();
+        $iLang ??= $this->getTplLanguage();
+        $blAdmin ??= $this->isAdmin();
 
         // checking if exists in cache
         $aLang = $this->_getLangTranslationArray($iLang, $blAdmin);
@@ -572,7 +570,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
             $iDecPos = $oStr->strlen($oStr->substr($sValue, $iDotPos + 1));
         }
 
-        $oActCur = $oActCur ? $oActCur : $this->getConfig()->getActShopCurrencyObject();
+        $oActCur = $oActCur ?: $this->getConfig()->getActShopCurrencyObject();
         $iDecPos = ($iDecPos < $oActCur->decimal) ? $iDecPos : $oActCur->decimal;
 
         return number_format((float) $dValue, $iDecPos, $oActCur->dec, $oActCur->thousand);
@@ -587,9 +585,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
      */
     public function getLanguageTag($iLanguage = null)
     {
-        if (!isset($iLanguage)) {
-            $iLanguage = $this->getBaseLanguage();
-        }
+        $iLanguage ??= $this->getBaseLanguage();
 
         $iLanguage = (int) $iLanguage;
 
@@ -1029,7 +1025,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
      */
     protected function _getLanguageMap($language, $isAdmin = null) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        $isAdmin = isset($isAdmin) ? $isAdmin : $this->isAdmin();
+        $isAdmin ??= $this->isAdmin();
         $key = $language . ((int) $isAdmin);
         if (!isset($this->_aLangMap[$key])) {
             $this->_aLangMap[$key] = [];
@@ -1100,9 +1096,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
         $iLang = ($iLang === null && $blAdmin) ? $this->getTplLanguage() : $iLang;
         if (!isset($iLang)) {
             $iLang = $this->getBaseLanguage();
-            if (!isset($iLang)) {
-                $iLang = 0;
-            }
+            $iLang ??= 0;
         }
 
         return (int) $iLang;
@@ -1122,22 +1116,18 @@ class Language extends \OxidEsales\Eshop\Core\Base
     {
         startProfile('_getLangTranslationArray');
 
-        $blAdmin = isset($blAdmin) ? $blAdmin : $this->isAdmin();
+        $blAdmin ??= $this->isAdmin();
         $iLang = $this->_getCacheLanguageId($blAdmin, $iLang);
         $sCacheName = $this->_getLangFileCacheName($blAdmin, $iLang, $aLangFiles);
 
-        if (!isset($this->_aLangCache[$sCacheName])) {
-            $this->_aLangCache[$sCacheName] = [];
-        }
-        if (!isset($this->_aLangCache[$sCacheName][$iLang])) {
-            // loading main lang files data
-            $this->_aLangCache[$sCacheName][$iLang] = $this->_getLanguageFileData($blAdmin, $iLang, $aLangFiles);
-        }
+        $this->_aLangCache[$sCacheName] ??= [];
+        // loading main lang files data
+        $this->_aLangCache[$sCacheName][$iLang] ??= $this->_getLanguageFileData($blAdmin, $iLang, $aLangFiles);
 
         stopProfile('_getLangTranslationArray');
 
         // if language array exists ..
-        return (isset($this->_aLangCache[$sCacheName][$iLang]) ? $this->_aLangCache[$sCacheName][$iLang] : []);
+        return ($this->_aLangCache[$sCacheName][$iLang] ?? []);
     }
 
     /**
@@ -1186,7 +1176,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
     public function getUrlLang($iLang = null)
     {
         if (!$this->isAdmin()) {
-            $iLang = isset($iLang) ? $iLang : $this->getBaseLanguage();
+            $iLang ??= $this->getBaseLanguage();
             return $this->getName() . '=' . $iLang;
         }
     }
@@ -1205,7 +1195,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
      */
     public function processUrl($sUrl, $iLang = null)
     {
-        $iLang = isset($iLang) ? $iLang : $this->getBaseLanguage();
+        $iLang ??= $this->getBaseLanguage();
         $iDefaultLang = (int) \OxidEsales\Eshop\Core\Registry::getConfig()->getConfigParam('sDefaultLang');
         $iBrowserLanguage = (int) $this->detectLanguageByBrowser();
         /** @var \OxidEsales\Eshop\Core\StrRegular $oStr */

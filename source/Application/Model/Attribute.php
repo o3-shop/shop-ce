@@ -127,7 +127,7 @@ class Attribute extends MultiLanguageModel
             $sAttrId = $this->_createAttribute($aSelTitle);
         }
         foreach ($aMDVariants as $sVarId => $oValue) {
-            if (strpos($sVarId, 'mdvar_') === 0) {
+            if (str_starts_with($sVarId, 'mdvar_')) {
                 foreach ($oValue as $sId) {
                     $sVarId = substr($sVarId, 6);
                     $oNewAssign = oxNew(BaseModel::class);

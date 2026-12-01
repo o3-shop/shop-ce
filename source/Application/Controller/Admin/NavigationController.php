@@ -246,7 +246,7 @@ class NavigationController extends AdminController
         if ($mismatch !== null) {
             $warnings[] = sprintf(
                 $lang->translateString('THEME_ENGINE_MISMATCH'),
-                ...array_map('htmlspecialchars', array_values($mismatch))
+                ...array_map(htmlspecialchars(...), array_values($mismatch))
             );
         }
 

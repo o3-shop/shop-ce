@@ -372,9 +372,7 @@ class SimpleVariant extends MultiLanguageModel implements IUrl
      */
     public function getStdLink($iLang = null, $aParams = [])
     {
-        if ($iLang === null) {
-            $iLang = (int) $this->getLanguage();
-        }
+        $iLang ??= (int) $this->getLanguage();
 
         $iLinkType = $this->getLinkType();
         if (!isset($this->_aStdUrls[$iLang][$iLinkType])) {
@@ -414,18 +412,14 @@ class SimpleVariant extends MultiLanguageModel implements IUrl
      */
     public function getLink($iLang = null)
     {
-        if ($iLang === null) {
-            $iLang = (int) $this->getLanguage();
-        }
+        $iLang ??= (int) $this->getLanguage();
 
         if (!Registry::getUtils()->seoIsActive()) {
             return $this->getStdLink($iLang);
         }
 
         $iLinkType = $this->getLinkType();
-        if (!isset($this->_aSeoUrls[$iLang][$iLinkType])) {
-            $this->_aSeoUrls[$iLang][$iLinkType] = $this->getBaseSeoLink($iLang);
-        }
+        $this->_aSeoUrls[$iLang][$iLinkType] ??= $this->getBaseSeoLink($iLang);
 
         return $this->_aSeoUrls[$iLang][$iLinkType];
     }

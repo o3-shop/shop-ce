@@ -290,13 +290,9 @@ class Content extends MultiLanguageModel implements IUrl
             return $this->getStdLink($iLang);
         }
 
-        if ($iLang === null) {
-            $iLang = $this->getLanguage();
-        }
+        $iLang ??= $this->getLanguage();
 
-        if (!isset($this->_aSeoUrls[$iLang])) {
-            $this->_aSeoUrls[$iLang] = $this->getBaseSeoLink($iLang);
-        }
+        $this->_aSeoUrls[$iLang] ??= $this->getBaseSeoLink($iLang);
 
         return $this->_aSeoUrls[$iLang];
     }
@@ -362,9 +358,7 @@ class Content extends MultiLanguageModel implements IUrl
      */
     public function getStdLink($iLang = null, $aParams = [])
     {
-        if ($iLang === null) {
-            $iLang = $this->getLanguage();
-        }
+        $iLang ??= $this->getLanguage();
 
         return Registry::getUtilsUrl()->processUrl($this->getBaseStdLink($iLang), true, $aParams, $iLang);
     }

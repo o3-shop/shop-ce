@@ -285,12 +285,12 @@ class SuggestController extends FrontendController
 
         // active category
         if ($sVal = Registry::getRequest()->getRequestEscapedParameter('cnid')) {
-            $sLink .= ((strpos($sLink, '?') === false) ? '?' : '&amp;') . "cnid={$sVal}";
+            $sLink .= ((!str_contains($sLink, '?')) ? '?' : '&amp;') . "cnid={$sVal}";
         }
 
         // active article
         if ($sVal = Registry::getRequest()->getRequestEscapedParameter('anid')) {
-            $sLink .= ((strpos($sLink, '?') === false) ? '?' : '&amp;') . "anid={$sVal}";
+            $sLink .= ((!str_contains($sLink, '?')) ? '?' : '&amp;') . "anid={$sVal}";
         }
 
         return $sLink;

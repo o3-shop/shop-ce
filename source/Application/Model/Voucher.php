@@ -648,9 +648,7 @@ class Voucher extends BaseModel
      */
     protected function _getOrderBasketItems($oDiscount = null) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        if (is_null($oDiscount)) {
-            $oDiscount = $this->_getSerieDiscount();
-        }
+        $oDiscount ??= $this->_getSerieDiscount();
 
         $oOrder = oxNew(Order::class);
         $oOrder->load($this->oxvouchers__oxorderid->value);
@@ -685,9 +683,7 @@ class Voucher extends BaseModel
      */
     protected function _getSessionBasketItems($oDiscount = null) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        if (is_null($oDiscount)) {
-            $oDiscount = $this->_getSerieDiscount();
-        }
+        $oDiscount ??= $this->_getSerieDiscount();
 
         $oBasket = Registry::getSession()->getBasket();
         $aItems = [];
@@ -920,16 +916,12 @@ class Voucher extends BaseModel
      */
     public function __get($sName)
     {
-        switch ($sName) {
-            // simple voucher mapping
-            case 'sVoucherId':
-                return $this->getId();
-            case 'sVoucherNr':
-                return $this->oxvouchers__oxvouchernr;
-            case 'fVoucherdiscount':
-                return $this->oxvouchers__oxdiscount;
-        }
-        return parent::__get($sName);
+        return match ($sName) {
+            'sVoucherId' => $this->getId(),
+            'sVoucherNr' => $this->oxvouchers__oxvouchernr,
+            'fVoucherdiscount' => $this->oxvouchers__oxdiscount,
+            default => parent::__get($sName),
+        };
     }
 
     /**

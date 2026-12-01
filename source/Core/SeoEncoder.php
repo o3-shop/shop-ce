@@ -375,9 +375,7 @@ class SeoEncoder extends \OxidEsales\Eshop\Core\Base
      */
     protected function _isFixed($sType, $sId, $iLang, $iShopId = null, $sParams = null, $blStrictParamsCheck = true) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        if ($iShopId === null) {
-            $iShopId = $this->getConfig()->getShopId();
-        }
+        $iShopId ??= $this->getConfig()->getShopId();
         $iLang = (int) $iLang;
 
         if (!isset(self::$_aFixedCache[$sType][$iShopId][$sId][$iLang])) {
@@ -519,9 +517,7 @@ class SeoEncoder extends \OxidEsales\Eshop\Core\Base
      */
     protected function _loadFromDb($sType, $sId, $iLang, $iShopId = null, $sParams = null, $blStrictParamsCheck = true) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        if ($iShopId === null) {
-            $iShopId = $this->getConfig()->getShopId();
-        }
+        $iShopId ??= $this->getConfig()->getShopId();
 
         $iLang = (int) $iLang;
 
@@ -544,7 +540,7 @@ class SeoEncoder extends \OxidEsales\Eshop\Core\Base
                AND `oxshopid` = :oxshopid
                AND `oxlang` = :oxlang';
 
-        $sParams = $sParams ? $sParams : '';
+        $sParams = $sParams ?: '';
         if ($sParams && $blStrictParamsCheck) {
             $sQ .= ' AND `oxparams` = :oxparams';
             $params[':oxparams'] = $sParams;
@@ -597,7 +593,7 @@ class SeoEncoder extends \OxidEsales\Eshop\Core\Base
     {
         if (!isset(self::$_aReservedEntryKeys) || !is_array(self::$_aReservedEntryKeys)) {
             $sDir = getShopBasePath();
-            self::$_aReservedEntryKeys = array_map('preg_quote', self::$_aReservedWords, ['#']);
+            self::$_aReservedEntryKeys = array_map(preg_quote(...), self::$_aReservedWords, ['#']);
             $oStr = getStr();
             foreach (glob("$sDir/*") as $sFile) {
                 if ($oStr->preg_match('/^(.+)\.php[0-9]*$/i', basename($sFile), $aMatches)) {
@@ -739,9 +735,7 @@ class SeoEncoder extends \OxidEsales\Eshop\Core\Base
      */
     protected function _saveToDb($sType, $sObjectId, $sStdUrl, $sSeoUrl, $iLang, $iShopId = null, $blFixed = null, $sParams = null) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        if ($iShopId === null) {
-            $iShopId = $this->getConfig()->getShopId();
-        }
+        $iShopId ??= $this->getConfig()->getShopId();
 
         $iLang = (int) $iLang;
 
@@ -1018,9 +1012,7 @@ class SeoEncoder extends \OxidEsales\Eshop\Core\Base
      */
     protected function _getPageUri($oObject, $sType, $sStdUrl, $sSeoUrl, $sParams, $iLang = null, $blFixed = false) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        if (!isset($iLang)) {
-            $iLang = $oObject->getLanguage();
-        }
+        $iLang ??= $oObject->getLanguage();
         $iShopId = $this->getConfig()->getShopId();
 
         //load page link from DB
@@ -1178,12 +1170,8 @@ class SeoEncoder extends \OxidEsales\Eshop\Core\Base
      */
     public function getStaticUrl($sStdUrl, $iLang = null, $iShopId = null)
     {
-        if (!isset($iShopId)) {
-            $iShopId = $this->getConfig()->getShopId();
-        }
-        if (!isset($iLang)) {
-            $iLang = \OxidEsales\Eshop\Core\Registry::getLang()->getEditLanguage();
-        }
+        $iShopId ??= $this->getConfig()->getShopId();
+        $iLang ??= \OxidEsales\Eshop\Core\Registry::getLang()->getEditLanguage();
 
         if (isset($this->_aStaticUrlCache[$sStdUrl][$iLang][$iShopId])) {
             return $this->_aStaticUrlCache[$sStdUrl][$iLang][$iShopId];
@@ -1191,7 +1179,7 @@ class SeoEncoder extends \OxidEsales\Eshop\Core\Base
 
         $sFullUrl = '';
         if (($sSeoUrl = $this->_getStaticUri($sStdUrl, $iShopId, $iLang))) {
-            $sFullUrl = $this->_getFullUrl($sSeoUrl, $iLang, strpos($sStdUrl, 'https:') === 0);
+            $sFullUrl = $this->_getFullUrl($sSeoUrl, $iLang, str_starts_with($sStdUrl, 'https:'));
         }
 
         $this->_aStaticUrlCache[$sStdUrl][$iLang][$iShopId] = $sFullUrl;
@@ -1217,7 +1205,7 @@ class SeoEncoder extends \OxidEsales\Eshop\Core\Base
      */
     public function addSeoEntry($sObjectId, $iShopId, $iLang, $sStdUrl, $sSeoUrl, $sType, $blFixed = 1, $sKeywords = '', $sDescription = '', $sParams = '', $blExclude = false, $sAltObjectId = null)
     {
-        $sSeoUrl = $this->_processSeoUrl($this->_trimUrl($sSeoUrl ? $sSeoUrl : $this->_getAltUri($sAltObjectId ? $sAltObjectId : $sObjectId, $iLang)), $sObjectId, $iLang, $blExclude);
+        $sSeoUrl = $this->_processSeoUrl($this->_trimUrl($sSeoUrl ?: $this->_getAltUri($sAltObjectId ?: $sObjectId, $iLang)), $sObjectId, $iLang, $blExclude);
         if ($this->_saveToDb($sType, $sObjectId, $sStdUrl, $sSeoUrl, $iLang, $iShopId, $blFixed, $sParams)) {
             $oDb = \OxidEsales\Eshop\Core\DatabaseProvider::getDb();
 
@@ -1339,7 +1327,7 @@ class SeoEncoder extends \OxidEsales\Eshop\Core\Base
     public function getDynamicUrl($sStdUrl, $sSeoUrl, $iLang)
     {
         startProfile('getDynamicUrl');
-        $sDynUrl = $this->_getFullUrl($this->_getDynamicUri($sStdUrl, $sSeoUrl, $iLang), $iLang, strpos($sStdUrl, 'https:') === 0);
+        $sDynUrl = $this->_getFullUrl($this->_getDynamicUri($sStdUrl, $sSeoUrl, $iLang), $iLang, str_starts_with($sStdUrl, 'https:'));
         stopProfile('getDynamicUrl');
 
         return $sDynUrl;

@@ -112,13 +112,9 @@ class LanguageMain extends AdminDetailsController
         $sOxId = $this->getEditObjectId();
         $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
 
-        if (!isset($aParams['active'])) {
-            $aParams['active'] = 0;
-        }
+        $aParams['active'] ??= 0;
 
-        if (!isset($aParams['default'])) {
-            $aParams['default'] = false;
-        }
+        $aParams['default'] ??= false;
 
         if (empty($aParams['sort'])) {
             $aParams['sort'] = '99999';
@@ -391,7 +387,7 @@ class LanguageMain extends AdminDetailsController
         $aSslUrls = [];
         $aLanguages = [];
 
-        uasort($this->_aLangData['params'], [$this, '_sortLangParamsByBaseIdCallback']);
+        uasort($this->_aLangData['params'], $this->_sortLangParamsByBaseIdCallback(...));
 
         foreach ($this->_aLangData['params'] as $sAbbr => $aParams) {
             $iId = (int) $aParams['baseId'];
@@ -982,11 +978,9 @@ class LanguageMain extends AdminDetailsController
 
     protected function getRevocationTemplateValidator(): RevocationTemplateValidator
     {
-        if ($this->revocationTemplateValidator === null) {
-            $this->revocationTemplateValidator = ContainerFactory::getInstance()
-                ->getContainer()
-                ->get(RevocationTemplateValidator::class);
-        }
+        $this->revocationTemplateValidator ??= ContainerFactory::getInstance()
+            ->getContainer()
+            ->get(RevocationTemplateValidator::class);
         return $this->revocationTemplateValidator;
     }
 }

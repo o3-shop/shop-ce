@@ -252,7 +252,7 @@ class BaseModel extends \OxidEsales\Eshop\Core\Base
     public function __set($fieldName, $fieldValue)
     {
         $this->$fieldName = $fieldValue;
-        if ($this->_blUseLazyLoading && strpos($fieldName, $this->_sCoreTable . '__') === 0) {
+        if ($this->_blUseLazyLoading && str_starts_with($fieldName, $this->_sCoreTable . '__')) {
             $preparedFieldName = str_replace($this->_sCoreTable . '__', '', $fieldName);
             if (
                 $preparedFieldName !== 'oxnid'
@@ -342,10 +342,10 @@ class BaseModel extends \OxidEsales\Eshop\Core\Base
 
                 //do not use field cache for this page
                 //as if we use it for lists then objects are loaded empty instead of lazy loading.
-                self::$_blDisableFieldCaching[get_class($this)] = true;
+                self::$_blDisableFieldCaching[static::class] = true;
             }
 
-            \OxidEsales\Eshop\Core\Registry::getUtilsObject()->resetInstanceCache(get_class($this));
+            \OxidEsales\Eshop\Core\Registry::getUtilsObject()->resetInstanceCache(static::class);
         }
 
         //returns stdClass implementing __toString() method due to uknown scenario where this var should be used.
@@ -1268,7 +1268,7 @@ class BaseModel extends \OxidEsales\Eshop\Core\Base
     {
         //trying to avoid strpos call as often as possible
         $coreTableName = $this->getCoreTableName();
-        if ($fieldName[2] == $coreTableName[2] && strpos($fieldName, $coreTableName . '__') === 0) {
+        if ($fieldName[2] == $coreTableName[2] && str_starts_with($fieldName, $coreTableName . '__')) {
             return $fieldName;
         }
 
@@ -1539,7 +1539,7 @@ class BaseModel extends \OxidEsales\Eshop\Core\Base
      */
     protected function _isDisabledFieldCache() // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        $class = get_class($this);
+        $class = static::class;
         if (isset(self::$_blDisableFieldCaching[$class]) && self::$_blDisableFieldCaching[$class]) {
             return true;
         }

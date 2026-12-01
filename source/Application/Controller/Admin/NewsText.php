@@ -49,9 +49,7 @@ class NewsText extends AdminDetailsController
         if (isset($soxId) && $soxId != '-1') {
             $iNewsLang = Registry::getRequest()->getRequestEscapedParameter('newslang');
 
-            if (!isset($iNewsLang)) {
-                $iNewsLang = $this->_iEditLang;
-            }
+            $iNewsLang ??= $this->_iEditLang;
 
             $this->_aViewData['newslang'] = $iNewsLang;
             $oNews->loadInLang($iNewsLang, $soxId);
@@ -91,9 +89,7 @@ class NewsText extends AdminDetailsController
 
         $iNewsLang = Registry::getRequest()->getRequestEscapedParameter('newslang');
 
-        if (!isset($iNewsLang)) {
-            $iNewsLang = $this->_iEditLang;
-        }
+        $iNewsLang ??= $this->_iEditLang;
 
         if ($soxId != '-1') {
             $oNews->loadInLang($iNewsLang, $soxId);

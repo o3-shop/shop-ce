@@ -532,7 +532,7 @@ class ArticleDetails extends \OxidEsales\Eshop\Application\Component\Widget\Widg
             //last seen products for #768CA
             $oProduct = $this->getProduct();
             $sParentIdField = 'oxarticles__oxparentid';
-            $sArtId = $oProduct->$sParentIdField->value ? $oProduct->$sParentIdField->value : $oProduct->getId();
+            $sArtId = $oProduct->$sParentIdField->value ?: $oProduct->getId();
 
             $oHistoryArtList = oxNew(ArticleList::class);
             $oHistoryArtList->loadHistoryArticles($sArtId, $iCnt);
@@ -1042,7 +1042,7 @@ class ArticleDetails extends \OxidEsales\Eshop\Application\Component\Widget\Widg
     {
         $sSortingParameters = $this->getViewParameter('sorting');
         if ($sSortingParameters) {
-            list($sortBy, $sortOrder) = explode('|', $sSortingParameters);
+            [$sortBy, $sortOrder] = explode('|', $sSortingParameters);
             if ((new SortingValidator())->isValid($sortBy, $sortOrder)) {
                 $this->setItemSorting($this->getSortIdent(), $sortBy, $sortOrder);
             }

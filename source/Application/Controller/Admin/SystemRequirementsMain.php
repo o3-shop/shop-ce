@@ -56,20 +56,12 @@ class SystemRequirementsMain extends AdminDetailsController
      */
     public function getModuleClass($iModuleState)
     {
-        switch ($iModuleState) {
-            case 2:
-                $sClass = 'pass';
-                break;
-            case 1:
-                $sClass = 'pmin';
-                break;
-            case -1:
-                $sClass = 'null';
-                break;
-            default:
-                $sClass = 'fail';
-                break;
-        }
+        $sClass = match ((int) $iModuleState) {
+            2 => 'pass',
+            1 => 'pmin',
+            -1 => 'null',
+            default => 'fail',
+        };
         return $sClass;
     }
 

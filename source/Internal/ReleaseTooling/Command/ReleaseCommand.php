@@ -343,9 +343,7 @@ class ReleaseCommand extends Command
         // registered with a resolver that always returns null (= skip
         // the gate without warning) so the default flow doesn't block
         // on tests when the maintainer has run them out-of-band.
-        $skipTestsResolver = static function (string $_packageName, string $_repoPath): ?array {
-            return null;
-        };
+        $skipTestsResolver = (static fn (string $_packageName, string $_repoPath): ?array => null);
         return new PreFlightRunner([
             new WorkingTreeGate($exec),
             new BranchGate($exec),
@@ -434,9 +432,7 @@ class ReleaseCommand extends Command
                 . '(realpath of bin/release origin returned false)'
             );
         }
-        $baseDir = $repoBaseOpt !== null
-            ? $repoBaseOpt
-            : dirname($shopCePath);
+        $baseDir = $repoBaseOpt ?? dirname($shopCePath);
 
         $exec = new SymfonyProcessExecutor();
         $urlResolver = RepoCloneUrlResolver::fromRepoOrigin($exec, $shopCePath);
@@ -469,7 +465,7 @@ class ReleaseCommand extends Command
         }
         $package = substr($arg, 0, $eq);
         $path = substr($arg, $eq + 1);
-        if ($package === '' || strpos($package, '/') === false) {
+        if ($package === '' || !str_contains($package, '/')) {
             return sprintf(
                 'Malformed --repo-path package %s. Expected <vendor>/<repo> '
                 . '(e.g. o3-shop/shop-ce).',

@@ -32,7 +32,7 @@
 function smarty_prefilter_oxblock($sSource, &$oSmartyCompiler)
 {
     $blUseSmarty3 = false;
-    if (strpos($oSmartyCompiler->_version, 'Smarty3') === 0) {
+    if (str_starts_with($oSmartyCompiler->_version, 'Smarty3')) {
         $blUseSmarty3 = true;
     }
     $blDebugTemplateBlocks = (bool)\OxidEsales\Eshop\Core\Registry::getConfig()->getConfigParam('blDebugTemplateBlocks');

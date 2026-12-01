@@ -66,9 +66,7 @@ class ModulesTemplateDirectoryResolver
     public function getTemplateDirectories(): array
     {
         $shopId = $this->context->getCurrentShopId();
-        if (!isset($this->directories[$shopId])) {
-            $this->directories[$shopId] = $this->findTemplateDirectories($shopId);
-        }
+        $this->directories[$shopId] ??= $this->findTemplateDirectories($shopId);
 
         return $this->directories[$shopId];
     }

@@ -169,7 +169,7 @@ namespace OxidEsales\EshopCommunity\Core {
         public function __call($method, $args)
         {
             if (defined('OXID_PHP_UNIT')) {
-                if (substr($method, 0, 4) == 'UNIT') {
+                if (str_starts_with($method, 'UNIT')) {
                     $method = str_replace('UNIT', '_', $method);
                 }
                 if (method_exists($this, $method)) {
@@ -177,7 +177,7 @@ namespace OxidEsales\EshopCommunity\Core {
                 }
             }
 
-            throw new \OxidEsales\Eshop\Core\Exception\SystemComponentException("Function '$method' does not exist or is not accessible! (" . get_class($this) . ')' . PHP_EOL);
+            throw new \OxidEsales\Eshop\Core\Exception\SystemComponentException("Function '$method' does not exist or is not accessible! (" . static::class . ')' . PHP_EOL);
         }
 
         /**
@@ -237,7 +237,7 @@ namespace OxidEsales\EshopCommunity\Core {
             $uri = $this->_getImageUri();
             $path = false;
 
-            if ($uri && ($path = dirname(dirname($uri)))) {
+            if ($uri && ($path = dirname($uri, 2))) {
                 $path = preg_replace("/\/([^\/]*)\/([^\/]*)\/([^\/]*)$/", '/master/\\2/\\3/', $path);
             }
 
@@ -418,7 +418,7 @@ namespace OxidEsales\EshopCommunity\Core {
         {
             $valid = false;
 
-            list($width, $height, $quality) = $this->_getImageInfo();
+            [$width, $height, $quality] = $this->_getImageInfo();
             if ($width && $height && $quality) {
                 $config = Registry::getConfig();
                 $db = \OxidEsales\Eshop\Core\DatabaseProvider::getDb(\OxidEsales\Eshop\Core\DatabaseProvider::FETCH_MODE_ASSOC);
@@ -451,10 +451,11 @@ namespace OxidEsales\EshopCommunity\Core {
 
                     // building query:
                     // shop id
-                    $shopIds = implode(', ', array_map(function ($shopId) use ($db) {
+                    $shopIds = implode(', ', array_map(
                         // probably here we can resolve and check shop id to shorten check?
-                        return $db->quote($shopId['oxshopid']);
-                    }, $shopIdsArray));
+                        fn ($shopId) => $db->quote($shopId['oxshopid']),
+                        $shopIdsArray
+                    ));
 
                     // any shop matching quality
                     if ($shopIds) {
@@ -496,7 +497,7 @@ namespace OxidEsales\EshopCommunity\Core {
         protected function _generateImage($imageSource, $imageTarget) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
         {
             $generatedImagePath = false;
-            list($targetWidth, $targetHeight, $targetQuality) = $this->_getImageInfo();
+            [$targetWidth, $targetHeight, $targetQuality] = $this->_getImageInfo();
 
             $fileExtensionSource = strtolower(pathinfo($imageSource, PATHINFO_EXTENSION));
             $fileExtensionTarget = strtolower(pathinfo($imageTarget, PATHINFO_EXTENSION));
@@ -514,7 +515,7 @@ namespace OxidEsales\EshopCommunity\Core {
             }
 
             if ($this->validateFileExist($imageTarget)) {
-                list($currentWidth, $currentHeight) = $this->getImageDimensions($imageTarget);
+                [$currentWidth, $currentHeight] = $this->getImageDimensions($imageTarget);
                 if (($currentWidth == $targetWidth) && ($currentHeight == $targetHeight)) {
                     return $imageTarget;
                 }
@@ -644,7 +645,7 @@ namespace OxidEsales\EshopCommunity\Core {
                 $genImagePath = $this->_getImageTarget();
             } else {
                 // nopic master path
-                $masterImagePath = $this->_getShopBasePath() . dirname(dirname($masterPath)) . '/nopic.jpg';
+                $masterImagePath = $this->_getShopBasePath() . dirname($masterPath, 2) . '/nopic.jpg';
                 $genImagePath = $this->_getNopicImageTarget();
 
                 // 404 header for nopic
@@ -776,7 +777,7 @@ namespace OxidEsales\EshopCommunity\Core {
         protected function getImageDimensions($imageFilePath)
         {
             try {
-                list($width, $height) = getimagesize($imageFilePath);
+                [$width, $height] = getimagesize($imageFilePath);
                 $imageDimensions = [$width, $height];
             } catch (\Exception $exception) {
                 $imageDimensions = [0,0];

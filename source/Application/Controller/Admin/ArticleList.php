@@ -144,8 +144,8 @@ class ArticleList extends AdminListController
         $sValue = '';
 
         $sArtCat = Registry::getRequest()->getRequestEscapedParameter('art_category');
-        if ($sArtCat && strstr($sArtCat, '@@') !== false) {
-            list($sType, $sValue) = explode('@@', $sArtCat);
+        if ($sArtCat && str_contains($sArtCat, '@@')) {
+            [$sType, $sValue] = explode('@@', $sArtCat);
         }
         $this->_aViewData['art_category'] = $sArtCat;
 
@@ -280,8 +280,8 @@ class ArticleList extends AdminListController
             $sValue = '';
 
             $sArtCat = Registry::getRequest()->getRequestEscapedParameter('art_category');
-            if ($sArtCat && strstr($sArtCat, '@@') !== false) {
-                list($sType, $sValue) = explode('@@', $sArtCat);
+            if ($sArtCat && str_contains($sArtCat, '@@')) {
+                [$sType, $sValue] = explode('@@', $sArtCat);
             }
 
             switch ($sType) {

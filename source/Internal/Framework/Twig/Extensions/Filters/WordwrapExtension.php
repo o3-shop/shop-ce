@@ -58,7 +58,7 @@ class WordwrapExtension extends AbstractExtension
     public function getFilters(): array
     {
         return [
-            new TwigFilter('wordwrap', [$this, 'wordwrap']),
+            new TwigFilter('wordwrap', $this->wordwrap(...)),
         ];
     }
 

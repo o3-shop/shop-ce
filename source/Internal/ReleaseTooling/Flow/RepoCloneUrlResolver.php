@@ -78,7 +78,7 @@ final class RepoCloneUrlResolver
             ));
         }
         $url = trim($outcome->stdout());
-        if (strpos($url, 'https://github.com/') === 0) {
+        if (str_starts_with($url, 'https://github.com/')) {
             return new self(self::SCHEME_HTTPS);
         }
         // `git@<host>:owner/repo` and `ssh://git@<host>/owner/repo`. The host may be an

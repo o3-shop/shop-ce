@@ -72,9 +72,7 @@ class SeoEncoderRecomm extends SeoEncoder
      */
     public function getRecommUrl($oRecomm, $iLang = null)
     {
-        if (!isset($iLang)) {
-            $iLang = Registry::getLang()->getBaseLanguage();
-        }
+        $iLang ??= Registry::getLang()->getBaseLanguage();
 
         return $this->_getFullUrl($this->getRecommUri($oRecomm, $iLang), $iLang);
     }
@@ -91,9 +89,7 @@ class SeoEncoderRecomm extends SeoEncoder
      */
     public function getRecommPageUrl($recomm, $pageNumber, $languageId = null, $isFixed = false)
     {
-        if (!isset($languageId)) {
-            $languageId = Registry::getLang()->getBaseLanguage();
-        }
+        $languageId ??= Registry::getLang()->getBaseLanguage();
         $stdUrl = $recomm->getBaseStdLink($languageId);
         $parameters = null;
 

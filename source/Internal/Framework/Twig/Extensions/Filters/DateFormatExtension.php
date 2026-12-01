@@ -56,7 +56,7 @@ class DateFormatExtension extends AbstractExtension
      */
     public function getFilters()
     {
-        return [new TwigFilter('date_format', [$this, 'dateFormat'])];
+        return [new TwigFilter('date_format', $this->dateFormat(...))];
     }
 
     /**

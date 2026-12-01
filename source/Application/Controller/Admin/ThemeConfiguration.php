@@ -49,9 +49,7 @@ class ThemeConfiguration extends ShopConfiguration
         $sTheme = $this->_sTheme = $this->getEditObjectId();
         $sShopId = $myConfig->getShopId();
 
-        if (!isset($sTheme)) {
-            $sTheme = $this->_sTheme = Registry::getConfig()->getConfigParam('sTheme');
-        }
+        $sTheme ??= $this->_sTheme = Registry::getConfig()->getConfigParam('sTheme');
 
         $oTheme = oxNew(Theme::class);
         if ($oTheme->load($sTheme)) {
@@ -83,9 +81,7 @@ class ThemeConfiguration extends ShopConfiguration
      */
     protected function _getModuleForConfigVars() // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        if ($this->_sTheme === null) {
-            $this->_sTheme = $this->getEditObjectId();
-        }
+        $this->_sTheme ??= $this->getEditObjectId();
 
         return Config::OXMODULE_THEME_PREFIX . $this->_sTheme;
     }

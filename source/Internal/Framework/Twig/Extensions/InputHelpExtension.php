@@ -55,8 +55,8 @@ class InputHelpExtension extends AbstractExtension
     public function getFunctions()
     {
         return [
-            new TwigFunction('help_id', [$this, 'getHelpId']),
-            new TwigFunction('help_text', [$this, 'getHelpText']),
+            new TwigFunction('help_id', $this->getHelpId(...)),
+            new TwigFunction('help_text', $this->getHelpText(...)),
         ];
     }
 

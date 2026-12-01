@@ -30,7 +30,7 @@
 function smarty_function_oxmailto($aParams, &$oSmarty)
 {
     if (isset($aParams['encode']) && $aParams['encode'] == 'javascript') {
-        $sAddress = isset($aParams['address']) ? $aParams['address'] : '';
+        $sAddress = $aParams['address'] ?? '';
         $sText = $sAddress;
         $sExtra = '';
 
@@ -51,7 +51,7 @@ function smarty_function_oxmailto($aParams, &$oSmarty)
                 case 'extra':
                 case 'text':
                     $sName = 's' . ucfirst($sVarName);
-                    $$sName = $sValue;
+                    ${$sName} = $sValue;
                     // no break
                 default:
             }

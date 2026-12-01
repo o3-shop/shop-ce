@@ -138,9 +138,7 @@ class Address extends BaseModel
     {
         $oState = $this->_getStateObject();
 
-        if (is_null($sId)) {
-            $sId = $this->getStateId();
-        }
+        $sId ??= $this->getStateId();
 
         return $oState->getTitleById($sId);
     }

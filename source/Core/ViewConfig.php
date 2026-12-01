@@ -348,7 +348,7 @@ class ViewConfig extends \OxidEsales\Eshop\Core\Base
         } elseif ($this->_aViewData && isset($this->_aViewData[$sName])) {
             $sValue = $this->_aViewData[$sName];
         } else {
-            $sValue = (isset($this->_aConfigParams[$sName]) ? $this->_aConfigParams[$sName] : null);
+            $sValue = ($this->_aConfigParams[$sName] ?? null);
         }
 
         stopProfile('\OxidEsales\Eshop\Core\ViewConfig::getViewConfigParam');
@@ -963,9 +963,7 @@ class ViewConfig extends \OxidEsales\Eshop\Core\Base
     {
         $sListType = \OxidEsales\Eshop\Core\Registry::getSession()->getVariable('ldtype');
 
-        if (is_null($sListType)) {
-            $sListType = \OxidEsales\Eshop\Core\Registry::getConfig()->getConfigParam('sDefaultListDisplayType');
-        }
+        $sListType ??= \OxidEsales\Eshop\Core\Registry::getConfig()->getConfigParam('sDefaultListDisplayType');
 
         if ('grid' === $sListType) {
             $aNrOfCatArticles = \OxidEsales\Eshop\Core\Registry::getConfig()->getConfigParam('aNrofCatArticlesInGrid');
@@ -1059,7 +1057,7 @@ class ViewConfig extends \OxidEsales\Eshop\Core\Base
     {
         if (($sValue = $this->getViewConfigParam('lang')) === null) {
             $iLang = \OxidEsales\Eshop\Core\Registry::getConfig()->getRequestParameter('lang');
-            $sValue = ($iLang !== null) ? $iLang : \OxidEsales\Eshop\Core\Registry::getLang()->getBaseLanguage();
+            $sValue = $iLang ?? \OxidEsales\Eshop\Core\Registry::getLang()->getBaseLanguage();
             $this->setViewConfigParam('lang', $sValue);
         }
 
@@ -1272,9 +1270,7 @@ class ViewConfig extends \OxidEsales\Eshop\Core\Base
      */
     public function getBasketTimeLeft()
     {
-        if (!isset($this->_dBasketTimeLeft)) {
-            $this->_dBasketTimeLeft = $this->getSession()->getBasketReservations()->getTimeLeft();
-        }
+        $this->_dBasketTimeLeft ??= $this->getSession()->getBasketReservations()->getTimeLeft();
 
         return $this->_dBasketTimeLeft;
     }

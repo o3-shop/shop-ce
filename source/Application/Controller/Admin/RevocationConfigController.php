@@ -231,11 +231,9 @@ class RevocationConfigController extends AdminDetailsController
 
     private function getTemplateValidator(): RevocationTemplateValidator
     {
-        if ($this->templateValidator === null) {
-            $this->templateValidator = ContainerFactory::getInstance()
-                ->getContainer()
-                ->get(RevocationTemplateValidator::class);
-        }
+        $this->templateValidator ??= ContainerFactory::getInstance()
+            ->getContainer()
+            ->get(RevocationTemplateValidator::class);
         return $this->templateValidator;
     }
 

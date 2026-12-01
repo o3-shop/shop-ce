@@ -56,7 +56,7 @@ class FileSizeExtension extends AbstractExtension
      */
     public function getFilters(): array
     {
-        return [new TwigFilter('file_size', [$this, 'fileSize'])];
+        return [new TwigFilter('file_size', $this->fileSize(...))];
     }
 
     /**

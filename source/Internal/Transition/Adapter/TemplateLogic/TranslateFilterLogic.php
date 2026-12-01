@@ -31,9 +31,7 @@ class TranslateFilterLogic
      */
     public function multiLang($sIdent, $args = []): string
     {
-        if (!isset($sIdent)) {
-            $sIdent = 'IDENT MISSING';
-        }
+        $sIdent ??= 'IDENT MISSING';
 
         $oLang = \OxidEsales\Eshop\Core\Registry::getLang();
         $oConfig = \OxidEsales\Eshop\Core\Registry::getConfig();

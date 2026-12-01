@@ -781,9 +781,7 @@ class SeoEncoderArticle extends SeoEncoder
      */
     public function getArticleMainUrl($oArticle, $iLang = null)
     {
-        if (!isset($iLang)) {
-            $iLang = $oArticle->getLanguage();
-        }
+        $iLang ??= $oArticle->getLanguage();
 
         return $this->_getFullUrl($this->getArticleMainUri($oArticle, $iLang), $iLang);
     }
@@ -801,28 +799,15 @@ class SeoEncoderArticle extends SeoEncoder
      */
     public function getArticleUrl($oArticle, $iLang = null, $iType = 0)
     {
-        if (!isset($iLang)) {
-            $iLang = $oArticle->getLanguage();
-        }
+        $iLang ??= $oArticle->getLanguage();
 
         $sUri = null;
-        switch ($iType) {
-            case OXARTICLE_LINKTYPE_VENDOR:
-                $sUri = $this->getArticleVendorUri($oArticle, $iLang);
-                break;
-            case OXARTICLE_LINKTYPE_MANUFACTURER:
-                $sUri = $this->getArticleManufacturerUri($oArticle, $iLang);
-                break;
-                // @deprecated since v5.3 (2016-06-17); Listmania will be moved to an own module.
-            case OXARTICLE_LINKTYPE_RECOMM:
-                $sUri = $this->getArticleRecommUri($oArticle, $iLang);
-                break;
-                // END deprecated
-            case OXARTICLE_LINKTYPE_PRICECATEGORY: // goes price category urls to default (category urls)
-            default:
-                $sUri = $this->getArticleUri($oArticle, $iLang);
-                break;
-        }
+        $sUri = match ((int) $iType) {
+            OXARTICLE_LINKTYPE_VENDOR => $this->getArticleVendorUri($oArticle, $iLang),
+            OXARTICLE_LINKTYPE_MANUFACTURER => $this->getArticleManufacturerUri($oArticle, $iLang),
+            OXARTICLE_LINKTYPE_RECOMM => $this->getArticleRecommUri($oArticle, $iLang),
+            default => $this->getArticleUri($oArticle, $iLang),
+        };
 
         // if was unable to fetch type uri - returning main
         if (!$sUri) {
@@ -877,17 +862,11 @@ class SeoEncoderArticle extends SeoEncoder
         $oArticle->setSkipAssign(true);
         if ($oArticle->loadInLang($iLang, $sObjectId)) {
             // choosing URI type to generate
-            switch ($this->_getListType()) {
-                case 'vendor':
-                    $sSeoUrl = $this->getArticleVendorUri($oArticle, $iLang, true);
-                    break;
-                case 'manufacturer':
-                    $sSeoUrl = $this->getArticleManufacturerUri($oArticle, $iLang, true);
-                    break;
-                default:
-                    $sSeoUrl = $this->getArticleUri($oArticle, $iLang, true);
-                    break;
-            }
+            $sSeoUrl = match ($this->_getListType()) {
+                'vendor' => $this->getArticleVendorUri($oArticle, $iLang, true),
+                'manufacturer' => $this->getArticleManufacturerUri($oArticle, $iLang, true),
+                default => $this->getArticleUri($oArticle, $iLang, true),
+            };
         }
 
         return $sSeoUrl;

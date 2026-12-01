@@ -42,7 +42,7 @@ class MailtoExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('mailto', [$this, 'mailto'], ['is_safe' => ['html']]),
+            new TwigFunction('mailto', $this->mailto(...), ['is_safe' => ['html']]),
         ];
     }
 
@@ -56,8 +56,8 @@ class MailtoExtension extends AbstractExtension
      */
     public function mailto(string $address, array $parameters = []): string
     {
-        $text = isset($parameters['text']) ? $parameters['text'] : $address;
-        $extra = isset($parameters['extra']) ? $parameters['extra'] : '';
+        $text = $parameters['text'] ?? $address;
+        $extra = $parameters['extra'] ?? '';
 
         $address .= $this->prepareMailParametersString($parameters);
 
@@ -74,17 +74,12 @@ class MailtoExtension extends AbstractExtension
         // (o3-shop/o3-shop#289, same pattern as Smarty's CVE-2018-25047).
         $link = '<a href="mailto:' . $this->escape($address) . "\" $extra>" . $this->escape($text) . '</a>';
 
-        switch ($encode) {
-            case 'javascript':
-                return $this->mailJavascript($link);
-
-            case 'javascript_charcode':
-                return $this->mailJavascriptCharcode($link);
-
-            default:
-                // no encoding
-                return $link;
-        }
+        return match ($encode) {
+            'javascript' => $this->mailJavascript($link),
+            'javascript_charcode' => $this->mailJavascriptCharcode($link),
+            // no encoding
+            default => $link,
+        };
     }
 
     /**

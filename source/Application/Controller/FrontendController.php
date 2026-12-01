@@ -866,7 +866,7 @@ class FrontendController extends BaseController
     {
         if ($this->_iTopCatNavItmCnt == null) {
             $topCategoryNavigationItemsCount = Registry::getConfig()->getConfigParam('iTopNaviCatCount');
-            $this->_iTopCatNavItmCnt = $topCategoryNavigationItemsCount ? $topCategoryNavigationItemsCount : 5;
+            $this->_iTopCatNavItmCnt = $topCategoryNavigationItemsCount ?: 5;
         }
 
         return $this->_iTopCatNavItmCnt;
@@ -1232,18 +1232,13 @@ class FrontendController extends BaseController
         //setting default values to avoid possible errors showing article list
         $numberOfCategoryArticles = $config->getConfigParam('iNrofCatArticles');
 
-        $numberOfCategoryArticles = ($numberOfCategoryArticles) ? $numberOfCategoryArticles : 10;
+        $numberOfCategoryArticles = $numberOfCategoryArticles ?: 10;
 
         // checking if all needed data is set
-        switch ($this->getListDisplayType()) {
-            case 'grid':
-                $numbersOfCategoryArticles = $config->getConfigParam('aNrofCatArticlesInGrid');
-                break;
-            case 'line':
-            case 'infogrid':
-            default:
-                $numbersOfCategoryArticles = $config->getConfigParam('aNrofCatArticles');
-        }
+        $numbersOfCategoryArticles = match ($this->getListDisplayType()) {
+            'grid' => $config->getConfigParam('aNrofCatArticlesInGrid'),
+            default => $config->getConfigParam('aNrofCatArticles'),
+        };
 
         if (!is_array($numbersOfCategoryArticles) || !isset($numbersOfCategoryArticles[0])) {
             $numbersOfCategoryArticles = [$numberOfCategoryArticles];
@@ -1437,7 +1432,7 @@ class FrontendController extends BaseController
     {
         $sorting = Registry::getSession()->getVariable('aSorting');
         $sorting[$sortIdent]['sortby'] = $sortBy;
-        $sorting[$sortIdent]['sortdir'] = $sortDir ? $sortDir : null;
+        $sorting[$sortIdent]['sortdir'] = $sortDir ?: null;
 
         Registry::getSession()->setVariable('aSorting', $sorting);
     }
@@ -1477,7 +1472,7 @@ class FrontendController extends BaseController
     {
         $sorting = $this->getSorting($ident);
         if (is_array($sorting)) {
-            $sortDir = isset($sorting['sortdir']) ? $sorting['sortdir'] : '';
+            $sortDir = $sorting['sortdir'] ?? '';
             if ($this->isAllowedSortingOrder($sortDir)) {
                 $sortBy = DatabaseProvider::getDb()->quoteIdentifier($sorting['sortby']);
                 return trim($sortBy . ' ' . $sortDir);
@@ -1590,9 +1585,7 @@ class FrontendController extends BaseController
      */
     public function getBaseLink($languageId = null)
     {
-        if (!isset($languageId)) {
-            $languageId = Registry::getLang()->getBaseLanguage();
-        }
+        $languageId ??= Registry::getLang()->getBaseLanguage();
 
         $config = Registry::getConfig();
 
@@ -2027,7 +2020,7 @@ class FrontendController extends BaseController
             if ((strpos($url, 'pgNr='))) {
                 $url = preg_replace('/pgNr=[0-9]*/', 'pgNr=' . $page, $url);
             } else {
-                $url .= ((strpos($url, '?') === false) ? '?' : '&amp;') . 'pgNr=' . $page;
+                $url .= ((!str_contains($url, '?')) ? '?' : '&amp;') . 'pgNr=' . $page;
             }
         } else {
             $url = preg_replace('/pgNr=[0-9]*/', '', $url);
@@ -3033,7 +3026,7 @@ class FrontendController extends BaseController
     {
         if ($this->getUser()) {
             $wishId = Registry::getRequest()->getRequestEscapedParameter('wishid');
-            $userId = ($wishId) ? $wishId : Registry::getSession()->getVariable('wishid');
+            $userId = $wishId ?: Registry::getSession()->getVariable('wishid');
             if ($userId) {
                 $wishUser = oxNew(User::class);
                 if ($wishUser->load($userId)) {

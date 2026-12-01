@@ -98,9 +98,7 @@ class NewsMain extends AdminDetailsController
         $soxId = $this->getEditObjectId();
         $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
         // checkbox handling
-        if (!isset($aParams['oxnews__oxactive'])) {
-            $aParams['oxnews__oxactive'] = 0;
-        }
+        $aParams['oxnews__oxactive'] ??= 0;
         // creating fake object to save correct time value
         if (!$aParams['oxnews__oxdate']) {
             $aParams['oxnews__oxdate'] = '';
@@ -147,9 +145,7 @@ class NewsMain extends AdminDetailsController
         $soxId = $this->getEditObjectId();
         $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
         // checkbox handling
-        if (!isset($aParams['oxnews__oxactive'])) {
-            $aParams['oxnews__oxactive'] = 0;
-        }
+        $aParams['oxnews__oxactive'] ??= 0;
 
         parent::save();
 

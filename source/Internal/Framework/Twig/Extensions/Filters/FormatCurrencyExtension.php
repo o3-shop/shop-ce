@@ -58,7 +58,7 @@ class FormatCurrencyExtension extends AbstractExtension
     public function getFilters(): array
     {
         return [
-            new TwigFilter('format_currency', [$this, 'formatCurrency']),
+            new TwigFilter('format_currency', $this->formatCurrency(...)),
         ];
     }
 

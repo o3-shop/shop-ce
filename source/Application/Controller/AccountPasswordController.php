@@ -96,21 +96,18 @@ class AccountPasswordController extends AccountController
         /** @var InputValidator $oInputValidator */
         $oInputValidator = Registry::getInputValidator();
         if (($oExcp = $oInputValidator->checkPassword($oUser, $sNewPass, $sConfPass, true))) {
-            switch ($oExcp->getMessage()) {
-                case Registry::getLang()->translateString('ERROR_MESSAGE_INPUT_EMPTYPASS'):
-                case Registry::getLang()->translateString('ERROR_MESSAGE_PASSWORD_TOO_SHORT'):
-                    return Registry::getUtilsView()->addErrorToDisplay(
-                        'ERROR_MESSAGE_PASSWORD_TOO_SHORT',
-                        false,
-                        true
-                    );
-                default:
-                    return Registry::getUtilsView()->addErrorToDisplay(
-                        'ERROR_MESSAGE_PASSWORD_DO_NOT_MATCH',
-                        false,
-                        true
-                    );
-            }
+            return match ($oExcp->getMessage()) {
+                Registry::getLang()->translateString('ERROR_MESSAGE_INPUT_EMPTYPASS'), Registry::getLang()->translateString('ERROR_MESSAGE_PASSWORD_TOO_SHORT') => Registry::getUtilsView()->addErrorToDisplay(
+                    'ERROR_MESSAGE_PASSWORD_TOO_SHORT',
+                    false,
+                    true
+                ),
+                default => Registry::getUtilsView()->addErrorToDisplay(
+                    'ERROR_MESSAGE_PASSWORD_DO_NOT_MATCH',
+                    false,
+                    true
+                ),
+            };
         }
 
         if (!$sOldPass || !$oUser->isSamePassword($sOldPass)) {

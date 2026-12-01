@@ -40,7 +40,7 @@ class CatExtension extends AbstractExtension
      */
     public function getFilters(): array
     {
-        return [new TwigFilter('cat', [$this, 'cat'], ['deprecated' => true, 'alternative' => '~'])];
+        return [new TwigFilter('cat', $this->cat(...), ['deprecated' => true, 'alternative' => '~'])];
     }
 
     /**

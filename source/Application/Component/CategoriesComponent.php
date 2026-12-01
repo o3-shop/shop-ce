@@ -345,7 +345,7 @@ class CategoriesComponent extends BaseController
             } elseif ($sActCat && $oProduct->isAssignedToCategory($sActCat)) {
                 // category ?
             } else {
-                list($sListType, $sActCat) = $this->_getDefaultParams($oProduct);
+                [$sListType, $sActCat] = $this->_getDefaultParams($oProduct);
             }
         }
 

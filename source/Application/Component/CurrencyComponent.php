@@ -96,9 +96,7 @@ class CurrencyComponent extends BaseController
         $this->_oActCur = $this->aCurrencies[$iActCur];
 
         //setting basket currency (M:825)
-        if (!isset($oBasket)) {
-            $oBasket = Registry::getSession()->getBasket();
-        }
+        $oBasket ??= Registry::getSession()->getBasket();
         $oBasket->setBasketCurrency($this->_oActCur);
         parent::init();
     }

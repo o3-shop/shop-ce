@@ -49,13 +49,13 @@ function smarty_function_oxprice($params, &$smarty)
         $oConfig = Registry::getConfig();
 
         $sPrice = ($mPrice instanceof \OxidEsales\Eshop\Core\Price) ? $mPrice->getPrice() : floatval($mPrice);
-        $oCurrency = isset($params['currency']) ? $params['currency'] : $oConfig->getActShopCurrencyObject();
+        $oCurrency = $params['currency'] ?? $oConfig->getActShopCurrencyObject();
 
         if (!is_null($oCurrency)) {
-            $sDecimalsSeparator = isset($oCurrency->dec) ? $oCurrency->dec : $sDecimalsSeparator;
-            $sThousandSeparator = isset($oCurrency->thousand) ? $oCurrency->thousand : $sThousandSeparator;
-            $sCurrencySign = isset($oCurrency->sign) ? $oCurrency->sign : $sCurrencySign;
-            $sSide = isset($oCurrency->side) ? $oCurrency->side : $sSide;
+            $sDecimalsSeparator = $oCurrency->dec ?? $sDecimalsSeparator;
+            $sThousandSeparator = $oCurrency->thousand ?? $sThousandSeparator;
+            $sCurrencySign = $oCurrency->sign ?? $sCurrencySign;
+            $sSide = $oCurrency->side ?? $sSide;
             $iDecimals = isset($oCurrency->decimal) ? (int) $oCurrency->decimal : $iDecimals;
         }
 

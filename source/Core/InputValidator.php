@@ -116,7 +116,7 @@ class InputValidator extends \OxidEsales\Eshop\Core\Base
      */
     public function checkLogin($user, $login, $invAddress)
     {
-        $login = (isset($invAddress['oxuser__oxusername'])) ? $invAddress['oxuser__oxusername'] : $login;
+        $login = $invAddress['oxuser__oxusername'] ?? $login;
 
         // check only for users with password during registration
         // if user wants to change user name - we must check if passwords are ok before changing
@@ -292,14 +292,14 @@ class InputValidator extends \OxidEsales\Eshop\Core\Base
      */
     public function checkCountries($user, $invAddress, $deliveryAddress)
     {
-        $billingCountry = isset($invAddress['oxuser__oxcountryid']) ? $invAddress['oxuser__oxcountryid'] : null;
-        $deliveryCountry = isset($deliveryAddress['oxaddress__oxcountryid']) ? $deliveryAddress['oxaddress__oxcountryid'] : null;
+        $billingCountry = $invAddress['oxuser__oxcountryid'] ?? null;
+        $deliveryCountry = $deliveryAddress['oxaddress__oxcountryid'] ?? null;
 
         if ($billingCountry || $deliveryCountry) {
             $database = \OxidEsales\Eshop\Core\DatabaseProvider::getDb();
 
             if (($billingCountry == $deliveryCountry) || (!$billingCountry && $deliveryCountry) || ($billingCountry && !$deliveryCountry)) {
-                $billingCountry = $billingCountry ? $billingCountry : $deliveryCountry;
+                $billingCountry = $billingCountry ?: $deliveryCountry;
                 $query = 'select oxactive from oxcountry where oxid = :oxbillingid';
                 $params = [
                     ':oxbillingid' => $billingCountry,

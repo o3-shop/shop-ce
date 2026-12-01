@@ -39,9 +39,7 @@ class TranslateSalutationLogic
 
         if (!isset($iLang)) {
             $iLang = $oLang->getBaseLanguage();
-            if (!isset($iLang)) {
-                $iLang = 0;
-            }
+            $iLang ??= 0;
         }
 
         try {

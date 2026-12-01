@@ -188,13 +188,9 @@ class Vendor extends MultiLanguageModel implements IUrl
             return $this->getStdLink($iLang);
         }
 
-        if ($iLang === null) {
-            $iLang = $this->getLanguage();
-        }
+        $iLang ??= $this->getLanguage();
 
-        if (!isset($this->_aSeoUrls[$iLang])) {
-            $this->_aSeoUrls[$iLang] = $this->getBaseSeoLink($iLang);
-        }
+        $this->_aSeoUrls[$iLang] ??= $this->getBaseSeoLink($iLang);
 
         return $this->_aSeoUrls[$iLang];
     }
@@ -229,9 +225,7 @@ class Vendor extends MultiLanguageModel implements IUrl
      */
     public function getStdLink($iLang = null, $aParams = [])
     {
-        if ($iLang === null) {
-            $iLang = $this->getLanguage();
-        }
+        $iLang ??= $this->getLanguage();
 
         return Registry::getUtilsUrl()->processUrl($this->getBaseStdLink($iLang), true, $aParams, $iLang);
     }
@@ -344,9 +338,7 @@ class Vendor extends MultiLanguageModel implements IUrl
         if (($sIcon = $this->oxvendor__oxicon->value)) {
             $oConfig = Registry::getConfig();
             $sSize = $oConfig->getConfigParam('sManufacturerIconsize');
-            if (!isset($sSize)) {
-                $sSize = $oConfig->getConfigParam('sIconsize');
-            }
+            $sSize ??= $oConfig->getConfigParam('sIconsize');
 
             return Registry::getPictureHandler()->getPicUrl('vendor/icon/', $sIcon, $sSize);
         }

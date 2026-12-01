@@ -95,7 +95,7 @@ class ModuleTwigCompatibilityChecker implements ModuleTwigCompatibilityCheckerIn
 
     private function isStorefrontSmartyTemplate(string $path): bool
     {
-        return substr($path, -4) === '.tpl' && !preg_match('#(^|/)admin/#', $path);
+        return str_ends_with($path, '.tpl') && !preg_match('#(^|/)admin/#', $path);
     }
 
     /**

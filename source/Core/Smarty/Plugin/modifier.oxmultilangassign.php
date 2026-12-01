@@ -33,9 +33,7 @@
  */
 function smarty_modifier_oxmultilangassign($sIdent, $args = null)
 {
-    if (!isset($sIdent)) {
-        $sIdent = 'IDENT MISSING';
-    }
+    $sIdent ??= 'IDENT MISSING';
 
     $oLang = \OxidEsales\Eshop\Core\Registry::getLang();
     $oConfig = \OxidEsales\Eshop\Core\Registry::getConfig();

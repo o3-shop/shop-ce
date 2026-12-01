@@ -1521,12 +1521,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
         $aList = $this->_getSimList($sAttribs, $iCnt);
 
         if (count($aList)) {
-            uasort($aList, function ($a, $b) {
-                if ($a->cnt == $b->cnt) {
-                    return 0;
-                }
-                return ($a->cnt < $b->cnt) ? -1 : 1;
-            });
+            uasort($aList, fn ($a, $b) => $a->cnt <=> $b->cnt);
 
             $sSearch = $this->_generateSimListSearchStr($sArticleTable, $aList);
 
@@ -1762,7 +1757,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
 
         if (self::$_aSelections[$sId]) {
             // marking active from filter
-            $aFilter = ($aFilter === null) ? Registry::getRequest()->getRequestEscapedParameter('sel') : $aFilter;
+            $aFilter ??= Registry::getRequest()->getRequestEscapedParameter('sel');
             if ($aFilter) {
                 $iSelIdx = 0;
                 foreach (self::$_aSelections[$sId] as $oSelection) {
@@ -2164,9 +2159,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
             return null;
         }
 
-        if ($this->_oGuaranteeLabelGenerator === null) {
-            $this->_oGuaranteeLabelGenerator = oxNew(\OxidEsales\Eshop\Core\GuaranteeLabelGenerator::class);
-        }
+        $this->_oGuaranteeLabelGenerator ??= oxNew(\OxidEsales\Eshop\Core\GuaranteeLabelGenerator::class);
 
         return $this->_oGuaranteeLabelGenerator->getLabelUrl(
             (string) $this->getId(),
@@ -2199,9 +2192,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
             return null;
         }
 
-        if ($this->_oGuaranteeLabelGenerator === null) {
-            $this->_oGuaranteeLabelGenerator = oxNew(\OxidEsales\Eshop\Core\GuaranteeLabelGenerator::class);
-        }
+        $this->_oGuaranteeLabelGenerator ??= oxNew(\OxidEsales\Eshop\Core\GuaranteeLabelGenerator::class);
 
         return $this->_oGuaranteeLabelGenerator->getNestedBannerUrl(
             (string) $this->getId(),
@@ -2691,9 +2682,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
                 return;
             }
 
-            if ($this->_oGuaranteeLabelGenerator === null) {
-                $this->_oGuaranteeLabelGenerator = oxNew(\OxidEsales\Eshop\Core\GuaranteeLabelGenerator::class);
-            }
+            $this->_oGuaranteeLabelGenerator ??= oxNew(\OxidEsales\Eshop\Core\GuaranteeLabelGenerator::class);
 
             $this->_oGuaranteeLabelGenerator->purgeOutdatedLabels(
                 $articleId,
@@ -2826,16 +2815,14 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
      */
     public function onChange($action = null, $articleId = null, $parentArticleId = null)
     {
-        $this->actionType = !is_null($action) ? $action : $this->actionType;
+        $this->actionType = $action ?? $this->actionType;
         $myConfig = Registry::getConfig();
 
         if (!isset($articleId)) {
             if ($this->getId()) {
                 $articleId = $this->getId();
             }
-            if (!isset($articleId)) {
-                $articleId = $this->oxarticles__oxid->value;
-            }
+            $articleId ??= $this->oxarticles__oxid->value;
             if ($this->oxarticles__oxparentid && $this->oxarticles__oxparentid->value) {
                 $parentArticleId = $this->oxarticles__oxparentid->value;
             }
@@ -2866,7 +2853,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
             $this->_onChangeUpdateVarCount($parentArticleId);
         }
 
-        $sId = ($parentArticleId) ? $parentArticleId : $articleId;
+        $sId = $parentArticleId ?: $articleId;
         $this->_setVarMinMaxPrice($sId);
 
         $this->_updateParentDependFields();
@@ -3075,9 +3062,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
     public function appendLink($sAddParams, $iLang = null)
     {
         if ($sAddParams) {
-            if ($iLang === null) {
-                $iLang = $this->getLanguage();
-            }
+            $iLang ??= $this->getLanguage();
 
             $this->_aSeoAddParams[$iLang] = isset($this->_aSeoAddParams[$iLang]) ? $this->_aSeoAddParams[$iLang] . '&amp;' : '';
             $this->_aSeoAddParams[$iLang] .= $sAddParams;
@@ -3121,18 +3106,14 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
             return $this->getStdLink($iLang);
         }
 
-        if ($iLang === null) {
-            $iLang = $this->getLanguage();
-        }
+        $iLang ??= $this->getLanguage();
 
         $iLinkType = $this->getLinkType();
-        if (!isset($this->_aSeoUrls[$iLang][$iLinkType])) {
-            $this->_aSeoUrls[$iLang][$iLinkType] = $this->getBaseSeoLink($iLang, $blMain);
-        }
+        $this->_aSeoUrls[$iLang][$iLinkType] ??= $this->getBaseSeoLink($iLang, $blMain);
 
         $sUrl = $this->_aSeoUrls[$iLang][$iLinkType];
         if (isset($this->_aSeoAddParams[$iLang])) {
-            $sUrl .= ((strpos($sUrl . $this->_aSeoAddParams[$iLang], '?') === false) ? '?' : '&amp;') . $this->_aSeoAddParams[$iLang];
+            $sUrl .= ((!str_contains($sUrl . $this->_aSeoAddParams[$iLang], '?')) ? '?' : '&amp;') . $this->_aSeoAddParams[$iLang];
         }
 
         return $sUrl;
@@ -3186,9 +3167,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
     public function appendStdLink($sAddParams, $iLang = null)
     {
         if ($sAddParams) {
-            if ($iLang === null) {
-                $iLang = $this->getLanguage();
-            }
+            $iLang ??= $this->getLanguage();
 
             $this->_aStdAddParams[$iLang] = isset($this->_aStdAddParams[$iLang]) ? $this->_aStdAddParams[$iLang] . '&amp;' : '';
             $this->_aStdAddParams[$iLang] .= $sAddParams;
@@ -3227,13 +3206,9 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
      */
     public function getStdLink($iLang = null, $aParams = [])
     {
-        if ($iLang === null) {
-            $iLang = $this->getLanguage();
-        }
+        $iLang ??= $this->getLanguage();
 
-        if (!isset($this->_aStdUrls[$iLang])) {
-            $this->_aStdUrls[$iLang] = $this->getBaseStdLink($iLang);
-        }
+        $this->_aStdUrls[$iLang] ??= $this->getBaseStdLink($iLang);
 
         return Registry::getUtilsUrl()->processUrl($this->_aStdUrls[$iLang], true, $aParams, $iLang);
     }
@@ -4133,7 +4108,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
     {
         // apply VAT only if configuration requires it
         if (isset($dVat) || !Registry::getConfig()->getConfigParam('bl_perfCalcVatOnlyForBasketOrder')) {
-            $this->_applyVAT($oPrice, isset($dVat) ? $dVat : $this->getArticleVat());
+            $this->_applyVAT($oPrice, $dVat ?? $this->getArticleVat());
         }
 
         // apply currency
@@ -4471,9 +4446,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
      */
     public function getArticleVat()
     {
-        if (!isset($this->_dArticleVat)) {
-            $this->_dArticleVat = Registry::get(VatSelector::class)->getArticleVat($this);
-        }
+        $this->_dArticleVat ??= Registry::get(VatSelector::class)->getArticleVat($this);
 
         return $this->_dArticleVat;
     }
@@ -4814,20 +4787,16 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
         $sFieldName = strtolower($sFieldName);
 
         if (
-            $sFieldName == 'oxarticles__oxicon' && (strpos($mValue, 'nopic_ico.jpg') !== false || strpos(
+            $sFieldName == 'oxarticles__oxicon' && (str_contains($mValue, 'nopic_ico.jpg') || str_contains(
                 $mValue,
                 'nopic.jpg'
-            ) !== false)
+            ))
         ) {
             return true;
         }
 
         if (
-            strpos($mValue, 'nopic.jpg') !== false && ($sFieldName == 'oxarticles__oxthumb' || substr(
-                $sFieldName,
-                0,
-                17
-            ) == 'oxarticles__oxpic' || substr($sFieldName, 0, 18) == 'oxarticles__oxzoom')
+            str_contains($mValue, 'nopic.jpg') && ($sFieldName == 'oxarticles__oxthumb' || str_starts_with($sFieldName, 'oxarticles__oxpic') || str_starts_with($sFieldName, 'oxarticles__oxzoom'))
         ) {
             return true;
         }
@@ -4854,7 +4823,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
         // assigning only these which parent article has
         if ($oParentArticle->$sCopyFieldName != null) {
             // only overwrite database values
-            if (substr($sCopyFieldName, 0, 12) != 'oxarticles__') {
+            if (!str_starts_with($sCopyFieldName, 'oxarticles__')) {
                 return;
             }
 
@@ -5450,9 +5419,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
         /** @var Price $oPrice */
         $oPrice = oxNew(Price::class);
 
-        if ($blCalculationModeNetto === null) {
-            $blCalculationModeNetto = $this->_isPriceViewModeNetto();
-        }
+        $blCalculationModeNetto ??= $this->_isPriceViewModeNetto();
 
         if ($blCalculationModeNetto) {
             $oPrice->setNettoPriceMode();
@@ -5494,9 +5461,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
      */
     protected function _preparePrice($dPrice, $dVat, $blCalculationModeNetto = null) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        if ($blCalculationModeNetto === null) {
-            $blCalculationModeNetto = $this->_isPriceViewModeNetto();
-        }
+        $blCalculationModeNetto ??= $this->_isPriceViewModeNetto();
 
         $oCurrency = Registry::getConfig()->getActShopCurrencyObject();
 
@@ -5699,7 +5664,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
         $oDb = DatabaseProvider::getDb();
 
         foreach ($this->_getCopyParentFields() as $sField) {
-            $sValue = isset($this->$sField->value) ? $this->$sField->value : 0;
+            $sValue = $this->$sField->value ?? 0;
             $sSqlSets[] = '`' . str_replace('oxarticles__', '', $sField) . '` = ' . $oDb->quote($sValue);
         }
 

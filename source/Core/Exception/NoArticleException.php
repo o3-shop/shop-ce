@@ -41,6 +41,6 @@ class NoArticleException extends \OxidEsales\Eshop\Core\Exception\ArticleExcepti
      */
     public function getString()
     {
-        return __CLASS__ . '-' . parent::getString();
+        return self::class . '-' . parent::getString();
     }
 }

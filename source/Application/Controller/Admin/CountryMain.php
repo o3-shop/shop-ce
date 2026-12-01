@@ -91,9 +91,7 @@ class CountryMain extends AdminDetailsController
         $soxId = $this->getEditObjectId();
         $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
 
-        if (!isset($aParams['oxcountry__oxactive'])) {
-            $aParams['oxcountry__oxactive'] = 0;
-        }
+        $aParams['oxcountry__oxactive'] ??= 0;
 
         $oCountry = oxNew(Country::class);
 
@@ -122,9 +120,7 @@ class CountryMain extends AdminDetailsController
         $soxId = $this->getEditObjectId();
         $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
 
-        if (!isset($aParams['oxcountry__oxactive'])) {
-            $aParams['oxcountry__oxactive'] = 0;
-        }
+        $aParams['oxcountry__oxactive'] ??= 0;
 
         $oCountry = oxNew(Country::class);
 

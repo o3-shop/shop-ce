@@ -60,7 +60,7 @@ class UserAddress extends AdminDetailsController
 
             // load address
             $sAddressIdParameter = Registry::getRequest()->getRequestEscapedParameter('oxaddressid');
-            $sAddressId = isset($this->sSavedOxid) ? $this->sSavedOxid : $sAddressIdParameter;
+            $sAddressId = $this->sSavedOxid ?? $sAddressIdParameter;
             if ($sAddressId != '-1' && isset($sAddressId)) {
                 $oAddress = oxNew(Address::class);
                 $oAddress->load($sAddressId);

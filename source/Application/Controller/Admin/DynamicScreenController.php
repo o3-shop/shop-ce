@@ -64,7 +64,7 @@ class DynamicScreenController extends AdminListController
 
         // active tab
         $iActTab = Registry::getRequest()->getRequestEscapedParameter('actedit');
-        $iActTab = $iActTab ? $iActTab : $this->_iDefEdit;
+        $iActTab = $iActTab ?: $this->_iDefEdit;
 
         $sActTab = $iActTab ? "&actedit=$iActTab" : '';
 

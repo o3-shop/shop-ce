@@ -110,7 +110,7 @@ class TemplateChainResolver
         if (preg_match(self::EXTENSION_TEMPLATE_PATTERN, $templateName, $matches)) {
             return $matches[1];
         }
-        if (strpos($templateName, '@') === 0) {
+        if (str_starts_with($templateName, '@')) {
             return null;
         }
 

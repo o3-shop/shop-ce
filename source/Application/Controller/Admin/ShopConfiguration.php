@@ -269,7 +269,7 @@ class ShopConfiguration extends AdminDetailsController
 
         if ($rs && $rs->count() > 0) {
             while (!$rs->EOF) {
-                list($name, $type, $value, $constraint, $grouping) = $rs->fields;
+                [$name, $type, $value, $constraint, $grouping] = $rs->fields;
                 $configurationVariables[$type][$name] = $this->_unserializeConfVar($type, $name, $value);
                 $constraints[$name] = $this->_parseConstraint($type, $constraint);
                 if ($grouping) {
@@ -308,7 +308,7 @@ class ShopConfiguration extends AdminDetailsController
     protected function _parseConstraint($type, $constraint) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
         if ($type == 'select') {
-            return array_map('trim', explode('|', $constraint));
+            return array_map(trim(...), explode('|', $constraint));
         }
         return null;
     }
@@ -349,7 +349,7 @@ class ShopConfiguration extends AdminDetailsController
     protected function _serializeConstraint($type, $constraint) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
         if ($type == 'select') {
-            return implode('|', array_map('trim', $constraint));
+            return implode('|', array_map(trim(...), $constraint));
         }
         return '';
     }
@@ -667,7 +667,7 @@ class ShopConfiguration extends AdminDetailsController
         $module = $this->_getModuleForConfigVars();
         $config = Registry::getConfig();
         $preparedConfigValue = $this->_serializeConfVar($existingConfigType, $configName, $configValue);
-        if (strpos($module, 'module:') !== false) {
+        if (str_contains($module, 'module:')) {
             $moduleId = explode(':', $module)[1];
             $moduleSettingBridge = ContainerFactory::getInstance()
                 ->getContainer()

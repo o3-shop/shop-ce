@@ -58,7 +58,7 @@ class ShopVersion
      */
     public static function tryGeneratedFile($path = null)
     {
-        $path = $path !== null ? $path : self::GENERATED_VERSION_FILE;
+        $path ??= self::GENERATED_VERSION_FILE;
         if (!is_file($path)) {
             return null;
         }

@@ -38,15 +38,11 @@ final class ConfigBasedCaptchaConsent implements CaptchaConsentInterface
 
     public function isConsentGranted(Request $request): bool
     {
-        switch ($this->configuration->getConsentMode()) {
-            case CaptchaConfigurationInterface::MODE_ALWAYS:
-                return true;
-            case CaptchaConfigurationInterface::MODE_COOKIE:
-                return $this->cookieMarkerPresent();
-            case CaptchaConfigurationInterface::MODE_GATE:
-            default:
-                return false;
-        }
+        return match ($this->configuration->getConsentMode()) {
+            CaptchaConfigurationInterface::MODE_ALWAYS => true,
+            CaptchaConfigurationInterface::MODE_COOKIE => $this->cookieMarkerPresent(),
+            default => false,
+        };
     }
 
     private function cookieMarkerPresent(): bool
@@ -60,6 +56,6 @@ final class ConfigBasedCaptchaConsent implements CaptchaConsentInterface
 
         $value = (string) Registry::getUtilsServer()->getOxCookie($name);
 
-        return $value !== '' && strpos($value, $marker) !== false;
+        return $value !== '' && str_contains($value, $marker);
     }
 }

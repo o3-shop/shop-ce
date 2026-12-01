@@ -365,12 +365,11 @@ class StrRegular
             $ret = '';
             $blWasOne = false;
             $blNumerical = true;
-            reset($data);
-            while ($blNumerical && $key = key($data)) {
+            while ($blNumerical && $key = array_key_first($data)) {
                 $blNumerical = !is_string($key);
             }
             if ($blNumerical) {
-                return '[' . implode(',', array_map([$this, 'jsonEncode'], $data)) . ']';
+                return '[' . implode(',', array_map($this->jsonEncode(...), $data)) . ']';
             } else {
                 foreach ($data as $key => $val) {
                     if ($blWasOne) {

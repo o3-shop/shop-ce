@@ -57,7 +57,7 @@ class FormatDateExtension extends AbstractExtension
     public function getFilters(): array
     {
         return [
-            new TwigFilter('format_date', [$this, 'formatDate']),
+            new TwigFilter('format_date', $this->formatDate(...)),
         ];
     }
 

@@ -89,14 +89,11 @@ final class CandidatePlan
             // constraint edit forces a fresh cut to capture the change.
             return 'cut-new-tag (downstream changed)';
         }
-        switch ($this->resolution->case()) {
-            case VersionResolution::CASE_UNCHANGED:
-                return 'unchanged';
-            case VersionResolution::CASE_USABLE_TAG:
-                return 'reuse-latest-tag';
-            case VersionResolution::CASE_NEEDS_NEW_TAG:
-                return 'cut-new-tag';
-        }
-        return 'unknown';
+        return match ($this->resolution->case()) {
+            VersionResolution::CASE_UNCHANGED => 'unchanged',
+            VersionResolution::CASE_USABLE_TAG => 'reuse-latest-tag',
+            VersionResolution::CASE_NEEDS_NEW_TAG => 'cut-new-tag',
+            default => 'unknown',
+        };
     }
 }

@@ -37,7 +37,7 @@ class SymfonyProcessExecutor implements ProcessExecutor
         $process->run();
         $exit = $process->getExitCode();
         return new ProcessOutcome(
-            $exit === null ? -1 : $exit,
+            $exit ?? -1,
             $process->getOutput(),
             $process->getErrorOutput()
         );

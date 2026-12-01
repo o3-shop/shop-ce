@@ -246,7 +246,7 @@ class AdminController extends BaseController
         // set language in admin
         $iDynInterfaceLanguage = $myConfig->getConfigParam('iDynInterfaceLanguage');
         //$this->_aViewData['adminlang'] = isset( $iDynInterfaceLanguage )?$iDynInterfaceLanguage:$myConfig->getConfigParam( 'iAdminLanguage' );
-        $this->_aViewData['adminlang'] = isset($iDynInterfaceLanguage) ? $iDynInterfaceLanguage : $oLang->getTplLanguage();
+        $this->_aViewData['adminlang'] = $iDynInterfaceLanguage ?? $oLang->getTplLanguage();
         $this->_aViewData['charset'] = $this->getCharSet();
 
         //setting active currency object
@@ -355,7 +355,7 @@ class AdminController extends BaseController
 
             // active tab
             $iActTab = Registry::getRequest()->getRequestEscapedParameter('actedit');
-            $iActTab = $iActTab ? $iActTab : $this->_iDefEdit;
+            $iActTab = $iActTab ?: $this->_iDefEdit;
 
             $sActTab = $iActTab ? "&actedit=$iActTab" : '';
 
@@ -405,12 +405,10 @@ class AdminController extends BaseController
         $this->_aViewData['languages'] = $oLang->getLanguageArray($iLanguage);
 
         // setting maximum upload size
-        list($this->_aViewData['iMaxUploadFileSize'], $this->_aViewData['sMaxFormattedFileSize']) = $this->getMaxUploadFileInfo(@ini_get('upload_max_filesize'));
+        [$this->_aViewData['iMaxUploadFileSize'], $this->_aViewData['sMaxFormattedFileSize']] = $this->getMaxUploadFileInfo(@ini_get('upload_max_filesize'));
 
         // "save-on-tab"
-        if (!isset($this->_aViewData['updatelist'])) {
-            $this->_aViewData['updatelist'] = Registry::getRequest()->getRequestEscapedParameter('updatelist');
-        }
+        $this->_aViewData['updatelist'] ??= Registry::getRequest()->getRequestEscapedParameter('updatelist');
 
         return $sReturn;
     }
@@ -598,12 +596,10 @@ class AdminController extends BaseController
                 }
             } else {
                 // handling when english language is deleted
-                switch ($sCountryCode) {
-                    case 'de':
-                        return 'germany';
-                    default:
-                        return 'international';
-                }
+                return match ($sCountryCode) {
+                    'de' => 'germany',
+                    default => 'international',
+                };
             }
         }
 
@@ -656,7 +652,7 @@ class AdminController extends BaseController
      */
     public function getViewId()
     {
-        $viewId = is_null($this->viewId) ? strtolower($this->getControllerKey()) : $this->viewId;
+        $viewId = $this->viewId ?? strtolower($this->getControllerKey());
         return $this->getNavigation()->getClassId($viewId);
     }
 
@@ -738,12 +734,10 @@ class AdminController extends BaseController
      */
     protected function getControllerKey()
     {
-        $actualClass = get_class($this);
+        $actualClass = static::class;
         $controllerKey = Registry::getControllerClassNameResolver()->getIdByClassName($actualClass);
-        if (is_null($controllerKey)) {
-            //we might not have found a class key because class is a module chain extended class
-            $controllerKey = Registry::getControllerClassNameResolver()->getIdByClassName($this->getShopParentClass());
-        }
+        //we might not have found a class key because class is a module chain extended class
+        $controllerKey ??= Registry::getControllerClassNameResolver()->getIdByClassName($this->getShopParentClass());
         return $controllerKey;
     }
 
@@ -754,7 +748,7 @@ class AdminController extends BaseController
      */
     protected function getShopParentClass()
     {
-        $className = get_class($this); //actual class, might be shop class chain extended by module
+        $className = static::class; //actual class, might be shop class chain extended by module
         while ($className && !NamespaceInformationProvider::classBelongsToShopUnifiedNamespace($className)) {
             $className = get_parent_class($className);
         }

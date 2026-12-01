@@ -412,7 +412,7 @@ class Payment extends MultiLanguageModel
     public function delete($sOxId = null)
     {
         if (parent::delete($sOxId)) {
-            $sOxId = $sOxId ? $sOxId : $this->getId();
+            $sOxId = $sOxId ?: $this->getId();
             $oDb = DatabaseProvider::getDb();
 
             // deleting payment related data

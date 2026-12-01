@@ -779,9 +779,7 @@ class DynamicExportBaseController extends AdminDetailsController
         $oDB = DatabaseProvider::getDb();
 
         $iExpLang = Registry::getRequest()->getRequestEscapedParameter('iExportLanguage');
-        if (!isset($iExpLang)) {
-            $iExpLang = Registry::getSession()->getVariable('iExportLanguage');
-        }
+        $iExpLang ??= Registry::getSession()->getVariable('iExportLanguage');
 
         $oArticle = oxNew(Article::class);
         $oArticle->setLanguage($iExpLang);

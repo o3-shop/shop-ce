@@ -69,9 +69,7 @@ class ExceptionErrorController extends FrontendController
     {
         $aErrors = Registry::getSession()->getVariable('Errors');
 
-        if (null === $aErrors) {
-            $aErrors = [];
-        }
+        $aErrors ??= [];
 
         return $aErrors;
     }

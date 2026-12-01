@@ -90,7 +90,7 @@ class IncludeExtension extends AbstractExtension
         return [
             new TwigFunction(
                 'include',
-                [$this, 'include'],
+                $this->include(...),
                 ['needs_environment' => true, 'needs_context' => true, 'is_safe' => ['all']]
             ),
         ];
@@ -115,9 +115,7 @@ class IncludeExtension extends AbstractExtension
         bool $ignoreMissing = false,
         bool $sandboxed = false
     ): string|Markup {
-        $resolve = function ($name) {
-            return is_string($name) ? $this->templateChainResolver->getLastChild($name) : $name;
-        };
+        $resolve = (fn ($name) => is_string($name) ? $this->templateChainResolver->getLastChild($name) : $name);
         $template = is_array($template) ? array_map($resolve, $template) : $resolve($template);
 
         return CoreExtension::include($env, $context, $template, $variables, $withContext, $ignoreMissing, $sandboxed);

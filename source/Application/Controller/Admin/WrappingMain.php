@@ -92,9 +92,7 @@ class WrappingMain extends AdminDetailsController
         $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
 
         // checkbox handling
-        if (!isset($aParams['oxwrapping__oxactive'])) {
-            $aParams['oxwrapping__oxactive'] = 0;
-        }
+        $aParams['oxwrapping__oxactive'] ??= 0;
 
         $oWrapping = oxNew(Wrapping::class);
 
@@ -134,9 +132,7 @@ class WrappingMain extends AdminDetailsController
         $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
 
         // checkbox handling
-        if (!isset($aParams['oxwrapping__oxactive'])) {
-            $aParams['oxwrapping__oxactive'] = 0;
-        }
+        $aParams['oxwrapping__oxactive'] ??= 0;
 
         $oWrapping = oxNew(Wrapping::class);
 

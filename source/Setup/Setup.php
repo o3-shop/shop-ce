@@ -153,7 +153,7 @@ class Setup extends Core
     {
         $blSetUp = false;
         $sConfig = join('', file(getShopBasePath() . 'config.inc.php'));
-        if (strpos($sConfig, '<dbHost>') === false) {
+        if (!str_contains($sConfig, '<dbHost>')) {
             $blSetUp = true;
         }
 
@@ -170,7 +170,7 @@ class Setup extends Core
         $blDeleteSetupDirectory = true;
 
         $sConfig = join('', file(getShopBasePath() . 'config.inc.php'));
-        if (strpos($sConfig, 'this->blDelSetupDir = false;') !== false) {
+        if (str_contains($sConfig, 'this->blDelSetupDir = false;')) {
             $blDeleteSetupDirectory = false;
         }
 
@@ -207,7 +207,7 @@ class Setup extends Core
     public function getStep($sStepId)
     {
         $steps = $this->getSteps();
-        return isset($steps[$sStepId]) ? $steps[$sStepId] : null;
+        return $steps[$sStepId] ?? null;
     }
 
     /**
@@ -223,20 +223,12 @@ class Setup extends Core
      */
     public function getModuleClass($iModuleState)
     {
-        switch ($iModuleState) {
-            case 2:
-                $sClass = 'pass';
-                break;
-            case 1:
-                $sClass = 'pmin';
-                break;
-            case -1:
-                $sClass = 'null';
-                break;
-            default:
-                $sClass = 'fail';
-                break;
-        }
+        $sClass = match ((int) $iModuleState) {
+            2 => 'pass',
+            1 => 'pmin',
+            -1 => 'null',
+            default => 'fail',
+        };
         return $sClass;
     }
 }

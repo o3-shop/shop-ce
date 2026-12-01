@@ -138,9 +138,7 @@ class ContentMain extends AdminDetailsController
         }
 
         // checkbox handling
-        if (!isset($aParams['oxcontents__oxactive'])) {
-            $aParams['oxcontents__oxactive'] = 0;
-        }
+        $aParams['oxcontents__oxactive'] ??= 0;
 
         // special treatment
         if ($aParams['oxcontents__oxtype'] == 0) {
@@ -188,9 +186,7 @@ class ContentMain extends AdminDetailsController
         }
 
         // checkbox handling
-        if (!isset($aParams['oxcontents__oxactive'])) {
-            $aParams['oxcontents__oxactive'] = 0;
-        }
+        $aParams['oxcontents__oxactive'] ??= 0;
 
         $oContent = oxNew(Content::class);
 

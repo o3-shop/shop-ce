@@ -80,11 +80,7 @@ class UtilsServer extends \OxidEsales\Eshop\Core\Base
         return setcookie(
             $sName,
             $sValue,
-            $iExpire,
-            $this->_getCookiePath($sPath),
-            $this->_getCookieDomain($sDomain),
-            $blSecure,
-            $blHttpOnly
+            ['expires' => $iExpire, 'path' => $this->_getCookiePath($sPath), 'domain' => $this->_getCookieDomain($sDomain), 'secure' => $blSecure, 'httponly' => $blHttpOnly]
         );
     }
 
@@ -198,11 +194,11 @@ class UtilsServer extends \OxidEsales\Eshop\Core\Base
         if ($aCookiePaths = $this->getConfig()->getConfigParam('aCookiePaths')) {
             // in case user wants to have shop specific setup
             $sShopId = $this->getConfig()->getShopId();
-            $sPath = isset($aCookiePaths[$sShopId]) ? $aCookiePaths[$sShopId] : $sPath;
+            $sPath = $aCookiePaths[$sShopId] ?? $sPath;
         }
 
         // from php doc: .. You may also replace an argument with an empty string ("") in order to skip that argument..
-        return $sPath ? $sPath : '';
+        return $sPath ?: '';
     }
 
     /**
@@ -218,7 +214,7 @@ class UtilsServer extends \OxidEsales\Eshop\Core\Base
      */
     protected function _getCookieDomain($sDomain) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        $sDomain = $sDomain ? $sDomain : '';
+        $sDomain = $sDomain ?: '';
 
         // on special cases, like separate domain for SSL, cookies must be defined on domain specific path
         // please have a look at
@@ -226,7 +222,7 @@ class UtilsServer extends \OxidEsales\Eshop\Core\Base
             if ($aCookieDomains = $this->getConfig()->getConfigParam('aCookieDomains')) {
                 // in case user wants to have shop specific setup
                 $sShopId = $this->getConfig()->getShopId();
-                $sDomain = isset($aCookieDomains[$sShopId]) ? $aCookieDomains[$sShopId] : $sDomain;
+                $sDomain = $aCookieDomains[$sShopId] ?? $sDomain;
             }
         }
 
@@ -247,7 +243,7 @@ class UtilsServer extends \OxidEsales\Eshop\Core\Base
         if ($sName && isset($_COOKIE[$sName])) {
             $sValue = \OxidEsales\Eshop\Core\Registry::getConfig()->checkParamSpecialChars($_COOKIE[$sName]);
         } elseif ($sName && !isset($_COOKIE[$sName])) {
-            $sValue = isset($this->_sSessionCookies[$sName]) ? $this->_sSessionCookies[$sName] : null;
+            $sValue = $this->_sSessionCookies[$sName] ?? null;
         } elseif (!$sName && isset($_COOKIE)) {
             $sValue = $_COOKIE;
         }
@@ -307,7 +303,7 @@ class UtilsServer extends \OxidEsales\Eshop\Core\Base
     public function setUserCookie($userName, $passwordHash, $shopId = null, $timeout = 31536000, $salt = User::USER_COOKIE_SALT)
     {
         $myConfig = $this->getConfig();
-        $shopId = $shopId ?? $myConfig->getShopId();
+        $shopId ??= $myConfig->getShopId();
         $sSslUrl = $myConfig->getSslShopUrl();
         if (stripos($sSslUrl, 'https') === 0) {
             $blSsl = true;
@@ -363,7 +359,7 @@ class UtilsServer extends \OxidEsales\Eshop\Core\Base
         }
 
         if (array_key_exists($sShopId, $this->_aUserCookie) && $this->_aUserCookie[$sShopId] !== null) {
-            return $this->_aUserCookie[$sShopId] ? $this->_aUserCookie[$sShopId] : null;
+            return $this->_aUserCookie[$sShopId] ?: null;
         }
 
         return $this->_aUserCookie[$sShopId] = $this->getOxCookie('oxid_' . $sShopId);
@@ -412,7 +408,7 @@ class UtilsServer extends \OxidEsales\Eshop\Core\Base
     public function isCurrentUrl(string $sURL): bool
     {
         // Missing protocol, cannot proceed, assuming true.
-        if (!$sURL || (strpos($sURL, 'http') !== 0)) {
+        if (!$sURL || (!str_starts_with($sURL, 'http'))) {
             return true;
         }
 
@@ -444,10 +440,10 @@ class UtilsServer extends \OxidEsales\Eshop\Core\Base
     {
         // #4010: force_sid added in https to every link
         preg_match("/^(https?:\/\/)?(www\.)?([^\/]+)/i", $sURL, $matches);
-        $sUrlHost = isset($matches[3]) ? $matches[3] : null;
+        $sUrlHost = $matches[3] ?? null;
 
         preg_match("/^(https?:\/\/)?(www\.)?([^\/]+)/i", $sServerHost, $matches);
-        $sRealHost = isset($matches[3]) ? $matches[3] : null;
+        $sRealHost = $matches[3] ?? null;
 
         //fetch the path from SCRIPT_NAME and ad it to the $sServerHost
         $sScriptName = $this->getServerVar('SCRIPT_NAME');
@@ -457,7 +453,7 @@ class UtilsServer extends \OxidEsales\Eshop\Core\Base
         $sCurrentHost = str_replace('/', '', $sCurrentHost);
         $sURL = str_replace('/', '', $sURL);
 
-        if ($sURL && $sCurrentHost && strpos($sURL, $sCurrentHost) !== false) {
+        if ($sURL && $sCurrentHost && str_contains($sURL, $sCurrentHost)) {
             //bug fix #0002991
             if ($sUrlHost == $sRealHost) {
                 return true;

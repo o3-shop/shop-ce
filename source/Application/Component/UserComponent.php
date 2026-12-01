@@ -621,19 +621,7 @@ class UserComponent extends BaseController
 
             $oUser->addToGroup('oxidnotyetordered');
             $oUser->logout();
-        } catch (UserException $exception) {
-            Registry::getUtilsView()->addErrorToDisplay($exception, false, true);
-
-            return false;
-        } catch (InputException $exception) {
-            Registry::getUtilsView()->addErrorToDisplay($exception, false, true);
-
-            return false;
-        } catch (DatabaseConnectionException $exception) {
-            Registry::getUtilsView()->addErrorToDisplay($exception, false, true);
-
-            return false;
-        } catch (ConnectionException $exception) {
+        } catch (UserException|InputException|DatabaseConnectionException|ConnectionException $exception) {
             Registry::getUtilsView()->addErrorToDisplay($exception, false, true);
 
             return false;
@@ -785,9 +773,7 @@ class UserComponent extends BaseController
         $oSession = Registry::getSession();
 
         $blShow = Registry::getRequest()->getRequestEscapedParameter('blshowshipaddress');
-        if (!isset($blShow)) {
-            $blShow = $oSession->getVariable('blshowshipaddress');
-        }
+        $blShow ??= $oSession->getVariable('blshowshipaddress');
 
         $oSession->setVariable('blshowshipaddress', $blShow);
     }

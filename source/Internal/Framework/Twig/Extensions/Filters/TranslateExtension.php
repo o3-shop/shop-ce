@@ -58,7 +58,7 @@ class TranslateExtension extends AbstractExtension
     public function getFilters(): array
     {
         return [
-            new TwigFilter('translate', [$this, 'translate']),
+            new TwigFilter('translate', $this->translate(...)),
         ];
     }
 

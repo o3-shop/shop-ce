@@ -41,24 +41,21 @@ final class MissingAssetHintTranslator
 {
     public static function translate(MissingAsset $asset, Language $language): string
     {
-        switch ($asset->getAssetType()) {
-            case MissingAsset::TYPE_PAGE_TEMPLATE:
-                return sprintf(
-                    $language->translateString('O3_REVOCATION_ADMIN_GATE_HINT_PAGE_TEMPLATE'),
-                    $asset->getExpectedPath()
-                );
-            case MissingAsset::TYPE_EMAIL_TEMPLATE:
-                return sprintf(
-                    $language->translateString('O3_REVOCATION_ADMIN_GATE_HINT_EMAIL_TEMPLATE'),
-                    $asset->getExpectedPath()
-                );
-            case MissingAsset::TYPE_TRANSLATION_KEY:
-                return sprintf(
-                    $language->translateString('O3_REVOCATION_ADMIN_GATE_HINT_TRANSLATION_KEY'),
-                    $asset->getExpectedPath(),
-                    (int) $asset->getLangId()
-                );
-        }
-        return $asset->getRemediationHint();
+        return match ($asset->getAssetType()) {
+            MissingAsset::TYPE_PAGE_TEMPLATE => sprintf(
+                $language->translateString('O3_REVOCATION_ADMIN_GATE_HINT_PAGE_TEMPLATE'),
+                $asset->getExpectedPath()
+            ),
+            MissingAsset::TYPE_EMAIL_TEMPLATE => sprintf(
+                $language->translateString('O3_REVOCATION_ADMIN_GATE_HINT_EMAIL_TEMPLATE'),
+                $asset->getExpectedPath()
+            ),
+            MissingAsset::TYPE_TRANSLATION_KEY => sprintf(
+                $language->translateString('O3_REVOCATION_ADMIN_GATE_HINT_TRANSLATION_KEY'),
+                $asset->getExpectedPath(),
+                (int) $asset->getLangId()
+            ),
+            default => $asset->getRemediationHint(),
+        };
     }
 }

@@ -139,7 +139,7 @@ class ArticleCrosssellingAjax extends ListComponentAjax
         $sQAdd .= " and {$sArticleTable}.oxid IS NOT NULL ";
 
         // skipping self from list
-        $sId = ($sSynchSelId) ? $sSynchSelId : $sSelId;
+        $sId = $sSynchSelId ?: $sSelId;
         $sQAdd .= " and {$sArticleTable}.oxid != " . $oDb->quote($sId) . ' ';
 
         return $sQAdd;

@@ -131,7 +131,7 @@ class ArticleAccessoriesAjax extends ListComponentAjax
         }
 
         // skipping self from list
-        $sId = ($synchId) ? $synchId : $oxidId;
+        $sId = $synchId ?: $oxidId;
         $outputQuery .= " and {$articleTable}.oxid != " . $db->quote($sId) . ' ';
 
         // creating AJAX component

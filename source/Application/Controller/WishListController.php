@@ -85,7 +85,7 @@ class WishListController extends FrontendController
             $this->_oWishUser = false;
 
             $sWishIdParameter = Registry::getRequest()->getRequestEscapedParameter('wishid');
-            $sUserId = $sWishIdParameter ? $sWishIdParameter : Registry::getSession()->getVariable('wishid');
+            $sUserId = $sWishIdParameter ?: Registry::getSession()->getVariable('wishid');
             if ($sUserId) {
                 $oUser = oxNew(User::class);
                 if ($oUser->load($sUserId)) {

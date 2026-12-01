@@ -24,6 +24,19 @@ return RectorConfig::configure()
         __DIR__ . '/source/Application/views',
         // A module override may take the "extra" arguments core passes.
         Rector\Php71\Rector\FuncCall\RemoveExtraParametersRector::class,
+        // These change property declarations or return types, which modules redeclare
+        // or override (fatal at compile time).
+        Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector::class,
+        Rector\Php81\Rector\Property\ReadOnlyPropertyRector::class,
+        Rector\Php82\Rector\Class_\ReadOnlyClassRector::class,
+        Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector::class,
+        Rector\Php80\Rector\Class_\StringableForToStringRector::class,
+        // Misses a caught exception kept for a later rethrow (Basket::addToBasket()).
+        Rector\Php80\Rector\Catch_\RemoveUnusedVariableInCatchRector::class,
+        // The BC alias map names deprecated classes as strings on purpose.
+        Rector\Php55\Rector\String_\StringClassNameToClassConstantRector::class => [
+            __DIR__ . '/source/Core/Autoload/BackwardsCompatibilityClassMap.php',
+        ],
     ])
     // Target version follows "require.php" in composer.json.
     ->withPhpSets();

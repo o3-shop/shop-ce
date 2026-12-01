@@ -77,7 +77,7 @@ class ArticleSelectionAjax extends ListComponentAjax
         $sArtId = Registry::getRequest()->getRequestEscapedParameter('oxid');
         $sSynchArtId = Registry::getRequest()->getRequestEscapedParameter('synchoxid');
 
-        $sOxid = ($sArtId) ? $sArtId : $sSynchArtId;
+        $sOxid = $sArtId ?: $sSynchArtId;
         $sQ = "select oxparentid from {$sArtViewName} where oxid = :oxid and oxparentid != '' ";
         $sQ .= 'and (select count(oxobjectid) from oxobject2selectlist ' .
                'where oxobjectid = :oxobjectid) = 0';

@@ -387,7 +387,7 @@ class RecommendationList extends BaseModel implements IUrl
 
             // load only lists which we show on screen
             $iNrofCatArticles = Registry::getConfig()->getConfigParam('iNrofCatArticles');
-            $iNrofCatArticles = $iNrofCatArticles ? $iNrofCatArticles : 10;
+            $iNrofCatArticles = $iNrofCatArticles ?: 10;
 
             $oRecommList = oxNew(ListModel::class);
             $oRecommList->init('oxrecommlist');
@@ -502,17 +502,13 @@ class RecommendationList extends BaseModel implements IUrl
      */
     public function getLink($iLang = null)
     {
-        if ($iLang === null) {
-            $iLang = Registry::getLang()->getBaseLanguage();
-        }
+        $iLang ??= Registry::getLang()->getBaseLanguage();
 
         if (!Registry::getUtils()->seoIsActive()) {
             return $this->getStdLink($iLang);
         }
 
-        if (!isset($this->_aSeoUrls[$iLang])) {
-            $this->_aSeoUrls[$iLang] = $this->getBaseSeoLink($iLang);
-        }
+        $this->_aSeoUrls[$iLang] ??= $this->getBaseSeoLink($iLang);
 
         return $this->_aSeoUrls[$iLang];
     }
@@ -527,9 +523,7 @@ class RecommendationList extends BaseModel implements IUrl
      */
     public function getStdLink($iLang = null, $aParams = [])
     {
-        if ($iLang === null) {
-            $iLang = Registry::getLang()->getBaseLanguage();
-        }
+        $iLang ??= Registry::getLang()->getBaseLanguage();
 
         return Registry::getUtilsUrl()->processUrl($this->getBaseStdLink($iLang), true, $aParams, $iLang);
     }

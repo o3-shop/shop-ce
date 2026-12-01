@@ -49,7 +49,7 @@ class HttpsRawComposerJsonFetcher implements RawComposerJsonFetcher
         ]);
         $body = @file_get_contents($url, false, $context);
         $statusLine = $http_response_header[0] ?? '';
-        if ($body === false || strpos($statusLine, ' 200 ') === false) {
+        if ($body === false || !str_contains($statusLine, ' 200 ')) {
             throw new RawRepoFetchException(sprintf(
                 'could not fetch %s (%s)',
                 $url,

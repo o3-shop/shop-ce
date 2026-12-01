@@ -89,7 +89,7 @@ class ModuleTemplatePathCalculator
                 }
             }
             $mappedPath = $this->geModuleTemplateExtension($templatesConfiguration, $mappedName);
-            if ($mappedName !== $templateName && substr($mappedPath, -4) === '.tpl') {
+            if ($mappedName !== $templateName && str_ends_with($mappedPath, '.tpl')) {
                 $mappedPath = substr($mappedPath, 0, -strlen('.tpl')) . '.html.twig';
             }
             $moduleTemplatePath = $this->fileSystem->combinePaths($this->getModulesPath(), $mappedPath);
@@ -104,7 +104,7 @@ class ModuleTemplatePathCalculator
     private function twigNameToTplName(string $templateName): ?string
     {
         $suffix = '.html.twig';
-        if (substr($templateName, -strlen($suffix)) !== $suffix) {
+        if (!str_ends_with($templateName, $suffix)) {
             return null;
         }
         return substr($templateName, 0, -strlen($suffix)) . '.tpl';

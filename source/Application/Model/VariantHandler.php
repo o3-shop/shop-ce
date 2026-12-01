@@ -319,7 +319,7 @@ class VariantHandler extends Base
     public function isMdVariant($oArticle)
     {
         if (Registry::getConfig()->getConfigParam('blUseMultidimensionVariants')) {
-            if (strpos($oArticle->oxarticles__oxvarselect->value, trim($this->_sMdSeparator)) !== false) {
+            if (str_contains($oArticle->oxarticles__oxvarselect->value, trim($this->_sMdSeparator))) {
                 return true;
             }
         }
@@ -508,7 +508,7 @@ class VariantHandler extends Base
             $aRawVariantSelections = $this->_fillVariantSelections($oVariantList, $iVarSelCnt, $aFilter, $sActVariantId);
 
             // applying filters, disabling/activating items
-            list($aRawVariantSelections, $sActVariantId, $blPerfectFit) = $this->_applyVariantSelectionsFilter($aRawVariantSelections, $aFilter);
+            [$aRawVariantSelections, $sActVariantId, $blPerfectFit] = $this->_applyVariantSelectionsFilter($aRawVariantSelections, $aFilter);
             // creating selection lists
             $aVariantSelections = $this->_buildVariantSelectionsList($aVarSelects, $aRawVariantSelections);
 

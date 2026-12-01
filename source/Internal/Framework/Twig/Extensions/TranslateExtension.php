@@ -56,7 +56,7 @@ class TranslateExtension extends AbstractExtension
      */
     public function getFunctions()
     {
-        return [new TwigFunction('translate', [$this, 'translate'])];
+        return [new TwigFunction('translate', $this->translate(...))];
     }
 
     /**

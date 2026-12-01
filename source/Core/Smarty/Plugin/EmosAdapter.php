@@ -275,7 +275,7 @@ class EmosAdapter extends \OxidEsales\Eshop\Core\Base
      */
     protected function _getEmosPageTitle($aParams) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        return isset($aParams['title']) ? $aParams['title'] : null;
+        return $aParams['title'] ?? null;
     }
 
     /**
@@ -443,7 +443,7 @@ class EmosAdapter extends \OxidEsales\Eshop\Core\Base
         switch ($sControllerName) {
             case 'user':
                 $sOption = $this->getConfig()->getRequestParameter('option');
-                $sOption = (isset($sOption)) ? $sOption : $this->getSession()->getVariable('option');
+                $sOption ??= $this->getSession()->getVariable('option');
 
                 if (isset($sOption) && array_key_exists('user_' . $sOption, $aContent)) {
                     $aContent['user'] = $aContent['user_' . $sOption];

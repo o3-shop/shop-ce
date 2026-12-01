@@ -87,7 +87,7 @@ class Database extends Core
     {
         try {
             $pdo = $this->getConnection();
-            list($sStatement) = explode(' ', ltrim($sQ));
+            [$sStatement] = explode(' ', ltrim($sQ));
             if (in_array(strtoupper($sStatement), ['SELECT', 'SHOW'])) {
                 $oStatement = $pdo->query($sQ);
             } else {
@@ -301,9 +301,9 @@ class Database extends Core
 
         $oPdo = $this->getConnection();
 
-        $blCheckForUpdates = isset($aParams['check_for_updates']) ? $aParams['check_for_updates'] : $oSession->getSessionParam('check_for_updates');
-        $sCountryLang = isset($aParams['country_lang']) ? $aParams['country_lang'] : $oSession->getSessionParam('country_lang');
-        $sShopLang = isset($aParams['sShopLang']) ? $aParams['sShopLang'] : $oSession->getSessionParam('sShopLang');
+        $blCheckForUpdates = $aParams['check_for_updates'] ?? $oSession->getSessionParam('check_for_updates');
+        $sCountryLang = $aParams['country_lang'] ?? $oSession->getSessionParam('country_lang');
+        $sShopLang = $aParams['sShopLang'] ?? $oSession->getSessionParam('sShopLang');
         $sBaseShopId = $this->getInstance('Setup')->getShopId();
 
         $oPdo->exec("update oxcountry set oxactive = '0'");
@@ -461,7 +461,7 @@ class Database extends Core
      */
     protected function addConfigValueIfShopInfoShouldBeSent($utilities, $baseShopId, $parameters, $configKey, $session)
     {
-        $blSendShopDataToOxid = isset($parameters['blSendShopDataToOxid']) ? $parameters['blSendShopDataToOxid'] : $session->getSessionParam('blSendShopDataToOxid');
+        $blSendShopDataToOxid = $parameters['blSendShopDataToOxid'] ?? $session->getSessionParam('blSendShopDataToOxid');
 
         $sID = $utilities->generateUid();
         $this->execSql("delete from oxconfig where oxvarname = 'blSendShopDataToOxid'");

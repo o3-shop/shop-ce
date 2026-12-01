@@ -130,7 +130,7 @@ class Controller extends Core
         $utilities = $this->getUtilitiesInstance();
 
         $eulaOptionValue = $utilities->getRequestVar('iEula', 'post');
-        $eulaOptionValue = (int)($eulaOptionValue ? $eulaOptionValue : $session->getSessionParam('eula'));
+        $eulaOptionValue = (int)($eulaOptionValue ?: $session->getSessionParam('eula'));
         if (!$eulaOptionValue) {
             $setup = $this->getSetupInstance();
             $setup->setNextStep($setup->getStep('STEP_WELCOME'));
@@ -690,15 +690,9 @@ class Controller extends Core
 
         $moduleStateMapGenerator = new Controller\ModuleStateMapGenerator($systemRequirementsInfo);
 
-        $moduleStateMapGenerator->setModuleStateHtmlClassConvertFunction(function ($moduleState) use ($setup) {
-            return $setup->getModuleClass($moduleState);
-        });
-        $moduleStateMapGenerator->setModuleNameTranslateFunction(function ($moduleId) use ($language) {
-            return $language->getModuleName($moduleId);
-        });
-        $moduleStateMapGenerator->setModuleGroupNameTranslateFunction(function ($moduleGroupId) use ($language) {
-            return $language->getModuleName($moduleGroupId);
-        });
+        $moduleStateMapGenerator->setModuleStateHtmlClassConvertFunction(fn ($moduleState) => $setup->getModuleClass($moduleState));
+        $moduleStateMapGenerator->setModuleNameTranslateFunction(fn ($moduleId) => $language->getModuleName($moduleId));
+        $moduleStateMapGenerator->setModuleGroupNameTranslateFunction(fn ($moduleGroupId) => $language->getModuleName($moduleGroupId));
 
         return $moduleStateMapGenerator;
     }

@@ -62,7 +62,7 @@ class Context extends BasicContext implements ContextInterface
     {
         $contactFormRequiredFields = $this->getConfigParameter('contactFormRequiredFields');
 
-        return $contactFormRequiredFields === null ? [] : $contactFormRequiredFields;
+        return $contactFormRequiredFields ?? [];
     }
 
     /**

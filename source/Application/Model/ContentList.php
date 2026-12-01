@@ -115,9 +115,7 @@ class ContentList extends ListModel
         if ($this->count()) {
             foreach ($this as $oContent) {
                 // add into category tree
-                if (!isset($aArray[$oContent->getCategoryId()])) {
-                    $aArray[$oContent->getCategoryId()] = [];
-                }
+                $aArray[$oContent->getCategoryId()] ??= [];
 
                 $aArray[$oContent->oxcontents__oxcatid->value][] = $oContent;
             }

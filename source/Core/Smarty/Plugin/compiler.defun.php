@@ -59,7 +59,7 @@ function smarty_compiler_defun($tag_args, &$compiler)
 /* create code for closing a function definition and calling said function */
 function smarty_compiler_defun_close($tag_args, &$compiler)
 {
-    list($name, $attrs, $open_tag_args, $func_key) = array_pop($compiler->_tag_stack);
+    [$name, $attrs, $open_tag_args, $func_key] = array_pop($compiler->_tag_stack);
     if ($name != 'defun') {
         $compiler->_syntax_error('unexpected {/defun}');
     }
@@ -107,7 +107,7 @@ function smarty_postfilter_defun($source, &$compiler)
         /* filter sourcecode. look for func_keys and replace all $this
            in-between with $smarty */
         while (1) {
-            $new_source = preg_replace_callback('/' . $search . '(.*)\\1/Us', 'smarty_replace_fun', $source);
+            $new_source = preg_replace_callback('/' . $search . '(.*)\\1/Us', smarty_replace_fun(...), $source);
             if (strcmp($new_source, $source) == 0) {
                 break;
             }

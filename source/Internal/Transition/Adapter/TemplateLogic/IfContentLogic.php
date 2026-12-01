@@ -77,7 +77,7 @@ class IfContentLogic
         $content = clone $content;
         foreach (['oxcontent', 'oxtitle'] as $field) {
             $value = (string) $content->getFieldData($field);
-            if (strpos($value, '[{') !== false) {
+            if (str_contains($value, '[{')) {
                 $parsed = Registry::getUtilsView()->parseThroughSmarty(
                     $value,
                     $ident . md5($value),

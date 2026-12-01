@@ -355,7 +355,7 @@ class AdminListController extends AdminController
     {
         $adminListSize = $this->_getViewListSize();
 
-        $jumpToPage = (int)($page ? $page : (((int)Registry::getRequest()->getRequestEscapedParameter('lstrt')) / $adminListSize));
+        $jumpToPage = (int)($page ?: ((int)Registry::getRequest()->getRequestEscapedParameter('lstrt')) / $adminListSize);
         $jumpToPage = ($page && $jumpToPage) ? ($jumpToPage - 1) : $jumpToPage;
 
         $jumpToPage = $jumpToPage * $adminListSize;
@@ -1036,7 +1036,7 @@ class AdminListController extends AdminController
             } else {
                 // active tab
                 $activeTab = Registry::getRequest()->getRequestEscapedParameter('actedit');
-                $activeTab = $activeTab ? $activeTab : $this->_iDefEdit;
+                $activeTab = $activeTab ?: $this->_iDefEdit;
             }
 
             // tabs

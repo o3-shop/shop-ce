@@ -202,7 +202,7 @@ class File extends BaseModel
 
         $downloadFolder = realpath($this->_getBaseDownloadDirPath());
 
-        return strpos($storageLocation, $downloadFolder) !== false;
+        return str_contains($storageLocation, $downloadFolder);
     }
 
     /**
@@ -317,7 +317,7 @@ class File extends BaseModel
      */
     public function delete($sOxId = null)
     {
-        $sOxId = $sOxId ? $sOxId : $this->getId();
+        $sOxId = $sOxId ?: $this->getId();
 
         $this->load($sOxId);
         // if record cannot be delete, abort deletion

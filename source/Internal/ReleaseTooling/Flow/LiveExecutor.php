@@ -248,7 +248,7 @@ class LiveExecutor
                 // programming error still aborts on the spot.
                 $this->log(sprintf('[%s] merge-back PR failed: %s', $package, $e->getMessage()));
                 $failed[] = sprintf('%s (%s): %s', $package, $tag, $e->getMessage());
-                $firstFailure = $firstFailure ?? $e;
+                $firstFailure ??= $e;
             }
         }
 

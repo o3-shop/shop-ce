@@ -78,8 +78,8 @@ class OrderList extends AdminListController
         $searchQuery = Registry::getRequest()->getRequestEscapedParameter('addsearch');
         $searchField = Registry::getRequest()->getRequestEscapedParameter('addsearchfld');
 
-        $this->_aViewData['folder'] = $folder ? $folder : -1;
-        $this->_aViewData['addsearchfld'] = $searchField ? $searchField : -1;
+        $this->_aViewData['folder'] = $folder ?: -1;
+        $this->_aViewData['addsearchfld'] = $searchField ?: -1;
         $this->_aViewData['asearch'] = $search;
         $this->_aViewData['addsearch'] = $searchQuery;
         $this->_aViewData['afolder'] = $folders;
@@ -176,17 +176,11 @@ class OrderList extends AdminListController
         $searchField = Registry::getRequest()->getRequestEscapedParameter('addsearchfld');
 
         if ($searchQuery) {
-            switch ($searchField) {
-                case 'oxorderarticles':
-                    $queryPart = 'oxorder left join oxorderarticles on oxorderarticles.oxorderid=oxorder.oxid where ( oxorderarticles.oxartnum like ' . $database->quote("%{$searchQuery}%") . ' or oxorderarticles.oxtitle like ' . $database->quote("%{$searchQuery}%") . ' ) and ';
-                    break;
-                case 'oxpayments':
-                    $queryPart = 'oxorder left join oxpayments on oxpayments.oxid=oxorder.oxpaymenttype where oxpayments.oxdesc like ' . $database->quote("%{$searchQuery}%") . ' and ';
-                    break;
-                default:
-                    $queryPart = 'oxorder where oxorder.oxpaid like ' . $database->quote("%{$searchQuery}%") . ' and ';
-                    break;
-            }
+            $queryPart = match ($searchField) {
+                'oxorderarticles' => 'oxorder left join oxorderarticles on oxorderarticles.oxorderid=oxorder.oxid where ( oxorderarticles.oxartnum like ' . $database->quote("%{$searchQuery}%") . ' or oxorderarticles.oxtitle like ' . $database->quote("%{$searchQuery}%") . ' ) and ',
+                'oxpayments' => 'oxorder left join oxpayments on oxpayments.oxid=oxorder.oxpaymenttype where oxpayments.oxdesc like ' . $database->quote("%{$searchQuery}%") . ' and ',
+                default => 'oxorder where oxorder.oxpaid like ' . $database->quote("%{$searchQuery}%") . ' and ',
+            };
             $query = str_replace('oxorder where', $queryPart, $query);
         }
 

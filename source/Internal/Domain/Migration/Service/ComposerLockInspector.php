@@ -42,7 +42,7 @@ class ComposerLockInspector implements ComposerLockInspectorInterface
     {
         $matches = [];
         foreach ($this->getInstalledPackageNames() as $name) {
-            if (strpos($name, $prefix) === 0) {
+            if (str_starts_with($name, $prefix)) {
                 $matches[] = $name;
             }
         }

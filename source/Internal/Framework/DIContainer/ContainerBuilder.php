@@ -115,7 +115,7 @@ class ContainerBuilder
      */
     private function makeProjectServicesPublic(SymfonyContainerBuilder $symfonyContainer, array $editionServices)
     {
-        $editionServiceIds = array_flip(array_map('spl_object_id', $editionServices));
+        $editionServiceIds = array_flip(array_map(spl_object_id(...), $editionServices));
         $allServices = array_merge($symfonyContainer->getDefinitions(), $symfonyContainer->getAliases());
         foreach ($allServices as $service) {
             if (!isset($editionServiceIds[spl_object_id($service)])) {

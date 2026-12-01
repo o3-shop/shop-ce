@@ -156,7 +156,7 @@ class VendorListController extends ArticleListController
 
         // load only articles which we show on screen
         $iNrOfCatArticles = (int) Registry::getConfig()->getConfigParam('iNrofCatArticles');
-        $iNrOfCatArticles = $iNrOfCatArticles ? $iNrOfCatArticles : 1;
+        $iNrOfCatArticles = $iNrOfCatArticles ?: 1;
 
         $oArtList = oxNew(ArticleList::class);
         $oArtList->setSqlLimit($iNrOfCatArticles * $this->_getRequestPageNr(), $iNrOfCatArticles);
@@ -272,7 +272,7 @@ class VendorListController extends ArticleListController
         if ($this->_aArticleList === null) {
             $this->_aArticleList = [];
             if (($oVendor = $this->getActVendor()) && ($oVendor->getId() != 'root')) {
-                list($aArticleList, $iAllArtCnt) = $this->_loadArticles($oVendor);
+                [$aArticleList, $iAllArtCnt] = $this->_loadArticles($oVendor);
                 if ($iAllArtCnt) {
                     $this->_aArticleList = $aArticleList;
                 }

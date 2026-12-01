@@ -83,9 +83,7 @@ class SeoEncoderVendor extends SeoEncoder
      */
     public function getVendorUri($vendor, $languageId = null, $shouldRegenerate = false)
     {
-        if (!isset($languageId)) {
-            $languageId = $vendor->getLanguage();
-        }
+        $languageId ??= $vendor->getLanguage();
         // load from db
         if ($shouldRegenerate || !($seoUrl = $this->_loadFromDb('oxvendor', $vendor->getId(), $languageId))) {
             if ($languageId != $vendor->getLanguage()) {
@@ -126,18 +124,14 @@ class SeoEncoderVendor extends SeoEncoder
      */
     public function getVendorPageUrl($vendor, $pageNumber, $languageId = null, $isFixed = null)
     {
-        if (!isset($languageId)) {
-            $languageId = $vendor->getLanguage();
-        }
+        $languageId ??= $vendor->getLanguage();
         $stdUrl = $vendor->getBaseStdLink($languageId);
         $parameters = null;
 
         $stdUrl = $this->_trimUrl($stdUrl, $languageId);
         $seoUrl = $this->getVendorUri($vendor, $languageId);
 
-        if ($isFixed === null) {
-            $isFixed = $this->_isFixed('oxvendor', $vendor->getId(), $languageId);
-        }
+        $isFixed ??= $this->_isFixed('oxvendor', $vendor->getId(), $languageId);
 
         return $this->assembleFullPageUrl($vendor, 'oxvendor', $stdUrl, $seoUrl, $pageNumber, $parameters, $languageId, $isFixed);
     }
@@ -152,9 +146,7 @@ class SeoEncoderVendor extends SeoEncoder
      */
     public function getVendorUrl($vendor, $languageId = null)
     {
-        if (!isset($languageId)) {
-            $languageId = $vendor->getLanguage();
-        }
+        $languageId ??= $vendor->getLanguage();
 
         return $this->_getFullUrl($this->getVendorUri($vendor, $languageId), $languageId);
     }

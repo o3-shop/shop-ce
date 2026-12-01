@@ -57,7 +57,7 @@ class TranslateSalutationExtension extends AbstractExtension
     public function getFilters(): array
     {
         return [
-            new TwigFilter('translate_salutation', [$this, 'translateSalutation']),
+            new TwigFilter('translate_salutation', $this->translateSalutation(...)),
         ];
     }
 

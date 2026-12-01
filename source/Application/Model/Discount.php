@@ -141,7 +141,7 @@ class Discount extends MultiLanguageModel
         try {
             $saveStatus = parent::save();
         } catch (StandardException $exception) {
-            if ($exception->getCode() == Database::DUPLICATE_KEY_ERROR_CODE && false !== strpos($exception->getMessage(), 'UNIQ_OXSORT')) {
+            if ($exception->getCode() == Database::DUPLICATE_KEY_ERROR_CODE && str_contains($exception->getMessage(), 'UNIQ_OXSORT')) {
                 $exception = oxNew(InputException::class);
                 $exception->setMessage('DISCOUNT_ERROR_OXSORT_NOT_UNIQUE');
             }

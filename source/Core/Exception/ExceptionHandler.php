@@ -73,7 +73,7 @@ class ExceptionHandler
     public function __call($sMethod, $aArgs)
     {
         if (defined('OXID_PHP_UNIT')) {
-            if (substr($sMethod, 0, 4) == 'UNIT') {
+            if (str_starts_with($sMethod, 'UNIT')) {
                 $sMethod = str_replace('UNIT', '_', $sMethod);
             }
             if (method_exists($this, $sMethod)) {
@@ -82,7 +82,7 @@ class ExceptionHandler
         }
 
         throw new \OxidEsales\Eshop\Core\Exception\SystemComponentException(
-            "Function '$sMethod' does not exist or is not accessible! (" . __CLASS__ . ')' . PHP_EOL
+            "Function '$sMethod' does not exist or is not accessible! (" . self::class . ')' . PHP_EOL
         );
     }
 
@@ -250,7 +250,7 @@ class ExceptionHandler
         $date = new \DateTime(date('Y-m-d H:i:s.' . $micro, $time));
         $timestamp = $date->format('d M H:i:s.u Y');
 
-        $class = get_class($exception);
+        $class = $exception::class;
 
         /** report the error */
         $trace = $exception->getTraceAsString();

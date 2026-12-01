@@ -42,9 +42,9 @@ function smarty_function_oxmultilang($params, &$smarty)
     $oShop = $oConfig->getActiveShop();
     $blAdmin = $oLang->isAdmin();
 
-    $sIdent = isset($params['ident']) ? $params['ident'] : 'IDENT MISSING';
-    $aArgs = isset($params['args']) ? $params['args'] : false;
-    $sSuffix = isset($params['suffix']) ? $params['suffix'] : 'NO_SUFFIX';
+    $sIdent = $params['ident'] ?? 'IDENT MISSING';
+    $aArgs = $params['args'] ?? false;
+    $sSuffix = $params['suffix'] ?? 'NO_SUFFIX';
     $blShowError = isset($params['noerror']) ? !$params['noerror'] : true ;
 
     $iLang = $oLang->getTplLanguage();

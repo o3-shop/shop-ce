@@ -66,7 +66,7 @@ class UrlExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('seo_url', [$this, 'getSeoUrl']),
+            new TwigFunction('seo_url', $this->getSeoUrl(...)),
         ];
     }
 
@@ -78,7 +78,7 @@ class UrlExtension extends AbstractExtension
     public function getFilters(): array
     {
         return [
-            new TwigFilter('add_url_parameters', [$this, 'addUrlParameters']),
+            new TwigFilter('add_url_parameters', $this->addUrlParameters(...)),
         ];
     }
 
@@ -93,7 +93,7 @@ class UrlExtension extends AbstractExtension
     {
         $url = $this->seoUrlLogic->seoUrl($parameters);
 
-        $dynamicParameters = isset($parameters['params']) ? $parameters['params'] : false;
+        $dynamicParameters = $parameters['params'] ?? false;
         if ($dynamicParameters) {
             $url = $this->addUrlParameters($url, $dynamicParameters);
         }

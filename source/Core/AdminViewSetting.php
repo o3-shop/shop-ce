@@ -93,9 +93,7 @@ class AdminViewSetting
     {
         return array_filter(
             $list,
-            function ($rightType) use ($rightTypes) {
-                return in_array($rightType, $rightTypes);
-            }
+            fn ($rightType) => in_array($rightType, $rightTypes)
         );
     }
 }

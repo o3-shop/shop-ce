@@ -97,9 +97,7 @@ class AdminlinksMain extends AdminDetailsController
         $soxId = $this->getEditObjectId();
         $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
         // checkbox handling
-        if (!isset($aParams['oxlinks__oxactive'])) {
-            $aParams['oxlinks__oxactive'] = 0;
-        }
+        $aParams['oxlinks__oxactive'] ??= 0;
 
         // adds space to the end of URL description to keep new added links visible
         // if URL description left empty
@@ -157,9 +155,7 @@ class AdminlinksMain extends AdminDetailsController
         $soxId = $this->getEditObjectId();
         $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
         // checkbox handling
-        if (!isset($aParams['oxlinks__oxactive'])) {
-            $aParams['oxlinks__oxactive'] = 0;
-        }
+        $aParams['oxlinks__oxactive'] ??= 0;
 
         $oLinks = oxNew(Links::class, Registry::get(TableViewNameGenerator::class)->getViewName('oxlinks'));
         $iEditLanguage = Registry::getRequest()->getRequestEscapedParameter('editlanguage');

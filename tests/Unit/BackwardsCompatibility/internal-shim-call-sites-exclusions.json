@@ -474,35 +474,35 @@
         },
         {
             "file": "source/Application/Controller/Admin/AdminController.php",
-            "line": 429,
+            "line": 427,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminController",
             "method": "getMaxUploadFileInfo",
             "reason": "method has an inverted shim pair (\\_getMaxUploadFileInfo() body delegates UP to getMaxUploadFileInfo()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/AdminController.php",
-            "line": 477,
+            "line": 475,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminController",
             "method": "resetContentCache",
             "reason": "authored by trusted Daniel/O3-Shop identity o3-shop-github@ist-einmalig.de in 2022-10-11 (sha ebe86dc0); not a rename to revert"
         },
         {
             "file": "source/Application/Controller/Admin/AdminController.php",
-            "line": 543,
+            "line": 541,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminController",
             "method": "allowAdminEdit",
             "reason": "method has an inverted shim pair (\\_allowAdminEdit() body delegates UP to allowAdminEdit()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/AdminController.php",
-            "line": 570,
+            "line": 568,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminController",
             "method": "getCountryByCode",
             "reason": "method has an inverted shim pair (\\_getCountryByCode() body delegates UP to getCountryByCode()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/AdminController.php",
-            "line": 621,
+            "line": 617,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminController",
             "method": "authorize",
             "reason": "method has an inverted shim pair (\\_authorize() body delegates UP to authorize()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
@@ -873,105 +873,105 @@
         },
         {
             "file": "source/Application/Controller/Admin/ArticleMain.php",
-            "line": 428,
+            "line": 426,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleMain",
             "method": "resetContentCache",
             "reason": "baseline (ebe86dc) had no \\$this->_resetContentCache( call in this file; not a rename to revert"
         },
         {
             "file": "source/Application/Controller/Admin/ArticleMain.php",
-            "line": 531,
+            "line": 529,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleMain",
             "method": "copyAttributes",
             "reason": "method has an inverted shim pair (\\_copyAttributes() body delegates UP to copyAttributes()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleMain.php",
-            "line": 576,
+            "line": 574,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleMain",
             "method": "copyFiles",
             "reason": "method has an inverted shim pair (\\_copyFiles() body delegates UP to copyFiles()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleMain.php",
-            "line": 622,
+            "line": 620,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleMain",
             "method": "copySelectlists",
             "reason": "method has an inverted shim pair (\\_copySelectlists() body delegates UP to copySelectlists()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleMain.php",
-            "line": 669,
+            "line": 667,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleMain",
             "method": "copyCrossseling",
             "reason": "method has an inverted shim pair (\\_copyCrossseling() body delegates UP to copyCrossseling()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleMain.php",
-            "line": 716,
+            "line": 714,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleMain",
             "method": "copyAccessoires",
             "reason": "method has an inverted shim pair (\\_copyAccessoires() body delegates UP to copyAccessoires()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleMain.php",
-            "line": 761,
+            "line": 759,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleMain",
             "method": "copyStaffelpreis",
             "reason": "method has an inverted shim pair (\\_copyStaffelpreis() body delegates UP to copyStaffelpreis()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleMain.php",
-            "line": 800,
+            "line": 798,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleMain",
             "method": "copyArtExtends",
             "reason": "method has an inverted shim pair (\\_copyArtExtends() body delegates UP to copyArtExtends()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleMain.php",
-            "line": 849,
+            "line": 847,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleMain",
             "method": "formJumpList",
             "reason": "method has an inverted shim pair (\\_formJumpList() body delegates UP to formJumpList()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleMain.php",
-            "line": 864,
+            "line": 862,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleMain",
             "method": "getTitle",
             "reason": "method has an inverted shim pair (\\_getTitle() body delegates UP to getTitle()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleMain.php",
-            "line": 869,
+            "line": 867,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleMain",
             "method": "getTitle",
             "reason": "method has an inverted shim pair (\\_getTitle() body delegates UP to getTitle()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleMain.php",
-            "line": 874,
+            "line": 872,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleMain",
             "method": "getTitle",
             "reason": "method has an inverted shim pair (\\_getTitle() body delegates UP to getTitle()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleMain.php",
-            "line": 881,
+            "line": 879,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleMain",
             "method": "getTitle",
             "reason": "method has an inverted shim pair (\\_getTitle() body delegates UP to getTitle()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleMain.php",
-            "line": 886,
+            "line": 884,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleMain",
             "method": "getTitle",
             "reason": "method has an inverted shim pair (\\_getTitle() body delegates UP to getTitle()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleMain.php",
-            "line": 905,
+            "line": 903,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleMain",
             "method": "getTitle",
             "reason": "method has an inverted shim pair (\\_getTitle() body delegates UP to getTitle()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
@@ -1020,56 +1020,56 @@
         },
         {
             "file": "source/Application/Controller/Admin/ArticleSeo.php",
-            "line": 154,
+            "line": 153,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleSeo",
             "method": "getVendorList",
             "reason": "method has an inverted shim pair (\\_getVendorList() body delegates UP to getVendorList()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleSeo.php",
-            "line": 158,
+            "line": 157,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleSeo",
             "method": "getManufacturerList",
             "reason": "method has an inverted shim pair (\\_getManufacturerList() body delegates UP to getManufacturerList()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleSeo.php",
-            "line": 249,
+            "line": 248,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleSeo",
             "method": "getVendorList",
             "reason": "method has an inverted shim pair (\\_getVendorList() body delegates UP to getVendorList()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleSeo.php",
-            "line": 283,
+            "line": 282,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleSeo",
             "method": "getManufacturerList",
             "reason": "method has an inverted shim pair (\\_getManufacturerList() body delegates UP to getManufacturerList()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleSeo.php",
-            "line": 385,
+            "line": 384,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleSeo",
             "method": "getAltSeoEntryId",
             "reason": "method has an inverted shim pair (\\_getAltSeoEntryId() body delegates UP to getAltSeoEntryId()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleSeo.php",
-            "line": 406,
+            "line": 405,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleSeo",
             "method": "getType",
             "reason": "method has an inverted shim pair (\\_getType() body delegates UP to getType()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleSeo.php",
-            "line": 441,
+            "line": 440,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleSeo",
             "method": "getEncoder",
             "reason": "method has an inverted shim pair (\\_getEncoder() body delegates UP to getEncoder()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ArticleSeo.php",
-            "line": 466,
+            "line": 465,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleSeo",
             "method": "getEncoder",
             "reason": "method has an inverted shim pair (\\_getEncoder() body delegates UP to getEncoder()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
@@ -1083,7 +1083,7 @@
         },
         {
             "file": "source/Application/Controller/Admin/ArticleStock.php",
-            "line": 250,
+            "line": 248,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleStock",
             "method": "resetContentCache",
             "reason": "baseline (ebe86dc) had no \\$this->_resetContentCache( call in this file; not a rename to revert"
@@ -1965,49 +1965,49 @@
         },
         {
             "file": "source/Application/Controller/Admin/DynamicExportBaseController.php",
-            "line": 833,
+            "line": 831,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\DynamicExportBaseController",
             "method": "removeParentArticles",
             "reason": "method has an inverted shim pair (\\_removeParentArticles() body delegates UP to removeParentArticles()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/DynamicExportBaseController.php",
-            "line": 877,
+            "line": 875,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\DynamicExportBaseController",
             "method": "setSessionParams",
             "reason": "method has an inverted shim pair (\\_setSessionParams() body delegates UP to setSessionParams()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/DynamicExportBaseController.php",
-            "line": 936,
+            "line": 934,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\DynamicExportBaseController",
             "method": "loadRootCats",
             "reason": "method has an inverted shim pair (\\_loadRootCats() body delegates UP to loadRootCats()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/DynamicExportBaseController.php",
-            "line": 1002,
+            "line": 1000,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\DynamicExportBaseController",
             "method": "findDeepestCatPath",
             "reason": "method has an inverted shim pair (\\_findDeepestCatPath() body delegates UP to findDeepestCatPath()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/DynamicExportBaseController.php",
-            "line": 1021,
+            "line": 1019,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\DynamicExportBaseController",
             "method": "loadRootCats",
             "reason": "method has an inverted shim pair (\\_loadRootCats() body delegates UP to loadRootCats()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/DynamicExportBaseController.php",
-            "line": 1061,
+            "line": 1059,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\DynamicExportBaseController",
             "method": "initArticle",
             "reason": "method has an inverted shim pair (\\_initArticle() body delegates UP to initArticle()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/DynamicExportBaseController.php",
-            "line": 1113,
+            "line": 1111,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\DynamicExportBaseController",
             "method": "setCampaignDetailLink",
             "reason": "method has an inverted shim pair (\\_setCampaignDetailLink() body delegates UP to setCampaignDetailLink()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
@@ -2021,91 +2021,91 @@
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 529,
+            "line": 527,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getViewName",
             "reason": "method has an inverted shim pair (\\_getViewName() body delegates UP to getViewName()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 659,
+            "line": 657,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getSortDir",
             "reason": "method has an inverted shim pair (\\_getSortDir() body delegates UP to getSortDir()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 756,
+            "line": 754,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getViewName",
             "reason": "method has an inverted shim pair (\\_getViewName() body delegates UP to getViewName()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 880,
+            "line": 878,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getSortDir",
             "reason": "method has an inverted shim pair (\\_getSortDir() body delegates UP to getSortDir()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 906,
+            "line": 904,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getStartIndex",
             "reason": "method has an inverted shim pair (\\_getStartIndex() body delegates UP to getStartIndex()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 930,
+            "line": 928,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getTotalCount",
             "reason": "method has an inverted shim pair (\\_getTotalCount() body delegates UP to getTotalCount()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 996,
+            "line": 994,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "outputResponse",
             "reason": "method has an inverted shim pair (\\_outputResponse() body delegates UP to outputResponse()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 1017,
+            "line": 1015,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "output",
             "reason": "method has an inverted shim pair (\\_output() body delegates UP to output()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 1040,
+            "line": 1038,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getViewName",
             "reason": "method has an inverted shim pair (\\_getViewName() body delegates UP to getViewName()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 1068,
+            "line": 1066,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getData",
             "reason": "method has an inverted shim pair (\\_getData() body delegates UP to getData()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 1086,
+            "line": 1084,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getStartIndex",
             "reason": "method has an inverted shim pair (\\_getStartIndex() body delegates UP to getStartIndex()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 1088,
+            "line": 1086,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getSortDir",
             "reason": "method has an inverted shim pair (\\_getSortDir() body delegates UP to getSortDir()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 1098,
+            "line": 1096,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getTotalCount",
             "reason": "method has an inverted shim pair (\\_getTotalCount() body delegates UP to getTotalCount()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
@@ -2168,7 +2168,7 @@
         },
         {
             "file": "source/Application/Controller/Admin/ModuleConfiguration.php",
-            "line": 197,
+            "line": 189,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ModuleConfiguration",
             "method": "resetContentCache",
             "reason": "baseline (ebe86dc) had no \\$this->_resetContentCache( call in this file; not a rename to revert"
@@ -2441,63 +2441,63 @@
         },
         {
             "file": "source/Application/Model/Article.php",
-            "line": 1745,
+            "line": 1740,
             "class": "OxidEsales\\EshopCommunity\\Application\\Model\\Article",
             "method": "getPrice",
             "reason": "authored by trusted Daniel/O3-Shop identity o3-shop-github@ist-einmalig.de in 2022-10-11 (sha ebe86dc0); not a rename to revert"
         },
         {
             "file": "source/Application/Model/Article.php",
-            "line": 2255,
+            "line": 2246,
             "class": "OxidEsales\\EshopCommunity\\Application\\Model\\Article",
             "method": "getPrice",
             "reason": "authored by trusted Daniel/O3-Shop identity o3-shop-github@ist-einmalig.de in 2022-10-11 (sha ebe86dc0); not a rename to revert"
         },
         {
             "file": "source/Application/Model/Article.php",
-            "line": 2300,
+            "line": 2291,
             "class": "OxidEsales\\EshopCommunity\\Application\\Model\\Article",
             "method": "getVarMinPrice",
             "reason": "authored by trusted Daniel/O3-Shop identity o3-shop-github@ist-einmalig.de in 2022-10-11 (sha ebe86dc0); not a rename to revert"
         },
         {
             "file": "source/Application/Model/Article.php",
-            "line": 2303,
+            "line": 2294,
             "class": "OxidEsales\\EshopCommunity\\Application\\Model\\Article",
             "method": "getPrice",
             "reason": "authored by trusted Daniel/O3-Shop identity o3-shop-github@ist-einmalig.de in 2022-10-11 (sha ebe86dc0); not a rename to revert"
         },
         {
             "file": "source/Application/Model/Article.php",
-            "line": 3417,
+            "line": 3392,
             "class": "OxidEsales\\EshopCommunity\\Application\\Model\\Article",
             "method": "getPrice",
             "reason": "authored by trusted Daniel/O3-Shop identity o3-shop-github@ist-einmalig.de in 2022-10-11 (sha ebe86dc0); not a rename to revert"
         },
         {
             "file": "source/Application/Model/Article.php",
-            "line": 3449,
+            "line": 3424,
             "class": "OxidEsales\\EshopCommunity\\Application\\Model\\Article",
             "method": "getPrice",
             "reason": "authored by trusted Daniel/O3-Shop identity o3-shop-github@ist-einmalig.de in 2022-10-11 (sha ebe86dc0); not a rename to revert"
         },
         {
             "file": "source/Application/Model/Article.php",
-            "line": 4756,
+            "line": 4729,
             "class": "OxidEsales\\EshopCommunity\\Application\\Model\\Article",
             "method": "getAmountPriceList",
             "reason": "authored by trusted Daniel/O3-Shop identity o3-shop-github@ist-einmalig.de in 2022-10-11 (sha ebe86dc0); not a rename to revert"
         },
         {
             "file": "source/Application/Model/Basket.php",
-            "line": 3040,
+            "line": 3020,
             "class": "OxidEsales\\EshopCommunity\\Application\\Model\\Basket",
             "method": "addedNewItem",
             "reason": "method has an inverted shim pair (\\_addedNewItem() body delegates UP to addedNewItem()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Model/Content.php",
-            "line": 513,
+            "line": 507,
             "class": "OxidEsales\\EshopCommunity\\Application\\Model\\Content",
             "method": "getFieldData",
             "reason": "authored by trusted Daniel/O3-Shop identity o3-shop-github@ist-einmalig.de in 2023-04-05 (sha 2ebe8ead); not a rename to revert"

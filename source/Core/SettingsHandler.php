@@ -91,7 +91,7 @@ class SettingsHandler extends \OxidEsales\Eshop\Core\Base
                 if ($this->isTheme($moduleId)) {
                     $value = array_key_exists($name, $moduleConfigs) ? $moduleConfigs[$name] : $setting['value'];
                 } else {
-                    $value = is_null($config->getConfigParam($name)) ? $setting['value'] : $config->getConfigParam($name);
+                    $value = $config->getConfigParam($name) ?? $setting['value'];
                 }
 
                 $group = $setting['group'];
@@ -219,7 +219,7 @@ class SettingsHandler extends \OxidEsales\Eshop\Core\Base
     {
         $db = \OxidEsales\Eshop\Core\DatabaseProvider::getDb();
 
-        $quotedConfigsToRemove = array_map([$db, 'quote'], $configsToRemove);
+        $quotedConfigsToRemove = array_map($db->quote(...), $configsToRemove);
         $deleteSql = 'DELETE
                        FROM `oxconfig`
                        WHERE oxmodule = :oxmodule AND

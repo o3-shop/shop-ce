@@ -424,7 +424,7 @@ class ModuleChainsGenerator
     protected function onModuleExtensionCreationError($moduleClass)
     {
         $moduleId = '(module id not availible)';
-        if (class_exists("\OxidEsales\Eshop\Core\Module\Module", false)) {
+        if (class_exists(\OxidEsales\Eshop\Core\Module\Module::class, false)) {
             $module = new \OxidEsales\Eshop\Core\Module\Module();
             $moduleId = $module->getIdByPath($moduleClass);
         }

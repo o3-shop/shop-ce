@@ -195,9 +195,7 @@ abstract class ImportObject
             $data['OXSHOPID'] = \OxidEsales\Eshop\Core\Registry::getConfig()->getShopId();
         }
 
-        if (!isset($data['OXID'])) {
-            $data['OXID'] = $this->getOxidFromKeyFields($data);
-        }
+        $data['OXID'] ??= $this->getOxidFromKeyFields($data);
 
         // null values support
         foreach ($data as $key => $val) {

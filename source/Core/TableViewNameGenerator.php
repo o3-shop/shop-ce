@@ -66,8 +66,8 @@ class TableViewNameGenerator
 
         if (!$config->getConfigParam('blSkipViewUsage')) {
             $language = $this->getLanguage();
-            $languageId = $languageId !== null ? $languageId : $language->getBaseLanguage();
-            $shopId = $shopId !== null ? $shopId : $config->getShopId();
+            $languageId ??= $language->getBaseLanguage();
+            $shopId ??= $config->getShopId();
             $isMultiLang = in_array($table, $language->getMultiLangTables());
             $viewSuffix = $this->getViewSuffix($table, $languageId, $shopId, $isMultiLang);
 

@@ -129,7 +129,7 @@ class SepaIBANValidator
 
         $sCountryCode = getStr()->substr($sIBAN, 0, 2);
 
-        $iCorrectLength = (isset($aIBANRegistry[$sCountryCode])) ? $aIBANRegistry[$sCountryCode] : null;
+        $iCorrectLength = $aIBANRegistry[$sCountryCode] ?? null;
 
         return $iCorrectLength;
     }

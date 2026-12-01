@@ -57,7 +57,7 @@ class FormatPriceExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('format_price', [$this, 'formatPrice']),
+            new TwigFunction('format_price', $this->formatPrice(...)),
         ];
     }
 

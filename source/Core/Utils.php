@@ -245,11 +245,11 @@ class Utils extends \OxidEsales\Eshop\Core\Base
             $aRobotsExcept = $myConfig->getConfigParam('aRobotsExcept');
             $aRobotsExcept = is_array($aRobotsExcept) ? $aRobotsExcept : [];
 
-            $sClient = $sClient ? $sClient : strtolower(getenv('HTTP_USER_AGENT'));
+            $sClient = $sClient ?: strtolower(getenv('HTTP_USER_AGENT'));
             $blIsSe = false;
             $aRobots = array_merge($aRobots, $aRobotsExcept);
             foreach ($aRobots as $sRobot) {
-                if (strpos($sClient, $sRobot) !== false) {
+                if (str_contains($sClient, $sRobot)) {
                     $blIsSe = true;
                     break;
                 }
@@ -329,7 +329,7 @@ class Utils extends \OxidEsales\Eshop\Core\Base
             if (!$prez || $prez > 12) {
                 $prez = 12;
             }
-            $dprez = pow(10, -$prez);
+            $dprez = 10 ** -$prez;
         }
         stopProfile('fround');
 
@@ -458,7 +458,7 @@ class Utils extends \OxidEsales\Eshop\Core\Base
      */
     public function getCacheMeta($sKey)
     {
-        return isset($this->_aFileCacheMeta[$sKey]) ? $this->_aFileCacheMeta[$sKey] : false;
+        return $this->_aFileCacheMeta[$sKey] ?? false;
     }
 
     /**
@@ -494,7 +494,7 @@ class Utils extends \OxidEsales\Eshop\Core\Base
         $this->_aFileCacheContents[$sKey] = $aCacheData;
 
         // looking for cache meta
-        $sCachePath = isset($aMeta['cachepath']) ? $aMeta['cachepath'] : $this->getCacheFilePath($sKey);
+        $sCachePath = $aMeta['cachepath'] ?? $this->getCacheFilePath($sKey);
 
         return (bool) $this->_lockFile($sCachePath, $sKey);
     }
@@ -510,13 +510,13 @@ class Utils extends \OxidEsales\Eshop\Core\Base
     {
         if (!array_key_exists($sKey, $this->_aFileCacheContents)) {
             $aMeta = $this->getCacheMeta($sKey);
-            $sCachePath = isset($aMeta['cachepath']) ? $aMeta['cachepath'] : $this->getCacheFilePath($sKey);
+            $sCachePath = $aMeta['cachepath'] ?? $this->getCacheFilePath($sKey);
 
             clearstatcache();
             if (is_readable($sCachePath)) {
                 $this->_lockFile($sCachePath, $sKey, LOCK_SH);
 
-                $blInclude = isset($aMeta['include']) ? $aMeta['include'] : false;
+                $blInclude = $aMeta['include'] ?? false;
                 $sRes = $blInclude ? $this->_includeFile($sCachePath) : $this->_readFile($sCachePath);
 
                 if (isset($sRes['ttl']) && $sRes['ttl'] != 0) {
@@ -582,7 +582,7 @@ class Utils extends \OxidEsales\Eshop\Core\Base
     {
         // looking for cache meta
         $aCacheMeta = $this->getCacheMeta($sKey);
-        $blSerialize = isset($aCacheMeta['serialize']) ? $aCacheMeta['serialize'] : true;
+        $blSerialize = $aCacheMeta['serialize'] ?? true;
 
         if ($blSerialize) {
             $mContents = serialize($mContents);
@@ -640,7 +640,7 @@ class Utils extends \OxidEsales\Eshop\Core\Base
             return false;
         }
 
-        $rHandle = isset($this->_aLockedFileHandles[$iLockMode][$sIdent]) ? $this->_aLockedFileHandles[$iLockMode][$sIdent] : null;
+        $rHandle = $this->_aLockedFileHandles[$iLockMode][$sIdent] ?? null;
         if ($rHandle === null) {
             $blLocked = false;
             $rHandle = @fopen($sFilePath, 'a+');
@@ -1091,8 +1091,8 @@ class Utils extends \OxidEsales\Eshop\Core\Base
             $this->_blSeoIsActive = true;
 
             $aSeoModes = $myConfig->getconfigParam('aSeoModes');
-            $sActShopId = $sShopId ? $sShopId : $myConfig->getActiveShop()->getId();
-            $iActLang = $iActLang ? $iActLang : (int) \OxidEsales\Eshop\Core\Registry::getLang()->getBaseLanguage();
+            $sActShopId = $sShopId ?: $myConfig->getActiveShop()->getId();
+            $iActLang = $iActLang ?: (int) \OxidEsales\Eshop\Core\Registry::getLang()->getBaseLanguage();
 
             // checking special config param for active shop and language
             if (is_array($aSeoModes) && isset($aSeoModes[$sActShopId]) && isset($aSeoModes[$sActShopId][$iActLang])) {
@@ -1176,17 +1176,11 @@ class Utils extends \OxidEsales\Eshop\Core\Base
 
         $sUrl = str_ireplace('&amp;', '&', $sUrl);
 
-        switch ($iHeaderCode) {
-            case 301:
-                $sHeaderCode = 'HTTP/1.1 301 Moved Permanently';
-                break;
-            case 500:
-                $sHeaderCode = 'HTTP/1.1 500 Internal Server Error';
-                break;
-            case 302:
-            default:
-                $sHeaderCode = 'HTTP/1.1 302 Found';
-        }
+        $sHeaderCode = match ((int) $iHeaderCode) {
+            301 => 'HTTP/1.1 301 Moved Permanently',
+            500 => 'HTTP/1.1 500 Internal Server Error',
+            default => 'HTTP/1.1 302 Found',
+        };
 
         $this->_simpleRedirect($sUrl, $sHeaderCode);
 
@@ -1284,8 +1278,8 @@ class Utils extends \OxidEsales\Eshop\Core\Base
 
         if (($myConfig->getConfigParam('bl_perfLoadSelectLists') && $myConfig->getConfigParam('bl_perfUseSelectlistPrice') && isset($aPrice[0]) && isset($aPrice[1])) || $this->isAdmin()) {
             // yes, price is there
-            $oObject->price = isset($aPrice[1]) ? $aPrice[1] : 0;
-            $aName[0] = isset($aPrice[0]) ? $aPrice[0] : '';
+            $oObject->price = $aPrice[1] ?? 0;
+            $aName[0] = $aPrice[0] ?? '';
 
             $iPercPos = getStr()->strpos($oObject->price, '%');
             if ($iPercPos !== false) {
@@ -1402,21 +1396,12 @@ class Utils extends \OxidEsales\Eshop\Core\Base
 
         if ($iLastDot !== false) {
             $sType = substr($sFileName, $iLastDot + 1);
-            switch ($sType) {
-                case 'gif':
-                    $sType = 'image/gif';
-                    break;
-                case 'jpeg':
-                case 'jpg':
-                    $sType = 'image/jpeg';
-                    break;
-                case 'png':
-                    $sType = 'image/png';
-                    break;
-                default:
-                    $sType = false;
-                    break;
-            }
+            $sType = match ($sType) {
+                'gif' => 'image/gif',
+                'jpeg', 'jpg' => 'image/jpeg',
+                'png' => 'image/png',
+                default => false,
+            };
         }
 
         return $sType;

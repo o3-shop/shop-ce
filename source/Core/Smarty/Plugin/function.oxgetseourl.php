@@ -33,9 +33,9 @@
  */
 function smarty_function_oxgetseourl($params, &$smarty)
 {
-    $sOxid = isset($params['oxid']) ? $params['oxid'] : null;
-    $sType = isset($params['type']) ? $params['type'] : null;
-    $sUrl = $sIdent = isset($params['ident']) ? $params['ident'] : null;
+    $sOxid = $params['oxid'] ?? null;
+    $sType = $params['type'] ?? null;
+    $sUrl = $sIdent = $params['ident'] ?? null;
 
     // requesting specified object SEO url
     if ($sType) {
@@ -66,7 +66,7 @@ function smarty_function_oxgetseourl($params, &$smarty)
         }
     }
 
-    $sDynParams = isset($params['params']) ? $params['params'] : false;
+    $sDynParams = $params['params'] ?? false;
     if ($sDynParams) {
         include_once $smarty->_get_plugin_filepath('modifier', 'oxaddparams');
         $sUrl = smarty_modifier_oxaddparams($sUrl, $sDynParams);

@@ -148,9 +148,7 @@ final class UserCreateCommand extends Command
             return self::EXIT_UNKNOWN_ROLE;
         }
 
-        if ($password === null) {
-            $password = $this->promptForPassword($input, $output);
-        }
+        $password ??= $this->promptForPassword($input, $output);
         if (!is_string($password) || $password === '') {
             $output->writeln('<error>Password must not be empty.</error>');
             return self::EXIT_EMPTY_PASSWORD;

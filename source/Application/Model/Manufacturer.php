@@ -103,26 +103,13 @@ class Manufacturer extends MultiLanguageModel implements IUrl
      */
     public function __get($sName)
     {
-        switch ($sName) {
-            case 'oxurl':
-            case 'openlink':
-            case 'closelink':
-            case 'link':
-                $sValue = $this->getLink();
-                break;
-            case 'iArtCnt':
-                $sValue = $this->getNrOfArticles();
-                break;
-            case 'isVisible':
-                $sValue = $this->getIsVisible();
-                break;
-            case 'hasVisibleSubCats':
-                $sValue = $this->getHasVisibleSubCats();
-                break;
-            default:
-                $sValue = parent::__get($sName);
-                break;
-        }
+        $sValue = match ($sName) {
+            'oxurl', 'openlink', 'closelink', 'link' => $this->getLink(),
+            'iArtCnt' => $this->getNrOfArticles(),
+            'isVisible' => $this->getIsVisible(),
+            'hasVisibleSubCats' => $this->getHasVisibleSubCats(),
+            default => parent::__get($sName),
+        };
         return $sValue;
     }
 
@@ -220,13 +207,9 @@ class Manufacturer extends MultiLanguageModel implements IUrl
             return $this->getStdLink($iLang);
         }
 
-        if ($iLang === null) {
-            $iLang = $this->getLanguage();
-        }
+        $iLang ??= $this->getLanguage();
 
-        if (!isset($this->_aSeoUrls[$iLang])) {
-            $this->_aSeoUrls[$iLang] = $this->getBaseSeoLink($iLang);
-        }
+        $this->_aSeoUrls[$iLang] ??= $this->getBaseSeoLink($iLang);
 
         return $this->_aSeoUrls[$iLang];
     }
@@ -261,9 +244,7 @@ class Manufacturer extends MultiLanguageModel implements IUrl
      */
     public function getStdLink($iLang = null, $aParams = [])
     {
-        if ($iLang === null) {
-            $iLang = $this->getLanguage();
-        }
+        $iLang ??= $this->getLanguage();
 
         return Registry::getUtilsUrl()->processUrl($this->getBaseStdLink($iLang), true, $aParams, $iLang);
     }

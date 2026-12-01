@@ -105,12 +105,8 @@ class PaymentMain extends AdminDetailsController
         $soxId = $this->getEditObjectId();
         $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
         // checkbox handling
-        if (!isset($aParams['oxpayments__oxactive'])) {
-            $aParams['oxpayments__oxactive'] = 0;
-        }
-        if (!isset($aParams['oxpayments__oxchecked'])) {
-            $aParams['oxpayments__oxchecked'] = 0;
-        }
+        $aParams['oxpayments__oxactive'] ??= 0;
+        $aParams['oxpayments__oxchecked'] ??= 0;
 
         $oPayment = oxNew(Payment::class);
 

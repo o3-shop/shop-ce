@@ -110,11 +110,9 @@ final class ThemeFileVersionWriter
 
         $rewritten = preg_replace_callback(
             $pattern,
-            static function (array $match) use ($bareVersion): string {
-                return $match[1] . 'version' . $match[1]
-                    . $match[2]
-                    . $match[3] . $bareVersion . $match[3];
-            },
+            static fn (array $match): string => $match[1] . 'version' . $match[1]
+                . $match[2]
+                . $match[3] . $bareVersion . $match[3],
             $contents,
             1
         );

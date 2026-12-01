@@ -285,22 +285,12 @@ class CategoryMain extends AdminDetailsController
         $myConfig = Registry::getConfig();
         $sItemKey = 'oxcategories__' . $field;
 
-        switch ($field) {
-            case 'oxthumb':
-                $sImgType = 'TC';
-                break;
-
-            case 'oxicon':
-                $sImgType = 'CICO';
-                break;
-
-            case 'oxpromoicon':
-                $sImgType = 'PICO';
-                break;
-
-            default:
-                $sImgType = false;
-        }
+        $sImgType = match ($field) {
+            'oxthumb' => 'TC',
+            'oxicon' => 'CICO',
+            'oxpromoicon' => 'PICO',
+            default => false,
+        };
 
         if ($sImgType !== false) {
             /** @var UtilsPic $myUtilsPic */
@@ -352,15 +342,9 @@ class CategoryMain extends AdminDetailsController
     protected function _parseRequestParametersForSave($aReqParams) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
         // checkbox handling
-        if (!isset($aReqParams['oxcategories__oxactive'])) {
-            $aReqParams['oxcategories__oxactive'] = 0;
-        }
-        if (!isset($aReqParams['oxcategories__oxhidden'])) {
-            $aReqParams['oxcategories__oxhidden'] = 0;
-        }
-        if (!isset($aReqParams['oxcategories__oxdefsortmode'])) {
-            $aReqParams['oxcategories__oxdefsortmode'] = 0;
-        }
+        $aReqParams['oxcategories__oxactive'] ??= 0;
+        $aReqParams['oxcategories__oxhidden'] ??= 0;
+        $aReqParams['oxcategories__oxdefsortmode'] ??= 0;
 
         // null values
         if (!isset($aReqParams['oxcategories__oxvat']) || $aReqParams['oxcategories__oxvat'] === '') {

@@ -77,7 +77,7 @@ class StrMb
      */
     public function substr($sStr, $iStart, $iLength = null)
     {
-        $iLength = is_null($iLength) ? $this->strlen($sStr) : $iLength;
+        $iLength ??= $this->strlen($sStr);
 
         return mb_substr($sStr, $iStart, $iLength, $this->_sEncoding);
     }
@@ -95,7 +95,7 @@ class StrMb
     {
         $iPos = false;
         if ($sHaystack && $sNeedle) {
-            $iOffset = is_null($iOffset) ? 0 : $iOffset;
+            $iOffset ??= 0;
             $iPos = mb_strpos($sHaystack, $sNeedle, $iOffset, $this->_sEncoding);
         }
 

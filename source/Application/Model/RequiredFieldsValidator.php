@@ -58,9 +58,7 @@ class RequiredFieldsValidator
      */
     public function __construct($oFieldValidator = null)
     {
-        if (is_null($oFieldValidator)) {
-            $oFieldValidator = oxNew(EshopRequiredFieldValidator::class);
-        }
+        $oFieldValidator ??= oxNew(EshopRequiredFieldValidator::class);
         $this->setFieldValidator($oFieldValidator);
     }
 

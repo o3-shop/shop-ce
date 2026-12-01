@@ -123,10 +123,7 @@ class Database implements DatabaseInterface
             $this->setConnection($connection);
 
             $this->ensureConnectionIsEstablished($connection);
-        } catch (DBALException $exception) {
-            $exception = $this->convertException($exception);
-            $this->handleException($exception);
-        } catch (PDOException $exception) {
+        } catch (DBALException|PDOException $exception) {
             $exception = $this->convertException($exception);
             $this->handleException($exception);
         }
@@ -294,10 +291,7 @@ class Database implements DatabaseInterface
 
         try {
             $this->getConnection()->setFetchMode($this->fetchMode);
-        } catch (DBALException $exception) {
-            $exception = $this->convertException($exception);
-            $this->handleException($exception);
-        } catch (PDOException $exception) {
+        } catch (DBALException|PDOException $exception) {
             $exception = $this->convertException($exception);
             $this->handleException($exception);
         }
@@ -324,10 +318,7 @@ class Database implements DatabaseInterface
         if ($this->doesStatementProduceOutput($query)) {
             try {
                 return $this->getConnection()->fetchColumn($query, $parameters);
-            } catch (DBALException $exception) {
-                $exception = $this->convertException($exception);
-                $this->handleException($exception);
-            } catch (PDOException $exception) {
+            } catch (DBALException|PDOException $exception) {
                 $exception = $this->convertException($exception);
                 $this->handleException($exception);
             }
@@ -411,10 +402,7 @@ class Database implements DatabaseInterface
         $string = trim(str_replace($identifierQuoteCharacter, '', $string));
         try {
             $result = $this->getConnection()->quoteIdentifier($string);
-        } catch (DBALException $exception) {
-            $exception = $this->convertException($exception);
-            $this->handleException($exception);
-        } catch (PDOException $exception) {
+        } catch (DBALException|PDOException $exception) {
             $exception = $this->convertException($exception);
             $this->handleException($exception);
         }
@@ -447,10 +435,7 @@ class Database implements DatabaseInterface
     {
         try {
             $result = $this->getConnection()->quote($value);
-        } catch (DBALException $exception) {
-            $exception = $this->convertException($exception);
-            $this->handleException($exception);
-        } catch (PDOException $exception) {
+        } catch (DBALException|PDOException $exception) {
             $exception = $this->convertException($exception);
             $this->handleException($exception);
         }
@@ -489,10 +474,7 @@ class Database implements DatabaseInterface
     {
         try {
             $this->getConnection()->beginTransaction();
-        } catch (DBALException $exception) {
-            $exception = $this->convertException($exception);
-            $this->handleException($exception);
-        } catch (PDOException $exception) {
+        } catch (DBALException|PDOException $exception) {
             $exception = $this->convertException($exception);
             $this->handleException($exception);
         }
@@ -505,10 +487,7 @@ class Database implements DatabaseInterface
     {
         try {
             $this->getConnection()->commit();
-        } catch (DBALException $exception) {
-            $exception = $this->convertException($exception);
-            $this->handleException($exception);
-        } catch (PDOException $exception) {
+        } catch (DBALException|PDOException $exception) {
             $exception = $this->convertException($exception);
             $this->handleException($exception);
         }
@@ -521,10 +500,7 @@ class Database implements DatabaseInterface
     {
         try {
             $this->getConnection()->rollBack();
-        } catch (DBALException $exception) {
-            $exception = $this->convertException($exception);
-            $this->handleException($exception);
-        } catch (PDOException $exception) {
+        } catch (DBALException|PDOException $exception) {
             $exception = $this->convertException($exception);
             $this->handleException($exception);
         }
@@ -625,10 +601,7 @@ class Database implements DatabaseInterface
             );
 
             $result = new \OxidEsales\Eshop\Core\Database\Adapter\Doctrine\ResultSet($statement);
-        } catch (DBALException $exception) {
-            $exception = $this->convertException($exception);
-            $this->handleException($exception);
-        } catch (PDOException $exception) {
+        } catch (DBALException|PDOException $exception) {
             $exception = $this->convertException($exception);
             $this->handleException($exception);
         }
@@ -763,10 +736,7 @@ class Database implements DatabaseInterface
 
                 $result[] = $row[$columnName];
             }
-        } catch (DBALException $exception) {
-            $exception = $this->convertException($exception);
-            $this->handleException($exception);
-        } catch (PDOException $exception) {
+        } catch (DBALException|PDOException $exception) {
             $exception = $this->convertException($exception);
             $this->handleException($exception);
         }
@@ -807,10 +777,7 @@ class Database implements DatabaseInterface
 
         try {
             $affectedRows = $this->getConnection()->executeUpdate($query, $parameters, $types);
-        } catch (DBALException $exception) {
-            $exception = $this->convertException($exception);
-            $this->handleException($exception);
-        } catch (PDOException $exception) {
+        } catch (DBALException|PDOException $exception) {
             $exception = $this->convertException($exception);
             $this->handleException($exception);
         }
@@ -1038,10 +1005,7 @@ class Database implements DatabaseInterface
 
         try {
             $statement = $this->getConnection()->executeQuery($query, $parameters);
-        } catch (DBALException $exception) {
-            $exception = $this->convertException($exception);
-            $this->handleException($exception);
-        } catch (PDOException $exception) {
+        } catch (DBALException|PDOException $exception) {
             $exception = $this->convertException($exception);
             $this->handleException($exception);
         }
@@ -1066,10 +1030,7 @@ class Database implements DatabaseInterface
     {
         try {
             $lastInsertId = $this->getConnection()->lastInsertId();
-        } catch (DBALException $exception) {
-            $exception = $this->convertException($exception);
-            $this->handleException($exception);
-        } catch (PDOException $exception) {
+        } catch (DBALException|PDOException $exception) {
             $exception = $this->convertException($exception);
             $this->handleException($exception);
         }
@@ -1108,10 +1069,7 @@ class Database implements DatabaseInterface
 
         try {
             $columns = $connection->executeQuery($query)->fetchAll();
-        } catch (DBALException $exception) {
-            $exception = $this->convertException($exception);
-            $this->handleException($exception);
-        } catch (PDOException $exception) {
+        } catch (DBALException|PDOException $exception) {
             $exception = $this->convertException($exception);
             $this->handleException($exception);
         }
@@ -1144,8 +1102,8 @@ class Database implements DatabaseInterface
             $item->not_null = ('no' === strtolower($null));
             $item->primary_key = (strtolower($key) == 'pri');
             $item->auto_increment = strtolower($extra) == 'auto_increment';
-            $item->binary = (false !== strpos(strtolower($type), 'blob'));
-            $item->unsigned = (false !== strpos(strtolower($type), 'unsigned'));
+            $item->binary = (str_contains(strtolower($type), 'blob'));
+            $item->unsigned = (str_contains(strtolower($type), 'unsigned'));
             $item->has_default = ((is_null($default)) || ($default === '')) ? false : true;
             if ($item->has_default) {
                 $item->default_value = $default;
@@ -1155,7 +1113,7 @@ class Database implements DatabaseInterface
              * These variables were set only when there was a value in the previous implementation with ADOdb Lite.
              * We do it the same way here for compatibility.
              */
-            list($max_length, $scale) = $this->getColumnMaxLengthAndScale($column, $item->type);
+            [$max_length, $scale] = $this->getColumnMaxLengthAndScale($column, $item->type);
             if (-1 !== $max_length) {
                 $item->max_length = (string) $max_length;
             } else {
@@ -1207,10 +1165,7 @@ class Database implements DatabaseInterface
     {
         try {
             $isRollbackOnly = $this->connection->isRollbackOnly();
-        } catch (DBALException $exception) {
-            $exception = $this->convertException($exception);
-            $this->handleException($exception);
-        } catch (PDOException $exception) {
+        } catch (DBALException|PDOException $exception) {
             $exception = $this->convertException($exception);
             $this->handleException($exception);
         }
@@ -1227,10 +1182,7 @@ class Database implements DatabaseInterface
     {
         try {
             $isTransactionActive = $this->connection->isTransactionActive();
-        } catch (DBALException $exception) {
-            $exception = $this->convertException($exception);
-            $this->handleException($exception);
-        } catch (PDOException $exception) {
+        } catch (DBALException|PDOException $exception) {
             $exception = $this->convertException($exception);
             $this->handleException($exception);
         }
@@ -1320,7 +1272,7 @@ class Database implements DatabaseInterface
             if ($matches[2]) {
                 $pieces = explode(',', $matches[2]);
                 /** The array values contain 2 quotes, so we have to subtract 2 from the strlen */
-                $maxLength = max(array_map('strlen', $pieces)) - 2;
+                $maxLength = max(array_map(strlen(...), $pieces)) - 2;
                 if ($maxLength <= 0) {
                     $maxLength = 1;
                 }

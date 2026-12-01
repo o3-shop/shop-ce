@@ -119,7 +119,7 @@ class RequiredAddressFields
     {
         $aAllowed = [];
         foreach ($aFields as $sKey => $sValue) {
-            if (strpos($sValue, $sPrefix) === 0) {
+            if (str_starts_with($sValue, $sPrefix)) {
                 $aAllowed[] = $aFields[$sKey];
             }
         }

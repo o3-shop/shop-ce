@@ -179,7 +179,7 @@ class TagCutter
                 $packageRef
             ));
         }
-        if ($prefix !== null && strpos($newTag, $prefix) !== 0) {
+        if ($prefix !== null && !str_starts_with($newTag, $prefix)) {
             throw new InvalidArgumentException(sprintf(
                 "New tag '%s' for %s is outside release line %s (%s*). Line-versioned packages take patch bumps on their line; a new line's first tag is --bump %s=%s0 on its own b-X.Y branch.",
                 $newTag,
@@ -213,20 +213,16 @@ class TagCutter
         $major = (int) $m[1];
         $minor = (int) $m[2];
         $patch = (int) $m[3];
-        switch ($level->kind()) {
-            case BumpLevel::KIND_MAJOR:
-                return sprintf('v%d.0.0', $major + 1);
-            case BumpLevel::KIND_MINOR:
-                return sprintf('v%d.%d.0', $major, $minor + 1);
-            case BumpLevel::KIND_PATCH:
-            default:
-                return sprintf('v%d.%d.%d', $major, $minor, $patch + 1);
-        }
+        return match ($level->kind()) {
+            BumpLevel::KIND_MAJOR => sprintf('v%d.0.0', $major + 1),
+            BumpLevel::KIND_MINOR => sprintf('v%d.%d.0', $major, $minor + 1),
+            default => sprintf('v%d.%d.%d', $major, $minor, $patch + 1),
+        };
     }
 
     private function slug(string $package): string
     {
-        if (strncmp($package, self::O3_SHOP_PREFIX, strlen(self::O3_SHOP_PREFIX)) === 0) {
+        if (str_starts_with($package, self::O3_SHOP_PREFIX)) {
             return substr($package, strlen(self::O3_SHOP_PREFIX));
         }
         return $package;

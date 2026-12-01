@@ -40,7 +40,7 @@ class RegexReplaceExtension extends AbstractExtension
      */
     public function getFilters(): array
     {
-        return [new TwigFilter('regex_replace', [$this, 'regexReplace'])];
+        return [new TwigFilter('regex_replace', $this->regexReplace(...))];
     }
 
     /**

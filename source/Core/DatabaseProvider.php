@@ -92,9 +92,7 @@ class DatabaseProvider
      */
     public static function getInstance()
     {
-        if (null === static::$instance) {
-            static::$instance = new static();
-        }
+        static::$instance ??= new static();
 
         return static::$instance;
     }
@@ -162,9 +160,7 @@ class DatabaseProvider
     public function getTableDescription($tableName)
     {
         // simple cache
-        if (!isset(self::$tblDescCache[$tableName])) {
-            self::$tblDescCache[$tableName] = $this->fetchTableDescription($tableName);
-        }
+        self::$tblDescCache[$tableName] ??= $this->fetchTableDescription($tableName);
 
         return self::$tblDescCache[$tableName];
     }
@@ -367,7 +363,7 @@ class DatabaseProvider
         $isValid = true;
 
         // If the shop has not been configured yet the hostname has the format '<dbHost>'
-        if (false !== strpos($config->getVar('dbHost'), '<')) {
+        if (str_contains($config->getVar('dbHost'), '<')) {
             $isValid = false;
         }
 

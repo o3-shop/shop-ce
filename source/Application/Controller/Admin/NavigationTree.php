@@ -288,7 +288,7 @@ class NavigationTree extends Base
         foreach (['url', 'link'] as $attrType) {
             foreach ($xPath->query("//OXMENU//*[@$attrType]") as $node) {
                 $localUrl = $node->getAttribute($attrType);
-                if (strpos($localUrl, 'index.php?') === 0) {
+                if (str_starts_with($localUrl, 'index.php?')) {
                     $localUrl = $str->preg_replace('#^index.php\?#', $url, $localUrl);
                     $node->setAttribute($attrType, $localUrl);
                 }
@@ -1021,7 +1021,7 @@ class NavigationTree extends Base
         $lang = Registry::getLang();
 
         $dynLang = $myConfig->getConfigParam('iDynInterfaceLanguage');
-        $dynLang = isset($dynLang) ? $dynLang : ($lang->getTplLanguage());
+        $dynLang ??= $lang->getTplLanguage();
 
         return $lang->getLanguageArray()[$dynLang]->abbr;
     }

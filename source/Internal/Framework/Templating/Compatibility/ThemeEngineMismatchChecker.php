@@ -65,7 +65,7 @@ class ThemeEngineMismatchChecker implements ThemeEngineMismatchCheckerInterface
         }
         $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS));
         foreach ($files as $file) {
-            if (substr($file->getFilename(), -4) === '.tpl') {
+            if (str_ends_with($file->getFilename(), '.tpl')) {
                 return true;
             }
         }

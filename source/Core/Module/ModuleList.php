@@ -446,7 +446,7 @@ class ModuleList extends \OxidEsales\Eshop\Core\Base
             $sModuleDirName = basename($sModuleDirPath);
 
             // skipping some file
-            if (in_array($sModuleDirName, $this->_aSkipFiles) || (!is_dir($sModuleDirPath) && substr($sModuleDirName, -4) != '.php')) {
+            if (in_array($sModuleDirName, $this->_aSkipFiles) || (!is_dir($sModuleDirPath) && !str_ends_with($sModuleDirName, '.php'))) {
                 continue;
             }
 
@@ -465,7 +465,7 @@ class ModuleList extends \OxidEsales\Eshop\Core\Base
         }
         // sorting by name
         if ($this->_aModules !== null) {
-            uasort($this->_aModules, [$this, '_sortModules']);
+            uasort($this->_aModules, $this->_sortModules(...));
         }
 
         return $this->_aModules;
