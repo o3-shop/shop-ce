@@ -176,8 +176,8 @@ jobs:
           ln -sfn ../Application/views/o3-theme/out/o3-theme source/out/o3-theme
           echo "::endgroup::"
           echo "::group::Apt Intall"
-          sudo apt-get update
-          sudo apt-get install -y libxml2-utils 
+          sudo apt-get -o Acquire::Retries=5 update
+          sudo apt-get -o Acquire::Retries=5 install -y libxml2-utils 
           echo "::endgroup::"
 
       - name: 🎨 Install Wave Theme
