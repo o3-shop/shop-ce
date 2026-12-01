@@ -41,6 +41,15 @@ export class CheckoutPaymentPage extends BaseStorefrontPage {
     await this.page.request.post(
       `/index.php?cl=start&fnc=tobasket&aid=${productId}&am=1`,
     );
+    await this.proceedAsGuest(address);
+  }
+
+  /**
+   * From a basket that already holds products: open the user step, choose the
+   * guest ("without registration") option, fill the billing address and land
+   * on `cl=payment`.
+   */
+  async proceedAsGuest(address: GuestCheckoutAddress): Promise<void> {
     await this.page.goto('/index.php?cl=user', { waitUntil: 'domcontentloaded' });
 
     // Click "Without registration" / guest checkout. In o3-theme the
@@ -94,6 +103,41 @@ export class CheckoutPaymentPage extends BaseStorefrontPage {
         `setupAndGoto: expected to land on payment step, got url=${this.page.url()} title=${title} errors=${JSON.stringify(errors)}`,
       );
     }
+  }
+
+  /**
+   * Registered-customer path: from a basket that already holds products,
+   * open the user step, log in through its login form and continue from the
+   * pre-filled address step to `cl=payment`.
+   */
+  async proceedAsCustomer(email: string, password: string): Promise<void> {
+    await this.page.goto('/index.php?cl=user', { waitUntil: 'domcontentloaded' });
+    const loginForm = this.page.locator('form[name="login"]');
+    await loginForm.locator('input[name="lgn_usr"]').fill(email);
+    await loginForm.locator('input[name="lgn_pwd"]').fill(password);
+    await loginForm.locator('button[type="submit"]').click();
+    await this.continueFromUserStep();
+  }
+
+  /** Logged-in customer with a filled basket: open the user step and go on to `cl=payment`. */
+  async proceedAsLoggedInCustomer(): Promise<void> {
+    await this.page.goto('/index.php?cl=user', { waitUntil: 'domcontentloaded' });
+    await this.continueFromUserStep();
+  }
+
+  /** On the user step with a stored address: accept it and land on `cl=payment`. */
+  async continueFromUserStep(): Promise<void> {
+    await this.page.locator('form.user button[name="userform"]').click();
+    await this.page.locator('form.payment__payments').waitFor();
+  }
+
+  /**
+   * Pick a payment method and continue to the order overview (`cl=order`).
+   * `oxidpayadvance` (prepayment / Vorkasse) needs no extra input fields.
+   */
+  async payWith(paymentId: string): Promise<void> {
+    await this.selectPayment(paymentId);
+    await this.page.locator('form.payment__payments button[type="submit"]').first().click();
   }
 
   // ── locators ────────────────────────────────────────────────────────

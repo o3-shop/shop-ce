@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { Page, Locator } from '@playwright/test';
 import { URLS } from '../../helpers/urls';
 
 /**
@@ -21,5 +21,29 @@ export class AdminLoginPage {
       this.page.waitForLoadState('domcontentloaded'),
       this.page.locator('form#login input[type="submit"]').click(),
     ]);
+  }
+
+  /** The login form; only present while logged out. */
+  get form(): Locator {
+    return this.page.locator('form#login');
+  }
+
+  /** Error box rendered above the form after a rejected login. */
+  get errorBox(): Locator {
+    return this.page.locator('.errorbox');
+  }
+
+  /** Framed admin home; only present while logged in. */
+  get frameset(): Locator {
+    return this.page.locator('frame[name="basefrm"]');
+  }
+
+  /** Header-frame "Logout" link of the framed admin. */
+  get logoutLink(): Locator {
+    return this.page.frameLocator('frame[name="header"]').locator('#logoutlink');
+  }
+
+  async logout(): Promise<void> {
+    await this.logoutLink.click();
   }
 }

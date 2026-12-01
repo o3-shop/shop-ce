@@ -49,7 +49,9 @@ export const test = base.extend<AuthFixtures>({
   },
 
   storefrontPage: async ({ browser }, use) => {
-    const ctx = await browser.newContext();
+    // The storefront picks its language from Accept-Language; pin it so specs
+    // that assert on product titles are independent of the runner's locale.
+    const ctx = await browser.newContext({ locale: 'en-US' });
     const page = await ctx.newPage();
     await use(page);
     await ctx.close();
