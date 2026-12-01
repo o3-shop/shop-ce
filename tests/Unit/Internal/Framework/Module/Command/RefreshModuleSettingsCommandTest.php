@@ -464,6 +464,48 @@ final class RefreshModuleSettingsCommandTest extends TestCase
     }
 
     /**
+     * root (CLI) and www-data (web) share the lock file; whoever created it, the
+     * other user can only open it read-only (fs.protected_regular blocks O_CREAT
+     * on another user's file in sticky /tmp, even for root).
+     */
+    public function testRefreshRunsWhenTheLockFileBelongsToAnotherUser(): void
+    {
+        $protectedRegular = (int) @file_get_contents('/proc/sys/fs/protected_regular');
+        if (!function_exists('posix_geteuid') || posix_geteuid() !== 0 || $protectedRegular < 1) {
+            $this->markTestSkipped('Needs root and fs.protected_regular to own the lock file as another user.');
+        }
+        $lockFile = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR)
+            . DIRECTORY_SEPARATOR
+            . 'o3-refresh-settings-'
+            . md5($this->tmpDir . '/var/configuration/')
+            . '.lock';
+        touch($lockFile);
+        chown($lockFile, 65534);
+        chmod($lockFile, 0644);
+
+        try {
+            $projectConfigurationDao = $this->createMock(ProjectConfigurationDaoInterface::class);
+            $projectConfigurationDao->method('getConfiguration')
+                ->willReturn($this->makeProjectConfiguration(['mymodule']));
+
+            $refreshService = $this->createMock(ModuleConfigurationRefreshServiceInterface::class);
+            $refreshService->expects($this->once())->method('refresh');
+
+            $tester = $this->makeTester(
+                $projectConfigurationDao,
+                $this->createMock(ModuleConfigurationMergingServiceInterface::class),
+                $this->makeMetadataDao(),
+                $refreshService
+            );
+            $tester->execute(['module-id' => 'mymodule'], ['interactive' => false]);
+
+            $this->assertSame(0, $tester->getStatusCode(), $tester->getDisplay());
+        } finally {
+            unlink($lockFile);
+        }
+    }
+
+    /**
      * @param string|null $brokenModuleId module whose metadata read must fail
      */
     private function makeMetadataDao(?string $brokenModuleId = null): ModuleConfigurationDaoInterface
