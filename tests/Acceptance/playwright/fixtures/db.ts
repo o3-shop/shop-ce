@@ -174,6 +174,85 @@ export class DbClient {
     if (!oxid) return 0;
     return this.deleteCategory(oxid, opts);
   }
+
+  // ───────────────────────────────────────────────────────────────────────
+  // oxuser / oxorder — used by the checkout, account and order-history
+  // specs. Customers are created through the storefront (guest checkout or
+  // registration) so the real code path is exercised; this side only reads
+  // back and cleans up.
+  // ───────────────────────────────────────────────────────────────────────
+
+  async findUserIdByEmail(email: string): Promise<string | null> {
+    const rows = await this.query<{ OXID: string }>(
+      `SELECT OXID FROM oxuser WHERE OXUSERNAME = ? AND OXSHOPID = 1 LIMIT 1`,
+      [email],
+    );
+    return rows[0]?.OXID ?? null;
+  }
+
+  async findOrdersByUserEmail(
+    email: string,
+  ): Promise<{ oxid: string; orderNr: number; totalSum: number; paymentType: string; email: string }[]> {
+    const rows = await this.query<{
+      OXID: string;
+      OXORDERNR: number;
+      OXTOTALORDERSUM: string;
+      OXPAYMENTTYPE: string;
+      OXBILLEMAIL: string;
+    }>(
+      `SELECT o.OXID, o.OXORDERNR, o.OXTOTALORDERSUM, o.OXPAYMENTTYPE, o.OXBILLEMAIL
+         FROM oxorder o JOIN oxuser u ON u.OXID = o.OXUSERID
+        WHERE u.OXUSERNAME = ? ORDER BY o.OXORDERNR`,
+      [email],
+    );
+    return rows.map((r) => ({
+      oxid: r.OXID,
+      orderNr: r.OXORDERNR,
+      totalSum: Number(r.OXTOTALORDERSUM),
+      paymentType: r.OXPAYMENTTYPE,
+      email: r.OXBILLEMAIL,
+    }));
+  }
+
+  /**
+   * Remove a customer (registered or guest) with everything a checkout or
+   * registration leaves behind: orders + order articles, addresses, saved
+   * payments, baskets, group links, newsletter and remark rows. Stock and
+   * sold amount of the ordered products are restored so repeated runs do not
+   * drain the demo stock. Idempotent — unknown emails are ignored.
+   */
+  async deleteCustomerByEmail(email: string): Promise<void> {
+    const userId = await this.findUserIdByEmail(email);
+    if (!userId) return;
+
+    const lines = await this.query<{ OXARTID: string; OXAMOUNT: number }>(
+      `SELECT oa.OXARTID, oa.OXAMOUNT FROM oxorderarticles oa
+         JOIN oxorder o ON o.OXID = oa.OXORDERID WHERE o.OXUSERID = ?`,
+      [userId],
+    );
+    for (const line of lines) {
+      await this.execute(
+        `UPDATE oxarticles SET OXSTOCK = OXSTOCK + ?, OXSOLDAMOUNT = GREATEST(OXSOLDAMOUNT - ?, 0) WHERE OXID = ?`,
+        [line.OXAMOUNT, line.OXAMOUNT, line.OXARTID],
+      );
+    }
+
+    const orderIds = `SELECT OXID FROM oxorder WHERE OXUSERID = ?`;
+    await this.execute(`DELETE FROM oxorderfiles WHERE OXORDERID IN (${orderIds})`, [userId]);
+    await this.execute(`DELETE FROM oxorderarticles WHERE OXORDERID IN (${orderIds})`, [userId]);
+    await this.execute(`DELETE FROM oxorder WHERE OXUSERID = ?`, [userId]);
+    await this.execute(
+      `DELETE FROM oxuserbasketitems WHERE OXBASKETID IN (SELECT OXID FROM oxuserbaskets WHERE OXUSERID = ?)`,
+      [userId],
+    );
+    await this.execute(`DELETE FROM oxuserbaskets WHERE OXUSERID = ?`, [userId]);
+    await this.execute(`DELETE FROM oxaddress WHERE OXUSERID = ?`, [userId]);
+    await this.execute(`DELETE FROM oxuserpayments WHERE OXUSERID = ?`, [userId]);
+    await this.execute(`DELETE FROM oxnewssubscribed WHERE OXUSERID = ?`, [userId]);
+    await this.execute(`DELETE FROM oxremark WHERE OXPARENTID = ?`, [userId]);
+    await this.execute(`DELETE FROM oxobject2group WHERE OXOBJECTID = ?`, [userId]);
+    await this.execute(`DELETE FROM oxuser WHERE OXID = ?`, [userId]);
+  }
 }
 
 function cryptoRandom(): string {

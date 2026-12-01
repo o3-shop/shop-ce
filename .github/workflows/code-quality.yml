@@ -463,6 +463,14 @@ jobs:
 
       - uses: ./.github/actions/setup-shop
 
+      # tinymce-editor: the module the admin module-activation e2e spec toggles.
+      # Registered after bin/o3-setup (in setup-shop), so it shows in Extensions -> Modules.
+      - name: 🧩 tinymce-editor module
+        run: |
+          mkdir -p source/modules/o3-shop
+          git clone --depth 1 https://github.com/o3-shop/tinymce-editor.git source/modules/o3-shop/tinymce-editor
+          php bin/oe-console oe:module:install-configuration source/modules/o3-shop/tinymce-editor
+
       - name: 🌐 Serve the shop with Apache on :8080
         run: |
           sudo a2enmod rewrite
@@ -479,12 +487,12 @@ jobs:
           sudo a2dissite 000-default || true
           sudo a2ensite o3shop
           sudo chmod -R a+rX "${GITHUB_WORKSPACE}/source"
-          sudo chown -R www-data:www-data "${GITHUB_WORKSPACE}/source/tmp" "${GITHUB_WORKSPACE}/source/log" 2>/dev/null || true
+          sudo chown -R www-data:www-data "${GITHUB_WORKSPACE}/source/tmp" "${GITHUB_WORKSPACE}/source/log" "${GITHUB_WORKSPACE}/var" 2>/dev/null || true
           # Apache (www-data) writes the runtime + anti-spam caches here, but the
           # Playwright helpers run as 'runner' and delete them between tests.
           # Unlink is governed by the *directory* mode, not file ownership, so make
           # tmp/log world-writable — otherwise runner hits EACCES clearing caches.
-          sudo chmod -R 777 "${GITHUB_WORKSPACE}/source/tmp" "${GITHUB_WORKSPACE}/source/log" 2>/dev/null || true
+          sudo chmod -R 777 "${GITHUB_WORKSPACE}/source/tmp" "${GITHUB_WORKSPACE}/source/log" "${GITHUB_WORKSPACE}/var" 2>/dev/null || true
           # Apache runs as www-data; it must be able to *traverse* every dir from
           # / down to the docroot. The runner home ($GITHUB_WORKSPACE lives under
           # /home/runner/work) lacks the o+x search bit, so grant it on each
