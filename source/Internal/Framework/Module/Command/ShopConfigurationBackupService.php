@@ -90,7 +90,9 @@ class ShopConfigurationBackupService
             . 'o3-refresh-settings-'
             . md5($this->context->getProjectConfigurationDirectory())
             . '.lock';
-        $handle = @fopen($lockFile, 'c');
+        // Another user (e.g. root on the CLI vs. the web server user) may have created the
+        // file; flock() needs no write access, so fall back to opening it read-only.
+        $handle = @fopen($lockFile, 'c') ?: @fopen($lockFile, 'r');
 
         if ($handle === false) {
             $output->writeln(sprintf('<error>Could not open the lock file %s.</error>', $lockFile));
