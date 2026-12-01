@@ -68,6 +68,11 @@ runs:
         ln -s ../../testing-library vendor/o3-shop/testing-library
         [ -e testing-library/vendor ] || ln -s ../vendor testing-library/vendor
         sed -i "s/ --skip-ssl//g" testing-library/library/Services/Library/DatabaseHandler.php || true
+        # The bootstrap registers a shutdown hook that deletes var/configuration-backup. Every
+        # separate-process test (@runTestsInSeparateProcesses) runs the bootstrap too, so its exit
+        # deleted the backup the parent run still needs, and every later class failed in tearDownAfterClass.
+        sed -i "s/setParameter('cleanup', true)/setParameter('cleanup', false)/" testing-library/library/Bootstrap/BootstrapBase.php
+        grep -q "setParameter('cleanup', false)" testing-library/library/Bootstrap/BootstrapBase.php
         git clone --branch main --depth 1 https://github.com/o3-shop/shop-demodata-ce.git shop-demodata-ce
         rm -rf vendor/o3-shop/shop-demodata-ce
         ln -s ../../shop-demodata-ce vendor/o3-shop/shop-demodata-ce
