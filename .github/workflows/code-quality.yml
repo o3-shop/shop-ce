@@ -392,6 +392,9 @@ jobs:
           # O3-Theme 2.x (Twig) for the b-2.0 line, cloned like docker/entrypoint.sh
           # (see the unit job); its out/ symlink is set in the wave step below.
           git clone --branch b-2.0 --depth 1 https://github.com/o3-shop/o3-Theme.git source/Application/views/o3-theme
+          # tinymce-editor module, the module the admin module-activation e2e spec toggles.
+          mkdir -p source/modules/o3-shop
+          git clone --depth 1 https://github.com/o3-shop/tinymce-editor.git source/modules/o3-shop/tinymce-editor
 
       - name: 🧩 Clone satellites (testing-library, demodata) + symlinks
         env:
@@ -434,6 +437,8 @@ jobs:
           done
           mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS o3shop_test;"
           php bin/o3-setup
+          # Register the module configuration so it shows up in admin Extensions -> Modules.
+          php bin/oe-console oe:module:install-configuration source/modules/o3-shop/tinymce-editor
 
       - name: 🌐 Serve the shop with Apache on :8080
         run: |
@@ -451,12 +456,12 @@ jobs:
           sudo a2dissite 000-default || true
           sudo a2ensite o3shop
           sudo chmod -R a+rX "${GITHUB_WORKSPACE}/source"
-          sudo chown -R www-data:www-data "${GITHUB_WORKSPACE}/source/tmp" "${GITHUB_WORKSPACE}/source/log" 2>/dev/null || true
+          sudo chown -R www-data:www-data "${GITHUB_WORKSPACE}/source/tmp" "${GITHUB_WORKSPACE}/source/log" "${GITHUB_WORKSPACE}/var" 2>/dev/null || true
           # Apache (www-data) writes the runtime + anti-spam caches here, but the
           # Playwright helpers run as 'runner' and delete them between tests.
           # Unlink is governed by the *directory* mode, not file ownership, so make
           # tmp/log world-writable — otherwise runner hits EACCES clearing caches.
-          sudo chmod -R 777 "${GITHUB_WORKSPACE}/source/tmp" "${GITHUB_WORKSPACE}/source/log" 2>/dev/null || true
+          sudo chmod -R 777 "${GITHUB_WORKSPACE}/source/tmp" "${GITHUB_WORKSPACE}/source/log" "${GITHUB_WORKSPACE}/var" 2>/dev/null || true
           # Apache runs as www-data; it must be able to *traverse* every dir from
           # / down to the docroot. The runner home ($GITHUB_WORKSPACE lives under
           # /home/runner/work) lacks the o+x search bit, so grant it on each
