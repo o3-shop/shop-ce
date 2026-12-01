@@ -36,6 +36,14 @@ runs:
         sudo mv composer.phar /usr/local/bin/composer
         composer --version
 
+    - name: 📦 Cache Composer downloads
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/composer
+        key: ${{ runner.os }}-setup-shop-composer-${{ hashFiles('composer.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-setup-shop-composer-
+
     - name: 📥 Install dependencies + o3-theme
       shell: bash
       run: |
@@ -44,7 +52,12 @@ runs:
         root_version=$(php bin/composer-root-version.php)
         echo "COMPOSER_ROOT_VERSION=${root_version}" >> "$GITHUB_ENV"
         export COMPOSER_ROOT_VERSION="${root_version}"
-        composer install --prefer-dist --no-progress --optimize-autoloader
+        # codeload.github.com answers 429 when many jobs download at once: retry.
+        for attempt in 1 2 3; do
+          composer install --prefer-dist --no-progress --optimize-autoloader && break
+          [ "$attempt" = 3 ] && exit 1
+          echo "composer install failed (attempt $attempt), retrying in 30s"; sleep 30
+        done
         # O3-Theme 2.x (Twig) for the b-2.0 line, cloned like docker/entrypoint.sh
         # (see the unit job); its out/ symlink is set in the wave step below.
         git clone --branch b-2.0 --depth 1 https://github.com/o3-shop/o3-Theme.git source/Application/views/o3-theme
