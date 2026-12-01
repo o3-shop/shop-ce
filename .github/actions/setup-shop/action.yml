@@ -1,0 +1,113 @@
+name: Set up shop (native)
+description: >
+  Installs PHP 8.2 + Apache, composer dependencies, satellites (testing-library,
+  shop-demodata-ce), themes and runs bin/o3-setup against the job's MariaDB
+  service (o3shop_test, root/root on 127.0.0.1:3306). Shared by the E2E and
+  integration-test jobs. Apache is configured by the calling job.
+runs:
+  using: composite
+  steps:
+    - name: 🐘 Install PHP 8.2 + Apache (mod_php) + msmtp
+      shell: bash
+      run: |
+        sudo add-apt-repository -y ppa:ondrej/php
+        sudo apt-get update
+        sudo apt-get install -y apache2 libapache2-mod-php8.2 \
+          php8.2 php8.2-mysql php8.2-gd php8.2-curl php8.2-mbstring php8.2-xml \
+          php8.2-intl php8.2-soap php8.2-bcmath php8.2-zip php8.2-bz2 \
+          libxml2-utils default-mysql-client msmtp msmtp-mta unzip git
+        sudo update-alternatives --set php /usr/bin/php8.2 || true
+        php -v
+
+    - name: 📮 Route PHP mail() → Mailpit (msmtp shim)
+      shell: bash
+      run: |
+        printf 'defaults\nhost 127.0.0.1\nport 1025\ntls off\nauth off\nfrom ci@localhost\naccount default\n' \
+          | sudo tee /etc/msmtprc >/dev/null
+        echo 'sendmail_path = "/usr/bin/msmtp -t"' \
+          | sudo tee /etc/php/8.2/apache2/conf.d/99-mailpit.ini /etc/php/8.2/cli/conf.d/99-mailpit.ini >/dev/null
+
+    - name: ⬇️ Install Composer
+      shell: bash
+      run: |
+        php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+        php composer-setup.php
+        php -r "unlink('composer-setup.php');"
+        sudo mv composer.phar /usr/local/bin/composer
+        composer --version
+
+    - name: 📦 Cache Composer downloads
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/composer
+        key: ${{ runner.os }}-setup-shop-composer-${{ hashFiles('composer.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-setup-shop-composer-
+
+    - name: 📥 Install dependencies + o3-theme
+      shell: bash
+      run: |
+        # The release line's branch alias (e.g. dev-b-1.7); a PR checkout would
+        # make composer guess dev-main. Exported for every later step too.
+        root_version=$(php bin/composer-root-version.php)
+        echo "COMPOSER_ROOT_VERSION=${root_version}" >> "$GITHUB_ENV"
+        export COMPOSER_ROOT_VERSION="${root_version}"
+        # codeload.github.com answers 429 when many jobs download at once: retry.
+        for attempt in 1 2 3; do
+          composer install --prefer-dist --no-progress --optimize-autoloader && break
+          [ "$attempt" = 3 ] && exit 1
+          echo "composer install failed (attempt $attempt), retrying in 30s"; sleep 30
+        done
+        # O3-Theme 2.x (Twig) for the b-2.0 line, cloned like docker/entrypoint.sh
+        # (see the unit job); its out/ symlink is set in the wave step below.
+        git clone --branch b-2.0 --depth 1 https://github.com/o3-shop/o3-Theme.git source/Application/views/o3-theme
+
+    - name: 🧩 Clone satellites (testing-library, demodata) + symlinks
+      env:
+        # PR base branch (pull_request) or pushed branch (push). testing-library
+        # tracks its own release lines and currently has none past b-1.6, so we
+        # probe for a matching branch and fall back to b-1.6 when it has none —
+        # this auto-tracks the shop's release line once testing-library advances.
+        TARGET_REF: ${{ github.base_ref || github.ref_name }}
+      shell: bash
+      run: |
+        TL_BRANCH="b-1.6"
+        if git ls-remote --exit-code --heads https://github.com/o3-shop/testing-library.git "$TARGET_REF" >/dev/null 2>&1; then
+          TL_BRANCH="$TARGET_REF"
+        fi
+        echo "Cloning testing-library branch '$TL_BRANCH'."
+        git clone --branch "$TL_BRANCH" --depth 1 https://github.com/o3-shop/testing-library.git testing-library
+        rm -rf vendor/o3-shop/testing-library
+        ln -s ../../testing-library vendor/o3-shop/testing-library
+        [ -e testing-library/vendor ] || ln -s ../vendor testing-library/vendor
+        sed -i "s/ --skip-ssl//g" testing-library/library/Services/Library/DatabaseHandler.php || true
+        # The bootstrap registers a shutdown hook that deletes var/configuration-backup. Every
+        # separate-process test (@runTestsInSeparateProcesses) runs the bootstrap too, so its exit
+        # deleted the backup the parent run still needs, and every later class failed in tearDownAfterClass.
+        sed -i "s/setParameter('cleanup', true)/setParameter('cleanup', false)/" testing-library/library/Bootstrap/BootstrapBase.php
+        grep -q "setParameter('cleanup', false)" testing-library/library/Bootstrap/BootstrapBase.php
+        git clone --branch main --depth 1 https://github.com/o3-shop/shop-demodata-ce.git shop-demodata-ce
+        rm -rf vendor/o3-shop/shop-demodata-ce
+        ln -s ../../shop-demodata-ce vendor/o3-shop/shop-demodata-ce
+
+    - name: 🎨 Install wave theme + o3-theme out symlinks
+      shell: bash
+      run: |
+        git clone --branch main --depth 1 https://github.com/o3-shop/wave-theme.git source/Application/views/wave
+        mkdir -p source/out
+        ln -sf ../Application/views/wave/out/wave source/out/wave
+        ln -sf ../Application/views/o3-theme/out/o3-theme source/out/o3-theme || true
+
+    - name: 🔧 Shop config (.env.ci) + bin/o3-setup (schema + demodata)
+      shell: bash
+      run: |
+        cp .env.ci .env
+        cp source/config.inc.php.dist source/config.inc.php
+        for i in $(seq 1 30); do
+          mysqladmin ping -h 127.0.0.1 -P 3306 -uroot -proot --silent && { echo "db ready"; break; }
+          echo "waiting for db... ($i/30)"
+          if [ "$i" = "30" ]; then echo "::error::database not reachable"; exit 1; fi
+          sleep 2
+        done
+        mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS o3shop_test;"
+        php bin/o3-setup
