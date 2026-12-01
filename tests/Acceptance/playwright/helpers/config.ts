@@ -31,6 +31,15 @@ const SHOP_ROOT =
     ? path.resolve(__dirname, '..', '..', '..', '..') // …/shop-ce (repo root)
     : '/var/www/html');
 
+// The env values above end up in execFile() calls: accept only an absolute path
+// and a plain container name, never anything a shell could read as syntax.
+if (!path.isAbsolute(SHOP_ROOT) || /[\0\n]/.test(SHOP_ROOT)) {
+  throw new Error(`SHOP_ROOT must be an absolute path, got '${SHOP_ROOT}'.`);
+}
+if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(SHOP_CONTAINER)) {
+  throw new Error(`SHOP_CONTAINER is not a valid container name: '${SHOP_CONTAINER}'.`);
+}
+
 /**
  * Run a command against the shop — inside the container (docker) or directly on
  * the runner (native). Path arguments must be absolute under SHOP_ROOT so they

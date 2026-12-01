@@ -23,6 +23,9 @@ on:
     tags:
       - '*'          # every tag
 
+permissions:
+  contents: read
+
 concurrency:
   group: migration-e2e-${{ github.ref }}
   cancel-in-progress: true
