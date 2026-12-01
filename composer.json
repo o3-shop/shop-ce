@@ -42,7 +42,7 @@
         "symfony/finder": "^5.4",
         "symfony/filesystem": "^5.4",
         "vlucas/phpdotenv": "^5.5",
-        "o3-shop/shop-doctrine-migration-wrapper": "v1.0.4",
+        "o3-shop/shop-doctrine-migration-wrapper": "^v1.0.4",
         "o3-shop/shop-db-views-generator": "^v1.0.0",
         "o3-shop/shop-demodata-installer": "^v1.0.0",
         "o3-shop/shop-composer-plugin": "^v1.2.0",

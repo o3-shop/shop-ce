@@ -218,7 +218,7 @@ type: feedback
 - Composer >= 2.9 blocks packages with security advisories. `config.policy.advisories.ignore`
   must list the advisory's package: o3-shop/smarty AND smarty/smarty (namespace generator), plus
   the dev-only symfony/dom-crawler and symfony/polyfill-intl-idn. `on-audit: false` keeps
-  `composer audit` reporting them. Composer 2.2 (CI/Docker) ignores the `policy` key silently.
+  `composer audit` reporting them. Composer 2.2 ignores the `policy` key silently; b-2.0 CI and Docker use the latest Composer since 2026-12-01, which honours it.
 - Reproduce Dependabot locally: copy composer.json+lock to a dir without .git and run the
   latest composer.phar `update --dry-run --no-scripts --no-plugins`.
 

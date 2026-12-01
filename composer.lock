@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "715885ae7189027282deff223464080c",
+    "content-hash": "f5b6536dbf640ed425e4187e28621c34",
     "packages": [
         {
             "name": "composer/ca-bundle",
@@ -1673,22 +1673,23 @@
         },
         {
             "name": "o3-shop/shop-composer-plugin",
-            "version": "v1.2.4",
+            "version": "v1.2.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/o3-shop/shop-composer-plugin.git",
-                "reference": "d8ae18af951edba21267b6e77307da1fee73ad28"
+                "reference": "d7f3c32195f5b0e6af5284b4d041d97301fa388a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/o3-shop/shop-composer-plugin/zipball/d8ae18af951edba21267b6e77307da1fee73ad28",
-                "reference": "d8ae18af951edba21267b6e77307da1fee73ad28",
+                "url": "https://api.github.com/repos/o3-shop/shop-composer-plugin/zipball/d7f3c32195f5b0e6af5284b4d041d97301fa388a",
+                "reference": "d7f3c32195f5b0e6af5284b4d041d97301fa388a",
                 "shasum": ""
             },
             "require": {
                 "composer-plugin-api": "^1.0 || ^2.0",
                 "o3-shop/shop-ce": "^1.2.0 || dev-*",
                 "symfony/filesystem": "*",
+                "symfony/process": "*",
                 "webmozart/glob": "^4.1",
                 "webmozart/path-util": "^2.3"
             },
@@ -1722,9 +1723,10 @@
             ],
             "support": {
                 "issues": "https://github.com/o3-shop/shop-composer-plugin/issues",
-                "source": "https://github.com/o3-shop/shop-composer-plugin/tree/v1.2.4"
+                "source": "https://github.com/o3-shop/shop-composer-plugin/tree/v1.2.6"
             },
-            "time": "2026-06-25T07:59:05+00:00"
+            "time": "2026-12-01T09:12:42+00:00",
+            "published-time": "2026-12-01T09:13:16+00:00"
         },
         {
             "name": "o3-shop/shop-db-views-generator",
@@ -1862,7 +1864,8 @@
                 "issues": "https://github.com/o3-shop/shop-doctrine-migration-wrapper/issues",
                 "source": "https://github.com/o3-shop/shop-doctrine-migration-wrapper/tree/v1.0.4"
             },
-            "time": "2026-06-25T07:59:05+00:00"
+            "time": "2026-06-25T07:59:05+00:00",
+            "published-time": "2026-06-30T09:28:58+00:00"
         },
         {
             "name": "o3-shop/shop-facts",
