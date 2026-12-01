@@ -90,7 +90,7 @@ class StrRegular
      * @param string $sNeedle   value to search for
      * @param int    $iOffset   initial search position
      *
-     * @return string
+     * @return int|false
      */
     public function strpos($sHaystack, $sNeedle, $iOffset = null)
     {
@@ -252,7 +252,7 @@ class StrRegular
     public function preg_match($sPattern, $sSubject, &$aMatches = null, $iFlags = null, $iOffset = null)
     {
         // phpcs:enable
-        return preg_match($sPattern, $sSubject, $aMatches, $iFlags, $iOffset);
+        return preg_match($sPattern, $sSubject, $aMatches, (int) $iFlags, (int) $iOffset);
     }
 
     /**

@@ -5,7 +5,7 @@ includes:
 parameters:
     # Raise the level step by step; the baseline holds the findings that
     # already exist, so CI only fails on errors that new code introduces.
-    level: 3
+    level: 5
     paths:
         - source/Application
         - source/Core
