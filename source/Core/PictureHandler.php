@@ -35,7 +35,7 @@ class PictureHandler extends \OxidEsales\Eshop\Core\Base
      * @param int                                         $iIndex                master picture index
      * @param bool                                        $blDeleteMasterPicture delete master picture, default is true
      *
-     * @return null
+     * @return void
      */
     public function deleteArticleMasterPicture($oObject, $iIndex, $blDeleteMasterPicture = true)
     {
@@ -124,7 +124,7 @@ class PictureHandler extends \OxidEsales\Eshop\Core\Base
      * @param \OxidEsales\Eshop\Application\Model\Article $oObject article object
      * @param int                                         $iIndex  zoom picture index
      *
-     * @return null
+     * @return void
      */
     public function deleteZoomPicture($oObject, $iIndex)
     {

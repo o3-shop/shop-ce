@@ -293,7 +293,7 @@ class UtilsDate extends \OxidEsales\Eshop\Core\Base
      * @param string $sLocalTimeFormat local format
      * @param bool   $blOnlyDate       marker to format only date field (no time)
      *
-     * @return null
+     * @return void
      * @deprecated underscore prefix violates PSR12, will be renamed to "setDefaultFormatedValue" in next major
      */
     protected function _setDefaultFormatedValue($oObject, $sDate, $sLocalDateFormat, $sLocalTimeFormat, $blOnlyDate) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore

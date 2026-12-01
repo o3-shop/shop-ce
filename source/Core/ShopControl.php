@@ -332,7 +332,7 @@ class ShopControl extends \OxidEsales\Eshop\Core\Base
     /**
      * Executes regular maintenance functions..
      *
-     * @return null
+     * @return void
      * @deprecated underscore prefix violates PSR12, will be renamed to "executeMaintenanceTasks" in next major
      */
     protected function _executeMaintenanceTasks() // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
@@ -919,7 +919,7 @@ class ShopControl extends \OxidEsales\Eshop\Core\Base
      *
      * @param DatabaseConnectionException $exception Database connection exception to report
      *
-     * @return null
+     * @return void
      */
     protected function reportDatabaseConnectionException(DatabaseConnectionException $exception)
     {

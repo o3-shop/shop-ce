@@ -587,7 +587,7 @@ class MultiLanguageModel extends \OxidEsales\Eshop\Core\Model\BaseModel
      * @param string $type   Field type
      * @param string $length Field Length
      *
-     * @return null ;
+     * @return void
      * @deprecated underscore prefix violates PSR12, will be renamed to "addField" in next major
      */
     protected function _addField($name, $status, $type = null, $length = null) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore

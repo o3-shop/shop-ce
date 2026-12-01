@@ -378,7 +378,7 @@ class Emos
      *
      * @param array $aBasket basket items
      *
-     * @return null
+     * @return void
      */
     public function addEmosBasketPageArray($aBasket)
     {

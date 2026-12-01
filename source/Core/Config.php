@@ -447,7 +447,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
     /**
      * Starts session manager
      *
-     * @return null
+     * @return void
      */
     public function init()
     {
@@ -667,7 +667,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
      * @param string $varType variable type - arr, aarr, bool or str
      * @param string $varVal  serialized by type value
      *
-     * @return null
+     * @return void
      * @deprecated underscore prefix violates PSR12, will be renamed to "setConfVarFromDb" in next major
      */
     protected function _setConfVarFromDb($varName, $varType, $varVal) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
@@ -689,7 +689,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
     /**
      * Unsets all session data.
      *
-     * @return null
+     * @return void
      */
     public function pageClose()
     {

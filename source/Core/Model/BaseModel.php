@@ -480,7 +480,7 @@ class BaseModel extends \OxidEsales\Eshop\Core\Base
      *
      * @param array $dbRecord Associative data values array
      *
-     * @return null
+     * @return void
      */
     public function assign($dbRecord)
     {
@@ -1217,7 +1217,7 @@ class BaseModel extends \OxidEsales\Eshop\Core\Base
      * @param string $type        Field type
      * @param string $length      Field Length
      *
-     * @return null
+     * @return void
      * @deprecated underscore prefix violates PSR12, will be renamed to "addField" in next major
      */
     protected function _addField($fieldName, $fieldStatus, $type = null, $length = null) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore

@@ -194,7 +194,7 @@ class UserComponent extends BaseController
     /**
      * Tries to load user ID from session.
      *
-     * @return null
+     * @return void
      * @throws DatabaseConnectionException
      * @throws DatabaseErrorException
      * @deprecated Use loadSessionUser() instead. This underscore-prefixed name is retained

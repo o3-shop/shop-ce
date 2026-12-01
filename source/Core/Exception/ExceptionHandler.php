@@ -195,7 +195,7 @@ class ExceptionHandler
      *
      * @deprecated since v6.3 (2018-04-25); This method will be private. Use \oxTriggerOfflinePageDisplay() in the future.
      *
-     * @return null
+     * @return void
      */
     public function displayOfflinePage()
     {
@@ -212,7 +212,7 @@ class ExceptionHandler
      *
      * @deprecated since v6.3 (2018-04-25); This method will be removed completely. Use an appropriate Monolog channel in the future.
      *
-     * @return null
+     * @return void
      */
     protected function displayDebugMessage($exception, $logWritten = true)
     {

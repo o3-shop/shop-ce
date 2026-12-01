@@ -336,7 +336,7 @@ class ArticleList extends ListModel
 
         // Performance
         if (!$myConfig->getConfigParam('bl_perfLoadCrossselling')) {
-            return null;
+            return;
         }
 
         $oBaseObject = $this->getBaseObject();

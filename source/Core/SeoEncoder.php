@@ -295,7 +295,7 @@ class SeoEncoder extends \OxidEsales\Eshop\Core\Base
     /**
      * Returns target "extension"
      *
-     * @return null
+     * @return void
      * @deprecated underscore prefix violates PSR12, will be renamed to "getUrlExtension" in next major
      */
     protected function _getUrlExtension() // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore

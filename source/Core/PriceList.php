@@ -191,7 +191,7 @@ class PriceList
     /**
      * Recalculate price list to one price: sum total value of prices, and calculate VAT
      *
-     * @return null
+     * @return void
      */
     public function calculateToPrice()
     {
