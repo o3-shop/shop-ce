@@ -396,20 +396,23 @@ jobs:
           esac
           cd "$GITHUB_WORKSPACE"
           # tests/phpunit.xml stops at the first failure; report all of them
-          # (same approach as run-tests.sh --all-failures).
+          # (same approach as run-tests.sh --all-failures) and add the shard as a
+          # test suite (PHPUnit 9 accepts only one path argument). The config path
+          # must be absolute: tests that run in separate processes re-read it.
+          dirs=""
+          for t in $targets; do dirs="$dirs<directory>$GITHUB_WORKSPACE/tests/Integration/$t</directory>"; done
+          echo "Shard '$SHARD' runs: $targets"
           sed -e 's/stopOnError="true"/stopOnError="false"/' -e 's/stopOnFailure="true"/stopOnFailure="false"/' \
+              -e "s#</phpunit>#<testsuites><testsuite name=\"shard\">$dirs</testsuite></testsuites></phpunit>#" \
             tests/phpunit.xml > tests/phpunit-all-failures.xml
-          paths=""
-          for t in $targets; do paths="$paths $GITHUB_WORKSPACE/tests/Integration/$t"; done
-          echo "Shard '$SHARD' runs:$paths"
-          # Absolute bootstrap path: tests that run in separate processes break on a relative one.
+          # Absolute bootstrap path for the same reason.
           php vendor/bin/phpunit \
             --bootstrap "$GITHUB_WORKSPACE/vendor/o3-shop/testing-library/bootstrap.php" \
-            -c tests/phpunit-all-failures.xml \
+            -c "$GITHUB_WORKSPACE/tests/phpunit-all-failures.xml" \
+            --testsuite shard \
             --exclude-group quarantine \
             --colors=always \
-            --log-junit "$GITHUB_WORKSPACE/junit-integration-$SHARD.xml" \
-            $paths
+            --log-junit "$GITHUB_WORKSPACE/junit-integration-$SHARD.xml"
 
       - name: 📤 Upload JUnit + shop log
         if: always()
