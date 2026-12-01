@@ -1,5 +1,9 @@
 import { test, expect } from '../../fixtures';
 
+/** Host of a footer link: o3-shop.com or one of its subdomains, nothing else. */
+const O3_HOST = /^(?:[a-z0-9-]+\.)*o3-shop\.com$/i;
+const hostOf = (href: string | null): string => new URL(href ?? '', 'http://invalid.local').hostname;
+
 /**
  * Storefront footer — O3-Shop links + translation.
  *
@@ -37,14 +41,14 @@ test.describe('storefront footer O3 links + translation (#30, #172)', () => {
     // First anchor of the legal block = the community-home-page link.
     const community = legal.locator('a').first();
     await expect(community).toBeVisible();
-    expect(await community.getAttribute('href')).toMatch(/o3-shop\.com/i);
+    expect(hostOf(await community.getAttribute('href'))).toMatch(O3_HOST);
 
     const powered = storefrontPage
       .locator('.footer__legal a')
       .filter({ hasText: /powered by o3/i })
       .first();
     await expect(powered).toBeVisible();
-    expect(await powered.getAttribute('href')).toMatch(/o3-shop\.com/i);
+    expect(hostOf(await powered.getAttribute('href'))).toMatch(O3_HOST);
   });
 
   test('P0 English footer link renders the translation, not the raw DD_FOOTER_O3ShopLink key (#172)', async ({
@@ -64,7 +68,7 @@ test.describe('storefront footer O3 links + translation (#30, #172)', () => {
     expect(text.toLowerCase(), `expected readable English label, got "${text}"`).toContain(
       'community',
     );
-    expect(await community.getAttribute('href')).toMatch(/o3-shop\.com/i);
+    expect(hostOf(await community.getAttribute('href'))).toMatch(O3_HOST);
   });
 
   test('P1 German footer link renders the localized label (#172)', async ({ storefrontPage }) => {
