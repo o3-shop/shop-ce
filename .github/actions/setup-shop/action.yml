@@ -11,11 +11,18 @@ runs:
       shell: bash
       run: |
         sudo add-apt-repository -y ppa:ondrej/php
-        sudo apt-get update
-        sudo apt-get install -y apache2 libapache2-mod-php8.2 \
-          php8.2 php8.2-mysql php8.2-gd php8.2-curl php8.2-mbstring php8.2-xml \
-          php8.2-intl php8.2-soap php8.2-bcmath php8.2-zip php8.2-bz2 \
-          libxml2-utils default-mysql-client msmtp msmtp-mta unzip git
+        # The Ubuntu mirrors answer 503 now and then: retry each download, and the
+        # whole install after a pause.
+        for attempt in 1 2 3; do
+          sudo apt-get -o Acquire::Retries=5 update \
+            && sudo apt-get -o Acquire::Retries=5 install -y apache2 libapache2-mod-php8.2 \
+              php8.2 php8.2-mysql php8.2-gd php8.2-curl php8.2-mbstring php8.2-xml \
+              php8.2-intl php8.2-soap php8.2-bcmath php8.2-zip php8.2-bz2 \
+              libxml2-utils default-mysql-client msmtp msmtp-mta unzip git \
+            && break
+          [ "$attempt" = 3 ] && exit 1
+          echo "apt-get failed (attempt $attempt), retrying in 60s"; sleep 60
+        done
         sudo update-alternatives --set php /usr/bin/php8.2 || true
         php -v
 
