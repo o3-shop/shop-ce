@@ -35,9 +35,13 @@ class FilesystemContainerCache implements ContainerCacheInterface
      */
     private $context;
 
-    public function __construct(BasicContextInterface $context)
+    /** @var string|null Composer's installed.php, rewritten on every composer install/update */
+    private $composerInstalledFile;
+
+    public function __construct(BasicContextInterface $context, ?string $composerInstalledFile = null)
     {
         $this->context = $context;
+        $this->composerInstalledFile = $composerInstalledFile ?? self::locateComposerInstalledFile();
     }
 
     public function put(ContainerBuilder $container): void
@@ -52,9 +56,20 @@ class FilesystemContainerCache implements ContainerCacheInterface
         return new \ProjectServiceContainer();
     }
 
+    /**
+     * A cache older than the last composer install/update is stale: it may wire
+     * services with constructor signatures of the previous package versions.
+     */
     public function exists(): bool
     {
-        return file_exists($this->context->getContainerCacheFilePath());
+        $cacheFile = $this->context->getContainerCacheFilePath();
+        if (!file_exists($cacheFile)) {
+            return false;
+        }
+
+        return $this->composerInstalledFile === null
+            || !file_exists($this->composerInstalledFile)
+            || filemtime($cacheFile) >= filemtime($this->composerInstalledFile);
     }
 
     public function invalidate(): void
@@ -62,5 +77,15 @@ class FilesystemContainerCache implements ContainerCacheInterface
         if (file_exists($this->context->getContainerCacheFilePath())) {
             unlink($this->context->getContainerCacheFilePath());
         }
+    }
+
+    private static function locateComposerInstalledFile(): ?string
+    {
+        if (!class_exists(\Composer\Autoload\ClassLoader::class)) {
+            return null;
+        }
+        $file = dirname((new \ReflectionClass(\Composer\Autoload\ClassLoader::class))->getFileName()) . '/installed.php';
+
+        return file_exists($file) ? $file : null;
     }
 }
