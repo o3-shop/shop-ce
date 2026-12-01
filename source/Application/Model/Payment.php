@@ -151,7 +151,7 @@ class Payment extends MultiLanguageModel
     {
         if ($this->_oGroups == null && ($sOxid = $this->getId())) {
             // user groups
-            $this->_oGroups = oxNew('oxlist', 'oxgroups');
+            $this->_oGroups = oxNew(\OxidEsales\Eshop\Core\Model\ListModel::class, 'oxgroups');
             $sViewName = Registry::get(TableViewNameGenerator::class)->getViewName('oxgroups', $this->getLanguage());
 
             // performance

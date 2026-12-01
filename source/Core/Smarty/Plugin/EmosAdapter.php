@@ -189,7 +189,7 @@ class EmosAdapter extends \OxidEsales\Eshop\Core\Base
     /**
      * Returns emos item object
      *
-     * @return EMOS_Item
+     * @return \OxidEsales\Eshop\Core\Smarty\Plugin\EmosItem
      * @deprecated underscore prefix violates PSR12, will be renamed to "getNewEmosItem" in next major
      */
     protected function _getNewEmosItem() // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
@@ -241,7 +241,7 @@ class EmosAdapter extends \OxidEsales\Eshop\Core\Base
      * @param string $sCatPath category path
      * @param int $iQty buyable amount
      *
-     * @return EMOS_Item
+     * @return \OxidEsales\Eshop\Core\Smarty\Plugin\EmosItem
      * @deprecated underscore prefix violates PSR12, will be renamed to "convProd2EmosItem" in next major
      */
     protected function _convProd2EmosItem($oProduct, $sCatPath = 'NULL', $iQty = 1) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore

@@ -64,7 +64,7 @@ class ViewConfig extends \OxidEsales\Eshop\Core\Base
     /**
      * returns Country.
      *
-     * @var oxcountrylist
+     * @var \OxidEsales\Eshop\Application\Model\CountryList
      */
     protected $_oCountryList = null;
 
@@ -1298,7 +1298,7 @@ class ViewConfig extends \OxidEsales\Eshop\Core\Base
     /**
      * Return country list
      *
-     * @return oxcountrylist
+     * @return \OxidEsales\Eshop\Application\Model\CountryList
      */
     public function getCountryList()
     {

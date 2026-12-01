@@ -136,7 +136,7 @@ class ModuleConfigurationInstaller implements ModuleConfigurationInstallerInterf
         $projectConfiguration = $this->projectConfigurationDao->getConfiguration();
 
         foreach ($projectConfiguration->getShopConfigurations() as $shopConfiguration) {
-            /** @var $shopConfiguration ShopConfiguration */
+            /** @var ShopConfiguration $shopConfiguration */
             if ($shopConfiguration->hasModuleConfiguration($moduleConfiguration->getId())) {
                 return true;
             }

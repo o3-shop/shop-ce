@@ -397,7 +397,7 @@ class User extends BaseModel
         }
 
         $sViewName = Registry::get(TableViewNameGenerator::class)->getViewName('oxgroups');
-        $this->_oGroups = oxNew('oxList', 'oxgroups');
+        $this->_oGroups = oxNew(\OxidEsales\Eshop\Core\Model\ListModel::class, 'oxgroups');
         $sSelect = "select {$sViewName}.* from {$sViewName} left join oxobject2group on oxobject2group.oxgroupsid = {$sViewName}.oxid
                      where oxobject2group.oxobjectid = :oxobjectid";
         $this->_oGroups->selectString($sSelect, [

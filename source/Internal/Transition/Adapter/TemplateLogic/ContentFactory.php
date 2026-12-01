@@ -34,7 +34,7 @@ class ContentFactory
      */
     public function getContent(string $key, string $value): ?Content
     {
-        $content = oxNew('oxcontent');
+        $content = oxNew(\OxidEsales\Eshop\Application\Model\Content::class);
 
         if ($key == 'ident') {
             $isLoaded = $content->loadbyIdent($value);

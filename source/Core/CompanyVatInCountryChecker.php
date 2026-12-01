@@ -34,7 +34,7 @@ class CompanyVatInCountryChecker extends \OxidEsales\Eshop\Core\CompanyVatInChec
     /**
      * Country
      *
-     * @var oxCountry
+     * @var \OxidEsales\Eshop\Application\Model\Country
      */
     private $_oCountry = null;
 
@@ -51,7 +51,7 @@ class CompanyVatInCountryChecker extends \OxidEsales\Eshop\Core\CompanyVatInChec
     /**
      * Country getter
      *
-     * @return oxCountry
+     * @return \OxidEsales\Eshop\Application\Model\Country
      */
     public function getCountry()
     {

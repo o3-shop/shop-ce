@@ -49,7 +49,7 @@ function smarty_function_oxcontent($params, &$smarty)
     $smarty->oxidcache = new Field($text, Field::T_RAW);
 
     if ($id || $loadId) {
-        $content = oxNew('oxcontent');
+        $content = oxNew(\OxidEsales\Eshop\Application\Model\Content::class);
         $contentFound = $id ? $content->load($id) : $content->loadbyIdent($loadId);
         if ($contentFound && $content->isActive()) {
             $field = $params['field'] ?? 'oxcontent';

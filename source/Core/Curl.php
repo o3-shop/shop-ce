@@ -108,7 +108,7 @@ class Curl
      *
      * @param string $url URL to call.
      *
-     * @throws oxException if url is not valid
+     * @throws \OxidEsales\Eshop\Core\Exception\StandardException if url is not valid
      */
     public function setUrl($url)
     {
@@ -260,7 +260,7 @@ class Curl
      * @param string $name  curl option name to set value to.
      * @param string $value curl option value to set.
      *
-     * @throws oxException on curl errors
+     * @throws \OxidEsales\Eshop\Core\Exception\StandardException on curl errors
      */
     public function setOption($name, $value)
     {
@@ -290,7 +290,7 @@ class Curl
     /**
      * Executes curl call and returns response data as associative array.
      *
-     * @throws oxException on curl errors
+     * @throws \OxidEsales\Eshop\Core\Exception\StandardException on curl errors
      *
      * @return string
      */

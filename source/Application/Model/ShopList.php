@@ -50,7 +50,7 @@ class ShopList extends ListModel
      */
     public function getIdTitleList()
     {
-        $this->setBaseObject(oxNew('oxListObject', 'oxshops'));
+        $this->setBaseObject(oxNew(\OxidEsales\Eshop\Application\Model\ListObject::class, 'oxshops'));
         $this->selectString('SELECT `OXID`, `OXNAME` FROM `oxshops`');
     }
 }

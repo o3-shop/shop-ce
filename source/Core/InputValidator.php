@@ -277,7 +277,7 @@ class InputValidator extends \OxidEsales\Eshop\Core\Base
     {
         $fields = is_array($fields) ? $fields : [];
         foreach ($fields as $sKey => $sValue) {
-            $object->$sKey = oxNew('oxField', $sValue);
+            $object->$sKey = oxNew(\OxidEsales\Eshop\Core\Field::class, $sValue);
         }
 
         return $object;
@@ -340,7 +340,7 @@ class InputValidator extends \OxidEsales\Eshop\Core\Base
                 $vatInValidator = $this->getCompanyVatInValidator($country);
 
                 /** @var \OxidEsales\Eshop\Application\Model\CompanyVatIn $oVatIn */
-                $oVatIn = oxNew('oxCompanyVatIn', $invAddress['oxuser__oxustid']);
+                $oVatIn = oxNew(\OxidEsales\Eshop\Application\Model\CompanyVatIn::class, $invAddress['oxuser__oxustid']);
 
                 if (!$vatInValidator->validate($oVatIn) && $vatInValidator->getError()) {
                     /** @var \OxidEsales\Eshop\Core\Exception\InputException $exception */
@@ -616,7 +616,7 @@ class InputValidator extends \OxidEsales\Eshop\Core\Base
     {
         if (is_null($this->_oCompanyVatInValidator)) {
             /** @var \OxidEsales\Eshop\Core\CompanyVatInValidator $vatInValidator */
-            $vatInValidator = oxNew('oxCompanyVatInValidator', $country);
+            $vatInValidator = oxNew(\OxidEsales\Eshop\Core\CompanyVatInValidator::class, $country);
 
             /** @var \OxidEsales\Eshop\Core\CompanyVatInCountryChecker $validator */
             $validator = oxNew(\OxidEsales\Eshop\Core\CompanyVatInCountryChecker::class);

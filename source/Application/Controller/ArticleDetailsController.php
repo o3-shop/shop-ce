@@ -313,7 +313,7 @@ class ArticleDetailsController extends FrontendController
                 return 'page/details/ajax/productmain.tpl';
             default:
                 // can not be removed, as it is used for breadcrumb loading
-                $locator = oxNew('oxLocator', $this->getListType());
+                $locator = oxNew(\OxidEsales\Eshop\Application\Component\Locator::class, $this->getListType());
                 $locator->setLocatorData($article, $this);
 
                 // @deprecated since v5.3 (2016-06-17); Listmania will be moved to an own module.
