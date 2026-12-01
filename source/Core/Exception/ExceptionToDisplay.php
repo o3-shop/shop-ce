@@ -25,15 +25,9 @@ namespace OxidEsales\EshopCommunity\Core\Exception;
  * simplified Exception classes for simply displaying errors
  * saves resources when exception functionality is not needed
  */
+#[\AllowDynamicProperties]
 class ExceptionToDisplay implements \OxidEsales\Eshop\Core\Contract\IDisplayError
 {
-    /**
-     * Arguments for sprintf() on the message.
-     *
-     * @var array|null
-     */
-    protected $_aMessageArgs = null;
-
     /**
      * Language const of a Message
      *

@@ -509,21 +509,21 @@
         },
         {
             "file": "source/Application/Controller/Admin/AdminDetailsController.php",
-            "line": 226,
+            "line": 220,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminDetailsController",
             "method": "resetContentCache",
             "reason": "baseline (ebe86dc) had no \\$this->_resetContentCache( call in this file; not a rename to revert"
         },
         {
             "file": "source/Application/Controller/Admin/AdminDetailsController.php",
-            "line": 235,
+            "line": 229,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminDetailsController",
             "method": "resetContentCache",
             "reason": "baseline (ebe86dc) had no \\$this->_resetContentCache( call in this file; not a rename to revert"
         },
         {
             "file": "source/Application/Controller/Admin/AdminDetailsController.php",
-            "line": 244,
+            "line": 238,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminDetailsController",
             "method": "resetContentCache",
             "reason": "baseline (ebe86dc) had no \\$this->_resetContentCache( call in this file; not a rename to revert"
@@ -2490,7 +2490,7 @@
         },
         {
             "file": "source/Application/Model/Basket.php",
-            "line": 3053,
+            "line": 3040,
             "class": "OxidEsales\\EshopCommunity\\Application\\Model\\Basket",
             "method": "addedNewItem",
             "reason": "method has an inverted shim pair (\\_addedNewItem() body delegates UP to addedNewItem()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."

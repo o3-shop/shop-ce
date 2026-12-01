@@ -40,15 +40,9 @@ use Psr\Log\LoggerInterface;
  * similar products, top offer articles.
  * O3-Shop -> SHOPPING CART.
  */
+#[\AllowDynamicProperties]
 class BasketController extends FrontendController
 {
-    /**
-     * Count of available wrappings and greeting cards.
-     *
-     * @var int|null
-     */
-    protected $_iWrapCnt = null;
-
     /**
      * Current class template name.
      *

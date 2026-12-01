@@ -27,15 +27,9 @@ use stdClass;
 /**
  * General utils class
  */
+#[\AllowDynamicProperties]
 class Utils extends \OxidEsales\Eshop\Core\Base
 {
-    /**
-     * File cache meta data by cache key.
-     *
-     * @var array|null
-     */
-    protected $_aFileCacheMeta = null;
-
     /**
      * Cached currency precision
      *

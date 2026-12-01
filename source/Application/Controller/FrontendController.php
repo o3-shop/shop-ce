@@ -59,43 +59,9 @@ define('VIEW_INDEXSTATE_NOINDEXFOLLOW', 2); //  no index / follow
  * Class is responsible for managing of components that must be
  * loaded and executed before any regular operation.
  */
+#[\AllowDynamicProperties]
 class FrontendController extends BaseController
 {
-    /**
-     * Abbreviation of the active language.
-     *
-     * @var string|null
-     */
-    protected $_sActiveLangAbbr = null;
-
-    /**
-     * Finished promotions cache.
-     *
-     * @var \OxidEsales\Eshop\Application\Model\ActionList|null
-     */
-    protected $_oPromoFinishedList = null;
-
-    /**
-     * Current promotions cache.
-     *
-     * @var \OxidEsales\Eshop\Application\Model\ActionList|null
-     */
-    protected $_oPromoCurrentList = null;
-
-    /**
-     * Upcoming promotions cache.
-     *
-     * @var \OxidEsales\Eshop\Application\Model\ActionList|null
-     */
-    protected $_oPromoFutureList = null;
-
-    /**
-     * Whether any promotion is active.
-     *
-     * @var bool|null
-     */
-    protected $_blShowPromotions = null;
-
     /**
      * Characters which should be removed while preparing meta keywords
      *

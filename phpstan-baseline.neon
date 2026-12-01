@@ -938,6 +938,12 @@ parameters:
 			path: source/Application/Controller/Admin/AdminController.php
 
 		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminDetailsController\:\:\$oCatTree\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Application/Controller/Admin/AdminDetailsController.php
+
+		-
 			message: '''
 				#^Call to deprecated method _createCategoryTree\(\) of class OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminDetailsController\:
 				Use createCategoryTree\(\) instead\. This underscore\-prefixed name is
@@ -7238,6 +7244,12 @@ parameters:
 			path: source/Application/Controller/Admin/ThemeMain.php
 
 		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ToolsList\:\:\$aSQLs\.$#'
+			identifier: property.notFound
+			count: 5
+			path: source/Application/Controller/Admin/ToolsList.php
+
+		-
 			message: '''
 				#^Call to deprecated method _prepareSQL\(\) of class OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ToolsList\:
 				underscore prefix violates PSR12, will be renamed to "prepareSQL" in next major$#
@@ -7272,6 +7284,12 @@ parameters:
 			identifier: staticMethod.deprecatedClass
 			count: 1
 			path: source/Application/Controller/Admin/ToolsList.php
+
+		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\UserAddress\:\:\$sSavedOxid\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Application/Controller/Admin/UserAddress.php
 
 		-
 			message: '''
@@ -8036,6 +8054,12 @@ parameters:
 			path: source/Application/Controller/ArticleListController.php
 
 		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Controller\\BasketController\:\:\$_iWrapCnt\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Application/Controller/BasketController.php
+
+		-
 			message: '''
 				#^Call to deprecated method _setWrappingInfo\(\) of class OxidEsales\\EshopCommunity\\Application\\Controller\\BasketController\:
 				Use setWrappingInfo\(\) instead\. This underscore\-prefixed name is
@@ -8082,6 +8106,18 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: source/Application/Controller/CompareController.php
+
+		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Controller\\ContactController\:\:\$_oUserData\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Application/Controller/ContactController.php
+
+		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Controller\\ContentController\:\:\$_oDelList\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Application/Controller/ContentController.php
 
 		-
 			message: '''
@@ -8136,6 +8172,36 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: source/Application/Controller/ForgotPasswordController.php
+
+		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:\$_blShowPromotions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Application/Controller/FrontendController.php
+
+		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:\$_oPromoCurrentList\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Application/Controller/FrontendController.php
+
+		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:\$_oPromoFinishedList\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Application/Controller/FrontendController.php
+
+		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:\$_oPromoFutureList\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Application/Controller/FrontendController.php
+
+		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:\$_sActiveLangAbbr\.$#'
+			identifier: property.notFound
+			count: 3
+			path: source/Application/Controller/FrontendController.php
 
 		-
 			message: '''
@@ -8425,6 +8491,12 @@ parameters:
 			path: source/Application/Controller/PriceAlarmController.php
 
 		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Controller\\ReviewController\:\:\$_iAllArtCnt\.$#'
+			identifier: property.notFound
+			count: 2
+			path: source/Application/Controller/ReviewController.php
+
+		-
 			message: '''
 				#^Call to deprecated method _getActiveObject\(\) of class OxidEsales\\EshopCommunity\\Application\\Controller\\ReviewController\:
 				underscore prefix violates PSR12, will be renamed to "getActiveObject" in next major$#
@@ -8531,6 +8603,12 @@ parameters:
 			identifier: method.deprecated
 			count: 4
 			path: source/Application/Controller/StartController.php
+
+		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Controller\\ThankYouController\:\:\$_oOrder\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Application/Controller/ThankYouController.php
 
 		-
 			message: '''
@@ -9944,6 +10022,18 @@ parameters:
 			identifier: classConstant.deprecatedClass
 			count: 2
 			path: source/Application/Model/AttributeList.php
+
+		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Model\\Basket\:\:\$_isForOrderRecalculation\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Application/Model/Basket.php
+
+		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Model\\Basket\:\:\$aDiscounts\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Application/Model/Basket.php
 
 		-
 			message: '''
@@ -13229,6 +13319,12 @@ parameters:
 			identifier: method.deprecated
 			count: 5
 			path: source/Application/Model/RssFeed.php
+
+		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Model\\Search\:\:\$iActPage\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Application/Model/Search.php
 
 		-
 			message: '''
@@ -17130,6 +17226,12 @@ parameters:
 			path: source/Core/Exception/ExceptionHandler.php
 
 		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Core\\Exception\\ExceptionToDisplay\:\:\$_aMessageArgs\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Core/Exception/ExceptionToDisplay.php
+
+		-
 			message: '#^Constant OX_LOG_FILE not found\.$#'
 			identifier: constant.notFound
 			count: 2
@@ -18452,6 +18554,12 @@ parameters:
 			path: source/Core/SeoDecoder.php
 
 		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Core\\SeoEncoder\:\:\$_aStaticUrlCache\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Core/SeoEncoder.php
+
+		-
 			message: '''
 				#^Call to deprecated function getStr\(\)\:
 				since v6\.0\.0 \(2016\-05\-16\); Use \\OxidEsales\\Eshop\\Core\\Str\:\:getStr\(\)\.$#
@@ -19437,6 +19545,12 @@ parameters:
 			path: source/Core/UserCounter.php
 
 		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Core\\Utils\:\:\$_aFileCacheMeta\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Core/Utils.php
+
+		-
 			message: '''
 				#^Call to deprecated function getStr\(\)\:
 				since v6\.0\.0 \(2016\-05\-16\); Use \\OxidEsales\\Eshop\\Core\\Str\:\:getStr\(\)\.$#
@@ -20302,6 +20416,12 @@ parameters:
 			path: source/Core/UtilsView.php
 
 		-
+			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Core\\ViewConfig\:\:\$_dBasketTimeLeft\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Core/ViewConfig.php
+
+		-
 			message: '''
 				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Module\\Module\:
 				See parent class for details\.$#
@@ -21123,6 +21243,12 @@ parameters:
 			identifier: classConstant.deprecatedClass
 			count: 1
 			path: source/Setup/View.php
+
+		-
+			message: '#^Access to an undefined property Conf\:\:\$sConfigKey\.$#'
+			identifier: property.notFound
+			count: 1
+			path: source/Setup/functions.php
 
 		-
 			message: '#^Constant VENDOR_PATH not found\.$#'

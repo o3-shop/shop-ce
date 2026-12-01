@@ -32,15 +32,9 @@ use OxidEsales\Eshop\Core\Registry;
 /**
  * Admin selectlist list manager.
  */
+#[\AllowDynamicProperties]
 class AdminDetailsController extends AdminController
 {
-    /**
-     * Category tree cached by the admin details views.
-     *
-     * @var \OxidEsales\Eshop\Application\Model\CategoryList|null
-     */
-    public $oCatTree = null;
-
     /**
      * Global editor object.
      *
