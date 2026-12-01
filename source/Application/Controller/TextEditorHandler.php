@@ -70,16 +70,16 @@ class TextEditorHandler
      */
     public function renderPlainTextEditor($width, $height, $objectValue, $fieldName)
     {
-        if (strpos($width, '%') === false) {
+        if (!str_contains($width, '%')) {
             $width .= 'px';
         }
-        if (strpos($height, '%') === false) {
+        if (!str_contains($height, '%')) {
             $height .= 'px';
         }
 
         $disabledTextEditor = $this->isTextEditorDisabled() ? 'disabled ' : '';
 
-        return "<textarea ${disabledTextEditor} id='editor_{$fieldName}' name='$fieldName' " .
+        return "<textarea {$disabledTextEditor} id='editor_{$fieldName}' name='$fieldName' " .
                "style='width:{$width}; height:{$height};'>{$objectValue}</textarea>";
     }
 

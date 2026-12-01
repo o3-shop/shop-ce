@@ -135,9 +135,7 @@ class UserMain extends AdminDetailsController
             $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
 
             // checkbox handling
-            if (!isset($aParams['oxuser__oxactive'])) {
-                $aParams['oxuser__oxactive'] = 0;
-            }
+            $aParams['oxuser__oxactive'] ??= 0;
 
             $oUser = oxNew(User::class);
             if ($soxId != '-1') {

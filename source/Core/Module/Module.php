@@ -239,7 +239,7 @@ class Module extends \OxidEsales\Eshop\Core\Base
             throw new \InvalidArgumentException('Value for metadata key "smartyPluginDirectories" must be an array');
         }
 
-        return isset($this->_aModule['smartyPluginDirectories']) ? $this->_aModule['smartyPluginDirectories'] : [];
+        return $this->_aModule['smartyPluginDirectories'] ?? [];
     }
 
     /**
@@ -249,7 +249,7 @@ class Module extends \OxidEsales\Eshop\Core\Base
      */
     public function getFiles()
     {
-        return isset($this->_aModule['files']) ? $this->_aModule['files'] : [];
+        return $this->_aModule['files'] ?? [];
     }
 
     /**
@@ -269,7 +269,7 @@ class Module extends \OxidEsales\Eshop\Core\Base
 
             if (is_array($modulePaths)) {
                 foreach ($modulePaths as $id => $path) {
-                    if (strpos($moduleFile, $path . '/') === 0) {
+                    if (str_starts_with($moduleFile, $path . '/')) {
                         $moduleId = $id;
                     }
                 }
@@ -447,7 +447,7 @@ class Module extends \OxidEsales\Eshop\Core\Base
 
         $aModulePaths = $this->getModulePaths();
 
-        $sModulePath = (isset($aModulePaths[$sModuleId])) ? $aModulePaths[$sModuleId] : '';
+        $sModulePath = $aModulePaths[$sModuleId] ?? '';
 
         // if still no module dir, try using module ID as dir name
         if (!$sModulePath && is_dir($this->getConfig()->getModulesDir() . $sModuleId)) {
@@ -504,9 +504,7 @@ class Module extends \OxidEsales\Eshop\Core\Base
      */
     public function getTemplates($sModuleId = null)
     {
-        if (is_null($sModuleId)) {
-            $sModuleId = $this->getId();
-        }
+        $sModuleId ??= $this->getId();
 
         if (!$sModuleId) {
             return [];

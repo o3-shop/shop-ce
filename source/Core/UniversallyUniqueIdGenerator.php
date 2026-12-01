@@ -38,9 +38,7 @@ class UniversallyUniqueIdGenerator
      */
     public function __construct(?\OxidEsales\Eshop\Core\OpenSSLFunctionalityChecker $openSSLChecker = null)
     {
-        if (is_null($openSSLChecker)) {
-            $openSSLChecker = oxNew(\OxidEsales\Eshop\Core\OpenSSLFunctionalityChecker::class);
-        }
+        $openSSLChecker ??= oxNew(\OxidEsales\Eshop\Core\OpenSSLFunctionalityChecker::class);
         $this->_openSSLChecker = $openSSLChecker;
     }
 

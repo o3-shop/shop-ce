@@ -47,7 +47,7 @@ class ConfigFile
      */
     public function getVar($varName)
     {
-        return isset($this->$varName) ? $this->$varName : null;
+        return $this->$varName ?? null;
     }
 
     /**

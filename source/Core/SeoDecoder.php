@@ -79,7 +79,7 @@ class SeoDecoder extends \OxidEsales\Eshop\Core\Base
         $seoUrl = rawurldecode($seoUrl);
 
         //extract page number from seo url
-        list($seoUrl, $pageNumber) = $this->extractPageNumberFromSeoUrl($seoUrl);
+        [$seoUrl, $pageNumber] = $this->extractPageNumberFromSeoUrl($seoUrl);
         $shopId = $this->getConfig()->getShopId();
 
         $key = $this->_getIdent($seoUrl);
@@ -124,7 +124,7 @@ class SeoDecoder extends \OxidEsales\Eshop\Core\Base
         $seoUrl = rawurldecode($seoUrl);
 
         //extract page number from seo url
-        list($seoUrl, $pageNumber) = $this->extractPageNumberFromSeoUrl($seoUrl);
+        [$seoUrl, $pageNumber] = $this->extractPageNumberFromSeoUrl($seoUrl);
 
         $key = $this->_getIdent($seoUrl, true);
 
@@ -170,7 +170,7 @@ class SeoDecoder extends \OxidEsales\Eshop\Core\Base
             $sUrl = rtrim($sUrl, '&?');
             $sQ = ltrim($_SERVER['QUERY_STRING'], '&?');
 
-            $sUrl .= (strpos($sUrl, '?') === false) ? '?' : '&';
+            $sUrl .= (!str_contains($sUrl, '?')) ? '?' : '&';
             $sUrl .= $sQ;
         }
 
@@ -237,7 +237,7 @@ class SeoDecoder extends \OxidEsales\Eshop\Core\Base
             }
         }
 
-        $sPath = $sPath ? $sPath : str_replace('oxseo.php', '', $_SERVER['SCRIPT_NAME']);
+        $sPath = $sPath ?: str_replace('oxseo.php', '', $_SERVER['SCRIPT_NAME']);
         if (($sParams = $this->_getParams($sRequest, $sPath))) {
             // in case SEO url is actual
             if (is_array($aGet = $this->decodeUrl($sParams))) {
@@ -277,7 +277,7 @@ class SeoDecoder extends \OxidEsales\Eshop\Core\Base
             $iLanguage = \OxidEsales\Eshop\Core\Registry::getLang()->getBaseLanguage();
 
             // article ?
-            if (strpos($sLastParam, '.htm') !== false) {
+            if (str_contains($sLastParam, '.htm')) {
                 $sUrl = $this->_getObjectUrl($sLastParam, 'oxarticles', $iLanguage, 'oxarticle');
             } else {
                 // category ?

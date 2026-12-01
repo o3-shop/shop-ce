@@ -140,17 +140,13 @@ class RevocationTemplateValidator
 
     private function getShopDir(): string
     {
-        if ($this->shopDir === null) {
-            $this->shopDir = (string) Registry::getConfig()->getConfigParam('sShopDir');
-        }
+        $this->shopDir ??= (string) Registry::getConfig()->getConfigParam('sShopDir');
         return $this->shopDir;
     }
 
     private function getLanguage(): Language
     {
-        if ($this->language === null) {
-            $this->language = Registry::getLang();
-        }
+        $this->language ??= Registry::getLang();
         return $this->language;
     }
 

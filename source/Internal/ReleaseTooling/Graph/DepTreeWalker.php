@@ -134,9 +134,7 @@ class DepTreeWalker
 
         $this->color[$package] = self::COLOR_GRAY;
         $this->visiting[] = $package;
-        if (!isset($this->edges[$package])) {
-            $this->edges[$package] = [];
-        }
+        $this->edges[$package] ??= [];
 
         $ref = ($this->refResolver)($package);
         ($this->progress)(sprintf('  walking %s@%s', $package, $ref));
@@ -170,7 +168,7 @@ class DepTreeWalker
 
     private function isO3Shop(string $name): bool
     {
-        return strncmp($name, self::O3_SHOP_PREFIX, strlen(self::O3_SHOP_PREFIX)) === 0;
+        return str_starts_with($name, self::O3_SHOP_PREFIX);
     }
 
     /**

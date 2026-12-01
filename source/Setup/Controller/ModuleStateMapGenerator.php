@@ -105,7 +105,7 @@ class ModuleStateMapGenerator
          * @var string $groupId
          * @var  string $moduleId
          */
-        foreach ($iteration as list($groupId, $moduleId, $moduleState)) {
+        foreach ($iteration as [$groupId, $moduleId, $moduleState]) {
             $moduleStateMap[$groupId][] = [
                 self::MODULE_ID_KEY => $moduleId,
                 self::MODULE_STATE_KEY => $moduleState,
@@ -174,7 +174,7 @@ class ModuleStateMapGenerator
 
         $translatedModuleStateMap = [];
 
-        foreach ($this->iterateThroughModuleStateMapByGroup($moduleStateMap) as list($groupId, $modules)) {
+        foreach ($this->iterateThroughModuleStateMapByGroup($moduleStateMap) as [$groupId, $modules]) {
             $groupName = $moduleGroupNameTranslateFilterFunction($groupId);
             $translatedModuleStateMap[$groupName] = $modules;
         }
@@ -246,7 +246,7 @@ class ModuleStateMapGenerator
      */
     private function iterateThroughModuleStateMap($moduleStateMap)
     {
-        foreach ($this->iterateThroughModuleStateMapByGroup($moduleStateMap) as list($groupId, $modules)) {
+        foreach ($this->iterateThroughModuleStateMapByGroup($moduleStateMap) as [$groupId, $modules]) {
             foreach ($modules as $moduleIndex => $moduleData) {
                 yield [$groupId, $moduleIndex, $moduleData];
             }
@@ -269,7 +269,7 @@ class ModuleStateMapGenerator
             return $moduleStateMap;
         }
 
-        foreach ($this->iterateThroughModuleStateMap($moduleStateMap) as list($groupId, $moduleIndex, $moduleData)) {
+        foreach ($this->iterateThroughModuleStateMap($moduleStateMap) as [$groupId, $moduleIndex, $moduleData]) {
             $moduleStateMap[$groupId][$moduleIndex] = $moduleStateMapUpdateFunction($moduleData, $helpFunction);
         }
 

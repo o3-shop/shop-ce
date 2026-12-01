@@ -218,7 +218,7 @@ class SearchController extends FrontendController
         }
 
         $iNrofCatArticles = (int) $myConfig->getConfigParam('iNrofCatArticles');
-        $iNrofCatArticles = $iNrofCatArticles ? $iNrofCatArticles : 1;
+        $iNrofCatArticles = $iNrofCatArticles ?: 1;
         $this->_iCntPages = ceil($this->_iAllArtCnt / $iNrofCatArticles);
     }
 

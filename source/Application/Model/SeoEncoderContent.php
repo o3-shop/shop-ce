@@ -79,9 +79,7 @@ class SeoEncoderContent extends SeoEncoder
      */
     public function getContentUri($oCont, $iLang = null, $blRegenerate = false)
     {
-        if (!isset($iLang)) {
-            $iLang = $oCont->getLanguage();
-        }
+        $iLang ??= $oCont->getLanguage();
         //load details link from DB
         if ($blRegenerate || !($sSeoUrl = $this->_loadFromDb('oxContent', $oCont->getId(), $iLang))) {
             if ($iLang != $oCont->getLanguage()) {
@@ -124,9 +122,7 @@ class SeoEncoderContent extends SeoEncoder
      */
     public function getContentUrl($oCont, $iLang = null)
     {
-        if (!isset($iLang)) {
-            $iLang = $oCont->getLanguage();
-        }
+        $iLang ??= $oCont->getLanguage();
 
         return $this->_getFullUrl($this->getContentUri($oCont, $iLang), $iLang);
     }

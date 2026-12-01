@@ -183,10 +183,10 @@ class UtilsComponent extends BaseController
     {
         // only if user is logged in
         if ($oUser = $this->getUser()) {
-            $sProductId = ($sProductId) ? $sProductId : Registry::getRequest()->getRequestEscapedParameter('itmid');
-            $sProductId = ($sProductId) ? $sProductId : Registry::getRequest()->getRequestEscapedParameter('aid');
-            $dAmount = isset($dAmount) ? $dAmount : Registry::getRequest()->getRequestEscapedParameter('am');
-            $aSel = $aSel ? $aSel : Registry::getRequest()->getRequestEscapedParameter('sel');
+            $sProductId = $sProductId ?: Registry::getRequest()->getRequestEscapedParameter('itmid');
+            $sProductId = $sProductId ?: Registry::getRequest()->getRequestEscapedParameter('aid');
+            $dAmount ??= Registry::getRequest()->getRequestEscapedParameter('am');
+            $aSel = $aSel ?: Registry::getRequest()->getRequestEscapedParameter('sel');
 
             // processing amounts
             $dAmount = str_replace(',', '.', $dAmount);

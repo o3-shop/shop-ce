@@ -211,9 +211,7 @@ class ArticleMain extends AdminDetailsController
                 $aParams['oxarticles__oxstock'] = 0;
             }
 
-            if (!isset($aParams['oxarticles__oxactive'])) {
-                $aParams['oxarticles__oxactive'] = 0;
-            }
+            $aParams['oxarticles__oxactive'] ??= 0;
         }
 
         //article number handling, warns for artnum duplicates
@@ -373,8 +371,8 @@ class ArticleMain extends AdminDetailsController
     {
         $myConfig = Registry::getConfig();
 
-        $sOldId = $sOldId ? $sOldId : $this->getEditObjectId();
-        $sNewId = $sNewId ? $sNewId : Registry::getUtilsObject()->generateUID();
+        $sOldId = $sOldId ?: $this->getEditObjectId();
+        $sNewId = $sNewId ?: Registry::getUtilsObject()->generateUID();
 
         $oArticle = oxNew(BaseModel::class);
         $oArticle->init('oxarticles');

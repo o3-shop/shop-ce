@@ -169,7 +169,7 @@ class FileSystem
 
         $resolvedPath = $this->resolveNonExistentPath($path);
 
-        if (strpos($resolvedPath . DIRECTORY_SEPARATOR, $resolvedBase) !== 0) {
+        if (!str_starts_with($resolvedPath . DIRECTORY_SEPARATOR, $resolvedBase)) {
             throw new InvalidArgumentException(
                 sprintf('Path "%s" is outside the allowed base directory "%s".', $path, $baseDir)
             );

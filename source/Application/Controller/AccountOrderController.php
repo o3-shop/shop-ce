@@ -104,7 +104,7 @@ class AccountOrderController extends AccountController
             // Load user Orderlist
             if ($oUser = $this->getUser()) {
                 $iNrofCatArticles = (int) Registry::getConfig()->getConfigParam('iNrofCatArticles');
-                $iNrofCatArticles = $iNrofCatArticles ? $iNrofCatArticles : 1;
+                $iNrofCatArticles = $iNrofCatArticles ?: 1;
                 $this->_iAllArtCnt = $oUser->getOrderCount();
                 if ($this->_iAllArtCnt && $this->_iAllArtCnt > 0) {
                     $this->_aOrderList = $oUser->getOrders($iNrofCatArticles, $this->getActPage());

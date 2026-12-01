@@ -399,7 +399,7 @@ class ArticleListController extends FrontendController
         $config = Registry::getConfig();
 
         $numberOfCategoryArticles = (int) $config->getConfigParam('iNrofCatArticles');
-        $numberOfCategoryArticles = $numberOfCategoryArticles ? $numberOfCategoryArticles : 1;
+        $numberOfCategoryArticles = $numberOfCategoryArticles ?: 1;
 
         // load only articles which we show on screen
         $articleList = oxNew(ArticleList::class);
@@ -462,9 +462,7 @@ class ArticleListController extends FrontendController
     {
         $listDisplayType = Registry::getSession()->getVariable('ldtype');
 
-        if (is_null($listDisplayType)) {
-            $listDisplayType = Registry::getConfig()->getConfigParam('sDefaultListDisplayType');
-        }
+        $listDisplayType ??= Registry::getConfig()->getConfigParam('sDefaultListDisplayType');
 
         return $listDisplayType;
     }

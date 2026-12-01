@@ -94,8 +94,8 @@ final class StringInputParser
     {
         $this->allowedLanguageConstruct = array_merge(
             self::ALLOWED_LANGUAGE_CONSTRUCTS,
-            array_map('strtoupper', self::ALLOWED_LANGUAGE_CONSTRUCTS),
-            array_map('ucfirst', self::ALLOWED_LANGUAGE_CONSTRUCTS)
+            array_map(strtoupper(...), self::ALLOWED_LANGUAGE_CONSTRUCTS),
+            array_map(ucfirst(...), self::ALLOWED_LANGUAGE_CONSTRUCTS)
         );
     }
 

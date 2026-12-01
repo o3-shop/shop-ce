@@ -158,7 +158,7 @@ class ManufacturerListController extends ArticleListController
 
         // load only articles which we show on screen
         $iNrofCatArticles = (int) Registry::getConfig()->getConfigParam('iNrofCatArticles');
-        $iNrofCatArticles = $iNrofCatArticles ? $iNrofCatArticles : 1;
+        $iNrofCatArticles = $iNrofCatArticles ?: 1;
 
         $oArtList = oxNew(ArticleList::class);
         $oArtList->setSqlLimit($iNrofCatArticles * $this->_getRequestPageNr(), $iNrofCatArticles);
@@ -271,7 +271,7 @@ class ManufacturerListController extends ArticleListController
             if ($this->getManufacturerTree()) {
                 $oManufacturer = $this->getActManufacturer();
                 if ($oManufacturer && ($oManufacturer->getId() != 'root') && $oManufacturer->getIsVisible()) {
-                    list($aArticleList, $iAllArtCnt) = $this->_loadArticles($oManufacturer);
+                    [$aArticleList, $iAllArtCnt] = $this->_loadArticles($oManufacturer);
                     if ($iAllArtCnt) {
                         $this->_aArticleList = $aArticleList;
                     }

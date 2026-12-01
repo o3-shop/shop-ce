@@ -108,7 +108,7 @@ class ShopRdfa extends ShopConfiguration
                 $sNotificationUrl .= '&contact=' . urlencode($aParams['email']);
             }
             $aHeaders = $this->getHttpResponseCode($sNotificationUrl);
-            if (substr($aHeaders[2], -4) === 'True') {
+            if (str_ends_with($aHeaders[2], 'True')) {
                 $this->_aViewData['submitMessage'] = 'SHOP_RDFA_SUBMITED_SUCCESSFULLY';
             } else {
                 Registry::getUtilsView()->addErrorToDisplay(substr($aHeaders[3], strpos($aHeaders[3], ':') + 2));

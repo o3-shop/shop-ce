@@ -130,9 +130,7 @@ class FromSnapshotBuilder
             foreach (array_merge($require, $requireDev) as $childSlug => $childConstraint) {
                 // First-write wins: parent pins (visited earlier in the
                 // queue) take precedence over deeper-level pins.
-                if (!isset($fromPin[$childSlug])) {
-                    $fromPin[$childSlug] = $childConstraint;
-                }
+                $fromPin[$childSlug] ??= $childConstraint;
                 if (!isset($visited[self::O3_SHOP_PREFIX . $childSlug])) {
                     $childRef = $this->constraintToRef($childConstraint);
                     if ($childRef !== null) {
@@ -159,7 +157,7 @@ class FromSnapshotBuilder
             if (!is_string($name) || !is_string($constraint)) {
                 continue;
             }
-            if (strncmp($name, self::O3_SHOP_PREFIX, strlen(self::O3_SHOP_PREFIX)) !== 0) {
+            if (!str_starts_with($name, self::O3_SHOP_PREFIX)) {
                 continue;
             }
             $slug = substr($name, strlen(self::O3_SHOP_PREFIX));

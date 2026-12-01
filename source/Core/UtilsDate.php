@@ -74,7 +74,7 @@ class UtilsDate extends \OxidEsales\Eshop\Core\Base
         $aTime = $sTime ? explode(':', $sTime) : [0, 0, 0];
 
         // preparing date array
-        $sDate = isset($aData[0]) ? $aData[0] : '';
+        $sDate = $aData[0] ?? '';
         $aDate = preg_split('/[\/.-]/', $sDate);
 
         // choosing format..

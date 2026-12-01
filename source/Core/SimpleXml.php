@@ -118,12 +118,12 @@ class SimpleXml
             if (is_int(key($mElement))) {
                 $this->_addSimpleXmlElement($oXml, $mElement, $sKey);
             } else {
-                $oChildNode = $oXml->addChild($sPreferredKey ? $sPreferredKey : $sKey);
+                $oChildNode = $oXml->addChild($sPreferredKey ?: $sKey);
                 $this->_addNodeAttributes($oChildNode, $aAttributes);
                 $this->_addSimpleXmlElement($oChildNode, $mElement);
             }
         } else {
-            $oChildNode = $oXml->addChild($sPreferredKey ? $sPreferredKey : $sKey, $mElement);
+            $oChildNode = $oXml->addChild($sPreferredKey ?: $sKey, $mElement);
             $this->_addNodeAttributes($oChildNode, $aAttributes);
         }
 

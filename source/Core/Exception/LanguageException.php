@@ -70,7 +70,7 @@ class LanguageException extends \OxidEsales\Eshop\Core\Exception\StandardExcepti
      */
     public function getString()
     {
-        return __CLASS__ . '-' . parent::getString() . ' Faulty Constant --> ' . $this->_sLangConstant . "\n";
+        return self::class . '-' . parent::getString() . ' Faulty Constant --> ' . $this->_sLangConstant . "\n";
     }
 
     /**

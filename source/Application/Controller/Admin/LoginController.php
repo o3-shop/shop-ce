@@ -62,7 +62,7 @@ class LoginController extends AdminController
         $myConfig = Registry::getConfig();
 
         // automatically redirect to SSL login
-        if (!$myConfig->isSsl() && strpos($myConfig->getConfigParam('sAdminSSLURL'), 'https://') === 0) {
+        if (!$myConfig->isSsl() && str_starts_with($myConfig->getConfigParam('sAdminSSLURL'), 'https://')) {
             Registry::getUtils()->redirect($myConfig->getConfigParam('sAdminSSLURL'), false, 302);
         }
 
@@ -246,7 +246,7 @@ class LoginController extends AdminController
     protected function _getAvailableLanguages() // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
         $sDefLang = Registry::getUtilsServer()->getOxCookie('oxidadminlanguage');
-        $sDefLang = $sDefLang ? $sDefLang : $this->_getBrowserLanguage();
+        $sDefLang = $sDefLang ?: $this->_getBrowserLanguage();
 
         $aLanguages = Registry::getLang()->getAdminTplLanguageArray();
         foreach ($aLanguages as $oLang) {

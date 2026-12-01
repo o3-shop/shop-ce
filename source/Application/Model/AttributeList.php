@@ -89,14 +89,10 @@ class AttributeList extends ListModel
         $rs = DatabaseProvider::getDb()->select($sSelect);
         if ($rs && $rs->count() > 0) {
             while (!$rs->EOF) {
-                if (!isset($aAttributes[$rs->fields[0]])) {
-                    $aAttributes[$rs->fields[0]] = new stdClass();
-                }
+                $aAttributes[$rs->fields[0]] ??= new stdClass();
 
                 $aAttributes[$rs->fields[0]]->title = $rs->fields[1];
-                if (!isset($aAttributes[$rs->fields[0]]->aProd[$rs->fields[3]])) {
-                    $aAttributes[$rs->fields[0]]->aProd[$rs->fields[3]] = new stdClass();
-                }
+                $aAttributes[$rs->fields[0]]->aProd[$rs->fields[3]] ??= new stdClass();
                 $aAttributes[$rs->fields[0]]->aProd[$rs->fields[3]]->value = $rs->fields[2];
                 $rs->fetchRow();
             }
@@ -219,7 +215,7 @@ class AttributeList extends ListModel
             ]);
 
             if ($rs && $rs->count() > 0) {
-                while (!$rs->EOF && list($sAttId, $sAttTitle, $sAttValue) = $rs->fields) {
+                while (!$rs->EOF && [$sAttId, $sAttTitle, $sAttValue] = $rs->fields) {
                     if (!$this->offsetExists($sAttId)) {
                         $oAttribute = oxNew(Attribute::class);
                         $oAttribute->setTitle($sAttTitle);

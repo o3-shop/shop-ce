@@ -183,11 +183,9 @@ class ThemeMain extends AdminDetailsController
 
     protected function getRevocationTemplateValidator(): RevocationTemplateValidator
     {
-        if ($this->revocationTemplateValidator === null) {
-            $this->revocationTemplateValidator = ContainerFactory::getInstance()
-                ->getContainer()
-                ->get(RevocationTemplateValidator::class);
-        }
+        $this->revocationTemplateValidator ??= ContainerFactory::getInstance()
+            ->getContainer()
+            ->get(RevocationTemplateValidator::class);
         return $this->revocationTemplateValidator;
     }
 
@@ -254,7 +252,7 @@ class ThemeMain extends AdminDetailsController
         foreach ($this->getTwigCompatibilityWarnings($themeId) as [$key, $args]) {
             $exception = oxNew(ExceptionToDisplay::class);
             $exception->setMessage($key);
-            $exception->setMessageArgs(...array_map('htmlspecialchars', $args));
+            $exception->setMessageArgs(...array_map(htmlspecialchars(...), $args));
             Registry::getUtilsView()->addErrorToDisplay($exception);
         }
     }

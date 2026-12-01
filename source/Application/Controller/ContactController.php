@@ -142,9 +142,7 @@ class ContactController extends FrontendController
      */
     public function getUserData()
     {
-        if ($this->_oUserData === null) {
-            $this->_oUserData = Registry::getRequest()->getRequestEscapedParameter('editval');
-        }
+        $this->_oUserData ??= Registry::getRequest()->getRequestEscapedParameter('editval');
 
         return $this->_oUserData;
     }

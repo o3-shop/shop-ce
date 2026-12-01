@@ -73,7 +73,7 @@ class NewsComponent extends BaseController
         }
 
         $iNewsToLoad = $myConfig->getConfigParam('sCntOfNewsLoaded');
-        $iNewsToLoad = $iNewsToLoad ? $iNewsToLoad : 1;
+        $iNewsToLoad = $iNewsToLoad ?: 1;
 
         $oActNews = oxNew(NewsList::class);
         $oActNews->loadNews(0, $iNewsToLoad);

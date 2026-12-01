@@ -40,7 +40,7 @@ class EncloseExtension extends AbstractExtension
      */
     public function getFilters(): array
     {
-        return [new TwigFilter('enclose', [$this, 'enclose'])];
+        return [new TwigFilter('enclose', $this->enclose(...))];
     }
 
     /**

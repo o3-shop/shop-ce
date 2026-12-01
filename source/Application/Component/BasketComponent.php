@@ -263,8 +263,8 @@ class BasketComponent extends BaseController
         }
 
         // fetching other needed info
-        $dAmount = isset($dAmount) ? $dAmount : Registry::getRequest()->getRequestEscapedParameter('am');
-        $aSel = isset($aSel) ? $aSel : Registry::getRequest()->getRequestEscapedParameter('sel');
+        $dAmount ??= Registry::getRequest()->getRequestEscapedParameter('am');
+        $aSel ??= Registry::getRequest()->getRequestEscapedParameter('sel');
         $aPersParam = $aPersParam ?: Registry::getRequest()->getRequestEscapedParameter('persparam');
 
         // adding articles
@@ -400,10 +400,10 @@ class BasketComponent extends BaseController
         $sProductId = $sProductId ?: Registry::getRequest()->getRequestEscapedParameter('aid');
         if ($sProductId) {
             // additionally fetching current product info
-            $dAmount = isset($dAmount) ? $dAmount : Registry::getRequest()->getRequestEscapedParameter('am');
+            $dAmount ??= Registry::getRequest()->getRequestEscapedParameter('am');
 
             // select lists
-            $aSel = isset($aSel) ? $aSel : Registry::getRequest()->getRequestEscapedParameter('sel');
+            $aSel ??= Registry::getRequest()->getRequestEscapedParameter('sel');
 
             // persistent parameters
             if (empty($aPersParam)) {
@@ -508,9 +508,7 @@ class BasketComponent extends BaseController
             if (($basketItem instanceof BasketItem)) {
                 $basketItemKey = $basketItem->getBasketItemKey();
                 if ($basketItemKey) {
-                    if (! isset($basketItemAmounts[$basketItemKey])) {
-                        $basketItemAmounts[$basketItemKey] = 0;
-                    }
+                    $basketItemAmounts[$basketItemKey] ??= 0;
                     $basketItemAmounts[$basketItemKey] += $data['amount'];
                 }
             }
@@ -694,14 +692,14 @@ class BasketComponent extends BaseController
     {
         $return = [];
 
-        $return['id'] = isset($productInfo['aid']) ? $productInfo['aid'] : $addProductId;
-        $return['amount'] = isset($productInfo['am']) ? $productInfo['am'] : 0;
-        $return['selectList'] = isset($productInfo['sel']) ? $productInfo['sel'] : null;
+        $return['id'] = $productInfo['aid'] ?? $addProductId;
+        $return['amount'] = $productInfo['am'] ?? 0;
+        $return['selectList'] = $productInfo['sel'] ?? null;
 
         $return['persistentParameters'] = $this->getPersistedParameters($productInfo['persparam']);
-        $return['override'] = isset($productInfo['override']) ? $productInfo['override'] : null;
+        $return['override'] = $productInfo['override'] ?? null;
         $return['bundle'] = isset($productInfo['bundle']);
-        $return['oldBasketItemId'] = isset($productInfo['basketitemid']) ? $productInfo['basketitemid'] : null;
+        $return['oldBasketItemId'] = $productInfo['basketitemid'] ?? null;
 
         return $return;
     }

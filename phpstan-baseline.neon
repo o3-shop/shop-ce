@@ -97,8 +97,8 @@ parameters:
 			path: source/Application/Component/BasketComponent.php
 
 		-
-			message: '#^Variable \$aSel in isset\(\) always exists and is always null\.$#'
-			identifier: isset.variable
+			message: '#^Variable \$aSel on left side of \?\?\= always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
 			count: 1
 			path: source/Application/Component/BasketComponent.php
 
@@ -109,8 +109,8 @@ parameters:
 			path: source/Application/Component/BasketComponent.php
 
 		-
-			message: '#^Variable \$dAmount in isset\(\) always exists and is always null\.$#'
-			identifier: isset.variable
+			message: '#^Variable \$dAmount on left side of \?\?\= always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
 			count: 1
 			path: source/Application/Component/BasketComponent.php
 
@@ -329,8 +329,8 @@ parameters:
 			path: source/Application/Component/UtilsComponent.php
 
 		-
-			message: '#^Variable \$dAmount in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
+			message: '#^Variable \$dAmount on left side of \?\?\= always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
 			count: 1
 			path: source/Application/Component/UtilsComponent.php
 
@@ -2353,6 +2353,12 @@ parameters:
 		-
 			message: '#^Variable \$sOXID in isset\(\) always exists and is always null\.$#'
 			identifier: isset.variable
+			count: 1
+			path: source/Application/Controller/Admin/ArticleStock.php
+
+		-
+			message: '#^Variable \$sOXID on left side of \?\?\= always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
 			count: 1
 			path: source/Application/Controller/Admin/ArticleStock.php
 
@@ -7229,8 +7235,8 @@ parameters:
 			path: source/Application/Controller/Admin/ThemeConfiguration.php
 
 		-
-			message: '#^Variable \$sTheme in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
+			message: '#^Variable \$sTheme on left side of \?\?\= always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
 			count: 1
 			path: source/Application/Controller/Admin/ThemeConfiguration.php
 
@@ -8845,6 +8851,12 @@ parameters:
 			path: source/Application/Model/Address.php
 
 		-
+			message: '#^Variable \$sId on left side of \?\?\= always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: source/Application/Model/Address.php
+
+		-
 			message: '''
 				#^Call to deprecated method _loadFromDb\(\) of class OxidEsales\\EshopCommunity\\Application\\Model\\AmountPriceList\:
 				underscore prefix violates PSR12, will be renamed to "loadFromDb" in next major$#
@@ -9694,6 +9706,18 @@ parameters:
 			path: source/Application/Model/Article.php
 
 		-
+			message: '#^Variable \$aFilter on left side of \?\?\= always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Variable \$action on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
 			message: '#^Variable \$articleId in isset\(\) always exists and is always null\.$#'
 			identifier: isset.variable
 			count: 1
@@ -9702,7 +9726,19 @@ parameters:
 		-
 			message: '#^Variable \$dVat in isset\(\) always exists and is always null\.$#'
 			identifier: isset.variable
-			count: 2
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Variable \$dVat on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Variable \$iLang on left side of \?\?\= always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
 			path: source/Application/Model/Article.php
 
 		-
@@ -9799,6 +9835,15 @@ parameters:
 			'''
 			identifier: method.deprecated
 			count: 2
+			path: source/Application/Model/ArticleList.php
+
+		-
+			message: '''
+				#^Call to deprecated method _sortByOrderMapCallback\(\) of class OxidEsales\\EshopCommunity\\Application\\Model\\ArticleList\:
+				underscore prefix violates PSR12, will be renamed to "sortByOrderMapCallback" in next major$#
+			'''
+			identifier: method.deprecated
+			count: 1
 			path: source/Application/Model/ArticleList.php
 
 		-
@@ -10495,8 +10540,8 @@ parameters:
 			path: source/Application/Model/Category.php
 
 		-
-			message: '#^Variable \$sOXID in isset\(\) always exists and is always null\.$#'
-			identifier: isset.variable
+			message: '#^Variable \$sOXID on left side of \?\?\= always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
 			count: 1
 			path: source/Application/Model/Category.php
 
@@ -10747,6 +10792,12 @@ parameters:
 			'''
 			identifier: method.deprecatedInterface
 			count: 1
+			path: source/Application/Model/Content.php
+
+		-
+			message: '#^Variable \$iLang on left side of \?\?\= always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 2
 			path: source/Application/Model/Content.php
 
 		-
@@ -11460,6 +11511,18 @@ parameters:
 				underscore prefix violates PSR12, will be renamed to "isFixedPrice" in next major$#
 			'''
 			identifier: method.deprecated
+			count: 1
+			path: source/Application/Model/MdVariant.php
+
+		-
+			message: '#^Variable \$dMinPrice on left side of \?\?\= always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: source/Application/Model/MdVariant.php
+
+		-
+			message: '#^Variable \$dPrice on left side of \?\?\= always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
 			count: 1
 			path: source/Application/Model/MdVariant.php
 
@@ -13321,6 +13384,12 @@ parameters:
 			path: source/Application/Model/RssFeed.php
 
 		-
+			message: '#^Variable \$sFileCacheName on left side of \?\?\= always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: source/Application/Model/RssFeed.php
+
+		-
 			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Model\\Search\:\:\$iActPage\.$#'
 			identifier: property.notFound
 			count: 1
@@ -13615,15 +13684,15 @@ parameters:
 			path: source/Application/Model/SeoEncoderArticle.php
 
 		-
-			message: '#^Variable \$iLang in isset\(\) always exists and is always null\.$#'
-			identifier: isset.variable
-			count: 2
-			path: source/Application/Model/SeoEncoderArticle.php
-
-		-
 			message: '#^Variable \$iLang in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
+			path: source/Application/Model/SeoEncoderArticle.php
+
+		-
+			message: '#^Variable \$iLang on left side of \?\?\= always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 2
 			path: source/Application/Model/SeoEncoderArticle.php
 
 		-
@@ -13870,8 +13939,8 @@ parameters:
 			path: source/Application/Model/SeoEncoderContent.php
 
 		-
-			message: '#^Variable \$iLang in isset\(\) always exists and is always null\.$#'
-			identifier: isset.variable
+			message: '#^Variable \$iLang on left side of \?\?\= always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
 			count: 2
 			path: source/Application/Model/SeoEncoderContent.php
 
@@ -14259,6 +14328,12 @@ parameters:
 				underscore prefix violates PSR12, will be renamed to "getGroupPrice" in next major$#
 			'''
 			identifier: method.deprecated
+			count: 1
+			path: source/Application/Model/SimpleVariant.php
+
+		-
+			message: '#^Variable \$iLang on left side of \?\?\= always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
 			count: 1
 			path: source/Application/Model/SimpleVariant.php
 
@@ -14854,6 +14929,12 @@ parameters:
 			path: source/Application/Model/User.php
 
 		-
+			message: '#^Variable \$sId on left side of \?\?\= always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: source/Application/Model/User.php
+
+		-
 			message: '#^Variable \$sLDAPKey in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -15414,6 +15495,12 @@ parameters:
 				since v6\.5\.0 \(2019\-09\-24\); Use OxidEsales\\EshopCommunity\\Internal\\Framework\\Database\\QueryBuilderFactoryInterface$#
 			'''
 			identifier: method.deprecatedInterface
+			count: 2
+			path: source/Application/Model/Voucher.php
+
+		-
+			message: '#^Variable \$oDiscount on left side of \?\?\= always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
 			count: 2
 			path: source/Application/Model/Voucher.php
 
@@ -16135,6 +16222,483 @@ parameters:
 
 		-
 			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Component\\NewsComponent\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Component\\Widget\\BetaNote\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Component\\Widget\\Recommendation\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\AccountRecommlistController\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\Admin\\AdminNews\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\Admin\\DynEconda\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\Admin\\DynamicInterface\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\Admin\\DynamicScreenController\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\Admin\\DynamicScreenList\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\Admin\\DynamicScreenLocal\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\Admin\\NewsList\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\Admin\\NewsMain\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\Admin\\NewsMainAjax\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\Admin\\NewsText\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\Admin\\NewsletterList\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\Admin\\NewsletterMain\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\Admin\\NewsletterPlain\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\Admin\\NewsletterPreview\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\Admin\\NewsletterSelection\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\Admin\\NewsletterSelectionAjax\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\Admin\\NewsletterSend\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\NewsController\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\RecommendationAddController\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Controller\\SuggestController\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Model\\FileChecker\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Model\\FileCheckerResult\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Model\\News\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Model\\NewsList\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Model\\Newsletter\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Application\\Model\\SeoEncoderRecomm\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\DatabaseProvider\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Database\\Adapter\\Doctrine\\Database\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Database\\Adapter\\Doctrine\\ResultSet\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Edition\\EditionPathProvider\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Edition\\EditionRootPathProvider\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Edition\\EditionSelector\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Exception\\LanguageException\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Hasher\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Module\\Module\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Module\\ModuleCache\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Module\\ModuleExtensionsCleaner\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Module\\ModuleInstaller\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Module\\ModuleList\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Module\\ModuleMetadataValidator\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Module\\ModuleSmartyPluginDirectories\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Module\\ModuleSmartyPluginDirectoryRepository\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Module\\ModuleSmartyPluginDirectoryValidator\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Module\\ModuleTemplatePathCalculator\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Module\\ModuleTranslationPathFinder\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Module\\ModuleValidatorFactory\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\PasswordHasher\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\PasswordSaltGenerator\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Sha512Hasher\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
 				#^Access to constant on deprecated interface OxidEsales\\EshopCommunity\\Core\\Contract\\ClassProviderStorageInterface\:
 				since v6\.4\.0 \(2019\-03\-22\); Use `OxidEsales\\EshopCommunity\\Internal\\Framework\\Module\\Configuration\\DataObject\\ModuleConfiguration\\ModuleConfigurationDaoBridgeInterface`\.$#
 			'''
@@ -16164,6 +16728,51 @@ parameters:
 			message: '''
 				#^Access to constant on deprecated interface OxidEsales\\EshopCommunity\\Core\\Database\\Adapter\\ResultSetInterface\:
 				since v6\.5\.0 \(2019\-09\-24\); Use OxidEsales\\EshopCommunity\\Internal\\Framework\\Database\\QueryBuilderFactoryInterface$#
+			'''
+			identifier: classConstant.deprecatedInterface
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated interface OxidEsales\\Eshop\\Core\\Contract\\ClassProviderStorageInterface\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedInterface
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated interface OxidEsales\\Eshop\\Core\\Contract\\ControllerMapProviderInterface\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedInterface
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated interface OxidEsales\\Eshop\\Core\\Contract\\IModuleValidator\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedInterface
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated interface OxidEsales\\Eshop\\Core\\Database\\Adapter\\DatabaseInterface\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedInterface
+			count: 1
+			path: source/Core/Autoload/UnifiedNameSpaceClassMap.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated interface OxidEsales\\Eshop\\Core\\Database\\Adapter\\ResultSetInterface\:
+				See parent class for details\.$#
 			'''
 			identifier: classConstant.deprecatedInterface
 			count: 1
@@ -16429,7 +17038,13 @@ parameters:
 		-
 			message: '#^Variable \$lang in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
-			count: 2
+			count: 1
+			path: source/Core/Config.php
+
+		-
+			message: '#^Variable \$lang on left side of \?\?\= always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
 			path: source/Core/Config.php
 
 		-
@@ -17512,6 +18127,15 @@ parameters:
 
 		-
 			message: '''
+				#^Call to deprecated method _sortLanguagesCallback\(\) of class OxidEsales\\EshopCommunity\\Core\\Language\:
+				underscore prefix violates PSR12, will be renamed to "sortLanguagesCallback" in next major$#
+			'''
+			identifier: method.deprecated
+			count: 1
+			path: source/Core/Language.php
+
+		-
+			message: '''
 				#^Call to deprecated method getConfig\(\) of class OxidEsales\\EshopCommunity\\Core\\Base\:
 				since v6\.4\.0 \(2018\-10\-15\); This method will be removed completely\. Use \\OxidEsales\\Eshop\\Core\\Registry\:\:getConfig\(\)\.$#
 			'''
@@ -17559,8 +18183,8 @@ parameters:
 			path: source/Core/Language.php
 
 		-
-			message: '#^Variable \$iLang in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
+			message: '#^Variable \$iLang on left side of \?\?\= always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
 			count: 1
 			path: source/Core/Language.php
 
@@ -17964,6 +18588,15 @@ parameters:
 			identifier: classConstant.deprecatedClass
 			count: 1
 			path: source/Core/Model/MultiLanguageModel.php
+
+		-
+			message: '''
+				#^Access to constant on deprecated class OxidEsales\\Eshop\\Core\\Module\\Module\:
+				See parent class for details\.$#
+			'''
+			identifier: classConstant.deprecatedClass
+			count: 1
+			path: source/Core/Module/ModuleChainsGenerator.php
 
 		-
 			message: '''
@@ -19003,6 +19636,15 @@ parameters:
 
 		-
 			message: '''
+				#^Call to method quote\(\) of deprecated interface OxidEsales\\EshopCommunity\\Core\\Database\\Adapter\\DatabaseInterface\:
+				since v6\.5\.0 \(2019\-09\-24\); Use OxidEsales\\EshopCommunity\\Internal\\Framework\\Database\\QueryBuilderFactoryInterface$#
+			'''
+			identifier: method.deprecatedInterface
+			count: 1
+			path: source/Core/SettingsHandler.php
+
+		-
+			message: '''
 				#^Fetching class constant FETCH_MODE_ASSOC of deprecated class OxidEsales\\EshopCommunity\\Core\\DatabaseProvider\:
 				since v6\.4\.0 \(2019\-09\-24\) use QueryBuilderFactoryInterface$#
 			'''
@@ -19281,8 +19923,8 @@ parameters:
 			path: source/Core/Smarty/Plugin/modifier.oxmultilangassign.php
 
 		-
-			message: '#^Variable \$sIdent in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
+			message: '#^Variable \$sIdent on left side of \?\?\= always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
 			count: 1
 			path: source/Core/Smarty/Plugin/modifier.oxmultilangassign.php
 
@@ -19295,7 +19937,13 @@ parameters:
 		-
 			message: '#^Variable \$iLang in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
-			count: 2
+			count: 1
+			path: source/Core/Smarty/Plugin/modifier.oxmultilangsal.php
+
+		-
+			message: '#^Variable \$iLang on left side of \?\?\= always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
 			path: source/Core/Smarty/Plugin/modifier.oxmultilangsal.php
 
 		-
@@ -20601,6 +21249,12 @@ parameters:
 			path: source/Core/WidgetControl.php
 
 		-
+			message: '#^Variable \$hDestinationImage on left side of \?\?\= always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 2
+			path: source/Core/utils/oxpicgenerator.php
+
+		-
 			message: '''
 				#^Call to deprecated method fetch\(\) of class Doctrine\\DBAL\\ForwardCompatibility\\Result\:
 				Use fetchNumeric\(\), fetchAssociative\(\) or fetchOne\(\) instead\.$#
@@ -21021,8 +21675,8 @@ parameters:
 			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateFilterLogic.php
 
 		-
-			message: '#^Variable \$sIdent in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
+			message: '#^Variable \$sIdent on left side of \?\?\= always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
 			count: 1
 			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateFilterLogic.php
 
@@ -21053,7 +21707,13 @@ parameters:
 		-
 			message: '#^Variable \$iLang in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
-			count: 2
+			count: 1
+			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateSalutationLogic.php
+
+		-
+			message: '#^Variable \$iLang on left side of \?\?\= always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
 			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateSalutationLogic.php
 
 		-
@@ -21232,6 +21892,12 @@ parameters:
 				See parent class for details\.$#
 			'''
 			identifier: new.deprecatedClass
+			count: 1
+			path: source/Setup/Utilities.php
+
+		-
+			message: '#^Variable \$sValue on left side of \?\?\= always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
 			count: 1
 			path: source/Setup/Utilities.php
 

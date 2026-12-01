@@ -356,9 +356,7 @@ class Email extends PHPMailer
         $myConfig = $this->getConfig();
 
         $this->setSmtp();
-        $this::$validator = function ($email) {
-            return filter_var($email, FILTER_VALIDATE_EMAIL, FILTER_FLAG_EMAIL_UNICODE) !== false;
-        };
+        $this::$validator = (fn ($email) => filter_var($email, FILTER_VALIDATE_EMAIL, FILTER_FLAG_EMAIL_UNICODE) !== false);
 
         $this->setUseInlineImages($myConfig->getConfigParam('blInlineImgEmail'));
         $this->setMailWordWrap(100);
@@ -388,7 +386,7 @@ class Email extends PHPMailer
     public function __call($method, $args)
     {
         if (defined('OXID_PHP_UNIT')) {
-            if (substr($method, 0, 4) == 'UNIT') {
+            if (str_starts_with($method, 'UNIT')) {
                 $method = str_replace('UNIT', '_', $method);
             }
             if (method_exists($this, $method)) {
@@ -396,7 +394,7 @@ class Email extends PHPMailer
             }
         }
 
-        throw new SystemComponentException("Function '$method' does not exist or is not accessible! (" . get_class($this) . ')' . PHP_EOL);
+        throw new SystemComponentException("Function '$method' does not exist or is not accessible! (" . static::class . ')' . PHP_EOL);
     }
 
     /**
@@ -582,7 +580,7 @@ class Email extends PHPMailer
     public function setSmtp($shop = null)
     {
         $myConfig = $this->getConfig();
-        $shop = ($shop) ? $shop : $this->_getShop();
+        $shop = $shop ?: $this->_getShop();
 
         $smtpUrl = $this->_setSmtpProtocol($shop->oxshops__oxsmtp->value);
 
@@ -617,9 +615,7 @@ class Email extends PHPMailer
         $isSmtp = false;
         if ($smtpHost) {
             $match = [];
-            $smtpPort = isset($this->SMTP_PORT)
-                ? $this->SMTP_PORT
-                : $this->smtpPort;
+            $smtpPort = $this->SMTP_PORT ?? $this->smtpPort;
             if (Str::getStr()->preg_match('@^(.*?)(:([0-9]+))?$@i', $smtpHost, $match)) {
                 $smtpHost = $match[1];
                 if (isset($match[3]) && (int)$match[3] !== 0) {
@@ -988,7 +984,7 @@ class Email extends PHPMailer
             $this->setAltBody($renderer->renderTemplate($this->_sRegisterTemplatePlain, $this->getViewData()));
         });
 
-        $this->setSubject(($subject !== null) ? $subject : $shop->oxshops__oxregistersubject->getRawValue());
+        $this->setSubject($subject ?? $shop->oxshops__oxregistersubject->getRawValue());
 
         $fullName = $user->oxuser__oxfname->getRawValue() . ' ' . $user->oxuser__oxlname->getRawValue();
 
@@ -1026,7 +1022,7 @@ class Email extends PHPMailer
                 $this->setBody($renderer->renderTemplate($this->_sForgotPwdTemplate, $this->getViewData()));
                 $this->setAltBody($renderer->renderTemplate($this->_sForgotPwdTemplatePlain, $this->getViewData()));
             });
-            $this->setSubject(($subject !== null) ? $subject : $shop->oxshops__oxforgotpwdsubject->getRawValue());
+            $this->setSubject($subject ?? $shop->oxshops__oxforgotpwdsubject->getRawValue());
 
             $fullName = $user->oxuser__oxfname->getRawValue() . ' ' . $user->oxuser__oxlname->getRawValue();
             $recipientAddress = $user->oxuser__oxusername->getRawValue();
@@ -1105,7 +1101,7 @@ class Email extends PHPMailer
             $this->setBody($renderer->renderTemplate($this->_sNewsletterOptInTemplate, $this->getViewData()));
             $this->setAltBody($renderer->renderTemplate($this->_sNewsletterOptInTemplatePlain, $this->getViewData()));
         });
-        $this->setSubject(($subject !== null) ? $subject : \OxidEsales\Eshop\Core\Registry::getLang()->translateString('NEWSLETTER') . ' ' . $shop->oxshops__oxname->getRawValue());
+        $this->setSubject($subject ?? \OxidEsales\Eshop\Core\Registry::getLang()->translateString('NEWSLETTER') . ' ' . $shop->oxshops__oxname->getRawValue());
 
         $fullName = $user->oxuser__oxfname->getRawValue() . ' ' . $user->oxuser__oxlname->getRawValue();
 
@@ -1166,7 +1162,7 @@ class Email extends PHPMailer
             $this->setBody($newsLetter->getPlainText());
         }
 
-        $this->setSubject(($subject !== null) ? $subject : $newsLetter->oxnewsletter__oxtitle->getRawValue());
+        $this->setSubject($subject ?? $newsLetter->oxnewsletter__oxtitle->getRawValue());
 
         $fullName = $user->oxuser__oxfname->getRawValue() . ' ' . $user->oxuser__oxlname->getRawValue();
         $this->setRecipient($user->oxuser__oxusername->value, $fullName);
@@ -1312,7 +1308,7 @@ class Email extends PHPMailer
     {
         $myConfig = $this->getConfig();
 
-        $orderLang = (int)(isset($order->oxorder__oxlang->value) ? $order->oxorder__oxlang->value : 0);
+        $orderLang = (int)($order->oxorder__oxlang->value ?? 0);
 
         // shop info
         $shop = $this->_getShop($orderLang);
@@ -1351,7 +1347,7 @@ class Email extends PHPMailer
         $lang->setBaseLanguage($oldBaseLang);
 
         //Sets subject to email
-        $this->setSubject(($subject !== null) ? $subject : $shop->oxshops__oxsendednowsubject->getRawValue());
+        $this->setSubject($subject ?? $shop->oxshops__oxsendednowsubject->getRawValue());
 
         $fullName = $order->oxorder__oxbillfname->getRawValue() . ' ' . $order->oxorder__oxbilllname->getRawValue();
 
@@ -1374,7 +1370,7 @@ class Email extends PHPMailer
     {
         $myConfig = $this->getConfig();
 
-        $orderLang = (int)(isset($order->oxorder__oxlang->value) ? $order->oxorder__oxlang->value : 0);
+        $orderLang = (int)($order->oxorder__oxlang->value ?? 0);
 
         // shop info
         $shop = $this->_getShop($orderLang);
@@ -1408,7 +1404,7 @@ class Email extends PHPMailer
         $lang->setBaseLanguage($oldBaseLang);
 
         //Sets subject to email
-        $this->setSubject(($subject !== null) ? $subject : $lang->translateString('DOWNLOAD_LINKS', null, false));
+        $this->setSubject($subject ?? $lang->translateString('DOWNLOAD_LINKS', null, false));
 
         $fullName = $order->oxorder__oxbillfname->getRawValue() . ' ' . $order->oxorder__oxbilllname->getRawValue();
 
@@ -1444,7 +1440,7 @@ class Email extends PHPMailer
         $this->setSubject($subject);
 
         $this->setRecipient($shop->oxshops__oxinfoemail->value, '');
-        $emailAddress = $emailAddress ? $emailAddress : $shop->oxshops__oxowneremail->value;
+        $emailAddress = $emailAddress ?: $shop->oxshops__oxowneremail->value;
 
         $this->setFrom($emailAddress, '');
         $this->setReplyTo($emailAddress, '');
@@ -1545,7 +1541,7 @@ class Email extends PHPMailer
                 $this->setBody($renderer->renderTemplate($this->_sReminderMailTemplate, $this->getViewData()));
             });
             $this->setAltBody('');
-            $this->setSubject(($subject !== null) ? $subject : $lang->translateString('STOCK_LOW'));
+            $this->setSubject($subject ?? $lang->translateString('STOCK_LOW'));
 
             $send = $this->send();
         }
@@ -1623,7 +1619,7 @@ class Email extends PHPMailer
         $this->_processViewArray();
 
         $this->setRecipient($shop->oxshops__oxorderemail->value, $shop->oxshops__oxname->getRawValue());
-        $this->setSubject(($subject !== null) ? $subject : $lang->translateString('PRICE_ALERT_FOR_PRODUCT', $alarmLang) . ' ' . $article->oxarticles__oxtitle->getRawValue());
+        $this->setSubject($subject ?? $lang->translateString('PRICE_ALERT_FOR_PRODUCT', $alarmLang) . ' ' . $article->oxarticles__oxtitle->getRawValue());
         $this->renderAsStorefront(function () use ($renderer) {
             $this->setBody($renderer->renderTemplate($this->_sOwnerPricealarmTemplate, $this->getViewData()));
         });
@@ -1673,9 +1669,7 @@ class Email extends PHPMailer
         $this->setRecipient($recipient, $recipient);
         $this->setSubject($shop->oxshops__oxname->value);
 
-        if ($body === null) {
-            $body = $renderer->renderTemplate($this->_sPricealamrCustomerTemplate, $this->getViewData());
-        }
+        $body ??= $renderer->renderTemplate($this->_sPricealamrCustomerTemplate, $this->getViewData());
 
         $this->setBody($body);
 
@@ -1720,11 +1714,11 @@ class Email extends PHPMailer
                 foreach ($matches as $image) {
                     $imageName = $image[1];
                     $fileName = '';
-                    if (strpos($imageName, $dynImageDir) === 0) {
+                    if (str_starts_with($imageName, $dynImageDir)) {
                         $fileName = $fileUtils->normalizeDir($absDynImageDir) . str_replace($dynImageDir, '', $imageName);
-                    } elseif (strpos($imageName, $imageDir) === 0) {
+                    } elseif (str_starts_with($imageName, $imageDir)) {
                         $fileName = $fileUtils->normalizeDir($absImageDir) . str_replace($imageDir, '', $imageName);
-                    } elseif (strpos($imageName, $imageDirNoSSL) === 0) {
+                    } elseif (str_starts_with($imageName, $imageDirNoSSL)) {
                         $fileName = $fileUtils->normalizeDir($absImageDir) . str_replace($imageDirNoSSL, '', $imageName);
                     }
 

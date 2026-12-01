@@ -243,9 +243,7 @@ class MdVariant extends Base
         $aVariants = $this->getMdSubvariants();
         foreach ($aVariants as $oVariant) {
             $dMinVariantPrice = $oVariant->getMinDPrice();
-            if (is_null($dMinPrice)) {
-                $dMinPrice = $dMinVariantPrice;
-            }
+            $dMinPrice ??= $dMinVariantPrice;
             if (!is_null($dMinVariantPrice) && $dMinVariantPrice < $dMinPrice) {
                 $dMinPrice = $dMinVariantPrice;
             }
@@ -396,9 +394,7 @@ class MdVariant extends Base
         $aVariants = $this->getMdSubvariants();
         foreach ($aVariants as $oVariant) {
             $dVariantPrice = $oVariant->getDPrice();
-            if (is_null($dPrice)) {
-                $dPrice = $dVariantPrice;
-            }
+            $dPrice ??= $dVariantPrice;
             if (!is_null($dVariantPrice) && $dVariantPrice != $dPrice) {
                 return false;
             }

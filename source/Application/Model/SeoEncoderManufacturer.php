@@ -82,9 +82,7 @@ class SeoEncoderManufacturer extends SeoEncoder
      */
     public function getManufacturerUri($oManufacturer, $iLang = null, $blRegenerate = false)
     {
-        if (!isset($iLang)) {
-            $iLang = $oManufacturer->getLanguage();
-        }
+        $iLang ??= $oManufacturer->getLanguage();
         // load from db
         if ($blRegenerate || !($sSeoUrl = $this->_loadFromDb('oxmanufacturer', $oManufacturer->getId(), $iLang))) {
             if ($iLang != $oManufacturer->getLanguage()) {
@@ -125,18 +123,14 @@ class SeoEncoderManufacturer extends SeoEncoder
      */
     public function getManufacturerPageUrl($manufacturer, $pageNumber, $languageId = null, $isFixed = null)
     {
-        if (!isset($languageId)) {
-            $languageId = $manufacturer->getLanguage();
-        }
+        $languageId ??= $manufacturer->getLanguage();
         $stdUrl = $manufacturer->getBaseStdLink($languageId);
         $parameters = null;
 
         $stdUrl = $this->_trimUrl($stdUrl, $languageId);
         $seoUrl = $this->getManufacturerUri($manufacturer, $languageId);
 
-        if ($isFixed === null) {
-            $isFixed = $this->_isFixed('oxmanufacturer', $manufacturer->getId(), $languageId);
-        }
+        $isFixed ??= $this->_isFixed('oxmanufacturer', $manufacturer->getId(), $languageId);
 
         return $this->assembleFullPageUrl($manufacturer, 'oxmanufacturer', $stdUrl, $seoUrl, $pageNumber, $parameters, $languageId, $isFixed);
     }
@@ -151,9 +145,7 @@ class SeoEncoderManufacturer extends SeoEncoder
      */
     public function getManufacturerUrl($oManufacturer, $iLang = null)
     {
-        if (!isset($iLang)) {
-            $iLang = $oManufacturer->getLanguage();
-        }
+        $iLang ??= $oManufacturer->getLanguage();
 
         return $this->_getFullUrl($this->getManufacturerUri($oManufacturer, $iLang), $iLang);
     }

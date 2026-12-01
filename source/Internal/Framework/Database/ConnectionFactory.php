@@ -46,7 +46,6 @@ class ConnectionFactory
     {
         $database = DatabaseProvider::getDb();
         $r = new \ReflectionMethod(Database::class, 'getConnection');
-        $r->setAccessible(true);
 
         return $r->invoke($database);
     }

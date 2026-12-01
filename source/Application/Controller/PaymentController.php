@@ -354,7 +354,7 @@ class PaymentController extends FrontendController
             $oBasket = Registry::getSession()->getBasket();
 
             // load sets, active set, and active set payment list
-            list($aAllSets, $sActShipSet, $aPaymentList) =
+            [$aAllSets, $sActShipSet, $aPaymentList] =
                 Registry::get(DeliverySetList::class)->getDeliverySetData($sActShipSet, $this->getUser(), $oBasket);
 
             $oBasket->setShipping($sActShipSet);
@@ -560,8 +560,7 @@ class PaymentController extends FrontendController
             // #646
             $oPaymentList = $this->getPaymentList();
             if (isset($oPaymentList) && $oPaymentList && !isset($oPaymentList[$sCheckedId])) {
-                end($oPaymentList);
-                $sCheckedId = key($oPaymentList);
+                $sCheckedId = array_key_last($oPaymentList);
             }
             $this->_sCheckedPaymentId = $sCheckedId;
         }

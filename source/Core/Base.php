@@ -85,7 +85,7 @@ class Base
     public function __call($method, $arguments)
     {
         if (defined('OXID_PHP_UNIT')) {
-            if (substr($method, 0, 4) === 'UNIT') {
+            if (str_starts_with($method, 'UNIT')) {
                 $method = str_replace('UNIT', '_', $method);
             }
             if (method_exists($this, $method)) {
@@ -93,7 +93,7 @@ class Base
             }
         }
 
-        throw new \OxidEsales\Eshop\Core\Exception\SystemComponentException("Function '$method' does not exist or is not accessible! (" . get_class($this) . ')' . PHP_EOL);
+        throw new \OxidEsales\Eshop\Core\Exception\SystemComponentException("Function '$method' does not exist or is not accessible! (" . static::class . ')' . PHP_EOL);
     }
 
     /**

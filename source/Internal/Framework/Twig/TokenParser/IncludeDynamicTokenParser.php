@@ -43,7 +43,7 @@ class IncludeDynamicTokenParser extends IncludeChainTokenParser
     {
         $expr = $this->parseTemplateExpression();
 
-        list($variables, $only, $ignoreMissing) = $this->parseArguments();
+        [$variables, $only, $ignoreMissing] = $this->parseArguments();
 
         return new IncludeDynamicNode($expr, $variables, $only, $ignoreMissing, $token->getLine());
     }

@@ -57,7 +57,7 @@ class ScriptExtension extends AbstractExtension
      */
     public function getFunctions(): array
     {
-        return [new TwigFunction('script', [$this, 'script'], ['needs_context' => true, 'is_safe' => ['html']])];
+        return [new TwigFunction('script', $this->script(...), ['needs_context' => true, 'is_safe' => ['html']])];
     }
 
     /**

@@ -48,7 +48,7 @@ abstract class AbstractInsertNewBasketItemLogic
         }
 
         //name of template file where is stored message text
-        $templateName = $params['tpl'] ? $params['tpl'] : 'inc_newbasketitem.snippet.html.twig';
+        $templateName = $params['tpl'] ?: 'inc_newbasketitem.snippet.html.twig';
 
         //always render for ajaxstyle popup
         $render = $params['ajax'] && ($newBasketItemMessage == 2);

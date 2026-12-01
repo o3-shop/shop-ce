@@ -43,8 +43,8 @@ class PhpFunctionsExtension extends AbstractExtension
     {
         return [
             new TwigFunction('count', 'count', ['deprecated' => true, 'alternative' => 'length']),
-            new TwigFunction('empty', [$this, 'twigEmpty'], ['deprecated' => true, 'alternative' => 'length']),
-            new TwigFunction('isset', [$this, 'twigIsset'], ['deprecated' => true, 'alternative' => 'is defined']),
+            new TwigFunction('empty', $this->twigEmpty(...), ['deprecated' => true, 'alternative' => 'length']),
+            new TwigFunction('isset', $this->twigIsset(...), ['deprecated' => true, 'alternative' => 'is defined']),
         ];
     }
 

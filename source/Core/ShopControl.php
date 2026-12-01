@@ -152,8 +152,8 @@ class ShopControl extends \OxidEsales\Eshop\Core\Base
         try {
             $this->_runOnce();
 
-            $function = !is_null($function) ? $function : \OxidEsales\Eshop\Core\Registry::getConfig()->getRequestParameter('fnc');
-            $controllerKey = !is_null($controllerKey) ? $controllerKey : $this->getStartControllerKey();
+            $function ??= \OxidEsales\Eshop\Core\Registry::getConfig()->getRequestParameter('fnc');
+            $controllerKey ??= $this->getStartControllerKey();
             $controllerClass = $this->getControllerClass($controllerKey);
 
             $this->_process($controllerClass, $function, $parameters, $viewsChain);
@@ -400,7 +400,7 @@ class ShopControl extends \OxidEsales\Eshop\Core\Base
     protected function _initializeViewObject($class, $function, $parameters = null, $viewsChain = null) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
         $classKey = Registry::getControllerClassNameResolver()->getIdByClassName($class);
-        $classKey = !is_null($classKey) ? $classKey : $class; //fallback
+        $classKey ??= $class; //fallback
 
         /** @var FrontendController $view */
         $view = oxNew($class);
@@ -707,7 +707,7 @@ class ShopControl extends \OxidEsales\Eshop\Core\Base
             $debugLevel = $this->getConfig()->getConfigParam('iDebug');
             $debugInfo = oxNew(\OxidEsales\Eshop\Core\DebugInfo::class);
 
-            $logId = md5(time() . rand() . rand());
+            $logId = md5(time() . random_int(0, mt_getrandmax()) . random_int(0, mt_getrandmax()));
             $header = $debugInfo->formatGeneralInfo();
             $display = ($debugLevel == -1) ? 'none' : 'block';
             $monitorMessage = $this->formMonitorMessage($view);

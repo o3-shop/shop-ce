@@ -1260,10 +1260,7 @@ class Order extends BaseModel
         foreach ($oBasket->getContents() as $key => $oContent) {
             try {
                 $oProd = $oContent->getArticle(true, null, true);
-            } catch (NoArticleException $oEx) {
-                $oBasket->removeItem($key);
-                throw $oEx;
-            } catch (ArticleInputException $oEx) {
+            } catch (NoArticleException|ArticleInputException $oEx) {
                 $oBasket->removeItem($key);
                 throw $oEx;
             }

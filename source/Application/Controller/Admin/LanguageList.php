@@ -152,7 +152,7 @@ class LanguageList extends AdminListController
                 }
             }
 
-            uasort($aLanguages, [$this, '_sortLanguagesCallback']);
+            uasort($aLanguages, $this->_sortLanguagesCallback(...));
         }
 
         return $aLanguages;

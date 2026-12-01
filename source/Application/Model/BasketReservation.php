@@ -133,9 +133,7 @@ class BasketReservation extends Base
 
         $this->_aCurrentlyReserved = [];
         foreach ($oReserved->getItems(false, false) as $oItem) {
-            if (!isset($this->_aCurrentlyReserved[$oItem->oxuserbasketitems__oxartid->value])) {
-                $this->_aCurrentlyReserved[$oItem->oxuserbasketitems__oxartid->value] = 0;
-            }
+            $this->_aCurrentlyReserved[$oItem->oxuserbasketitems__oxartid->value] ??= 0;
             $this->_aCurrentlyReserved[$oItem->oxuserbasketitems__oxartid->value] += $oItem->oxuserbasketitems__oxamount->value;
         }
 
@@ -152,11 +150,8 @@ class BasketReservation extends Base
     public function getReservedAmount($sArticleId)
     {
         $aCurrentlyReserved = $this->_getReservedItems();
-        if (isset($aCurrentlyReserved[$sArticleId])) {
-            return $aCurrentlyReserved[$sArticleId];
-        }
 
-        return 0;
+        return $aCurrentlyReserved[$sArticleId] ?? 0;
     }
 
     /**

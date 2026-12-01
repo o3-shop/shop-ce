@@ -75,9 +75,7 @@ class ShopMain extends AdminDetailsController
             // load object
             $shop = oxNew(Shop::class);
             $subjLang = Registry::getRequest()->getRequestEscapedParameter('subjlang');
-            if (!isset($subjLang)) {
-                $subjLang = $this->_iEditLang;
-            }
+            $subjLang ??= $this->_iEditLang;
 
             if ($subjLang && $subjLang > 0) {
                 $this->_aViewData['subjlang'] = $subjLang;
@@ -93,9 +91,7 @@ class ShopMain extends AdminDetailsController
         $this->checkParent($shop);
 
         $this->_aViewData['IsOXDemoShop'] = $config->isDemoShop();
-        if (!isset($this->_aViewData['updatenav'])) {
-            $this->_aViewData['updatenav'] = Registry::getRequest()->getRequestEscapedParameter('updatenav');
-        }
+        $this->_aViewData['updatenav'] ??= Registry::getRequest()->getRequestEscapedParameter('updatenav');
 
         return 'shop_main.tpl';
     }

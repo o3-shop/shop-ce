@@ -160,7 +160,7 @@ class ArticleList extends ListModel
     public function sortByIds($aIds)
     {
         $this->_aOrderMap = array_flip($aIds);
-        uksort($this->_aArray, [$this, '_sortByOrderMapCallback']);
+        uksort($this->_aArray, $this->_sortByOrderMapCallback(...));
     }
 
     /**
@@ -533,9 +533,9 @@ class ArticleList extends ListModel
     public function loadSearchIds($sSearchStr = '', $sSearchCat = '', $sSearchVendor = '', $sSearchManufacturer = '')
     {
         $oDb = DatabaseProvider::getDb();
-        $sSearchCat = $sSearchCat ? $sSearchCat : null;
-        $sSearchVendor = $sSearchVendor ? $sSearchVendor : null;
-        $sSearchManufacturer = $sSearchManufacturer ? $sSearchManufacturer : null;
+        $sSearchCat = $sSearchCat ?: null;
+        $sSearchVendor = $sSearchVendor ?: null;
+        $sSearchManufacturer = $sSearchManufacturer ?: null;
 
         $sWhere = null;
 

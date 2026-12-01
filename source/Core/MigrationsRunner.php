@@ -235,7 +235,7 @@ class MigrationsRunner
      */
     protected function runPhp(array $arguments): int
     {
-        $command = implode(' ', array_map('escapeshellarg', array_merge([PHP_BINARY], $arguments)));
+        $command = implode(' ', array_map(escapeshellarg(...), array_merge([PHP_BINARY], $arguments)));
 
         $exitCode = 0;
         passthru($command, $exitCode);

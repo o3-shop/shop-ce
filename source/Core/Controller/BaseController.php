@@ -190,7 +190,7 @@ class BaseController extends \OxidEsales\Eshop\Core\Base
     public function init()
     {
         // setting current view class name
-        $this->_sThisAction = strtolower(get_class($this));
+        $this->_sThisAction = strtolower(static::class);
 
         if (!$this->_blIsComponent) {
             // assume that cached components does not affect this method ...
@@ -217,7 +217,7 @@ class BaseController extends \OxidEsales\Eshop\Core\Base
      */
     public function getViewParameter($sKey)
     {
-        return (isset($this->_aViewParams[$sKey])) ? $this->_aViewParams[$sKey] : $this->getConfig()->getRequestParameter($sKey);
+        return $this->_aViewParams[$sKey] ?? $this->getConfig()->getRequestParameter($sKey);
     }
 
     /**
@@ -584,7 +584,7 @@ class BaseController extends \OxidEsales\Eshop\Core\Base
             $params = explode('?', $sNewAction);
 
             // action parameters is the part before '?'
-            $pageParams = isset($params[1]) ? $params[1] : null;
+            $pageParams = $params[1] ?? null;
 
             // looking for function name
             $params = explode('/', $params[0]);
@@ -786,7 +786,7 @@ class BaseController extends \OxidEsales\Eshop\Core\Base
      */
     public function showNewsletter()
     {
-        return $this->_iNewsStatus === null ? 1 : $this->_iNewsStatus;
+        return $this->_iNewsStatus ?? 1;
     }
 
     /**

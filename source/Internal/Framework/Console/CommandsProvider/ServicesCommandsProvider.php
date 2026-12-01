@@ -74,7 +74,7 @@ class ServicesCommandsProvider implements CommandsProviderInterface
             }
         }
 
-        return array_map([$this, 'allowMissingExitCode'], $this->commands);
+        return array_map($this->allowMissingExitCode(...), $this->commands);
     }
 
     /**
@@ -94,7 +94,6 @@ class ServicesCommandsProvider implements CommandsProviderInterface
         $declaresInt = $returnType instanceof \ReflectionNamedType && $returnType->getName() === 'int';
 
         if ($isOverridden && !$declaresInt) {
-            $execute->setAccessible(true);
             $command->setCode($execute->getClosure($command));
         }
 

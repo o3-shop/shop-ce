@@ -125,21 +125,13 @@ class DeliveryMain extends AdminDetailsController
         }
 
         // checkbox handling
-        if (!isset($aParams['oxdelivery__oxactive'])) {
-            $aParams['oxdelivery__oxactive'] = 0;
-        }
+        $aParams['oxdelivery__oxactive'] ??= 0;
 
-        if (!isset($aParams['oxdelivery__oxfixed'])) {
-            $aParams['oxdelivery__oxfixed'] = 0;
-        }
+        $aParams['oxdelivery__oxfixed'] ??= 0;
 
-        if (!isset($aParams['oxdelivery__oxfinalize'])) {
-            $aParams['oxdelivery__oxfinalize'] = 0;
-        }
+        $aParams['oxdelivery__oxfinalize'] ??= 0;
 
-        if (!isset($aParams['oxdelivery__oxsort'])) {
-            $aParams['oxdelivery__oxsort'] = 9999;
-        }
+        $aParams['oxdelivery__oxsort'] ??= 9999;
 
         //Disable editing for derived articles
         if ($oDelivery->isDerived()) {
@@ -175,12 +167,8 @@ class DeliveryMain extends AdminDetailsController
         }
 
         // checkbox handling
-        if (!isset($aParams['oxdelivery__oxactive'])) {
-            $aParams['oxdelivery__oxactive'] = 0;
-        }
-        if (!isset($aParams['oxdelivery__oxfixed'])) {
-            $aParams['oxdelivery__oxfixed'] = 0;
-        }
+        $aParams['oxdelivery__oxactive'] ??= 0;
+        $aParams['oxdelivery__oxfixed'] ??= 0;
 
         //Disable editing for derived articles
         if ($oDelivery->isDerived()) {

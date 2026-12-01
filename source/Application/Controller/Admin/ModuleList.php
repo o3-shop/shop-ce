@@ -84,9 +84,7 @@ class ModuleList extends AdminListController
      */
     private function sortModulesByTitleAlphabetically(array $modules): array
     {
-        usort($modules, function ($a, $b) {
-            return strcmp($a->getTitle(), $b->getTitle());
-        });
+        usort($modules, fn ($a, $b) => strcmp($a->getTitle(), $b->getTitle()));
 
         return $modules;
     }

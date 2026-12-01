@@ -389,7 +389,7 @@ class OrderArticle extends BaseModel implements ArticleInterface
         if ($this->_oOrderArticle === null) {
             $this->_oOrderArticle = false;
 
-            $sArticleId = $sArticleId ? $sArticleId : $this->getProductId();
+            $sArticleId = $sArticleId ?: $this->getProductId();
             $oArticle = oxNew(Article::class);
             $oArticle->setLoadParentData(true);
             if ($oArticle->load($sArticleId)) {
@@ -430,7 +430,7 @@ class OrderArticle extends BaseModel implements ArticleInterface
     public function getOrderArticleSelectList($sArtId = null, $sOrderArtSelList = null)
     {
         if ($this->_aOrderArticleSelList === null) {
-            $sOrderArtSelList = $sOrderArtSelList ? $sOrderArtSelList : $this->oxorderarticles__oxselvariant->value;
+            $sOrderArtSelList = $sOrderArtSelList ?: $this->oxorderarticles__oxselvariant->value;
 
             $sOrderArtSelList = explode(' || ', $sOrderArtSelList)[0];
 

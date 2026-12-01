@@ -108,7 +108,7 @@ class DbMetaDataHandler extends \OxidEsales\Eshop\Core\Base
         $tableName = strtoupper($tableName);
         if (is_array($tableFields)) {
             $fieldName = strtoupper($fieldName);
-            $tableFields = array_map('strtoupper', $tableFields);
+            $tableFields = array_map(strtoupper(...), $tableFields);
             if (in_array("{$tableName}.{$fieldName}", $tableFields)) {
                 return true;
             }
@@ -573,7 +573,7 @@ class DbMetaDataHandler extends \OxidEsales\Eshop\Core\Base
 
         $shops = $db->getAll('select * from oxshops');
 
-        $tables = $tables ? $tables : $config->getConfigParam('aMultiShopTables');
+        $tables = $tables ?: $config->getConfigParam('aMultiShopTables');
 
         $success = true;
         foreach ($shops as $shopValues) {

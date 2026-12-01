@@ -160,7 +160,7 @@ class OrderArticle extends AdminDetailsController
                 ':oxartnum' => $sArtNum,
             ]);
             if ($rs && $rs->count() > 0) {
-                $sArtId = $rs->fields['OXPARENTID'] ? $rs->fields['OXPARENTID'] : $rs->fields['OXID'];
+                $sArtId = $rs->fields['OXPARENTID'] ?: $rs->fields['OXID'];
 
                 $oProduct = oxNew(Article::class);
                 if ($oProduct->load($sArtId)) {

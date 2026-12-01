@@ -349,7 +349,7 @@ class Session extends \OxidEsales\Eshop\Core\Base
                 //as suggested at http://ilia.ws/archives/59-AOL-Browser-Woes.html
                 if (
                     isset($_SERVER['HTTP_USER_AGENT']) &&
-                    strpos($_SERVER['HTTP_USER_AGENT'], 'AOL') !== false
+                    str_contains($_SERVER['HTTP_USER_AGENT'], 'AOL')
                 ) {
                     session_cache_limiter('');
                     Registry::getUtils()->setHeader('Cache-Control: no-store, private, must-revalidate, proxy-revalidate, post-check=0, pre-check=0, max-age=0, s-maxage=0');
@@ -490,7 +490,7 @@ class Session extends \OxidEsales\Eshop\Core\Base
      */
     public function getVariable($name)
     {
-        return isset($_SESSION[$name]) ? $_SESSION[$name] : null;
+        return $_SESSION[$name] ?? null;
     }
 
     /**
@@ -595,11 +595,11 @@ class Session extends \OxidEsales\Eshop\Core\Base
      */
     protected function isSerializedBasketValid($serializedBasket)
     {
-        $basketClass = get_class(oxNew(Basket::class));
-        $basketItemClass = get_class(oxNew(BasketItem::class));
-        $priceClass = get_class(oxNew(\OxidEsales\Eshop\Core\Price::class));
-        $priceListClass = get_class(oxNew(\OxidEsales\Eshop\Core\PriceList::class));
-        $userClass = get_class(oxNew(User::class));
+        $basketClass = oxNew(Basket::class)::class;
+        $basketItemClass = oxNew(BasketItem::class)::class;
+        $priceClass = oxNew(\OxidEsales\Eshop\Core\Price::class)::class;
+        $priceListClass = oxNew(\OxidEsales\Eshop\Core\PriceList::class)::class;
+        $userClass = oxNew(User::class)::class;
 
         return $serializedBasket &&
             $this->isClassInSerializedObject($serializedBasket, $basketClass) &&
@@ -621,7 +621,7 @@ class Session extends \OxidEsales\Eshop\Core\Base
     {
         $quotedClassName = sprintf('"%s"', $className);
 
-        return strpos($serializedObject, $quotedClassName) !== false;
+        return str_contains($serializedObject, $quotedClassName);
     }
 
     /**
@@ -657,7 +657,7 @@ class Session extends \OxidEsales\Eshop\Core\Base
      */
     protected function isUnserializedBasketValid($basket, $emptyBasket)
     {
-        return $basket && (get_class($basket) === get_class($emptyBasket));
+        return $basket && ($basket::class === $emptyBasket::class);
     }
 
     /**
@@ -830,7 +830,7 @@ class Session extends \OxidEsales\Eshop\Core\Base
     {
         $sToken = $this->getVariable('_rtoken');
         if (!$sToken && $blGenerateNew) {
-            $sToken = md5(rand() . $this->getId());
+            $sToken = md5(random_int(0, mt_getrandmax()) . $this->getId());
             $sToken = substr($sToken, 0, 8);
             $this->setVariable('_rtoken', $sToken);
         }

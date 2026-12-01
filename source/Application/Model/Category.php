@@ -191,29 +191,18 @@ class Category extends MultiLanguageModel implements IUrl
      */
     public function __get($sName)
     {
-        switch ($sName) {
-            case 'aSubCats':
-                return $this->_aSubCats;
-            case 'aContent':
-                return $this->_aContentCats;
-            case 'iArtCnt':
-                return $this->getNrOfArticles();
-            case 'isVisible':
-                return $this->getIsVisible();
-            case 'expanded':
-                return $this->getExpanded();
-            case 'hasSubCats':
-                return $this->getHasSubCats();
-            case 'hasVisibleSubCats':
-                return $this->getHasVisibleSubCats();
-            case 'openlink':
-            case 'closelink':
-            case 'link':
-                return $this->getLink();
-            case 'dimagedir':
-                return $this->getPictureUrl();
-        }
-        return parent::__get($sName);
+        return match ($sName) {
+            'aSubCats' => $this->_aSubCats,
+            'aContent' => $this->_aContentCats,
+            'iArtCnt' => $this->getNrOfArticles(),
+            'isVisible' => $this->getIsVisible(),
+            'expanded' => $this->getExpanded(),
+            'hasSubCats' => $this->getHasSubCats(),
+            'hasVisibleSubCats' => $this->getHasVisibleSubCats(),
+            'openlink', 'closelink', 'link' => $this->getLink(),
+            'dimagedir' => $this->getPictureUrl(),
+            default => parent::__get($sName),
+        };
     }
 
     /**
@@ -286,7 +275,7 @@ class Category extends MultiLanguageModel implements IUrl
             $this->load($sOXID);
         }
 
-        $sOXID = isset($sOXID) ? $sOXID : $this->getId();
+        $sOXID ??= $this->getId();
 
         $myConfig = Registry::getConfig();
         $oDb = DatabaseProvider::getDb();
@@ -567,13 +556,9 @@ class Category extends MultiLanguageModel implements IUrl
             return $this->getStdLink($iLang);
         }
 
-        if ($iLang === null) {
-            $iLang = $this->getLanguage();
-        }
+        $iLang ??= $this->getLanguage();
 
-        if (!isset($this->_aSeoUrls[$iLang])) {
-            $this->_aSeoUrls[$iLang] = $this->getBaseSeoLink($iLang);
-        }
+        $this->_aSeoUrls[$iLang] ??= $this->getBaseSeoLink($iLang);
 
         return $this->_aSeoUrls[$iLang];
     }
@@ -661,13 +646,9 @@ class Category extends MultiLanguageModel implements IUrl
             return Registry::getUtilsUrl()->processUrl($this->oxcategories__oxextlink->value, true);
         }
 
-        if ($iLang === null) {
-            $iLang = $this->getLanguage();
-        }
+        $iLang ??= $this->getLanguage();
 
-        if (!isset($this->_aStdUrls[$iLang])) {
-            $this->_aStdUrls[$iLang] = $this->getBaseStdLink($iLang);
-        }
+        $this->_aStdUrls[$iLang] ??= $this->getBaseStdLink($iLang);
 
         return Registry::getUtilsUrl()->processUrl($this->_aStdUrls[$iLang], true, $aParams, $iLang);
     }
@@ -1068,9 +1049,7 @@ class Category extends MultiLanguageModel implements IUrl
         if (($sIcon = $this->oxcategories__oxicon->value)) {
             $oConfig = Registry::getConfig();
             $sSize = $oConfig->getConfigParam('sCatIconsize');
-            if (!isset($sSize)) {
-                $sSize = $oConfig->getConfigParam('sIconsize');
-            }
+            $sSize ??= $oConfig->getConfigParam('sIconsize');
 
             return Registry::getPictureHandler()->getPicUrl('category/icon/', $sIcon, $sSize);
         }

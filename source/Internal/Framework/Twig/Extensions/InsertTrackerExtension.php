@@ -41,7 +41,7 @@ class InsertTrackerExtension extends AbstractExtension
      */
     public function getFunctions(): array
     {
-        return [new TwigFunction('insert_tracker', [$this, 'insertTracker'], ['needs_environment' => true])];
+        return [new TwigFunction('insert_tracker', $this->insertTracker(...), ['needs_environment' => true])];
     }
 
     /**

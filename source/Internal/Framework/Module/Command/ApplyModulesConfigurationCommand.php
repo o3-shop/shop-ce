@@ -152,7 +152,7 @@ class ApplyModulesConfigurationCommand extends Command
         $output->writeln(
             '<error>'
             . 'Module configuration wasn\'t applied. An exception occurred: '
-            . \get_class($exception) . ' '
+            . $exception::class . ' '
             . $exception->getMessage()
             . '</error>'
         );

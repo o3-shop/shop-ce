@@ -91,7 +91,7 @@ class ModuleTemplateBlockPathFormatter
         // for < 4.6 modules, since 4.7/5.0 insert in oxtplblocks the full file name and path
         if (basename($fileName) === $fileName) {
             // for 4.5 modules, since 4.6 insert in oxtplblocks the full file name
-            if (substr($fileName, -4) !== '.tpl') {
+            if (!str_ends_with($fileName, '.tpl')) {
                 $fileName = $fileName . '.tpl';
             }
 

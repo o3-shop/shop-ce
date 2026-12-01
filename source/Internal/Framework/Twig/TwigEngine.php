@@ -158,6 +158,6 @@ class TwigEngine implements TemplateEngineInterface
     {
         /** @var EscaperExtension $escaperExtension */
         $escaperExtension = $this->engine->getExtension(EscaperExtension::class);
-        $escaperExtension->setEscaper($escaper->getStrategy(), [$escaper, 'escape']);
+        $escaperExtension->setEscaper($escaper->getStrategy(), $escaper->escape(...));
     }
 }

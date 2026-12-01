@@ -223,9 +223,7 @@ class CaptchaConfigController extends AdminDetailsController
 
     private function container(): ContainerInterface
     {
-        if ($this->container === null) {
-            $this->container = $this->getContainer();
-        }
+        $this->container ??= $this->getContainer();
 
         return $this->container;
     }

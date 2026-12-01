@@ -126,7 +126,7 @@ if (!function_exists('checkSizeAndCopy')) {
      */
     function checkSizeAndCopy($sSrc, $sTarget, $iWidth, $iHeight, $iOrigWidth, $iOrigHeight)
     {
-        list($iNewWidth, $iNewHeight) = calcImageSize($iWidth, $iHeight, $iOrigWidth, $iOrigHeight);
+        [$iNewWidth, $iNewHeight] = calcImageSize($iWidth, $iHeight, $iOrigWidth, $iOrigHeight);
         if ($iNewWidth == $iOrigWidth && $iNewHeight == $iOrigHeight) {
             return copy($sSrc, $sTarget);
         } else {
@@ -155,7 +155,7 @@ if (!function_exists('resizeGif')) {
     {
         $aResult = checkSizeAndCopy($sSrc, $sTarget, $iWidth, $iHeight, $iOriginalWidth, $iOriginalHeight);
         if (is_array($aResult)) {
-            list($iNewWidth, $iNewHeight) = $aResult;
+            [$iNewWidth, $iNewHeight] = $aResult;
             $hDestinationImage = imagecreatetruecolor($iNewWidth, $iNewHeight);
             $hSourceImage = @imagecreatefromgif($sSrc);
             if ($hSourceImage === false) {
@@ -201,10 +201,8 @@ if (!function_exists('resizePng')) {
     {
         $aResult = checkSizeAndCopy($sSrc, $sTarget, $iWidth, $iHeight, $aImageInfo[0], $aImageInfo[1]);
         if (is_array($aResult)) {
-            list($iNewWidth, $iNewHeight) = $aResult;
-            if ($hDestinationImage === null) {
-                $hDestinationImage = imagecreatetruecolor($iNewWidth, $iNewHeight);
-            }
+            [$iNewWidth, $iNewHeight] = $aResult;
+            $hDestinationImage ??= imagecreatetruecolor($iNewWidth, $iNewHeight);
             $hSourceImage = @imagecreatefrompng($sSrc);
             if ($hSourceImage === false) {
                 \OxidEsales\Eshop\Core\Registry::getLogger()->error(
@@ -255,10 +253,8 @@ if (!function_exists('resizeJpeg')) {
     {
         $aResult = checkSizeAndCopy($sSrc, $sTarget, $iWidth, $iHeight, $aImageInfo[0], $aImageInfo[1]);
         if (is_array($aResult)) {
-            list($iNewWidth, $iNewHeight) = $aResult;
-            if ($hDestinationImage === null) {
-                $hDestinationImage = imagecreatetruecolor($iNewWidth, $iNewHeight);
-            }
+            [$iNewWidth, $iNewHeight] = $aResult;
+            $hDestinationImage ??= imagecreatetruecolor($iNewWidth, $iNewHeight);
             $hSourceImage = @imagecreatefromstring((string) @file_get_contents($sSrc));
             if ($hSourceImage === false) {
                 \OxidEsales\Eshop\Core\Registry::getLogger()->error(

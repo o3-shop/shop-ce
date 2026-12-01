@@ -41,8 +41,8 @@ class GetRequestVariablesExtension extends AbstractExtension
     public function getFunctions()
     {
         return [
-            new TwigFunction('get_global_cookie', [$this, 'getGlobalCookie']),
-            new TwigFunction('get_global_get', [$this, 'getGlobalGet']),
+            new TwigFunction('get_global_cookie', $this->getGlobalCookie(...)),
+            new TwigFunction('get_global_get', $this->getGlobalGet(...)),
         ];
     }
 

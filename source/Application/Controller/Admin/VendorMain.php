@@ -100,9 +100,7 @@ class VendorMain extends AdminDetailsController
         $soxId = $this->getEditObjectId();
         $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
 
-        if (!isset($aParams['oxvendor__oxactive'])) {
-            $aParams['oxvendor__oxactive'] = 0;
-        }
+        $aParams['oxvendor__oxactive'] ??= 0;
 
         $oVendor = oxNew(Vendor::class);
         if ($soxId != '-1') {
@@ -136,9 +134,7 @@ class VendorMain extends AdminDetailsController
         $soxId = $this->getEditObjectId();
         $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
 
-        if (!isset($aParams['oxvendor__oxactive'])) {
-            $aParams['oxvendor__oxactive'] = 0;
-        }
+        $aParams['oxvendor__oxactive'] ??= 0;
 
         $oVendor = oxNew(Vendor::class);
 

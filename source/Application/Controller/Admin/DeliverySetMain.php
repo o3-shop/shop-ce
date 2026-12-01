@@ -108,9 +108,7 @@ class DeliverySetMain extends AdminDetailsController
         }
 
         // checkbox handling
-        if (!isset($aParams['oxdeliveryset__oxactive'])) {
-            $aParams['oxdeliveryset__oxactive'] = 0;
-        }
+        $aParams['oxdeliveryset__oxactive'] ??= 0;
 
         //Disable editing for derived articles
         if ($oDelSet->isDerived()) {
@@ -139,9 +137,7 @@ class DeliverySetMain extends AdminDetailsController
         $soxId = $this->getEditObjectId();
         $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
         // checkbox handling
-        if (!isset($aParams['oxdeliveryset__oxactive'])) {
-            $aParams['oxdeliveryset__oxactive'] = 0;
-        }
+        $aParams['oxdeliveryset__oxactive'] ??= 0;
 
         $oDelSet = oxNew(DeliverySet::class);
 

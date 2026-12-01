@@ -57,7 +57,7 @@ class CaptureTokenParser extends AbstractTokenParser
         $stream->expect(Token::OPERATOR_TYPE, '=');
         $variableName = $this->getVariableName($parser->parseExpression(), $token->getLine());
         $stream->expect(Token::BLOCK_END_TYPE);
-        $body = $this->parser->subparse([$this, 'decideBlockEnd'], true);
+        $body = $this->parser->subparse($this->decideBlockEnd(...), true);
         $stream->expect(Token::BLOCK_END_TYPE);
 
         return new CaptureNode($attributeName, $variableName, $body, $token->getLine(), $this->getTag());

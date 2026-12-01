@@ -67,9 +67,7 @@ class PriceAlarmSend extends AdminListController
         $start = (int)$oRequest->getRequestEscapedParameter('iStart');
         $limit = Registry::getConfig()->getConfigParam('iCntofMails');
         $activeAlertsAmount = $oRequest->getRequestEscapedParameter('iAllCnt');
-        if (!isset($activeAlertsAmount)) {
-            $activeAlertsAmount = $this->countActivePriceAlerts();
-        }
+        $activeAlertsAmount ??= $this->countActivePriceAlerts();
 
         $this->sendPriceChangeNotifications($start, $limit);
 

@@ -42,7 +42,7 @@ class BackwardsCompatibilityAutoload
          * Classes from unified namespace canot be loaded by this auto loader.
          * Do not try to load them in order to avoid strange errors in edge cases.
          */
-        if (false !== strpos($class, 'OxidEsales\Eshop\\')) {
+        if (str_contains($class, 'OxidEsales\Eshop\\')) {
             return false;
         }
 
@@ -63,7 +63,7 @@ class BackwardsCompatibilityAutoload
     {
         $classMap = static::getBackwardsCompatibilityClassMap();
         $bcAlias = strtolower($bcAlias);
-        $result = isset($classMap[$bcAlias]) ? $classMap[$bcAlias] : '';
+        $result = $classMap[$bcAlias] ?? '';
 
         return $result;
     }

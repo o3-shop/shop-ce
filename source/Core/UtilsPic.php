@@ -52,7 +52,7 @@ class UtilsPic extends \OxidEsales\Eshop\Core\Base
     {
         if (file_exists($sSrc) && ($aImageInfo = @getimagesize($sSrc))) {
             $myConfig = $this->getConfig();
-            list($iWidth, $iHeight) = calcImageSize($iDesiredWidth, $iDesiredHeight, $aImageInfo[0], $aImageInfo[1]);
+            [$iWidth, $iHeight] = calcImageSize($iDesiredWidth, $iDesiredHeight, $aImageInfo[0], $aImageInfo[1]);
 
             return $this->_resize($aImageInfo, $sSrc, null, $sTarget, $iWidth, $iHeight, getGdVersion(), $myConfig->getConfigParam('blDisableTouch'), $myConfig->getConfigParam('sDefaultImageQuality'));
         }
@@ -95,8 +95,8 @@ class UtilsPic extends \OxidEsales\Eshop\Core\Base
         $myConfig = $this->getConfig();
 
         if (
-            !$myConfig->isDemoShop() && (strpos($sPicName, 'nopic.jpg') === false ||
-                                         strpos($sPicName, 'nopic_ico.jpg') === false)
+            !$myConfig->isDemoShop() && (!str_contains($sPicName, 'nopic.jpg') ||
+                                         !str_contains($sPicName, 'nopic_ico.jpg'))
         ) {
             $sFile = "$sAbsDynImageDir/$sPicName";
 
@@ -132,7 +132,7 @@ class UtilsPic extends \OxidEsales\Eshop\Core\Base
      */
     protected function _isPicDeletable($sPicName, $sTable, $sField) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        if (!$sPicName || strpos($sPicName, 'nopic.jpg') !== false || strpos($sPicName, 'nopic_ico.jpg') !== false) {
+        if (!$sPicName || str_contains($sPicName, 'nopic.jpg') || str_contains($sPicName, 'nopic_ico.jpg')) {
             return false;
         }
 

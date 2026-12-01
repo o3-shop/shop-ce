@@ -83,9 +83,7 @@ class ObjectSeo extends AdminDetailsController
             $iLang = $this->getEditLang();
 
             // checkbox handling
-            if (!isset($aSeoData['oxfixed'])) {
-                $aSeoData['oxfixed'] = 0;
-            }
+            $aSeoData['oxfixed'] ??= 0;
 
             $sParams = $this->_getAdditionalParams($aSeoData);
 

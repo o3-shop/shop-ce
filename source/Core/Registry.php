@@ -398,7 +398,7 @@ class Registry
 
         if (!\OxidEsales\Eshop\Core\NamespaceInformationProvider::isNamespacedClass($className)) {
             $bcMap = self::getBackwardsCompatibilityClassMap();
-            $key = isset($bcMap[strtolower($key)]) ? $bcMap[strtolower($key)] : strtolower($key);
+            $key = $bcMap[strtolower($key)] ?? strtolower($key);
         }
 
         return $key;
@@ -439,9 +439,7 @@ class Registry
      */
     protected static function getObject($className)
     {
-        if (!isset(self::$instances[$className])) {
-            self::$instances[$className] = self::createObject($className);
-        }
+        self::$instances[$className] ??= self::createObject($className);
 
         return self::$instances[$className];
     }

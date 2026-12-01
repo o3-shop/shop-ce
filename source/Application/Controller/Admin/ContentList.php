@@ -67,7 +67,7 @@ class ContentList extends AdminListController
         parent::render();
 
         $sFolder = Registry::getRequest()->getRequestEscapedParameter('folder');
-        $sFolder = $sFolder ? $sFolder : -1;
+        $sFolder = $sFolder ?: -1;
 
         $this->_aViewData['folder'] = $sFolder;
         $this->_aViewData['afolder'] = Registry::getConfig()->getConfigParam('aCMSfolder');

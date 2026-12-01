@@ -112,6 +112,6 @@ class ModuleSmartyPluginDirectoryRepository
     {
         $directories = $this->moduleVariablesLocator->getModuleVariable(self::STORAGE_KEY);
 
-        return $directories ? $directories : [];
+        return $directories ?: [];
     }
 }

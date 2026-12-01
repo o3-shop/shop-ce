@@ -124,7 +124,7 @@ class DiscountMain extends AdminDetailsController
             ]);
         }
 
-        return $sTitle ? $sTitle : ' -- ';
+        return $sTitle ?: ' -- ';
     }
 
     /**
@@ -147,9 +147,7 @@ class DiscountMain extends AdminDetailsController
         }
 
         // checkbox handling
-        if (!isset($aParams['oxdiscount__oxactive'])) {
-            $aParams['oxdiscount__oxactive'] = 0;
-        }
+        $aParams['oxdiscount__oxactive'] ??= 0;
 
         //disabling derived items
         if ($oDiscount->isDerived()) {
@@ -168,7 +166,7 @@ class DiscountMain extends AdminDetailsController
             $newException->setMessage($exception->getMessage());
             $this->addTplParam('discount_title', $aParams['oxdiscount__oxtitle']);
 
-            if (false !== strpos($exception->getMessage(), 'DISCOUNT_ERROR_OXSORT')) {
+            if (str_contains($exception->getMessage(), 'DISCOUNT_ERROR_OXSORT')) {
                 $messageArgument = Registry::getLang()->translateString('DISCOUNT_MAIN_SORT', Registry::getLang()->getTplLanguage(), true);
                 $newException->setMessageArgs($messageArgument);
             }
@@ -201,9 +199,7 @@ class DiscountMain extends AdminDetailsController
             $aParams['oxdiscount__oxid'] = null;
         }
         // checkbox handling
-        if (!isset($aParams['oxdiscount__oxactive'])) {
-            $aParams['oxdiscount__oxactive'] = 0;
-        }
+        $aParams['oxdiscount__oxactive'] ??= 0;
 
         //disabling derived items
         if ($oAttr->isDerived()) {

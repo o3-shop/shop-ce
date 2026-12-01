@@ -65,7 +65,7 @@ class IfContentExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('include_content', [$this, 'includeContent'], ['needs_context' => true, 'is_safe' => ['html']]),
+            new TwigFunction('include_content', $this->includeContent(...), ['needs_context' => true, 'is_safe' => ['html']]),
         ];
     }
 

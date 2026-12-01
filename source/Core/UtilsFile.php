@@ -169,7 +169,7 @@ class UtilsFile extends \OxidEsales\Eshop\Core\Base
      */
     public function normalizeDir($sDir)
     {
-        if (isset($sDir) && $sDir != '' && substr($sDir, -1) !== '/') {
+        if (isset($sDir) && $sDir != '' && !str_ends_with($sDir, '/')) {
             $sDir .= '/';
         }
 
@@ -424,7 +424,7 @@ class UtilsFile extends \OxidEsales\Eshop\Core\Base
      */
     public function processFiles($oObject = null, $aFiles = [], $blUseMasterImage = false, $blUnique = true)
     {
-        $aFiles = $aFiles ? $aFiles : $_FILES;
+        $aFiles = $aFiles ?: $_FILES;
         if (isset($aFiles['myfile']['name'])) {
             $oConfig = $this->getConfig();
 
@@ -586,7 +586,7 @@ class UtilsFile extends \OxidEsales\Eshop\Core\Base
         $sFileName = $aPathInfo['filename'];
 
         $aAllowedUploadTypes = (array) $this->getConfig()->getConfigParam('aAllowedUploadTypes');
-        $aAllowedUploadTypes = array_map('strtolower', $aAllowedUploadTypes);
+        $aAllowedUploadTypes = array_map(strtolower(...), $aAllowedUploadTypes);
 
         if (!in_array(strtolower($sExt), $aAllowedUploadTypes)) {
             throw oxNew(\OxidEsales\Eshop\Core\Exception\StandardException::class, 'EXCEPTION_NOTALLOWEDTYPE');

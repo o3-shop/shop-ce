@@ -46,7 +46,7 @@ class FieldNameHelper
             $fieldNameWithoutTableName = str_replace($tablePrefix, '', $fieldName);
             $combinedFields[] = $fieldNameWithoutTableName;
 
-            if (strpos($fieldName, $tablePrefix) !== 0) {
+            if (!str_starts_with($fieldName, $tablePrefix)) {
                 $fieldName = $tablePrefix . $fieldName;
             }
 

@@ -119,7 +119,7 @@ class Actions extends MultiLanguageModel
      */
     public function delete($articleId = null)
     {
-        $articleId = $articleId ? $articleId : $this->getId();
+        $articleId = $articleId ?: $this->getId();
         if (!$articleId) {
             return false;
         }

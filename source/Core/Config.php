@@ -679,18 +679,11 @@ class Config extends \OxidEsales\Eshop\Core\Base
             return;
         }
 
-        switch ($varType) {
-            case 'arr':
-            case 'aarr':
-                $this->setConfigParam($varName, unserialize($varVal));
-                break;
-            case 'bool':
-                $this->setConfigParam($varName, ($varVal == 'true' || $varVal == '1'));
-                break;
-            default:
-                $this->setConfigParam($varName, $varVal);
-                break;
-        }
+        match ($varType) {
+            'arr', 'aarr' => $this->setConfigParam($varName, unserialize($varVal)),
+            'bool' => $this->setConfigParam($varName, ($varVal == 'true' || $varVal == '1')),
+            default => $this->setConfigParam($varName, $varVal),
+        };
     }
 
     /**
@@ -897,8 +890,8 @@ class Config extends \OxidEsales\Eshop\Core\Base
         //additional special handling for profihost customers
         if (
             isset($serverVars['HTTP_X_FORWARDED_SERVER']) &&
-            (strpos($serverVars['HTTP_X_FORWARDED_SERVER'], 'ssl') !== false ||
-             strpos($serverVars['HTTP_X_FORWARDED_SERVER'], 'secure-online-shopping.de') !== false)
+            (str_contains($serverVars['HTTP_X_FORWARDED_SERVER'], 'ssl') ||
+             str_contains($serverVars['HTTP_X_FORWARDED_SERVER'], 'secure-online-shopping.de'))
         ) {
             $this->setIsSsl(true);
         }
@@ -953,11 +946,11 @@ class Config extends \OxidEsales\Eshop\Core\Base
     public function isCurrentProtocol($url)
     {
         // Missing protocol, cannot proceed, assuming true.
-        if (!$url || (strpos($url, 'http') !== 0)) {
+        if (!$url || (!str_starts_with($url, 'http'))) {
             return true;
         }
 
-        return (strpos($url, 'https:') === 0) == $this->isSsl();
+        return (str_starts_with($url, 'https:')) == $this->isSsl();
     }
 
     /**
@@ -971,7 +964,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
     public function getShopUrl($lang = null, $admin = null)
     {
         $url = null;
-        $admin = isset($admin) ? $admin : $this->isAdmin();
+        $admin ??= $this->isAdmin();
 
         if (!$admin) {
             $url = $this->getShopUrlByLanguage($lang);
@@ -1038,9 +1031,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
      */
     public function getCurrentShopUrl($admin = null)
     {
-        if ($admin === null) {
-            $admin = $this->isAdmin();
-        }
+        $admin ??= $this->isAdmin();
         if ($admin) {
             if ($this->isSsl()) {
                 $url = $this->getConfigParam('sAdminSSLURL');
@@ -1254,8 +1245,8 @@ class Config extends \OxidEsales\Eshop\Core\Base
      */
     public function getOutUrl($ssl = null, $admin = null, $nativeImg = false)
     {
-        $ssl = is_null($ssl) ? $this->isSsl() : $ssl;
-        $admin = is_null($admin) ? $this->isAdmin() : $admin;
+        $ssl ??= $this->isSsl();
+        $admin ??= $this->isAdmin();
 
         if ($ssl) {
             if ($nativeImg && !$admin) {
@@ -1289,9 +1280,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
      */
     public function getDir($file, $dir, $admin, $lang = null, $shop = null, $theme = null, $absolute = true, $ignoreCust = false)
     {
-        if (is_null($theme)) {
-            $theme = $this->getConfigParam('sTheme');
-        }
+        $theme ??= $this->getConfigParam('sTheme');
 
         if ($admin) {
             $theme = $this->getContainer()->get(AdminThemeBridgeInterface::class)->getActiveTheme();
@@ -1310,16 +1299,12 @@ class Config extends \OxidEsales\Eshop\Core\Base
         if ($lang !== false) {
             $language = Registry::getLang();
 
-            if (is_null($lang)) {
-                $lang = $language->getEditLanguage();
-            }
+            $lang ??= $language->getEditLanguage();
 
             $langAbbr = $language->getLanguageAbbr($lang);
         }
 
-        if (is_null($shop)) {
-            $shop = $this->getShopId();
-        }
+        $shop ??= $this->getShopId();
 
         //Load from
         $path = "{$theme}/{$shop}/{$langAbbr}/{$dir}/{$file}";
@@ -1453,7 +1438,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
      */
     public function getImageUrl($admin = false, $ssl = null, $nativeImg = null, $file = null)
     {
-        $nativeImg = is_null($nativeImg) ? $this->getConfigParam('blNativeImages') : $nativeImg;
+        $nativeImg ??= $this->getConfigParam('blNativeImages');
 
         return $this->getUrl($file, $this->_sImageDir, $admin, $ssl, $nativeImg);
     }
@@ -1992,15 +1977,11 @@ class Config extends \OxidEsales\Eshop\Core\Base
     public function decodeValue($type, $mOrigValue)
     {
         $value = $mOrigValue;
-        switch ($type) {
-            case 'arr':
-            case 'aarr':
-                $value = unserialize($mOrigValue, ['allowed_classes' => false]);
-                break;
-            case 'bool':
-                $value = ($mOrigValue == 'true' || $mOrigValue == '1');
-                break;
-        }
+        $value = match ($type) {
+            'arr', 'aarr' => unserialize($mOrigValue, ['allowed_classes' => false]),
+            'bool' => $mOrigValue == 'true' || $mOrigValue == '1',
+            default => $value,
+        };
 
         return $value;
     }
@@ -2209,7 +2190,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
             $shopDir = $this->getConfigParam('sShopDir');
             $this->sLogDir = 'log/';
             $logDir = $shopDir . $this->sLogDir;
-            if ($shopDir && strpos($shopDir, '<') === false) {
+            if ($shopDir && !str_contains($shopDir, '<')) {
                 oxNew(\OxidEsales\Eshop\Core\FileSystem\FileSystem::class)
                     ->createDirIfNotExists($logDir, $shopDir);
             }
@@ -2288,7 +2269,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
     public function getShopUrlByLanguage($lang, $ssl = false)
     {
         $configParameter = $ssl ? 'aLanguageSSLURLs' : 'aLanguageURLs';
-        $lang = isset($lang) ? $lang : Registry::getLang()->getBaseLanguage();
+        $lang ??= Registry::getLang()->getBaseLanguage();
         $languageURLs = $this->getConfigParam($configParameter);
         if (isset($lang) && isset($languageURLs[$lang]) && !empty($languageURLs[$lang])) {
             $languageURLs[$lang] = Registry::getUtils()->checkUrlEndingSlash($languageURLs[$lang]);
@@ -2424,10 +2405,10 @@ class Config extends \OxidEsales\Eshop\Core\Base
     {
         if (empty($extension)) {
             $this->dispatchEvent(new ShopConfigurationChangedEvent($varName, (int) $shopId));
-        } elseif (false !== strpos($extension, self::OXMODULE_MODULE_PREFIX)) {
+        } elseif (str_contains($extension, self::OXMODULE_MODULE_PREFIX)) {
             $moduleId = str_replace(self::OXMODULE_MODULE_PREFIX, '', $extension);
             $this->dispatchEvent(new SettingChangedEvent($varName, (int) $shopId, $moduleId));
-        } elseif (false !== strpos($extension, self::OXMODULE_THEME_PREFIX)) {
+        } elseif (str_contains($extension, self::OXMODULE_THEME_PREFIX)) {
             $this->dispatchEvent(new ThemeSettingChangedEvent($varName, (int) $shopId, $extension));
         }
     }

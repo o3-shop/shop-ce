@@ -318,7 +318,7 @@ class MultiLanguageModel extends \OxidEsales\Eshop\Core\Model\BaseModel
      */
     protected function _getFieldLang($fieldName) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        if (false === strpos($fieldName, '_')) {
+        if (!str_contains($fieldName, '_')) {
             return 0;
         }
         if (preg_match('/_(\d{1,2})$/', $fieldName, $regs)) {
@@ -506,7 +506,7 @@ class MultiLanguageModel extends \OxidEsales\Eshop\Core\Model\BaseModel
      */
     protected function _getLanguageSetTables($coreTableName = null) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        $coreTableName = $coreTableName ? $coreTableName : $this->getCoreTableName();
+        $coreTableName = $coreTableName ?: $this->getCoreTableName();
 
         return oxNew(\OxidEsales\Eshop\Core\DbMetaDataHandler::class)->getAllMultiTables($coreTableName);
     }

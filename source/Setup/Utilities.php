@@ -82,7 +82,7 @@ class Utilities extends Core
      */
     public function generateUID()
     {
-        return md5(uniqid(rand(), true));
+        return md5(uniqid(random_int(0, mt_getrandmax()), true));
     }
 
     /**
@@ -378,17 +378,11 @@ class Utilities extends Core
                 }
                 break;
             default:
-                if ($sValue === null) {
-                    $sValue = $this->getRequestVar($sVarName, 'post');
-                }
+                $sValue ??= $this->getRequestVar($sVarName, 'post');
 
-                if ($sValue === null) {
-                    $sValue = $this->getRequestVar($sVarName, 'get');
-                }
+                $sValue ??= $this->getRequestVar($sVarName, 'get');
 
-                if ($sValue === null) {
-                    $sValue = $this->getRequestVar($sVarName, 'cookie');
-                }
+                $sValue ??= $this->getRequestVar($sVarName, 'cookie');
                 break;
         }
 
@@ -405,7 +399,7 @@ class Utilities extends Core
      */
     public function setCookie($sName, $sValue, $iExpireDate, $sPath)
     {
-        setcookie($sName, $sValue, $iExpireDate, $sPath);
+        setcookie($sName, $sValue, ['expires' => $iExpireDate, 'path' => $sPath]);
     }
 
     /**

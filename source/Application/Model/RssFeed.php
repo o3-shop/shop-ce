@@ -85,9 +85,7 @@ class RssFeed extends Base
 
         $sFileCacheName = $aOxActionToCacheIds[$sOxActionId];
 
-        if (is_null($sFileCacheName)) {
-            $sFileCacheName = '';
-        }
+        $sFileCacheName ??= '';
 
         return $sFileCacheName;
     }
@@ -286,7 +284,7 @@ class RssFeed extends Base
             $oItem->description = $oStr->htmlspecialchars($oItem->description);
 
             if ($oArticle->oxarticles__oxtimestamp->value) {
-                list($date, $time) = explode(' ', $oArticle->oxarticles__oxtimestamp->value);
+                [$date, $time] = explode(' ', $oArticle->oxarticles__oxtimestamp->value);
                 $date = explode('-', $date);
                 $time = explode(':', $time);
                 $oItem->date = date('D, d M Y H:i:s O', mktime($time[0], $time[1], $time[2], $date[1], $date[2], $date[0]));
@@ -729,7 +727,7 @@ class RssFeed extends Base
         $sUrl = $this->_prepareUrl('cl=rss&amp;fnc=searcharts', $oLang->translateString('SEARCH', $oLang->getBaseLanguage()));
 
         $sJoin = '?';
-        if (strpos($sUrl, '?') !== false) {
+        if (str_contains($sUrl, '?')) {
             $sJoin = '&amp;';
         }
 

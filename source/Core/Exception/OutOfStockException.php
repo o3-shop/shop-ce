@@ -95,7 +95,7 @@ class OutOfStockException extends \OxidEsales\Eshop\Core\Exception\ArticleExcept
      */
     public function getString()
     {
-        return __CLASS__ . '-' . parent::getString() . ' Remaining Amount --> ' . $this->_iRemainingAmount;
+        return self::class . '-' . parent::getString() . ' Remaining Amount --> ' . $this->_iRemainingAmount;
     }
 
     /**

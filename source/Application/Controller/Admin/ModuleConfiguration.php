@@ -141,20 +141,12 @@ class ModuleConfiguration extends ShopConfiguration
                 $sType = $aValue['type'];
                 $sValue = null;
                 if (is_null($oConfig->getConfigParam($sName))) {
-                    switch ($aValue['type']) {
-                        case 'arr':
-                            $sValue = $this->_arrayToMultiline($aValue['value']);
-                            break;
-                        case 'aarr':
-                            $sValue = $this->_aarrayToMultiline($aValue['value']);
-                            break;
-                        case 'bool':
-                            $sValue = filter_var($aValue['value'], FILTER_VALIDATE_BOOLEAN);
-                            break;
-                        default:
-                            $sValue = $aValue['value'];
-                            break;
-                    }
+                    $sValue = match ($aValue['type']) {
+                        'arr' => $this->_arrayToMultiline($aValue['value']),
+                        'aarr' => $this->_aarrayToMultiline($aValue['value']),
+                        'bool' => filter_var($aValue['value'], FILTER_VALIDATE_BOOLEAN),
+                        default => $aValue['value'],
+                    };
                     $sValue = Str::getStr()->htmlentities($sValue);
                 } else {
                     $sDbType = $this->_getDbConfigTypeName($sType);
@@ -308,20 +300,12 @@ class ModuleConfiguration extends ShopConfiguration
             $value = null;
 
             if ($setting->getValue() !== null) {
-                switch ($setting->getType()) {
-                    case 'arr':
-                        $value = $this->_arrayToMultiline($setting->getValue());
-                        break;
-                    case 'aarr':
-                        $value = $this->_aarrayToMultiline($setting->getValue());
-                        break;
-                    case 'bool':
-                        $value = filter_var($setting->getValue(), FILTER_VALIDATE_BOOLEAN);
-                        break;
-                    default:
-                        $value = $setting->getValue();
-                        break;
-                }
+                $value = match ($setting->getType()) {
+                    'arr' => $this->_arrayToMultiline($setting->getValue()),
+                    'aarr' => $this->_aarrayToMultiline($setting->getValue()),
+                    'bool' => filter_var($setting->getValue(), FILTER_VALIDATE_BOOLEAN),
+                    default => $setting->getValue(),
+                };
                 $value = Str::getStr()->htmlentities($value);
             }
 

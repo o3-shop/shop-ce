@@ -446,9 +446,7 @@ class CategoryList extends ListModel
         $aRemoveList = [];
         foreach ($this->_aArray as $sId => $oCat) {
             if ($oCat->oxcategories__oxppremove->value) {
-                if (!isset($aRemoveList[$oCat->oxcategories__oxrootid->value])) {
-                    $aRemoveList[$oCat->oxcategories__oxrootid->value] = [];
-                }
+                $aRemoveList[$oCat->oxcategories__oxrootid->value] ??= [];
                 $aRemoveList[$oCat->oxcategories__oxrootid->value][$oCat->oxcategories__oxleft->value] = $oCat->oxcategories__oxright->value;
                 unset($this->_aArray[$sId]);
             } else {
@@ -740,11 +738,9 @@ class CategoryList extends ListModel
      */
     public function __get($sName)
     {
-        switch ($sName) {
-            case 'aPath':
-            case 'aFullPath':
-                return $this->getPath();
-        }
-        return parent::__get($sName);
+        return match ($sName) {
+            'aPath', 'aFullPath' => $this->getPath(),
+            default => parent::__get($sName),
+        };
     }
 }

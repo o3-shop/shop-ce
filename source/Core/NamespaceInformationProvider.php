@@ -82,7 +82,7 @@ class NamespaceInformationProvider
      */
     public static function isNamespacedClass($className)
     {
-        return strpos($className, '\\') !== false;
+        return str_contains($className, '\\');
     }
 
     /**
@@ -108,7 +108,7 @@ class NamespaceInformationProvider
     {
         $lcClassName = strtolower(ltrim($className, '\\'));
         $unifiedNamespace = static::getUnifiedNamespace();
-        $belongsToUnifiedNamespace = (false !== strpos($lcClassName, strtolower($unifiedNamespace)));
+        $belongsToUnifiedNamespace = (str_contains($lcClassName, strtolower($unifiedNamespace)));
 
         return $belongsToUnifiedNamespace;
     }
@@ -128,7 +128,7 @@ class NamespaceInformationProvider
         $lcClassName = strtolower(ltrim($className, '\\'));
 
         foreach ($check as $namespace) {
-            if (false !== strpos($lcClassName, strtolower($namespace))) {
+            if (str_contains($lcClassName, strtolower($namespace))) {
                 $belongsToNamespace = true;
                 continue;
             }

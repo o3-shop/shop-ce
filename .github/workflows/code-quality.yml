@@ -91,6 +91,10 @@ jobs:
       - name: 🛡️ Composer audit
         run: composer audit --locked --abandoned=report
 
+      # Fails when code is committed that the rules in rector.php would still change.
+      - name: 🛠️ Rector (dry-run)
+        run: vendor/bin/rector process --dry-run --no-progress-bar
+
       # Fails only on errors that are not in phpstan-baseline.neon.
       - name: 🔍 Run PHPStan
         run: vendor/bin/phpstan analyse --memory-limit=2G --no-progress

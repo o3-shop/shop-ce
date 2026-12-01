@@ -118,7 +118,7 @@ class ModuleFilesInstaller implements ModuleFilesInstallerInterface
      */
     private function isDirectoryFilter(string $filter): bool
     {
-        return substr($filter, -5) === '/**/*';
+        return str_ends_with($filter, '/**/*');
     }
 
     /**
@@ -136,7 +136,7 @@ class ModuleFilesInstaller implements ModuleFilesInstallerInterface
      */
     private function normalizeFileFilter(string $filter): string
     {
-        if (substr($filter, 0, 3) === '**/') {
+        if (str_starts_with($filter, '**/')) {
             $filter = substr($filter, 3);
         }
 

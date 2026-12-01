@@ -184,7 +184,7 @@ class OnlineVatIdCheck extends \OxidEsales\Eshop\Core\CompanyVatInChecker
             ini_set('default_socket_timeout', 5);
 
             // setting local error handler to catch possible soap errors
-            set_error_handler([$this, 'catchWarning'], E_WARNING);
+            set_error_handler($this->catchWarning(...), E_WARNING);
 
             do {
                 try {

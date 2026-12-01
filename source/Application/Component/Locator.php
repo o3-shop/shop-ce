@@ -516,7 +516,7 @@ class Locator extends Base
     protected function makeLink($sLink, $sParams)
     {
         if ($sParams) {
-            $sLink .= ((strpos($sLink, '?') !== false) ? '&amp;' : '?') . $sParams;
+            $sLink .= ((str_contains($sLink, '?')) ? '&amp;' : '?') . $sParams;
         }
 
         return $sLink;
@@ -556,9 +556,9 @@ class Locator extends Base
         // maybe there is no page number passed, but we still can find the position in id's list
         if (!$iPageNr && $oIdList && $oArticle) {
             $iNrofCatArticles = (int) Registry::getConfig()->getConfigParam('iNrofCatArticles');
-            $iNrofCatArticles = $iNrofCatArticles ? $iNrofCatArticles : 1;
+            $iNrofCatArticles = $iNrofCatArticles ?: 1;
             $sParentIdField = 'oxarticles__oxparentid';
-            $sArticleId = $oArticle->$sParentIdField->value ? $oArticle->$sParentIdField->value : $oArticle->getId();
+            $sArticleId = $oArticle->$sParentIdField->value ?: $oArticle->getId();
             $iPos = Registry::getUtils()->arrayStringSearch($sArticleId, $oIdList->arrayKeys());
             $iPageNr = floor($iPos / $iNrofCatArticles);
         }
@@ -623,9 +623,7 @@ class Locator extends Base
     protected function getProductPos($oArticle, $oIdList, $oLocatorTarget)
     {
         // variant handling
-        $sOxid = $oArticle->oxarticles__oxparentid->value
-            ? $oArticle->oxarticles__oxparentid->value
-            : $oArticle->getId();
+        $sOxid = $oArticle->oxarticles__oxparentid->value ?: $oArticle->getId();
         if ($oIdList->count() && isset($oIdList[$sOxid])) {
             $aIds = $oIdList->arrayKeys();
             $iPos = Registry::getUtils()->arrayStringSearch($sOxid, $aIds);

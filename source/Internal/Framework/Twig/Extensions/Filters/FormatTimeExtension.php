@@ -56,7 +56,7 @@ class FormatTimeExtension extends AbstractExtension
      */
     public function getFilters(): array
     {
-        return [new TwigFilter('format_time', [$this, 'formatTime'])];
+        return [new TwigFilter('format_time', $this->formatTime(...))];
     }
 
     /**

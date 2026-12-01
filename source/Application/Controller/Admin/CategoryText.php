@@ -51,9 +51,7 @@ class CategoryText extends AdminDetailsController
             // load object
             $iCatLang = Registry::getRequest()->getRequestEscapedParameter('catlang');
 
-            if (!isset($iCatLang)) {
-                $iCatLang = $this->_iEditLang;
-            }
+            $iCatLang ??= $this->_iEditLang;
 
             $this->_aViewData['catlang'] = $iCatLang;
 
@@ -92,7 +90,7 @@ class CategoryText extends AdminDetailsController
 
         $oCategory = oxNew(Category::class);
         $iCatLang = Registry::getRequest()->getRequestEscapedParameter('catlang');
-        $iCatLang = $iCatLang ? $iCatLang : 0;
+        $iCatLang = $iCatLang ?: 0;
 
         if ($soxId != '-1') {
             $oCategory->loadInLang($iCatLang, $soxId);

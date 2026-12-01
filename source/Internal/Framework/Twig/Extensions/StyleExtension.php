@@ -57,7 +57,7 @@ class StyleExtension extends AbstractExtension
      */
     public function getFunctions()
     {
-        return [new TwigFunction('style', [$this, 'style'], ['needs_environment' => true, 'is_safe' => ['html']])];
+        return [new TwigFunction('style', $this->style(...), ['needs_environment' => true, 'is_safe' => ['html']])];
     }
 
     /**

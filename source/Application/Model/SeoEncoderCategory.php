@@ -154,9 +154,7 @@ class SeoEncoderCategory extends SeoEncoder
             $sSeoUrl = null;
         } else {
             // not found in cache, process it from the top
-            if (!isset($iLang)) {
-                $iLang = $oCat->getLanguage();
-            }
+            $iLang ??= $oCat->getLanguage();
 
             $aCacheMap = [];
             $aStdLinks = [];
@@ -208,18 +206,14 @@ class SeoEncoderCategory extends SeoEncoder
      */
     public function getCategoryPageUrl($category, $pageNumber, $languageId = null, $isFixed = null)
     {
-        if (!isset($languageId)) {
-            $languageId = $category->getLanguage();
-        }
+        $languageId ??= $category->getLanguage();
         $stdUrl = $category->getBaseStdLink($languageId);
         $parameters = null;
 
         $stdUrl = $this->_trimUrl($stdUrl, $languageId);
         $seoUrl = $this->getCategoryUri($category, $languageId);
 
-        if ($isFixed === null) {
-            $isFixed = $this->_isFixed('oxcategory', $category->getId(), $languageId);
-        }
+        $isFixed ??= $this->_isFixed('oxcategory', $category->getId(), $languageId);
 
         return $this->assembleFullPageUrl($category, 'oxcategory', $stdUrl, $seoUrl, $pageNumber, $parameters, $languageId, $isFixed);
     }
@@ -239,9 +233,7 @@ class SeoEncoderCategory extends SeoEncoder
     public function getCategoryUrl($oCategory, $iLang = null)
     {
         $sUrl = '';
-        if (!isset($iLang)) {
-            $iLang = $oCategory->getLanguage();
-        }
+        $iLang ??= $oCategory->getLanguage();
         // category may have specified url
         if (($sSeoUrl = $this->getCategoryUri($oCategory, $iLang))) {
             $sUrl = $this->_getFullUrl($sSeoUrl, $iLang);

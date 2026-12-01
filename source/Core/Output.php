@@ -221,15 +221,10 @@ HEADER;
      */
     public function sendHeaders()
     {
-        switch ($this->_sOutputFormat) {
-            case self::OUTPUT_FORMAT_JSON:
-                \OxidEsales\Eshop\Core\Registry::getUtils()->setHeader('Content-Type: application/json; charset=' . $this->_sCharset);
-                break;
-            case self::OUTPUT_FORMAT_HTML:
-            default:
-                \OxidEsales\Eshop\Core\Registry::getUtils()->setHeader('Content-Type: text/html; charset=' . $this->_sCharset);
-                break;
-        }
+        match ($this->_sOutputFormat) {
+            self::OUTPUT_FORMAT_JSON => \OxidEsales\Eshop\Core\Registry::getUtils()->setHeader('Content-Type: application/json; charset=' . $this->_sCharset),
+            default => \OxidEsales\Eshop\Core\Registry::getUtils()->setHeader('Content-Type: text/html; charset=' . $this->_sCharset),
+        };
     }
 
     /**

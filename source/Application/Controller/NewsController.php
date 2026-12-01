@@ -77,7 +77,7 @@ class NewsController extends FrontendController
             $this->_oNewsList = false;
 
             $iPerPage = (int) Registry::getConfig()->getConfigParam('iNrofCatArticles');
-            $iPerPage = $iPerPage ? $iPerPage : 10;
+            $iPerPage = $iPerPage ?: 10;
 
             $oActNews = oxNew(NewsList::class);
 

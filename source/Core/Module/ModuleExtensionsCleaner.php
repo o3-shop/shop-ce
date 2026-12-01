@@ -83,7 +83,7 @@ class ModuleExtensionsCleaner
 
         foreach ($installedExtensions as $class => $extend) {
             foreach ($extend as $extendPath) {
-                if (strpos($extendPath, $moduleConfiguration->getPath()) === 0) {
+                if (str_starts_with($extendPath, $moduleConfiguration->getPath())) {
                     $filteredExtensions[$class][] = $extendPath;
                 }
             }

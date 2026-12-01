@@ -157,7 +157,7 @@ class RecommListController extends ArticleListController
 
         if ($oList && $oList->count()) {
             $iNrofCatArticles = (int) Registry::getConfig()->getConfigParam('iNrofCatArticles');
-            $iNrofCatArticles = $iNrofCatArticles ? $iNrofCatArticles : 10;
+            $iNrofCatArticles = $iNrofCatArticles ?: 10;
             $this->_iCntPages = ceil($this->_iAllArtCnt / $iNrofCatArticles);
         }
         // processing list articles
@@ -250,7 +250,7 @@ class RecommListController extends ArticleListController
                 $oReview->oxreviews__oxtext = new Field($sReviewText, Field::T_RAW);
                 $oReview->oxreviews__oxlang = new Field(Registry::getLang()->getBaseLanguage());
                 $oReview->oxreviews__oxuserid = new Field($oUser->getId());
-                $oReview->oxreviews__oxrating = new Field(($dRating !== null) ? $dRating : null);
+                $oReview->oxreviews__oxrating = new Field($dRating ?? null);
                 $oReview->save();
             }
         }
@@ -285,7 +285,7 @@ class RecommListController extends ArticleListController
 
                 // load only lists which we show on screen
                 $iNrofCatArticles = Registry::getConfig()->getConfigParam('iNrofCatArticles');
-                $iNrofCatArticles = $iNrofCatArticles ? $iNrofCatArticles : 10;
+                $iNrofCatArticles = $iNrofCatArticles ?: 10;
 
                 $this->_aArticleList = $oActiveRecommList->getArticles(
                     $iNrofCatArticles * $iActPage,
@@ -557,7 +557,7 @@ class RecommListController extends ArticleListController
         }
         $sSearch = Registry::getRequest()->getRequestEscapedParameter('searchrecomm');
         if ($sSearch) {
-            $sLink .= ((strpos($sLink, '?') === false) ? '?' : '&amp;') . "searchrecomm={$sSearch}";
+            $sLink .= ((!str_contains($sLink, '?')) ? '?' : '&amp;') . "searchrecomm={$sSearch}";
         }
 
         return $sLink;

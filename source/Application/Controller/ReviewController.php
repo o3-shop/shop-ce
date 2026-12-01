@@ -195,7 +195,7 @@ class ReviewController extends ArticleDetailsController
                 }
                 // load only lists which we show on screen
                 $iNrofCatArticles = Registry::getConfig()->getConfigParam('iNrofCatArticles');
-                $iNrofCatArticles = $iNrofCatArticles ? $iNrofCatArticles : 10;
+                $iNrofCatArticles = $iNrofCatArticles ?: 10;
                 $this->_iCntPages = ceil($this->_iAllArtCnt / $iNrofCatArticles);
             }
             // END deprecated
@@ -249,7 +249,7 @@ class ReviewController extends ArticleDetailsController
                     $oReview->oxreviews__oxtext = new Field($sReviewText, Field::T_RAW);
                     $oReview->oxreviews__oxlang = new Field(Registry::getLang()->getBaseLanguage());
                     $oReview->oxreviews__oxuserid = new Field($oRevUser->getId());
-                    $oReview->oxreviews__oxrating = new Field(($dRating !== null) ? $dRating : null);
+                    $oReview->oxreviews__oxrating = new Field($dRating ?? null);
                     $oReview->save();
 
                     $this->_blReviewSendStatus = true;
@@ -437,7 +437,7 @@ class ReviewController extends ArticleDetailsController
 
                 // load only lists which we show on screen
                 $iNrofCatArticles = Registry::getConfig()->getConfigParam('iNrofCatArticles');
-                $iNrofCatArticles = $iNrofCatArticles ? $iNrofCatArticles : 10;
+                $iNrofCatArticles = $iNrofCatArticles ?: 10;
 
                 $oList = $oActiveRecommList->getArticles($iNrofCatArticles * $iActPage, $iNrofCatArticles);
 

@@ -282,7 +282,7 @@ class ReleasePlanner
 
     private function slug(string $package): string
     {
-        if (strncmp($package, self::O3_SHOP_PREFIX, strlen(self::O3_SHOP_PREFIX)) === 0) {
+        if (str_starts_with($package, self::O3_SHOP_PREFIX)) {
             return substr($package, strlen(self::O3_SHOP_PREFIX));
         }
         return $package;

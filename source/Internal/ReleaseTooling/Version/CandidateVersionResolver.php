@@ -75,7 +75,7 @@ class CandidateVersionResolver
             // not of the repo: other lines' tags never describe this branch.
             $tags = array_filter(
                 $tags,
-                static fn (string $tag): bool => strpos($tag, $linePrefix) === 0,
+                static fn (string $tag): bool => str_starts_with($tag, $linePrefix),
                 ARRAY_FILTER_USE_KEY
             );
         }
@@ -198,9 +198,7 @@ class CandidateVersionResolver
             return null;
         }
         // Sort by semver, descending. Comparator handles RC vs final.
-        usort($semverTags, function (string $a, string $b): int {
-            return Comparator::greaterThan($a, $b) ? -1 : (Comparator::greaterThan($b, $a) ? 1 : 0);
-        });
+        usort($semverTags, fn (string $a, string $b): int => Comparator::greaterThan($a, $b) ? -1 : (Comparator::greaterThan($b, $a) ? 1 : 0));
         return $semverTags[0];
     }
 

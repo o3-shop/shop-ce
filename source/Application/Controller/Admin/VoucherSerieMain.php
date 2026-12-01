@@ -156,7 +156,7 @@ class VoucherSerieMain extends DynamicExportBaseController
         if ($this->_oVoucherSerie == null) {
             $oVoucherSerie = oxNew(VoucherSerie::class);
             $sId = Registry::getRequest()->getRequestEscapedParameter('voucherid');
-            if ($oVoucherSerie->load($sId ? $sId : Registry::getSession()->getVariable('voucherid'))) {
+            if ($oVoucherSerie->load($sId ?: Registry::getSession()->getVariable('voucherid'))) {
                 $this->_oVoucherSerie = $oVoucherSerie;
             }
         }

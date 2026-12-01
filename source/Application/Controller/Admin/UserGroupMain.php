@@ -92,9 +92,7 @@ class UserGroupMain extends AdminDetailsController
         $soxId = $this->getEditObjectId();
         $aParams = Registry::getRequest()->getRequestEscapedParameter('editval');
         // checkbox handling
-        if (!isset($aParams['oxgroups__oxactive'])) {
-            $aParams['oxgroups__oxactive'] = 0;
-        }
+        $aParams['oxgroups__oxactive'] ??= 0;
 
         $oGroup = oxNew(Groups::class);
         if ($soxId != '-1') {

@@ -70,8 +70,7 @@ class ArticleSeo extends ObjectSeo
             $iEndPos = $oStr->strpos($aData['oxparams'], '#');
             $sType = $oStr->substr($aData['oxparams'], 0, $iEndPos);
         } elseif ($aList = $this->getSelectionList()) {
-            reset($aList);
-            $sType = key($aList);
+            $sType = array_key_first($aList);
         }
 
         return $sType;

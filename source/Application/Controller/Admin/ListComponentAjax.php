@@ -338,9 +338,7 @@ class ListComponentAjax extends Base
      */
     protected function _getColNames($sId = null) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        if ($sId === null) {
-            $sId = Registry::getRequest()->getRequestEscapedParameter('cmpid');
-        }
+        $sId ??= Registry::getRequest()->getRequestEscapedParameter('cmpid');
 
         if ($sId && isset($this->_aColumns[$sId])) {
             return $this->_aColumns[$sId];
@@ -691,7 +689,7 @@ class ListComponentAjax extends Base
     protected function _getLimit($iStart) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
         $iLimit = (int) Registry::getRequest()->getRequestEscapedParameter('results');
-        $iLimit = $iLimit ? $iLimit : $this->_iSqlLimit;
+        $iLimit = $iLimit ?: $this->_iSqlLimit;
 
         return " limit $iStart, $iLimit ";
     }

@@ -246,9 +246,7 @@ class ToolsList extends AdminListController
             } elseif ($sChar == '#' || ($sChar == ' ' && $iPos > 1 && $sSQL[$iPos - 2] . $sSQL[$iPos - 1] == '--')) {
                 // removing # commented query code
                 $iCommStart = (($sSQL[$iPos] == '#') ? $iPos : $iPos - 2);
-                $iCommEnd = ($oStr->strpos(' ' . $sSQL, "\012", $iPos + 2))
-                    ? $oStr->strpos(' ' . $sSQL, "\012", $iPos + 2)
-                    : $oStr->strpos(' ' . $sSQL, "\015", $iPos + 2);
+                $iCommEnd = $oStr->strpos(' ' . $sSQL, "\012", $iPos + 2) ?: $oStr->strpos(' ' . $sSQL, "\015", $iPos + 2);
                 if (!$iCommEnd) {
                     if ($iCommStart > 0) {
                         $this->aSQLs[] = trim($oStr->substr($sSQL, 0, $iCommStart));

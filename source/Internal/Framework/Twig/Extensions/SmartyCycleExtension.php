@@ -47,7 +47,7 @@ class SmartyCycleExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('smarty_cycle', [$this, 'smartyCycle']),
+            new TwigFunction('smarty_cycle', $this->smartyCycle(...)),
         ];
     }
 

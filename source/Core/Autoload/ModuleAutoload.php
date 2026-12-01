@@ -72,7 +72,7 @@ class ModuleAutoload
          * Classes from unified namespace canot be loaded by this auto loader.
          * Do not try to load them in order to avoid strange errors in edge cases.
          */
-        if (false !== strpos($class, 'OxidEsales\Eshop\\')) {
+        if (str_contains($class, 'OxidEsales\Eshop\\')) {
             return false;
         }
         $instance = static::getInstance();
@@ -98,9 +98,7 @@ class ModuleAutoload
      */
     public static function getInstance()
     {
-        if (null === static::$instance) {
-            static::$instance = new static();
-        }
+        static::$instance ??= new static();
 
         return static::$instance;
     }

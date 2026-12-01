@@ -56,7 +56,7 @@ class SmartWordwrapExtension extends AbstractExtension
      */
     public function getFilters()
     {
-        return [new TwigFilter('smart_wordwrap', [$this, 'smartWordwrap'])];
+        return [new TwigFilter('smart_wordwrap', $this->smartWordwrap(...))];
     }
 
     /**

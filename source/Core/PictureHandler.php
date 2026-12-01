@@ -325,10 +325,10 @@ class PictureHandler extends \OxidEsales\Eshop\Core\Base
     {
         $sUrl = null;
         if ($sPath && $sFile && ($aSize = $this->getImageSize($sSize, $sIndex))) {
-            $aPicInfo = $this->_getPictureInfo('master/' . ($sAltPath ? $sAltPath : $sPath), $sFile, $this->isAdmin(), $bSsl);
+            $aPicInfo = $this->_getPictureInfo('master/' . ($sAltPath ?: $sPath), $sFile, $this->isAdmin(), $bSsl);
             if ($aPicInfo['url'] && $aSize[0] && $aSize[1]) {
                 $sDirName = "{$aSize[0]}_{$aSize[1]}_" . $this->getConfig()->getConfigParam('sDefaultImageQuality');
-                $sUrl = str_replace('/master/' . ($sAltPath ? $sAltPath : $sPath), "/generated/{$sPath}{$sDirName}/", $aPicInfo['url']);
+                $sUrl = str_replace('/master/' . ($sAltPath ?: $sPath), "/generated/{$sPath}{$sDirName}/", $aPicInfo['url']);
             }
         }
 

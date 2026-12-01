@@ -435,7 +435,7 @@ class ArticleDetailsController extends FrontendController
                 $review->oxreviews__oxtext = new Field($reviewText, Field::T_RAW);
                 $review->oxreviews__oxlang = new Field(Registry::getLang()->getBaseLanguage());
                 $review->oxreviews__oxuserid = new Field($user->getId());
-                $review->oxreviews__oxrating = new Field(($articleRating !== null) ? $articleRating : 0);
+                $review->oxreviews__oxrating = new Field($articleRating ?? 0);
                 $review->save();
             }
         }

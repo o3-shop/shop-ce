@@ -92,16 +92,11 @@ class Field // extends \OxidEsales\Eshop\Core\Base
      */
     public function __isset($name)
     {
-        switch ($name) {
-            case 'rawValue':
-                return ($this->rawValue !== null);
-                break;
-            case 'value':
-                return ($this->value !== null);
-                break;
-                //return true;
-        }
-        return false;
+        return match ($name) {
+            'rawValue' => $this->rawValue !== null,
+            'value' => $this->value !== null,
+            default => false,
+        };
     }
 
     /**

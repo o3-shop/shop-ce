@@ -244,9 +244,7 @@ class Shop extends MultiLanguageModel
         foreach ($aTables as $sTableKey => $sTableName) {
             $aTableFields = $oMetaData->getFields($sTableName);
             foreach ($aTableFields as $sCoreField => $sField) {
-                if (!isset($aFields[$sCoreField])) {
-                    $aFields[$sCoreField] = $sField;
-                }
+                $aFields[$sCoreField] ??= $sField;
             }
         }
 

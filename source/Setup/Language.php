@@ -85,7 +85,7 @@ class Language extends Core
             }
         }
 
-        return isset($this->_aLangData[$sTextIdent]) ? $this->_aLangData[$sTextIdent] : null;
+        return $this->_aLangData[$sTextIdent] ?? null;
     }
 
     /**

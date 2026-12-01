@@ -341,9 +341,7 @@ class RevocationController extends FrontendController
 
     private function getAntiSpamService(): RevocationAntiSpamServiceInterface
     {
-        if ($this->antiSpamService === null) {
-            $this->antiSpamService = $this->getContainer()->get(RevocationAntiSpamServiceInterface::class);
-        }
+        $this->antiSpamService ??= $this->getContainer()->get(RevocationAntiSpamServiceInterface::class);
         return $this->antiSpamService;
     }
 }

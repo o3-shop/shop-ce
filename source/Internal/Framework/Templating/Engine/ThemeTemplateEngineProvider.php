@@ -48,7 +48,7 @@ class ThemeTemplateEngineProvider implements ThemeTemplateEngineProviderInterfac
 
     public function getEngineName(?string $themeId = null): string
     {
-        $themeId = $themeId ?? (string) (new Theme())->getActiveThemeId();
+        $themeId ??= (string) (new Theme())->getActiveThemeId();
         $seen = [];
 
         while ($themeId !== '' && !isset($seen[$themeId])) {

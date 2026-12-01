@@ -89,7 +89,7 @@ class Search extends Base
         // load only articles which we show on screen
         //setting default values to avoid possible errors showing article list
         $iNrofCatArticles = Registry::getConfig()->getConfigParam('iNrofCatArticles');
-        $iNrofCatArticles = $iNrofCatArticles ? $iNrofCatArticles : 10;
+        $iNrofCatArticles = $iNrofCatArticles ?: 10;
 
         $oArtList = oxNew(ArticleList::class);
         $oArtList->setSqlLimit($iNrofCatArticles * $this->iActPage, $iNrofCatArticles);
@@ -283,7 +283,7 @@ class Search extends Base
         }
 
         $sArticleTable = Registry::get(TableViewNameGenerator::class)->getViewName('oxarticles', $this->_iLanguage);
-        $aWords = array_filter(explode(' ', $sSearchString), 'strlen');
+        $aWords = array_filter(explode(' ', $sSearchString), strlen(...));
         // the whole phrase is ranked alongside the single words, so adjacent matches score one point higher
         $aTerms = array_unique(array_merge([$sSearchString], $aWords));
 

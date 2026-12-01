@@ -41,6 +41,6 @@ class CookieException extends \OxidEsales\Eshop\Core\Exception\StandardException
      */
     public function getString()
     {
-        return __CLASS__ . '-' . parent::getString();
+        return self::class . '-' . parent::getString();
     }
 }

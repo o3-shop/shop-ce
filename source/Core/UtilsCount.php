@@ -228,7 +228,7 @@ class UtilsCount extends \OxidEsales\Eshop\Core\Base
 
         $this->_setVendorCache($aCache);
 
-        return isset($aCache[$sCatId][$sActIdent]) ? $aCache[$sCatId][$sActIdent] : 0;
+        return $aCache[$sCatId][$sActIdent] ?? 0;
     }
 
     /**
