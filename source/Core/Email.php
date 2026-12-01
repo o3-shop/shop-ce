@@ -1928,7 +1928,7 @@ class Email extends PHPMailer
     public function setFrom($address, $name = null, $auto = true)
     {
         $address = substr($address, 0, 150);
-        $name = substr($name, 0, 150);
+        $name = substr((string) $name, 0, 150);
 
         $success = false;
         try {

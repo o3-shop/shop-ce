@@ -217,6 +217,23 @@ class StrRegularTest extends \OxidTestCase
         $this->assertEquals(['Bau'], $aRes);
     }
 
+    public function testPregMatchWithoutFlagsRaisesNoDeprecation(): void
+    {
+        $deprecations = [];
+        set_error_handler(static function (int $errno, string $errstr) use (&$deprecations): bool {
+            $deprecations[] = $errstr;
+            return true;
+        }, E_DEPRECATED);
+        try {
+            $this->_oSubj->preg_match('/Bau/', $this->_sStrHaystack);
+        } finally {
+            restore_error_handler();
+        }
+
+        // PHP 8.1+ deprecates passing null to preg_match()'s int $flags/$offset.
+        $this->assertSame([], $deprecations);
+    }
+
     public function testUcfirst()
     {
         // with umlaut's doesn't work

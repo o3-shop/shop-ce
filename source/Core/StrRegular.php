@@ -252,7 +252,7 @@ class StrRegular
     public function preg_match($sPattern, $sSubject, &$aMatches = null, $iFlags = null, $iOffset = null)
     {
         // phpcs:enable
-        return preg_match($sPattern, $sSubject, $aMatches, $iFlags, $iOffset);
+        return preg_match($sPattern, $sSubject, $aMatches, (int) $iFlags, (int) $iOffset);
     }
 
     /**

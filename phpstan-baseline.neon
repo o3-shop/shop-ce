@@ -127,6 +127,24 @@ parameters:
 			path: source/Application/Component/BasketComponent.php
 
 		-
+			message: '#^Parameter \#1 \$basketComponent of class OxidEsales\\EshopCommunity\\Internal\\Transition\\ShopEvents\\BasketChangedEvent constructor expects OxidEsales\\Eshop\\Application\\Component\\BasketComponent, \$this\(OxidEsales\\EshopCommunity\\Application\\Component\\BasketComponent\) given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Component/BasketComponent.php
+
+		-
+			message: '#^Parameter \#1 \$sCardId of method OxidEsales\\EshopCommunity\\Application\\Model\\Basket\:\:setCardId\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Component/BasketComponent.php
+
+		-
+			message: '#^Parameter \#3 \$aBasketInfo of method OxidEsales\\EshopCommunity\\Application\\Component\\BasketComponent\:\:_setLastCall\(\) expects array, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Component/BasketComponent.php
+
+		-
 			message: '#^Return type \(object\) of method OxidEsales\\EshopCommunity\\Application\\Component\\BasketComponent\:\:render\(\) should be compatible with return type \(string\) of method OxidEsales\\EshopCommunity\\Core\\Controller\\BaseController\:\:render\(\)$#'
 			identifier: method.childReturnType
 			count: 1
@@ -316,6 +334,12 @@ parameters:
 			path: source/Application/Component/CurrencyComponent.php
 
 		-
+			message: '#^Parameter \#1 \$currency of method OxidEsales\\EshopCommunity\\Core\\Config\:\:getCurrencyArray\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Component/CurrencyComponent.php
+
+		-
 			message: '#^Return type \(array\) of method OxidEsales\\EshopCommunity\\Application\\Component\\CurrencyComponent\:\:render\(\) should be compatible with return type \(string\) of method OxidEsales\\EshopCommunity\\Core\\Controller\\BaseController\:\:render\(\)$#'
 			identifier: method.childReturnType
 			count: 1
@@ -469,6 +493,18 @@ parameters:
 			message: '#^If condition is always true\.$#'
 			identifier: if.alwaysTrue
 			count: 6
+			path: source/Application/Component/Locator.php
+
+		-
+			message: '#^Parameter \#1 \$sSorting of method OxidEsales\\EshopCommunity\\Application\\Model\\ArticleList\:\:setCustomSorting\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Component/Locator.php
+
+		-
+			message: '#^Parameter \#2 \$sArticlesFilter of method OxidEsales\\EshopCommunity\\Application\\Model\\ArticleList\:\:loadRecommArticleIds\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
 			path: source/Application/Component/Locator.php
 
 		-
@@ -659,6 +695,12 @@ parameters:
 			path: source/Application/Component/UserComponent.php
 
 		-
+			message: '#^Parameter \#5 \$activeController of method OxidEsales\\EshopCommunity\\Core\\UtilsView\:\:addErrorToDisplay\(\) expects string, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Component/UserComponent.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Component\\UserComponent\:\:\$_blNewsSubscriptionStatus \(bool\) does not accept int\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -755,6 +797,12 @@ parameters:
 			path: source/Application/Component/UtilsComponent.php
 
 		-
+			message: '#^Parameter \#3 \$subject of function str_replace expects array\<string\>\|string, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Component/UtilsComponent.php
+
+		-
 			message: '#^Return type \(void\) of method OxidEsales\\EshopCommunity\\Application\\Component\\UtilsComponent\:\:render\(\) should be compatible with return type \(string\) of method OxidEsales\\EshopCommunity\\Core\\Controller\\BaseController\:\:render\(\)$#'
 			identifier: method.childReturnType
 			count: 1
@@ -811,6 +859,12 @@ parameters:
 		-
 			message: '#^If condition is always true\.$#'
 			identifier: if.alwaysTrue
+			count: 1
+			path: source/Application/Component/Widget/ArticleBox.php
+
+		-
+			message: '#^Parameter \#1 \$iType of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:setLinkType\(\) expects int, array\|string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Component/Widget/ArticleBox.php
 
@@ -925,6 +979,12 @@ parameters:
 		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: source/Application/Component/Widget/ArticleDetails.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Config\:\:setConfigParam\(\) expects string, true given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Component/Widget/ArticleDetails.php
 
@@ -1055,6 +1115,12 @@ parameters:
 			path: source/Application/Component/Widget/CategoryTree.php
 
 		-
+			message: '#^Parameter \#2 \$defaultValue of method OxidEsales\\EshopCommunity\\Core\\Request\:\:getRequestParameter\(\) expects string\|null, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Component/Widget/CategoryTree.php
+
+		-
 			message: '''
 				#^Call to deprecated method _getContentList\(\) of class OxidEsales\\EshopCommunity\\Application\\Component\\Widget\\Information\:
 				Use getContentList\(\) instead\. This underscore\-prefixed name is retained
@@ -1073,6 +1139,12 @@ parameters:
 			path: source/Application/Component/Widget/Information.php
 
 		-
+			message: '#^Parameter \#1 \$num of function round expects float\|int, array\|string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Component/Widget/Rating.php
+
+		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Application\\Component\\Widget\\Recommendation\:\:getSimilarRecommLists\(\) should return array but returns OxidEsales\\Eshop\\Core\\Model\\ListModel\|null\.$#'
 			identifier: return.type
 			count: 1
@@ -1089,6 +1161,12 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: source/Application/Component/Widget/ServiceMenu.php
+
+		-
+			message: '#^Parameter \#2 \$sActCat of method OxidEsales\\EshopCommunity\\Application\\Model\\VendorList\:\:buildVendorTree\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Component/Widget/VendorList.php
 
 		-
 			message: '''
@@ -1169,6 +1247,12 @@ parameters:
 			path: source/Application/Controller/AccountController.php
 
 		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: source/Application/Controller/AccountController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\AccountController\:\:\$_sListType \(string\) does not accept false\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -1223,6 +1307,12 @@ parameters:
 			path: source/Application/Controller/AccountDownloadsController.php
 
 		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/AccountDownloadsController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\AccountDownloadsController\:\:\$_oOrderFilesList \(OxidEsales\\Eshop\\Application\\Model\\OrderFileList\) does not accept array\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -1241,6 +1331,12 @@ parameters:
 			path: source/Application/Controller/AccountNewsletterController.php
 
 		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/AccountNewsletterController.php
+
+		-
 			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -1256,6 +1352,12 @@ parameters:
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 1
+			path: source/Application/Controller/AccountNoticeListController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
 			path: source/Application/Controller/AccountNoticeListController.php
 
 		-
@@ -1295,6 +1397,12 @@ parameters:
 			path: source/Application/Controller/AccountOrderController.php
 
 		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/AccountOrderController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\AccountOrderController\:\:\$_aArticlesList \(array\) does not accept OxidEsales\\Eshop\\Application\\Model\\ArticleList\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -1327,6 +1435,18 @@ parameters:
 		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
+			count: 2
+			path: source/Application/Controller/AccountPasswordController.php
+
+		-
+			message: '#^Parameter \#1 \$sShopId of method OxidEsales\\EshopCommunity\\Core\\UtilsServer\:\:deleteUserCookie\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/AccountPasswordController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
 			count: 2
 			path: source/Application/Controller/AccountPasswordController.php
 
@@ -1391,6 +1511,12 @@ parameters:
 			path: source/Application/Controller/AccountRecommlistController.php
 
 		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/AccountRecommlistController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\AccountRecommlistController\:\:\$_aUserRecommLists \(array\) does not accept false\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -1451,6 +1577,12 @@ parameters:
 			path: source/Application/Controller/AccountReviewController.php
 
 		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/AccountReviewController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:\$_iCntPages \(int\) does not accept float\|false\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -1463,6 +1595,12 @@ parameters:
 			path: source/Application/Controller/AccountUserController.php
 
 		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/AccountUserController.php
+
+		-
 			message: '#^If condition is always true\.$#'
 			identifier: if.alwaysTrue
 			count: 3
@@ -1472,6 +1610,12 @@ parameters:
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 1
+			path: source/Application/Controller/AccountWishlistController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
 			path: source/Application/Controller/AccountWishlistController.php
 
 		-
@@ -1702,6 +1846,24 @@ parameters:
 		-
 			message: '#^Call to method getColumns\(\) on an unknown class actions_groups_ajax\.$#'
 			identifier: class.notFound
+			count: 1
+			path: source/Application/Controller/Admin/ActionsMain.php
+
+		-
+			message: '#^Parameter \#1 \$className of function oxNew expects class\-string\<actions_article_ajax\|actions_groups_ajax\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ActionsMain.php
+
+		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ActionsMain.php
+
+		-
+			message: '#^Parameter \#1 \$width of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminDetailsController\:\:_generateTextEditor\(\) expects int, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/Admin/ActionsMain.php
 
@@ -2000,6 +2162,60 @@ parameters:
 			path: source/Application/Controller/Admin/AdminController.php
 
 		-
+			message: '#^Parameter \#1 \$iLanguage of method OxidEsales\\EshopCommunity\\Core\\Language\:\:getLanguageAbbr\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/AdminController.php
+
+		-
+			message: '#^Parameter \#1 \$iLanguage of method OxidEsales\\EshopCommunity\\Core\\Language\:\:getLanguageArray\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/AdminController.php
+
+		-
+			message: '#^Parameter \#1 \$iPrice of method OxidEsales\\EshopCommunity\\Core\\UtilsCount\:\:resetPriceCatArticleCount\(\) expects int, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/AdminController.php
+
+		-
+			message: '#^Parameter \#1 \$maxFileSize of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminController\:\:getMaxUploadFileInfo\(\) expects int, string\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/AdminController.php
+
+		-
+			message: '#^Parameter \#1 \$sId of method OxidEsales\\EshopCommunity\\Core\\SeoEncoder\:\:markAsExpired\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/AdminController.php
+
+		-
+			message: '#^Parameter \#1 \$sShopId of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminController\:\:_getEditShop\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/AdminController.php
+
+		-
+			message: '#^Parameter \#1 \$string of function trim expects string, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/AdminController.php
+
+		-
+			message: '#^Parameter \#2 \$iShopId of method OxidEsales\\EshopCommunity\\Core\\SeoEncoder\:\:markAsExpired\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/AdminController.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Config\:\:setConfigParam\(\) expects string, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/AdminController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminController\:\:\$_iEditLang \(int\) does not accept string\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -2125,6 +2341,24 @@ parameters:
 		-
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: source/Application/Controller/Admin/AdminDetailsController.php
+
+		-
+			message: '#^Parameter \#1 \$iLanguage of method OxidEsales\\EshopCommunity\\Core\\Language\:\:getLanguageAbbr\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/AdminDetailsController.php
+
+		-
+			message: '#^Parameter \#3 \$objectValue of method OxidEsales\\EshopCommunity\\Application\\Controller\\TextEditorHandler\:\:renderPlainTextEditor\(\) expects object, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/AdminDetailsController.php
+
+		-
+			message: '#^Parameter \#3 \$objectValue of method OxidEsales\\EshopCommunity\\Application\\Controller\\TextEditorHandler\:\:renderTextEditor\(\) expects object, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/Admin/AdminDetailsController.php
 
@@ -2297,6 +2531,18 @@ parameters:
 			path: source/Application/Controller/Admin/AdminListController.php
 
 		-
+			message: '#^Parameter \#1 \$query of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminListController\:\:_prepareOrderByQuery\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/AdminListController.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Config\:\:setConfigParam\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/Admin/AdminListController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminListController\:\:\$_blEmployMultilanguage \(bool\) in isset\(\) is not nullable\.$#'
 			identifier: isset.property
 			count: 1
@@ -2343,6 +2589,12 @@ parameters:
 			identifier: if.alwaysTrue
 			count: 2
 			path: source/Application/Controller/Admin/AdminRightsList.php
+
+		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/Admin/AdminRightsMain.php
 
 		-
 			message: '#^Call to function is_array\(\) with non\-empty\-array will always evaluate to true\.$#'
@@ -2395,6 +2647,18 @@ parameters:
 				            including new modules, MUST NOT call or override _generateTextEditor\(\)\.$#
 			'''
 			identifier: method.deprecated
+			count: 1
+			path: source/Application/Controller/Admin/AdminlinksMain.php
+
+		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/Admin/AdminlinksMain.php
+
+		-
+			message: '#^Parameter \#1 \$width of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminDetailsController\:\:_generateTextEditor\(\) expects int, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/Admin/AdminlinksMain.php
 
@@ -2906,6 +3170,12 @@ parameters:
 			path: source/Application/Controller/Admin/ArticleExtend.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 5
+			path: source/Application/Controller/Admin/ArticleExtend.php
+
+		-
 			message: '#^Variable \$oxId in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -3086,6 +3356,12 @@ parameters:
 			message: '#^Offset ''name'' does not exist on null\.$#'
 			identifier: offsetAccess.notFound
 			count: 2
+			path: source/Application/Controller/Admin/ArticleFiles.php
+
+		-
+			message: '#^Parameter \#1 \$sFileIndex of method OxidEsales\\EshopCommunity\\Application\\Model\\File\:\:processFile\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
 			path: source/Application/Controller/Admin/ArticleFiles.php
 
 		-
@@ -3374,6 +3650,36 @@ parameters:
 			path: source/Application/Controller/Admin/ArticleMain.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 3
+			path: source/Application/Controller/Admin/ArticleMain.php
+
+		-
+			message: '#^Parameter \#1 \$width of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminDetailsController\:\:_generateTextEditor\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ArticleMain.php
+
+		-
+			message: '#^Parameter \#2 \$sNewId of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleMain\:\:copyArticle\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ArticleMain.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Config\:\:setConfigParam\(\) expects string, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ArticleMain.php
+
+		-
+			message: '#^Parameter \#3 \$sParentId of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleMain\:\:copyArticle\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ArticleMain.php
+
+		-
 			message: '#^Ternary operator condition is always false\.$#'
 			identifier: ternary.alwaysFalse
 			count: 2
@@ -3541,6 +3847,18 @@ parameters:
 				since v6\.4\.0 \(2019\-09\-24\) use QueryBuilderFactoryInterface$#
 			'''
 			identifier: staticMethod.deprecatedClass
+			count: 1
+			path: source/Application/Controller/Admin/ArticleReview.php
+
+		-
+			message: '#^Parameter \#1 \$iRating of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:setRatingAverage\(\) expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ArticleReview.php
+
+		-
+			message: '#^Parameter \#1 \$iRatingCnt of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:setRatingCount\(\) expects int, string\|false given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/Admin/ArticleReview.php
 
@@ -3746,6 +4064,18 @@ parameters:
 			path: source/Application/Controller/Admin/ArticleStock.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/Admin/ArticleStock.php
+
+		-
+			message: '#^Parameter \#1 \$sOXID of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleStock\:\:addprice\(\) expects null, \(int\|string\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ArticleStock.php
+
+		-
 			message: '#^Variable \$aUpdateParams in isset\(\) always exists and is always null\.$#'
 			identifier: isset.variable
 			count: 1
@@ -3817,6 +4147,18 @@ parameters:
 		-
 			message: '#^If condition is always true\.$#'
 			identifier: if.alwaysTrue
+			count: 1
+			path: source/Application/Controller/Admin/ArticleVariant.php
+
+		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 4
+			path: source/Application/Controller/Admin/ArticleVariant.php
+
+		-
+			message: '#^Parameter \#1 \$sLanguage of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:getAdminVariants\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/Admin/ArticleVariant.php
 
@@ -3968,6 +4310,12 @@ parameters:
 			path: source/Application/Controller/Admin/AttributeMain.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 3
+			path: source/Application/Controller/Admin/AttributeMain.php
+
+		-
 			message: '#^Variable \$soxId in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -4115,6 +4463,12 @@ parameters:
 			path: source/Application/Controller/Admin/AttributeOrderAjax.php
 
 		-
+			message: '#^Parameter \#4 \$shopId of method OxidEsales\\EshopCommunity\\Core\\Config\:\:saveShopConfVar\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 6
+			path: source/Application/Controller/Admin/CaptchaConfigController.php
+
+		-
 			message: '#^Call to an undefined method OxidEsales\\Eshop\\Core\\Base\:\:getCoreTableName\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -4124,6 +4478,12 @@ parameters:
 			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
+			path: source/Application/Controller/Admin/CategoryList.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
 			path: source/Application/Controller/Admin/CategoryList.php
 
 		-
@@ -4198,6 +4558,12 @@ parameters:
 				            in mind\.$#
 			'''
 			identifier: method.deprecated
+			count: 1
+			path: source/Application/Controller/Admin/CategoryMain.php
+
+		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/Admin/CategoryMain.php
 
@@ -4493,6 +4859,18 @@ parameters:
 			path: source/Application/Controller/Admin/CategoryText.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/CategoryText.php
+
+		-
+			message: '#^Parameter \#1 \$width of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminDetailsController\:\:_generateTextEditor\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/CategoryText.php
+
+		-
 			message: '#^Variable \$soxId in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -4604,6 +4982,18 @@ parameters:
 			path: source/Application/Controller/Admin/ContentMain.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 3
+			path: source/Application/Controller/Admin/ContentMain.php
+
+		-
+			message: '#^Parameter \#1 \$width of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminDetailsController\:\:_generateTextEditor\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ContentMain.php
+
+		-
 			message: '#^Variable \$soxId in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -4640,6 +5030,12 @@ parameters:
 			path: source/Application/Controller/Admin/ContentSeo.php
 
 		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderContent\:\:getContentUri\(\) expects null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ContentSeo.php
+
+		-
 			message: '''
 				#^Call to deprecated method _getSecondSortFieldName\(\) of class OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\CountryList\:
 				Transitional during \#107\. Modules SHOULD override _getSecondSortFieldName\(\)
@@ -4659,6 +5055,12 @@ parameters:
 			identifier: method.childReturnType
 			count: 1
 			path: source/Application/Controller/Admin/CountryList.php
+
+		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 4
+			path: source/Application/Controller/Admin/CountryMain.php
 
 		-
 			message: '#^Variable \$soxId in isset\(\) always exists and is not nullable\.$#'
@@ -4952,6 +5354,18 @@ parameters:
 			path: source/Application/Controller/Admin/DeliveryGroupsAjax.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 4
+			path: source/Application/Controller/Admin/DeliveryMain.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 4
+			path: source/Application/Controller/Admin/DeliveryMain.php
+
+		-
 			message: '#^Variable \$soxId in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -5225,6 +5639,12 @@ parameters:
 			path: source/Application/Controller/Admin/DeliverySetGroupsAjax.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 3
+			path: source/Application/Controller/Admin/DeliverySetMain.php
+
+		-
 			message: '#^Variable \$soxId in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -5346,6 +5766,12 @@ parameters:
 			identifier: isset.variable
 			count: 1
 			path: source/Application/Controller/Admin/DeliverySetMainAjax.php
+
+		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/DeliverySetPayment.php
 
 		-
 			message: '#^Variable \$soxId in isset\(\) always exists and is not nullable\.$#'
@@ -6200,6 +6626,18 @@ parameters:
 			path: source/Application/Controller/Admin/DiscountMain.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 4
+			path: source/Application/Controller/Admin/DiscountMain.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/DiscountMain.php
+
+		-
 			message: '#^Variable \$sOxId in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 2
@@ -6545,6 +6983,30 @@ parameters:
 			path: source/Application/Controller/Admin/DynamicExportBaseController.php
 
 		-
+			message: '#^Parameter \#2 \$languageId of method OxidEsales\\EshopCommunity\\Core\\TableViewNameGenerator\:\:getViewName\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 4
+			path: source/Application/Controller/Admin/DynamicExportBaseController.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Config\:\:setConfigParam\(\) expects string, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/DynamicExportBaseController.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Config\:\:setConfigParam\(\) expects string, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/DynamicExportBaseController.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function str_replace expects array\<string\>\|string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/DynamicExportBaseController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\DynamicExportBaseController\:\:\$fpFile \(resource\) in isset\(\) is not nullable\.$#'
 			identifier: isset.property
 			count: 2
@@ -6586,6 +7048,12 @@ parameters:
 		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\GenericExportDo\:\:nextTick\(\) should return bool but returns int\.$#'
 			identifier: return.type
+			count: 1
+			path: source/Application/Controller/Admin/GenericExportDo.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function str_replace expects array\<string\>\|string, null given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/Admin/GenericExportDo.php
 
@@ -6738,6 +7206,12 @@ parameters:
 			identifier: booleanAnd.alwaysFalse
 			count: 1
 			path: source/Application/Controller/Admin/GenericImportMain.php
+
+		-
+			message: '#^Parameter \#2 \$defaultValue of method OxidEsales\\EshopCommunity\\Core\\Request\:\:getRequestEscapedParameter\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/GuaranteeConfigController.php
 
 		-
 			message: '''
@@ -6994,6 +7468,24 @@ parameters:
 		-
 			message: '#^Call to function is_null\(\) with OxidEsales\\Eshop\\Core\\NoJsValidator will always evaluate to false\.$#'
 			identifier: function.impossibleType
+			count: 1
+			path: source/Application/Controller/Admin/LanguageMain.php
+
+		-
+			message: '#^Parameter \#1 \$message of class Exception constructor expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/LanguageMain.php
+
+		-
+			message: '#^Parameter \#2 \$code of class Exception constructor expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/LanguageMain.php
+
+		-
+			message: '#^Parameter \#3 \$previous of class Exception constructor expects Throwable\|null, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/Admin/LanguageMain.php
 
@@ -7358,6 +7850,18 @@ parameters:
 			path: source/Application/Controller/Admin/ListComponentAjax.php
 
 		-
+			message: '#^Parameter \#1 \$iPrice of method OxidEsales\\EshopCommunity\\Core\\UtilsCount\:\:resetPriceCatArticleCount\(\) expects int, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ListComponentAjax.php
+
+		-
+			message: '#^Parameter \#2 \$parameters of method OxidEsales\\EshopCommunity\\Core\\Database\\Adapter\\DatabaseInterface\:\:getAll\(\) expects array, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ListComponentAjax.php
+
+		-
 			message: '#^Variable \$oSeoEncoder in PHPDoc tag @var does not exist\.$#'
 			identifier: varTag.variableNotFound
 			count: 1
@@ -7451,6 +7955,18 @@ parameters:
 			path: source/Application/Controller/Admin/LoginController.php
 
 		-
+			message: '#^Parameter \#1 \$shopId of method OxidEsales\\EshopCommunity\\Core\\Config\:\:setShopId\(\) expects string, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/LoginController.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Config\:\:setConfigParam\(\) expects string, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/LoginController.php
+
+		-
 			message: '''
 				#^Call to deprecated method _createCategoryTree\(\) of class OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminDetailsController\:
 				Use createCategoryTree\(\) instead\. This underscore\-prefixed name is
@@ -7460,6 +7976,12 @@ parameters:
 			'''
 			identifier: method.deprecated
 			count: 1
+			path: source/Application/Controller/Admin/ManufacturerMain.php
+
+		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 4
 			path: source/Application/Controller/Admin/ManufacturerMain.php
 
 		-
@@ -7681,6 +8203,12 @@ parameters:
 		-
 			message: '#^Expression on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.expr
+			count: 1
+			path: source/Application/Controller/Admin/ModuleConfiguration.php
+
+		-
+			message: '#^Parameter \#1 \$shopId of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ShopConfiguration\:\:loadConfVars\(\) expects string, int given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/Admin/ModuleConfiguration.php
 
@@ -7991,6 +8519,12 @@ parameters:
 			path: source/Application/Controller/Admin/NavigationTree.php
 
 		-
+			message: '#^Parameter \#1 \$sLangAbbr of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminController\:\:getServiceUrl\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/NavigationTree.php
+
+		-
 			message: '#^Strict comparison using \!\=\= between string and 0 will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 1
@@ -8009,6 +8543,12 @@ parameters:
 			path: source/Application/Controller/Admin/NewsMain.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 3
+			path: source/Application/Controller/Admin/NewsMain.php
+
+		-
 			message: '#^Variable \$soxId in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -8021,10 +8561,28 @@ parameters:
 			path: source/Application/Controller/Admin/NewsMainAjax.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/NewsText.php
+
+		-
+			message: '#^Parameter \#1 \$width of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminDetailsController\:\:_generateTextEditor\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/NewsText.php
+
+		-
 			message: '#^Variable \$soxId in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
 			path: source/Application/Controller/Admin/NewsText.php
+
+		-
+			message: '#^Parameter \#1 \$width of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminDetailsController\:\:_generateTextEditor\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/NewsletterMain.php
 
 		-
 			message: '#^Variable \$soxId in isset\(\) always exists and is not nullable\.$#'
@@ -8468,6 +9026,18 @@ parameters:
 			path: source/Application/Controller/Admin/PaymentMain.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 3
+			path: source/Application/Controller/Admin/PaymentMain.php
+
+		-
+			message: '#^Parameter \#1 \$width of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminDetailsController\:\:_generateTextEditor\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/PaymentMain.php
+
+		-
 			message: '#^Variable \$soxId in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -8747,6 +9317,30 @@ parameters:
 			path: source/Application/Controller/Admin/PriceAlarmMain.php
 
 		-
+			message: '#^Parameter \#1 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:setTplLanguage\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/PriceAlarmMain.php
+
+		-
+			message: '#^Parameter \#1 \$oxid of method OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\:\:load\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/PriceAlarmMain.php
+
+		-
+			message: '#^Parameter \#1 \$width of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminDetailsController\:\:_generateTextEditor\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/PriceAlarmMain.php
+
+		-
+			message: '#^Parameter \#3 \$object of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminDetailsController\:\:_generateTextEditor\(\) expects OxidEsales\\Eshop\\Core\\Model\\BaseModel, stdClass given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/PriceAlarmMain.php
+
+		-
 			message: '#^Variable \$soxId in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -8834,10 +9428,22 @@ parameters:
 			path: source/Application/Controller/Admin/PriceAlarmSend.php
 
 		-
+			message: '#^Parameter \#1 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:setTplLanguage\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/PriceAlarmSend.php
+
+		-
 			message: '#^Return type \(string\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\PriceAlarmSend\:\:render\(\) should be compatible with return type \(null\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminListController\:\:render\(\)$#'
 			identifier: method.childReturnType
 			count: 1
 			path: source/Application/Controller/Admin/PriceAlarmSend.php
+
+		-
+			message: '#^Parameter \#2 \$defaultValue of method OxidEsales\\EshopCommunity\\Core\\Request\:\:getRequestParameter\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 3
+			path: source/Application/Controller/Admin/RevocationConfigController.php
 
 		-
 			message: '''
@@ -8864,6 +9470,12 @@ parameters:
 			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
+			path: source/Application/Controller/Admin/SelectListMain.php
+
+		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 3
 			path: source/Application/Controller/Admin/SelectListMain.php
 
 		-
@@ -9227,6 +9839,12 @@ parameters:
 			path: source/Application/Controller/Admin/ShopConfiguration.php
 
 		-
+			message: '#^Parameter \#1 \$formatParameters of method OxidEsales\\EshopCommunity\\Core\\DisplayError\:\:setFormatParameters\(\) expects array, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ShopConfiguration.php
+
+		-
 			message: '#^Variable \$soxId in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -9272,6 +9890,12 @@ parameters:
 			path: source/Application/Controller/Admin/ShopMain.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ShopMain.php
+
+		-
 			message: '#^Variable \$shopId in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -9286,6 +9910,12 @@ parameters:
 		-
 			message: '#^PHPDoc type array of property OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ShopRdfa\:\:\$_sThisTemplate is not covariant with PHPDoc type string of overridden property OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ShopConfiguration\:\:\$_sThisTemplate\.$#'
 			identifier: property.phpDocType
+			count: 1
+			path: source/Application/Controller/Admin/ShopRdfa.php
+
+		-
+			message: '#^Parameter \#2 \$haystack of function in_array expects array, object given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/Admin/ShopRdfa.php
 
@@ -9362,6 +9992,30 @@ parameters:
 			path: source/Application/Controller/Admin/ShopSeo.php
 
 		-
+			message: '#^Parameter \#1 \$iShopId of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ShopSeo\:\:_loadActiveUrl\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ShopSeo.php
+
+		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/Admin/ShopSeo.php
+
+		-
+			message: '#^Parameter \#1 \$sShopId of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminController\:\:resetSeoData\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ShopSeo.php
+
+		-
+			message: '#^Parameter \#2 \$iShopId of method OxidEsales\\EshopCommunity\\Core\\SeoEncoder\:\:encodeStaticUrls\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ShopSeo.php
+
+		-
 			message: '#^Variable \$aSeoUrls might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
@@ -9403,6 +10057,18 @@ parameters:
 				since v6\.3 \(2018\-04\-25\); This method will be removed completely\. Use Registry\:\:getLogger\(\) to log error messages in the future\.$#
 			'''
 			identifier: method.deprecated
+			count: 1
+			path: source/Application/Controller/Admin/ThemeConfiguration.php
+
+		-
+			message: '#^Parameter \#1 \$shopId of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ShopConfiguration\:\:loadConfVars\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/ThemeConfiguration.php
+
+		-
+			message: '#^Parameter \#4 \$shopId of method OxidEsales\\EshopCommunity\\Core\\Config\:\:saveShopConfVar\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/Admin/ThemeConfiguration.php
 
@@ -9528,6 +10194,12 @@ parameters:
 			identifier: method.childReturnType
 			count: 1
 			path: source/Application/Controller/Admin/UserGroupList.php
+
+		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/Admin/UserGroupMain.php
 
 		-
 			message: '#^Variable \$soxId in isset\(\) always exists and is not nullable\.$#'
@@ -9686,6 +10358,12 @@ parameters:
 			path: source/Application/Controller/Admin/UserMain.php
 
 		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/Admin/UserMain.php
+
+		-
 			message: '#^Variable \$soxId in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -9821,6 +10499,18 @@ parameters:
 			path: source/Application/Controller/Admin/UserPayment.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/UserPayment.php
+
+		-
+			message: '#^Parameter \#1 \$sOxId of method OxidEsales\\EshopCommunity\\Application\\Model\\UserPayment\:\:load\(\) expects string, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/UserPayment.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\UserPayment\:\:\$_oActiveUser \(object\) does not accept false\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -9866,6 +10556,12 @@ parameters:
 			'''
 			identifier: method.deprecated
 			count: 1
+			path: source/Application/Controller/Admin/VendorMain.php
+
+		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 4
 			path: source/Application/Controller/Admin/VendorMain.php
 
 		-
@@ -10070,6 +10766,12 @@ parameters:
 			path: source/Application/Controller/Admin/VoucherSerieExport.php
 
 		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/Admin/VoucherSerieExport.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\DynamicExportBaseController\:\:\$fpFile \(resource\) in isset\(\) is not nullable\.$#'
 			identifier: isset.property
 			count: 1
@@ -10256,6 +10958,12 @@ parameters:
 			path: source/Application/Controller/Admin/WrappingList.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 4
+			path: source/Application/Controller/Admin/WrappingMain.php
+
+		-
 			message: '#^Variable \$soxId in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -10390,6 +11098,36 @@ parameters:
 		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: source/Application/Controller/ArticleDetailsController.php
+
+		-
+			message: '#^Parameter \#1 \$dPrice of method OxidEsales\\EshopCommunity\\Application\\Model\\PaymentList\:\:loadRDFaPaymentList\(\) expects null, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/ArticleDetailsController.php
+
+		-
+			message: '#^Parameter \#1 \$sVal of method OxidEsales\\EshopCommunity\\Core\\Utils\:\:fRound\(\) expects string, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/ArticleDetailsController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/ArticleDetailsController.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Config\:\:setConfigParam\(\) expects string, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/ArticleDetailsController.php
+
+		-
+			message: '#^Parameter \#3 \$key of method OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:addRssFeed\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/ArticleDetailsController.php
 
@@ -10586,6 +11324,24 @@ parameters:
 			path: source/Application/Controller/ArticleListController.php
 
 		-
+			message: '#^Parameter \#2 \$blAddId of method OxidEsales\\EshopCommunity\\Application\\Model\\Category\:\:getBaseStdLink\(\) expects bool, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/ArticleListController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/ArticleListController.php
+
+		-
+			message: '#^Parameter \#3 \$key of method OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:addRssFeed\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/ArticleListController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\ArticleListController\:\:\$_aAttributes \(array\) does not accept OxidEsales\\Eshop\\Application\\Model\\AttributeList\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -10742,6 +11498,12 @@ parameters:
 			path: source/Application/Controller/BasketController.php
 
 		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/BasketController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\BasketController\:\:\$_aSimilarRecommListIds \(array\) does not accept false\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -10813,6 +11575,12 @@ parameters:
 				underscore prefix violates PSR12, will be renamed to "removeCookies" in next major$#
 			'''
 			identifier: method.deprecated
+			count: 1
+			path: source/Application/Controller/ClearCookiesController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/ClearCookiesController.php
 
@@ -10898,6 +11666,18 @@ parameters:
 			path: source/Application/Controller/CompareController.php
 
 		-
+			message: '#^Parameter \#1 \$array of function array_keys expects array, object given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/CompareController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/CompareController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\CompareController\:\:\$_aSimilarRecommListIds \(array\) does not accept false\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -10954,6 +11734,12 @@ parameters:
 		-
 			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Controller\\ContactController\:\:\$_oUserData\.$#'
 			identifier: property.notFound
+			count: 1
+			path: source/Application/Controller/ContactController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/ContactController.php
 
@@ -11069,6 +11855,12 @@ parameters:
 			path: source/Application/Controller/CreditsController.php
 
 		-
+			message: '#^Parameter \#1 \$loadId of method OxidEsales\\EshopCommunity\\Application\\Model\\Content\:\:loadByIdent\(\) expects string, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/CreditsController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\ContentController\:\:\$_oContent \(object\) does not accept false\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -11106,6 +11898,12 @@ parameters:
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: source/Application/Controller/ExceptionErrorController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/ForgotPasswordController.php
 
 		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\ForgotPasswordController\:\:\$_sForgotEmail \(string\) does not accept false\.$#'
@@ -11344,6 +12142,42 @@ parameters:
 			path: source/Application/Controller/FrontendController.php
 
 		-
+			message: '#^Parameter \#1 \$blShow of method OxidEsales\\EshopCommunity\\Core\\Controller\\BaseController\:\:setShowNewsletter\(\) expects bool, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/FrontendController.php
+
+		-
+			message: '#^Parameter \#1 \$keywords of method OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:_prepareMetaKeyword\(\) expects string, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/FrontendController.php
+
+		-
+			message: '#^Parameter \#1 \$meta of method OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:_prepareMetaDescription\(\) expects string, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/FrontendController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/FrontendController.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Config\:\:setConfigParam\(\) expects string, array\<int, mixed\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/FrontendController.php
+
+		-
+			message: '#^Parameter \#4 \$iLang of method OxidEsales\\EshopCommunity\\Core\\SeoEncoder\:\:getMetaData\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/FrontendController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:\$_aBargainArticleList \(array\) does not accept OxidEsales\\Eshop\\Application\\Model\\ArticleList\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -11503,10 +12337,28 @@ parameters:
 			path: source/Application/Controller/InviteController.php
 
 		-
+			message: '#^Parameter \#1 \$user of method OxidEsales\\EshopCommunity\\Core\\Email\:\:sendInviteMail\(\) expects OxidEsales\\Eshop\\Application\\Model\\User, stdClass given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/InviteController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/InviteController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\InviteController\:\:\$_aInviteData \(array\) does not accept object\.$#'
 			identifier: assign.propertyType
 			count: 1
 			path: source/Application/Controller/InviteController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/LinksController.php
 
 		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\LinksController\:\:\$_oLinksList \(object\) does not accept false\.$#'
@@ -11562,6 +12414,12 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$category \(OxidEsales\\Eshop\\Application\\Model\\Manufacturer\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\ManufacturerListController\:\:_loadArticles\(\) should be compatible with parameter \$category \(OxidEsales\\Eshop\\Application\\Model\\Category\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\ArticleListController\:\:_loadArticles\(\)$#'
 			identifier: method.childParameterType
+			count: 1
+			path: source/Application/Controller/ManufacturerListController.php
+
+		-
+			message: '#^Parameter \#2 \$oManufacturer of method OxidEsales\\EshopCommunity\\Application\\Model\\ArticleList\:\:loadManufacturerArticles\(\) expects null, OxidEsales\\Eshop\\Application\\Model\\Manufacturer given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/ManufacturerListController.php
 
@@ -11650,6 +12508,12 @@ parameters:
 			path: source/Application/Controller/NewsController.php
 
 		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/NewsController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\NewsController\:\:\$_iCntPages \(int\) does not accept float\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -11692,6 +12556,12 @@ parameters:
 			message: '#^Method OxidEsales\\EshopCommunity\\Application\\Controller\\NewsletterController\:\:getTopStartArticle\(\) should return object but returns false\.$#'
 			identifier: return.type
 			count: 1
+			path: source/Application/Controller/NewsletterController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
 			path: source/Application/Controller/NewsletterController.php
 
 		-
@@ -11770,6 +12640,24 @@ parameters:
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 6
+			path: source/Application/Controller/OrderController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/OrderController.php
+
+		-
+			message: '#^Parameter \#2 \$sShopId of method OxidEsales\\EshopCommunity\\Application\\Model\\Payment\:\:isValidPayment\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/OrderController.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Config\:\:setConfigParam\(\) expects string, false given\.$#'
+			identifier: argument.type
+			count: 1
 			path: source/Application/Controller/OrderController.php
 
 		-
@@ -11920,6 +12808,36 @@ parameters:
 			path: source/Application/Controller/PaymentController.php
 
 		-
+			message: '#^Parameter \#1 \$array of function array_key_last expects array, OxidEsales\\Eshop\\Application\\Model\\PaymentList given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/PaymentController.php
+
+		-
+			message: '#^Parameter \#1 \$oUser of method OxidEsales\\EshopCommunity\\Application\\Model\\UserPayment\:\:getPaymentByPaymentType\(\) expects null, OxidEsales\\Eshop\\Application\\Model\\User given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/PaymentController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/PaymentController.php
+
+		-
+			message: '#^Parameter \#2 \$sPaymentType of method OxidEsales\\EshopCommunity\\Application\\Model\\UserPayment\:\:getPaymentByPaymentType\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/PaymentController.php
+
+		-
+			message: '#^Parameter \#2 \$sShopId of method OxidEsales\\EshopCommunity\\Application\\Model\\Payment\:\:isValidPayment\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/PaymentController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\PaymentController\:\:\$_aAllSets \(array\) does not accept false\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -12001,6 +12919,12 @@ parameters:
 			path: source/Application/Controller/PriceAlarmController.php
 
 		-
+			message: '#^Parameter \#1 \$sVal of method OxidEsales\\EshopCommunity\\Core\\Utils\:\:fRound\(\) expects string, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/PriceAlarmController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\PriceAlarmController\:\:\$_oArticle \(object\) does not accept false\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -12045,6 +12969,36 @@ parameters:
 		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: source/Application/Controller/RecommListController.php
+
+		-
+			message: '#^Parameter \#1 \$iStart of method OxidEsales\\EshopCommunity\\Application\\Model\\RecommendationList\:\:getArticles\(\) expects null, \(float\|int\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/RecommListController.php
+
+		-
+			message: '#^Parameter \#1 \$sLink of method OxidEsales\\EshopCommunity\\Application\\Model\\Category\:\:setLink\(\) expects string, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/RecommListController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/RecommListController.php
+
+		-
+			message: '#^Parameter \#2 \$iNrofArticles of method OxidEsales\\EshopCommunity\\Application\\Model\\RecommendationList\:\:getArticles\(\) expects null, mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/RecommListController.php
+
+		-
+			message: '#^Parameter \#3 \$key of method OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:addRssFeed\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/RecommListController.php
 
@@ -12139,6 +13093,12 @@ parameters:
 			path: source/Application/Controller/RecommendationAddController.php
 
 		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/RegisterController.php
+
+		-
 			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Controller\\ReviewController\:\:\$_iAllArtCnt\.$#'
 			identifier: property.notFound
 			count: 2
@@ -12216,6 +13176,18 @@ parameters:
 		-
 			message: '#^PHPDoc type object of property OxidEsales\\EshopCommunity\\Application\\Controller\\ReviewController\:\:\$_oPageNavigation is not covariant with PHPDoc type stdClass of overridden property OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:\$_oPageNavigation\.$#'
 			identifier: property.phpDocType
+			count: 1
+			path: source/Application/Controller/ReviewController.php
+
+		-
+			message: '#^Parameter \#1 \$iStart of method OxidEsales\\EshopCommunity\\Application\\Model\\RecommendationList\:\:getArticles\(\) expects null, \(float\|int\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/ReviewController.php
+
+		-
+			message: '#^Parameter \#2 \$iNrofArticles of method OxidEsales\\EshopCommunity\\Application\\Model\\RecommendationList\:\:getArticles\(\) expects null, mixed given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/ReviewController.php
 
@@ -12388,6 +13360,66 @@ parameters:
 			path: source/Application/Controller/SearchController.php
 
 		-
+			message: '#^Parameter \#1 \$sSearchParamForQuery of method OxidEsales\\EshopCommunity\\Application\\Model\\Search\:\:getSearchArticleCount\(\) expects bool, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/SearchController.php
+
+		-
+			message: '#^Parameter \#1 \$sSearchParamForQuery of method OxidEsales\\EshopCommunity\\Application\\Model\\Search\:\:getSearchArticles\(\) expects bool, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/SearchController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/SearchController.php
+
+		-
+			message: '#^Parameter \#2 \$sInitialSearchCat of method OxidEsales\\EshopCommunity\\Application\\Model\\Search\:\:getSearchArticleCount\(\) expects bool, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/SearchController.php
+
+		-
+			message: '#^Parameter \#2 \$sInitialSearchCat of method OxidEsales\\EshopCommunity\\Application\\Model\\Search\:\:getSearchArticles\(\) expects bool, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/SearchController.php
+
+		-
+			message: '#^Parameter \#3 \$key of method OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:addRssFeed\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/SearchController.php
+
+		-
+			message: '#^Parameter \#3 \$sInitialSearchVendor of method OxidEsales\\EshopCommunity\\Application\\Model\\Search\:\:getSearchArticleCount\(\) expects bool, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/SearchController.php
+
+		-
+			message: '#^Parameter \#3 \$sInitialSearchVendor of method OxidEsales\\EshopCommunity\\Application\\Model\\Search\:\:getSearchArticles\(\) expects bool, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/SearchController.php
+
+		-
+			message: '#^Parameter \#4 \$sInitialSearchManufacturer of method OxidEsales\\EshopCommunity\\Application\\Model\\Search\:\:getSearchArticleCount\(\) expects bool, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/SearchController.php
+
+		-
+			message: '#^Parameter \#4 \$sInitialSearchManufacturer of method OxidEsales\\EshopCommunity\\Application\\Model\\Search\:\:getSearchArticles\(\) expects bool, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/SearchController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:\$_aArticleList \(array\) does not accept OxidEsales\\Eshop\\Application\\Model\\ArticleList\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -12487,6 +13519,12 @@ parameters:
 			path: source/Application/Controller/StartController.php
 
 		-
+			message: '#^Parameter \#3 \$key of method OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:addRssFeed\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: source/Application/Controller/StartController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:\$_aArticleList \(array\) does not accept OxidEsales\\Eshop\\Application\\Model\\ArticleList\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -12559,6 +13597,18 @@ parameters:
 			path: source/Application/Controller/SuggestController.php
 
 		-
+			message: '#^Parameter \#1 \$user of method OxidEsales\\EshopCommunity\\Core\\Email\:\:sendSuggestMail\(\) expects OxidEsales\\Eshop\\Application\\Model\\User, stdClass given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/SuggestController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Controller/SuggestController.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:\$_oProduct \(OxidEsales\\Eshop\\Application\\Model\\Article\) does not accept false\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -12595,6 +13645,12 @@ parameters:
 			path: source/Application/Controller/SuggestController.php
 
 		-
+			message: '#^Parameter \#1 \$haystack of function str_contains expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Controller/TextEditorHandler.php
+
+		-
 			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Controller\\ThankYouController\:\:\$_oOrder\.$#'
 			identifier: property.notFound
 			count: 1
@@ -12610,6 +13666,12 @@ parameters:
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 3
+			path: source/Application/Controller/ThankYouController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
 			path: source/Application/Controller/ThankYouController.php
 
 		-
@@ -12664,6 +13726,12 @@ parameters:
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 2
+			path: source/Application/Controller/UserController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
 			path: source/Application/Controller/UserController.php
 
 		-
@@ -12729,6 +13797,12 @@ parameters:
 		-
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
+			count: 1
+			path: source/Application/Controller/VendorListController.php
+
+		-
+			message: '#^Parameter \#2 \$oVendor of method OxidEsales\\EshopCommunity\\Application\\Model\\ArticleList\:\:loadVendorArticles\(\) expects null, object given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Controller/VendorListController.php
 
@@ -12826,6 +13900,12 @@ parameters:
 			message: '#^Cannot call method getBasket\(\) on object\|true\.$#'
 			identifier: method.nonObject
 			count: 1
+			path: source/Application/Controller/WishListController.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 3
 			path: source/Application/Controller/WishListController.php
 
 		-
@@ -13810,9 +14890,39 @@ parameters:
 			path: source/Application/Model/Article.php
 
 		-
+			message: '#^Parameter \#1 \$baseObject of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:updateVariantsBaseObject\(\) expects OxidEsales\\Eshop\\Core\\Model\\BaseModel, OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
 			message: '#^Parameter \#1 \$dAmount \(int\) of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:getBasePrice\(\) should be compatible with parameter \$dAmount \(float\) of method OxidEsales\\EshopCommunity\\Application\\Model\\Contract\\ArticleInterface\:\:getBasePrice\(\)$#'
 			identifier: method.childParameterType
 			count: 2
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#1 \$dAmount of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:getBasePrice\(\) expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#1 \$dPrice of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:_prepareModifiedPrice\(\) expects float, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#1 \$dPrice of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:_preparePrice\(\) expects float, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#1 \$file of method OxidEsales\\EshopCommunity\\Core\\Config\:\:getPictureUrl\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 3
 			path: source/Application/Model/Article.php
 
 		-
@@ -13822,9 +14932,63 @@ parameters:
 			path: source/Application/Model/Article.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#1 \$oArticle of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderArticle\:\:getArticleMainUrl\(\) expects OxidEsales\\Eshop\\Application\\Model\\Article, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Article\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#1 \$oArticle of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderArticle\:\:getArticleUrl\(\) expects OxidEsales\\Eshop\\Application\\Model\\Article, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Article\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#1 \$oArticle of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderArticle\:\:onDeleteArticle\(\) expects OxidEsales\\Eshop\\Application\\Model\\Article, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Article\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#1 \$oArticle of method OxidEsales\\EshopCommunity\\Application\\Model\\VariantHandler\:\:isMdVariant\(\) expects OxidEsales\\Eshop\\Application\\Model\\Article, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Article\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#1 \$oObject of method OxidEsales\\EshopCommunity\\Core\\PictureHandler\:\:deleteArticleMasterPicture\(\) expects OxidEsales\\Eshop\\Application\\Model\\Article, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Article\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#1 \$oObject of method OxidEsales\\EshopCommunity\\Core\\PictureHandler\:\:deleteMainIcon\(\) expects OxidEsales\\Eshop\\Application\\Model\\Article, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Article\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#1 \$oObject of method OxidEsales\\EshopCommunity\\Core\\PictureHandler\:\:deleteThumbnail\(\) expects OxidEsales\\Eshop\\Application\\Model\\Article, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Article\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
 			message: '#^Parameter \#1 \$sKeyPrefix \(null\) of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:getSelectLists\(\) should be compatible with parameter \$sKeyPrefix \(string\) of method OxidEsales\\EshopCommunity\\Application\\Model\\Contract\\ArticleInterface\:\:getSelectLists\(\)$#'
 			identifier: method.childParameterType
 			count: 2
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#2 \$aChosenList of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:_modifySelectListPrice\(\) expects null, array given\.$#'
+			identifier: argument.type
+			count: 1
 			path: source/Application/Model/Article.php
 
 		-
@@ -13837,6 +15001,84 @@ parameters:
 			message: '#^Parameter \#2 \$articleId \(null\) of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:onChange\(\) should be compatible with parameter \$oxid \(string\) of method OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\:\:onChange\(\)$#'
 			identifier: method.childParameterType
 			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#2 \$articleId of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:onChange\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#2 \$dVat of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:_calculatePrice\(\) expects null, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderArticle\:\:getArticleMainUrl\(\) expects null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderArticle\:\:getArticleUrl\(\) expects null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#2 \$oUser of method OxidEsales\\EshopCommunity\\Application\\Model\\DiscountList\:\:getArticleDiscounts\(\) expects null, OxidEsales\\EshopCommunity\\Application\\Model\\User given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#2 \$oVariantList of method OxidEsales\\EshopCommunity\\Application\\Model\\VariantHandler\:\:buildVariantSelections\(\) expects OxidEsales\\EshopCommunity\\Application\\Model\\ArticleList, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#2 \$sParentId of method OxidEsales\\EshopCommunity\\Application\\Model\\AttributeList\:\:loadAttributes\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#2 \$sParentId of method OxidEsales\\EshopCommunity\\Application\\Model\\AttributeList\:\:loadAttributesDisplayableInBasket\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#3 \$aIncludedObjectsIds of method OxidEsales\\EshopCommunity\\Application\\Model\\Rating\:\:getRatingAverage\(\) expects null, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#3 \$aIncludedObjectsIds of method OxidEsales\\EshopCommunity\\Application\\Model\\Rating\:\:getRatingCount\(\) expects null, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#3 \$baseObject of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:getLoadVariantsQuery\(\) expects OxidEsales\\EshopCommunity\\Application\\Model\\Article\|OxidEsales\\EshopCommunity\\Application\\Model\\SimpleVariant, OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#3 \$dPriceFromTo of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:_generateSelectCatStr\(\) expects bool, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Article.php
+
+		-
+			message: '#^Parameter \#4 \$sIndex of method OxidEsales\\EshopCommunity\\Core\\PictureHandler\:\:getProductPicUrl\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 2
 			path: source/Application/Model/Article.php
 
 		-
@@ -14175,6 +15417,12 @@ parameters:
 		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Application\\Model\\ArticleList\:\:loadCategoryArticles\(\) should return int but returns string\|false\.$#'
 			identifier: return.type
+			count: 1
+			path: source/Application/Model/ArticleList.php
+
+		-
+			message: '#^Parameter \#2 \$sArticlesFilter of method OxidEsales\\EshopCommunity\\Application\\Model\\ArticleList\:\:_getArticleSelect\(\) expects null, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Model/ArticleList.php
 
@@ -14701,6 +15949,60 @@ parameters:
 			path: source/Application/Model/Basket.php
 
 		-
+			message: '#^Parameter \#1 \$dAmount of method OxidEsales\\EshopCommunity\\Application\\Model\\Wrapping\:\:getWrappingPrice\(\) expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Basket.php
+
+		-
+			message: '#^Parameter \#1 \$dPrice of static method OxidEsales\\EshopCommunity\\Core\\Price\:\:getPriceInActCurrency\(\) expects string, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Basket.php
+
+		-
+			message: '#^Parameter \#1 \$sKeyPrefix of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:getSelectLists\(\) expects null, \(int\|string\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Basket.php
+
+		-
+			message: '#^Parameter \#1 \$sRoot of method OxidEsales\\EshopCommunity\\Application\\Model\\Basket\:\:setBasketRootCatId\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Model/Basket.php
+
+		-
+			message: '#^Parameter \#1 \$sShipSet of method OxidEsales\\EshopCommunity\\Application\\Model\\DeliverySetList\:\:getDeliverySetData\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Basket.php
+
+		-
+			message: '#^Parameter \#2 \$oUser of method OxidEsales\\EshopCommunity\\Application\\Model\\DiscountList\:\:getBasketBundleDiscounts\(\) expects null, OxidEsales\\EshopCommunity\\Application\\Model\\User given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Basket.php
+
+		-
+			message: '#^Parameter \#2 \$oUser of method OxidEsales\\EshopCommunity\\Application\\Model\\DiscountList\:\:getBasketDiscounts\(\) expects null, OxidEsales\\EshopCommunity\\Application\\Model\\User given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Basket.php
+
+		-
+			message: '#^Parameter \#3 \$oUser of method OxidEsales\\EshopCommunity\\Application\\Model\\DiscountList\:\:getBasketItemBundleDiscounts\(\) expects null, OxidEsales\\EshopCommunity\\Application\\Model\\User given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Basket.php
+
+		-
+			message: '#^Parameter \#3 \$oUser of method OxidEsales\\EshopCommunity\\Application\\Model\\DiscountList\:\:getBasketItemDiscounts\(\) expects null, OxidEsales\\EshopCommunity\\Application\\Model\\User given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Basket.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Model\\Basket\:\:\$_aBasketSummary \(array\) does not accept stdClass\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -14823,6 +16125,30 @@ parameters:
 		-
 			message: '#^Loose comparison using \=\= between int\<1, max\> and 0 will always evaluate to false\.$#'
 			identifier: equal.alwaysFalse
+			count: 1
+			path: source/Application/Model/BasketItem.php
+
+		-
+			message: '#^Parameter \#1 \$iLanguageId of method OxidEsales\\EshopCommunity\\Application\\Model\\BasketItem\:\:setLanguageId\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/BasketItem.php
+
+		-
+			message: '#^Parameter \#1 \$sBasketIndex of method OxidEsales\\EshopCommunity\\Core\\Exception\\OutOfStockException\:\:setBasketIndex\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/BasketItem.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Model/BasketItem.php
+
+		-
+			message: '#^Parameter \#2 \$sProductId of method OxidEsales\\EshopCommunity\\Application\\Model\\BasketItem\:\:getArticle\(\) expects null, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Model/BasketItem.php
 
@@ -14971,6 +16297,12 @@ parameters:
 			path: source/Application/Model/BasketReservation.php
 
 		-
+			message: '#^Parameter \#1 \$dAmount of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:updateSoldAmount\(\) expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/BasketReservation.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Model\\BasketReservation\:\:\$_aCurrentlyReserved \(array\) does not accept null\.$#'
 			identifier: assign.propertyType
 			count: 4
@@ -15082,8 +16414,44 @@ parameters:
 			path: source/Application/Model/Category.php
 
 		-
+			message: '#^Parameter \#1 \$category of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderCategory\:\:getCategoryPageUrl\(\) expects OxidEsales\\Eshop\\Application\\Model\\Category, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Category\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Category.php
+
+		-
+			message: '#^Parameter \#1 \$category of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderCategory\:\:onDeleteCategory\(\) expects OxidEsales\\Eshop\\Application\\Model\\Category, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Category\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Category.php
+
+		-
+			message: '#^Parameter \#1 \$file of method OxidEsales\\EshopCommunity\\Core\\Config\:\:getPictureUrl\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Category.php
+
+		-
+			message: '#^Parameter \#1 \$oCategory of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderCategory\:\:getCategoryUrl\(\) expects OxidEsales\\Eshop\\Application\\Model\\Category, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Category\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Category.php
+
+		-
+			message: '#^Parameter \#1 \$oCategory of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderCategory\:\:markRelatedAsExpired\(\) expects OxidEsales\\Eshop\\Application\\Model\\Category, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Category\) given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Model/Category.php
+
+		-
 			message: '#^Parameter \#1 \$sOXID \(null\) of method OxidEsales\\EshopCommunity\\Application\\Model\\Category\:\:delete\(\) should be compatible with parameter \$oxid \(string\) of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:delete\(\)$#'
 			identifier: method.childParameterType
+			count: 1
+			path: source/Application/Model/Category.php
+
+		-
+			message: '#^Parameter \#1 \$sOXID of method OxidEsales\\EshopCommunity\\Application\\Model\\Category\:\:load\(\) expects string, null given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Model/Category.php
 
@@ -15346,6 +16714,18 @@ parameters:
 			path: source/Application/Model/CategoryList.php
 
 		-
+			message: '#^Parameter \#2 \$parameters of method OxidEsales\\EshopCommunity\\Core\\Database\\Adapter\\DatabaseInterface\:\:select\(\) expects array, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/CategoryList.php
+
+		-
+			message: '#^Parameter \#3 \$sOrder of method OxidEsales\\EshopCommunity\\Application\\Model\\CategoryList\:\:_getSelectString\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Model/CategoryList.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Model\\CategoryList\:\:\$_iForceLevel \(bool\) does not accept default value of type int\.$#'
 			identifier: property.defaultValue
 			count: 1
@@ -15481,8 +16861,20 @@ parameters:
 			path: source/Application/Model/Content.php
 
 		-
+			message: '#^Parameter \#1 \$oCont of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderContent\:\:getContentUrl\(\) expects OxidEsales\\Eshop\\Application\\Model\\Content, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Content\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Content.php
+
+		-
 			message: '#^Parameter \#1 \$sOXID \(null\) of method OxidEsales\\EshopCommunity\\Application\\Model\\Content\:\:delete\(\) should be compatible with parameter \$oxid \(string\) of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:delete\(\)$#'
 			identifier: method.childParameterType
+			count: 1
+			path: source/Application/Model/Content.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderContent\:\:getContentUrl\(\) expects null, int given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Model/Content.php
 
@@ -15631,6 +17023,12 @@ parameters:
 			path: source/Application/Model/Delivery.php
 
 		-
+			message: '#^Parameter \#1 \$artAmount of method OxidEsales\\EshopCommunity\\Application\\Model\\Delivery\:\:isDeliveryRuleFitByArticle\(\) expects int, float given\.$#'
+			identifier: argument.type
+			count: 3
+			path: source/Application/Model/Delivery.php
+
+		-
 			message: '#^Parameter \#1 \$sOxId \(null\) of method OxidEsales\\EshopCommunity\\Application\\Model\\Delivery\:\:delete\(\) should be compatible with parameter \$oxid \(string\) of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:delete\(\)$#'
 			identifier: method.childParameterType
 			count: 1
@@ -15666,6 +17064,36 @@ parameters:
 		-
 			message: '#^Negated boolean expression is always true\.$#'
 			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: source/Application/Model/DeliveryList.php
+
+		-
+			message: '#^Parameter \#1 \$oUser of method OxidEsales\\EshopCommunity\\Application\\Model\\DeliveryList\:\:_getList\(\) expects null, OxidEsales\\EshopCommunity\\Application\\Model\\User given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/DeliveryList.php
+
+		-
+			message: '#^Parameter \#2 \$sCountryId of method OxidEsales\\EshopCommunity\\Application\\Model\\DeliveryList\:\:_getList\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/DeliveryList.php
+
+		-
+			message: '#^Parameter \#3 \$sDelSet of method OxidEsales\\EshopCommunity\\Application\\Model\\DeliveryList\:\:_getFilterSelect\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/DeliveryList.php
+
+		-
+			message: '#^Parameter \#3 \$sDelSet of method OxidEsales\\EshopCommunity\\Application\\Model\\DeliveryList\:\:_getList\(\) expects null, \(int\|string\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/DeliveryList.php
+
+		-
+			message: '#^Parameter \#3 \$sDelSet of method OxidEsales\\EshopCommunity\\Application\\Model\\DeliveryList\:\:_getList\(\) expects null, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Model/DeliveryList.php
 
@@ -15775,6 +17203,18 @@ parameters:
 			message: '#^Negated boolean expression is always true\.$#'
 			identifier: booleanNot.alwaysTrue
 			count: 1
+			path: source/Application/Model/DeliverySetList.php
+
+		-
+			message: '#^Parameter \#1 \$oUser of method OxidEsales\\EshopCommunity\\Application\\Model\\DeliverySetList\:\:_getList\(\) expects null, OxidEsales\\EshopCommunity\\Application\\Model\\User given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Model/DeliverySetList.php
+
+		-
+			message: '#^Parameter \#2 \$sCountryId of method OxidEsales\\EshopCommunity\\Application\\Model\\DeliverySetList\:\:_getList\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 2
 			path: source/Application/Model/DeliverySetList.php
 
 		-
@@ -15936,6 +17376,12 @@ parameters:
 				since v6\.0\.0 \(2017\-12\-04\); This functionality will be removed completely$#
 			'''
 			identifier: method.deprecated
+			count: 1
+			path: source/Application/Model/Diagnostics.php
+
+		-
+			message: '#^Parameter \#1 \$num of function round expects float\|int, string\|false given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Model/Diagnostics.php
 
@@ -16174,6 +17620,24 @@ parameters:
 			path: source/Application/Model/File.php
 
 		-
+			message: '#^Parameter \#1 \$aFileInfo of method OxidEsales\\EshopCommunity\\Application\\Model\\File\:\:_checkArticleFile\(\) expects array, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/File.php
+
+		-
+			message: '#^Parameter \#1 \$paramName of method OxidEsales\\EshopCommunity\\Core\\Config\:\:getUploadedFile\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/File.php
+
+		-
+			message: '#^Parameter \#1 \$sMsg of method OxidEsales\\EshopCommunity\\Core\\Utils\:\:showMessageAndExit\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/File.php
+
+		-
 			message: '#^Parameter \#1 \$sOxId \(null\) of method OxidEsales\\EshopCommunity\\Application\\Model\\File\:\:delete\(\) should be compatible with parameter \$oxid \(string\) of method OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\:\:delete\(\)$#'
 			identifier: method.childParameterType
 			count: 1
@@ -16201,6 +17665,12 @@ parameters:
 			message: '#^Loose comparison using \=\= between OxidEsales\\Eshop\\Core\\Curl and null will always evaluate to false\.$#'
 			identifier: equal.alwaysFalse
 			count: 1
+			path: source/Application/Model/FileChecker.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Curl\:\:setOption\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
 			path: source/Application/Model/FileChecker.php
 
 		-
@@ -16293,6 +17763,24 @@ parameters:
 		-
 			message: '#^If condition is always false\.$#'
 			identifier: if.alwaysFalse
+			count: 1
+			path: source/Application/Model/Manufacturer.php
+
+		-
+			message: '#^Parameter \#1 \$manufacturer of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderManufacturer\:\:getManufacturerPageUrl\(\) expects OxidEsales\\Eshop\\Application\\Model\\Manufacturer, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Manufacturer\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Manufacturer.php
+
+		-
+			message: '#^Parameter \#1 \$oManufacturer of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderManufacturer\:\:getManufacturerUrl\(\) expects OxidEsales\\Eshop\\Application\\Model\\Manufacturer, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Manufacturer\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Manufacturer.php
+
+		-
+			message: '#^Parameter \#1 \$oManufacturer of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderManufacturer\:\:onDeleteManufacturer\(\) expects OxidEsales\\Eshop\\Application\\Model\\Manufacturer, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Manufacturer\) given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Model/Manufacturer.php
 
@@ -16494,6 +17982,18 @@ parameters:
 		-
 			message: '#^Negated boolean expression is always true\.$#'
 			identifier: booleanNot.alwaysTrue
+			count: 1
+			path: source/Application/Model/Newsletter.php
+
+		-
+			message: '#^Parameter \#1 \$newsLetter of method OxidEsales\\EshopCommunity\\Core\\Email\:\:sendNewsletterMail\(\) expects OxidEsales\\Eshop\\Application\\Model\\Newsletter, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Newsletter\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Newsletter.php
+
+		-
+			message: '#^Parameter \#1 \$oxid of method OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\:\:load\(\) expects string, int given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Model/Newsletter.php
 
@@ -16915,8 +18415,38 @@ parameters:
 			path: source/Application/Model/Order.php
 
 		-
+			message: '#^Parameter \#1 \$order of method OxidEsales\\EshopCommunity\\Core\\Email\:\:sendOrderEmailToOwner\(\) expects OxidEsales\\Eshop\\Application\\Model\\Order, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Order\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Order.php
+
+		-
+			message: '#^Parameter \#1 \$order of method OxidEsales\\EshopCommunity\\Core\\Email\:\:sendOrderEmailToUser\(\) expects OxidEsales\\Eshop\\Application\\Model\\Order, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Order\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Order.php
+
+		-
+			message: '#^Parameter \#1 \$paymentId of method OxidEsales\\EshopCommunity\\Application\\Model\\Order\:\:isValidPaymentId\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Order.php
+
+		-
 			message: '#^Parameter \#1 \$sOxId \(null\) of method OxidEsales\\EshopCommunity\\Application\\Model\\Order\:\:delete\(\) should be compatible with parameter \$oxid \(string\) of method OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\:\:delete\(\)$#'
 			identifier: method.childParameterType
+			count: 1
+			path: source/Application/Model/Order.php
+
+		-
+			message: '#^Parameter \#2 \$sShopId of method OxidEsales\\EshopCommunity\\Application\\Model\\Payment\:\:isValidPayment\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Order.php
+
+		-
+			message: '#^Parameter \#2 \$shopId of method OxidEsales\\EshopCommunity\\Core\\Config\:\:getShopConfVar\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Model/Order.php
 
@@ -17080,6 +18610,18 @@ parameters:
 			path: source/Application/Model/OrderArticle.php
 
 		-
+			message: '#^Parameter \#1 \$dAddAmount of method OxidEsales\\EshopCommunity\\Application\\Model\\OrderArticle\:\:_getArtStock\(\) expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/OrderArticle.php
+
+		-
+			message: '#^Parameter \#1 \$dAmount of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:updateSoldAmount\(\) expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/OrderArticle.php
+
+		-
 			message: '#^Parameter \#1 \$sKeyPrefix \(null\) of method OxidEsales\\EshopCommunity\\Application\\Model\\OrderArticle\:\:getSelectLists\(\) should be compatible with parameter \$sKeyPrefix \(string\) of method OxidEsales\\EshopCommunity\\Application\\Model\\Contract\\ArticleInterface\:\:getSelectLists\(\)$#'
 			identifier: method.childParameterType
 			count: 2
@@ -17088,6 +18630,12 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$sOXID \(null\) of method OxidEsales\\EshopCommunity\\Application\\Model\\OrderArticle\:\:delete\(\) should be compatible with parameter \$oxid \(string\) of method OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\:\:delete\(\)$#'
 			identifier: method.childParameterType
+			count: 1
+			path: source/Application/Model/OrderArticle.php
+
+		-
+			message: '#^Parameter \#1 \$sShopId of method OxidEsales\\EshopCommunity\\Application\\Model\\OrderFile\:\:setShopId\(\) expects string, int given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Model/OrderArticle.php
 
@@ -17362,6 +18910,12 @@ parameters:
 			path: source/Application/Model/PriceAlarm.php
 
 		-
+			message: '#^Parameter \#1 \$sVal of method OxidEsales\\EshopCommunity\\Core\\Utils\:\:fRound\(\) expects string, \(float\|int\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/PriceAlarm.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Model\\PriceAlarm\:\:\$_dPrice \(float\) does not accept false\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -17446,6 +19000,12 @@ parameters:
 			path: source/Application/Model/Rating.php
 
 		-
+			message: '#^Parameter \#1 \$num of function round expects float\|int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Rating.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Model\\Rating\:\:\$_blDisableShopCheck \(string\) does not accept default value of type true\.$#'
 			identifier: property.defaultValue
 			count: 1
@@ -17479,6 +19039,12 @@ parameters:
 			message: '#^Parameter \#1 \$sOXID \(null\) of method OxidEsales\\EshopCommunity\\Application\\Model\\RecommendationList\:\:delete\(\) should be compatible with parameter \$oxid \(string\) of method OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\:\:delete\(\)$#'
 			identifier: method.childParameterType
 			count: 1
+			path: source/Application/Model/RecommendationList.php
+
+		-
+			message: '#^Parameter \#2 \$sArticlesFilter of method OxidEsales\\EshopCommunity\\Application\\Model\\ArticleList\:\:loadRecommArticles\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 3
 			path: source/Application/Model/RecommendationList.php
 
 		-
@@ -17668,6 +19234,96 @@ parameters:
 			path: source/Application/Model/RssFeed.php
 
 		-
+			message: '#^Parameter \#1 \$hour of function mktime expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/RssFeed.php
+
+		-
+			message: '#^Parameter \#1 \$sSearchParamForQuery of method OxidEsales\\EshopCommunity\\Application\\Model\\Search\:\:getSearchArticles\(\) expects bool, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/RssFeed.php
+
+		-
+			message: '#^Parameter \#1 \$sTag of method OxidEsales\\EshopCommunity\\Application\\Model\\RssFeed\:\:_loadData\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/RssFeed.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 20
+			path: source/Application/Model/RssFeed.php
+
+		-
+			message: '#^Parameter \#2 \$minute of function mktime expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/RssFeed.php
+
+		-
+			message: '#^Parameter \#2 \$sArticlesFilter of method OxidEsales\\EshopCommunity\\Application\\Model\\ArticleList\:\:loadRecommArticles\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/RssFeed.php
+
+		-
+			message: '#^Parameter \#2 \$sInitialSearchCat of method OxidEsales\\EshopCommunity\\Application\\Model\\Search\:\:getSearchArticles\(\) expects bool, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/RssFeed.php
+
+		-
+			message: '#^Parameter \#3 \$iLang of method OxidEsales\\EshopCommunity\\Core\\SeoEncoder\:\:getDynamicUrl\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/RssFeed.php
+
+		-
+			message: '#^Parameter \#3 \$sInitialSearchVendor of method OxidEsales\\EshopCommunity\\Application\\Model\\Search\:\:getSearchArticles\(\) expects bool, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/RssFeed.php
+
+		-
+			message: '#^Parameter \#3 \$second of function mktime expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/RssFeed.php
+
+		-
+			message: '#^Parameter \#4 \$month of function mktime expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/RssFeed.php
+
+		-
+			message: '#^Parameter \#4 \$sInitialSearchManufacturer of method OxidEsales\\EshopCommunity\\Application\\Model\\Search\:\:getSearchArticles\(\) expects bool, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/RssFeed.php
+
+		-
+			message: '#^Parameter \#5 \$day of function mktime expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/RssFeed.php
+
+		-
+			message: '#^Parameter \#5 \$sSortBy of method OxidEsales\\EshopCommunity\\Application\\Model\\Search\:\:getSearchArticles\(\) expects bool, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/RssFeed.php
+
+		-
+			message: '#^Parameter \#6 \$year of function mktime expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/RssFeed.php
+
+		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
 			count: 1
@@ -17734,6 +19390,30 @@ parameters:
 			'''
 			identifier: method.deprecatedInterface
 			count: 2
+			path: source/Application/Model/Search.php
+
+		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Search.php
+
+		-
+			message: '#^Parameter \#1 \$sSearchString of method OxidEsales\\EshopCommunity\\Application\\Model\\Search\:\:_getRelevanceOrder\(\) expects string, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Search.php
+
+		-
+			message: '#^Parameter \#1 \$sSearchString of method OxidEsales\\EshopCommunity\\Application\\Model\\Search\:\:_getWhere\(\) expects string, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Search.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(string\)\: bool\)\|null, Closure\(string\)\: int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 1
 			path: source/Application/Model/Search.php
 
 		-
@@ -18022,6 +19702,12 @@ parameters:
 			path: source/Application/Model/SeoEncoderArticle.php
 
 		-
+			message: '#^Parameter \#7 \$blFixed of method OxidEsales\\EshopCommunity\\Core\\SeoEncoder\:\:_saveToDb\(\) expects bool\|null, int given\.$#'
+			identifier: argument.type
+			count: 5
+			path: source/Application/Model/SeoEncoderArticle.php
+
+		-
 			message: '#^Right side of && is always true\.$#'
 			identifier: booleanAnd.rightAlwaysTrue
 			count: 2
@@ -18208,6 +19894,18 @@ parameters:
 			path: source/Application/Model/SeoEncoderCategory.php
 
 		-
+			message: '#^Parameter \#1 \$oCat of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderCategory\:\:_categoryUrlLoader\(\) expects OxidEsales\\Eshop\\Application\\Model\\Category, OxidEsales\\EshopCommunity\\Application\\Model\\Category given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/SeoEncoderCategory.php
+
+		-
+			message: '#^Parameter \#6 \$parameters of method OxidEsales\\EshopCommunity\\Core\\SeoEncoder\:\:assembleFullPageUrl\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/SeoEncoderCategory.php
+
+		-
 			message: '''
 				#^Call to deprecated method _getAltUri\(\) of class OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderContent\:
 				Transitional during \#107\. Modules SHOULD override _getAltUri\(\)
@@ -18298,6 +19996,12 @@ parameters:
 			'''
 			identifier: staticMethod.deprecatedClass
 			count: 1
+			path: source/Application/Model/SeoEncoderContent.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderContent\:\:getContentUri\(\) expects null, int given\.$#'
+			identifier: argument.type
+			count: 2
 			path: source/Application/Model/SeoEncoderContent.php
 
 		-
@@ -18418,6 +20122,18 @@ parameters:
 			path: source/Application/Model/SeoEncoderManufacturer.php
 
 		-
+			message: '#^Parameter \#6 \$parameters of method OxidEsales\\EshopCommunity\\Core\\SeoEncoder\:\:assembleFullPageUrl\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/SeoEncoderManufacturer.php
+
+		-
+			message: '#^Parameter \#6 \$parameters of method OxidEsales\\EshopCommunity\\Core\\SeoEncoder\:\:assembleFullPageUrl\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/SeoEncoderRecomm.php
+
+		-
 			message: '''
 				#^Call to deprecated method _getAltUri\(\) of class OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderVendor\:
 				Transitional during \#107\. Modules SHOULD override _getAltUri\(\)
@@ -18535,6 +20251,12 @@ parameters:
 			path: source/Application/Model/SeoEncoderVendor.php
 
 		-
+			message: '#^Parameter \#6 \$parameters of method OxidEsales\\EshopCommunity\\Core\\SeoEncoder\:\:assembleFullPageUrl\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/SeoEncoderVendor.php
+
+		-
 			message: '#^Call to an undefined method OxidEsales\\EshopCommunity\\Application\\Model\\Shop\:\:setMaxShopId\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -18606,6 +20328,24 @@ parameters:
 		-
 			message: '#^Call to function is_null\(\) with array will always evaluate to false\.$#'
 			identifier: function.impossibleType
+			count: 2
+			path: source/Application/Model/Shop.php
+
+		-
+			message: '#^Parameter \#1 \$aMultiLangTables of method OxidEsales\\EshopCommunity\\Application\\Model\\ShopViewValidator\:\:setMultiLangTables\(\) expects null, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Shop.php
+
+		-
+			message: '#^Parameter \#1 \$iShopId of method OxidEsales\\EshopCommunity\\Application\\Model\\ShopViewValidator\:\:setShopId\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Shop.php
+
+		-
+			message: '#^Parameter \#1 \$iShopId of method OxidEsales\\EshopCommunity\\Core\\Language\:\:getLanguageIds\(\) expects int, string given\.$#'
+			identifier: argument.type
 			count: 2
 			path: source/Application/Model/Shop.php
 
@@ -18697,6 +20437,30 @@ parameters:
 			message: '#^Parameter \#1 \$iLang \(null\) of method OxidEsales\\EshopCommunity\\Application\\Model\\SimpleVariant\:\:getLink\(\) should be compatible with parameter \$iLang \(int\) of method OxidEsales\\EshopCommunity\\Core\\Contract\\IUrl\:\:getLink\(\)$#'
 			identifier: method.childParameterType
 			count: 2
+			path: source/Application/Model/SimpleVariant.php
+
+		-
+			message: '#^Parameter \#1 \$iType of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:setLinkType\(\) expects int, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/SimpleVariant.php
+
+		-
+			message: '#^Parameter \#1 \$oArticle of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderArticle\:\:getArticleUrl\(\) expects OxidEsales\\Eshop\\Application\\Model\\Article, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\SimpleVariant\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/SimpleVariant.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderArticle\:\:getArticleUrl\(\) expects null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/SimpleVariant.php
+
+		-
+			message: '#^Parameter \#3 \$iType of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderArticle\:\:getArticleUrl\(\) expects int, null given\.$#'
+			identifier: argument.type
+			count: 1
 			path: source/Application/Model/SimpleVariant.php
 
 		-
@@ -19138,8 +20902,110 @@ parameters:
 			path: source/Application/Model/User.php
 
 		-
+			message: '#^Parameter \#1 \$oxid of method OxidEsales\\EshopCommunity\\Application\\Model\\User\:\:delete\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/User.php
+
+		-
 			message: '#^Parameter \#1 \$sOXID \(null\) of method OxidEsales\\EshopCommunity\\Application\\Model\\User\:\:exists\(\) should be compatible with parameter \$oxid \(string\) of method OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\:\:exists\(\)$#'
 			identifier: method.childParameterType
+			count: 1
+			path: source/Application/Model/User.php
+
+		-
+			message: '#^Parameter \#1 \$sShopID of method OxidEsales\\EshopCommunity\\Application\\Model\\User\:\:formQueryPartForAdminView\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 3
+			path: source/Application/Model/User.php
+
+		-
+			message: '#^Parameter \#1 \$sShopId of method OxidEsales\\EshopCommunity\\Core\\UtilsServer\:\:deleteUserCookie\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Model/User.php
+
+		-
+			message: '#^Parameter \#1 \$sShopId of method OxidEsales\\EshopCommunity\\Core\\UtilsServer\:\:getUserCookie\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/User.php
+
+		-
+			message: '#^Parameter \#1 \$user of method OxidEsales\\EshopCommunity\\Core\\Base\:\:setUser\(\) expects OxidEsales\\Eshop\\Application\\Model\\User, null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Model/User.php
+
+		-
+			message: '#^Parameter \#1 \$user of method OxidEsales\\EshopCommunity\\Core\\Email\:\:sendNewsletterDbOptInMail\(\) expects OxidEsales\\Eshop\\Application\\Model\\User, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\User\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/User.php
+
+		-
+			message: '#^Parameter \#1 \$user of method OxidEsales\\EshopCommunity\\Core\\InputValidator\:\:checkCountries\(\) expects OxidEsales\\Eshop\\Application\\Model\\User, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\User\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/User.php
+
+		-
+			message: '#^Parameter \#1 \$user of method OxidEsales\\EshopCommunity\\Core\\InputValidator\:\:checkEmail\(\) expects OxidEsales\\Eshop\\Application\\Model\\User, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\User\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/User.php
+
+		-
+			message: '#^Parameter \#1 \$user of method OxidEsales\\EshopCommunity\\Core\\InputValidator\:\:checkLogin\(\) expects OxidEsales\\Eshop\\Application\\Model\\User, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\User\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/User.php
+
+		-
+			message: '#^Parameter \#1 \$user of method OxidEsales\\EshopCommunity\\Core\\InputValidator\:\:checkPassword\(\) expects OxidEsales\\Eshop\\Application\\Model\\User, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\User\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/User.php
+
+		-
+			message: '#^Parameter \#1 \$user of method OxidEsales\\EshopCommunity\\Core\\InputValidator\:\:checkRequiredFields\(\) expects OxidEsales\\Eshop\\Application\\Model\\User, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\User\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/User.php
+
+		-
+			message: '#^Parameter \#1 \$user of method OxidEsales\\EshopCommunity\\Core\\InputValidator\:\:checkVatId\(\) expects OxidEsales\\Eshop\\Application\\Model\\User, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\User\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/User.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/User.php
+
+		-
+			message: '#^Parameter \#2 \$shopId of method OxidEsales\\EshopCommunity\\Application\\Model\\User\:\:formUserCookieQuery\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/User.php
+
+		-
+			message: '#^Parameter \#2 \$shopId of method OxidEsales\\EshopCommunity\\Application\\Model\\User\:\:loadAuthenticatedUser\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/User.php
+
+		-
+			message: '#^Parameter \#3 \$shopID of method OxidEsales\\EshopCommunity\\Application\\Model\\User\:\:_dbLogin\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/User.php
+
+		-
+			message: '#^Parameter \#3 \$shopId of method OxidEsales\\EshopCommunity\\Application\\Model\\User\:\:_getLoginQuery\(\) expects int, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Model/User.php
 
@@ -19417,6 +21283,12 @@ parameters:
 			path: source/Application/Model/UserBasket.php
 
 		-
+			message: '#^Parameter \#2 \$aSelList of method OxidEsales\\EshopCommunity\\Application\\Model\\UserBasket\:\:_createItem\(\) expects null, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/UserBasket.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Model\\UserBasket\:\:\$_aBasketItems \(array\) does not accept null\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -19606,6 +21478,12 @@ parameters:
 			path: source/Application/Model/VariantHandler.php
 
 		-
+			message: '#^Parameter \#1 \$aParams of method OxidEsales\\EshopCommunity\\Application\\Model\\VariantHandler\:\:_createNewVariant\(\) expects null, array\<string, mixed\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Model/VariantHandler.php
+
+		-
 			message: '#^Variable \$aMDVariants might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
@@ -19704,6 +21582,24 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$oxid \(null\) of method OxidEsales\\EshopCommunity\\Application\\Model\\Vendor\:\:delete\(\) should be compatible with parameter \$oxid \(string\) of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:delete\(\)$#'
 			identifier: method.childParameterType
+			count: 1
+			path: source/Application/Model/Vendor.php
+
+		-
+			message: '#^Parameter \#1 \$vendor of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderVendor\:\:getVendorPageUrl\(\) expects OxidEsales\\Eshop\\Application\\Model\\Vendor, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Vendor\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Vendor.php
+
+		-
+			message: '#^Parameter \#1 \$vendor of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderVendor\:\:getVendorUrl\(\) expects OxidEsales\\Eshop\\Application\\Model\\Vendor, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Vendor\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Application/Model/Vendor.php
+
+		-
+			message: '#^Parameter \#1 \$vendor of method OxidEsales\\EshopCommunity\\Application\\Model\\SeoEncoderVendor\:\:onDeleteVendor\(\) expects OxidEsales\\Eshop\\Application\\Model\\Vendor, \$this\(OxidEsales\\EshopCommunity\\Application\\Model\\Vendor\) given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Model/Vendor.php
 
@@ -19933,6 +21829,24 @@ parameters:
 			path: source/Application/Model/Voucher.php
 
 		-
+			message: '#^Parameter \#1 \$oDiscount of method OxidEsales\\EshopCommunity\\Application\\Model\\Voucher\:\:_getBasketItems\(\) expects null, object given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Model/Voucher.php
+
+		-
+			message: '#^Parameter \#4 \$month of function mktime expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Model/Voucher.php
+
+		-
+			message: '#^Parameter \#6 \$year of function mktime expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Application/Model/Voucher.php
+
+		-
 			message: '#^Variable \$oDiscount on left side of \?\?\= always exists and is always null\.$#'
 			identifier: nullCoalesce.variable
 			count: 2
@@ -20019,6 +21933,12 @@ parameters:
 		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Application\\Model\\Wrapping\:\:getWrappingList\(\) should return array but returns OxidEsales\\Eshop\\Core\\Model\\ListModel\.$#'
 			identifier: return.type
+			count: 1
+			path: source/Application/Model/Wrapping.php
+
+		-
+			message: '#^Parameter \#1 \$file of method OxidEsales\\EshopCommunity\\Core\\Config\:\:getPictureUrl\(\) expects string, null given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Application/Model/Wrapping.php
 
@@ -21674,6 +23594,48 @@ parameters:
 			path: source/Core/Config.php
 
 		-
+			message: '#^Parameter \#1 \$file of method OxidEsales\\EshopCommunity\\Core\\Config\:\:getDir\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 6
+			path: source/Core/Config.php
+
+		-
+			message: '#^Parameter \#1 \$oxid of method OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\:\:load\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Config.php
+
+		-
+			message: '#^Parameter \#1 \$shopID of method OxidEsales\\EshopCommunity\\Core\\Config\:\:_loadVarsFromDb\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Config.php
+
+		-
+			message: '#^Parameter \#1 \$shopID of method OxidEsales\\EshopCommunity\\Core\\Config\:\:_loadVarsFromDb\(\) expects string, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 3
+			path: source/Core/Config.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Config\:\:setConfigParam\(\) expects string, bool given\.$#'
+			identifier: argument.type
+			count: 3
+			path: source/Core/Config.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Config\:\:setConfigParam\(\) expects string, false given\.$#'
+			identifier: argument.type
+			count: 3
+			path: source/Core/Config.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Config\:\:setConfigParam\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 5
+			path: source/Core/Config.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Core\\Config\:\:\$_iShopId \(int\) does not accept string\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -21963,6 +23925,84 @@ parameters:
 		-
 			message: '#^Call to function is_null\(\) with resource will always evaluate to false\.$#'
 			identifier: function.impossibleType
+			count: 1
+			path: source/Core/Curl.php
+
+		-
+			message: '#^Parameter \#1 \$handle of function curl_close expects CurlHandle, resource given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Curl.php
+
+		-
+			message: '#^Parameter \#1 \$handle of function curl_errno expects CurlHandle, resource given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Curl.php
+
+		-
+			message: '#^Parameter \#1 \$handle of function curl_exec expects CurlHandle, resource given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Curl.php
+
+		-
+			message: '#^Parameter \#1 \$handle of function curl_getinfo expects CurlHandle, resource given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Curl.php
+
+		-
+			message: '#^Parameter \#1 \$handle of function curl_setopt expects CurlHandle, resource given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Curl.php
+
+		-
+			message: '#^Parameter \#1 \$name of method OxidEsales\\EshopCommunity\\Core\\Curl\:\:_setOpt\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 4
+			path: source/Core/Curl.php
+
+		-
+			message: '#^Parameter \#1 \$query of method OxidEsales\\EshopCommunity\\Core\\Curl\:\:setQuery\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Curl.php
+
+		-
+			message: '#^Parameter \#1 \$rCurl of method OxidEsales\\EshopCommunity\\Core\\Curl\:\:_setResource\(\) expects resource, \(CurlHandle\|false\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Curl.php
+
+		-
+			message: '#^Parameter \#1 \$rCurl of method OxidEsales\\EshopCommunity\\Core\\Curl\:\:_setResource\(\) expects resource, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Curl.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Core/Curl.php
+
+		-
+			message: '#^Parameter \#2 \$option of function curl_setopt expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Curl.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Curl\:\:_setOpt\(\) expects string, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Curl.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Curl\:\:_setOpt\(\) expects string, int given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/Curl.php
 
@@ -22346,6 +24386,18 @@ parameters:
 			path: source/Core/DatabaseProvider.php
 
 		-
+			message: '#^Parameter \#1 \$configFile of method OxidEsales\\EshopCommunity\\Core\\DatabaseProvider\:\:setConfigFile\(\) expects OxidEsales\\Eshop\\Core\\ConfigFile, OxidEsales\\EshopCommunity\\Core\\ConfigFile given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/DatabaseProvider.php
+
+		-
+			message: '#^Parameter \#1 \$configFile of method OxidEsales\\EshopCommunity\\Core\\DatabaseProvider\:\:validateConfigFile\(\) expects OxidEsales\\Eshop\\Core\\ConfigFile, OxidEsales\\EshopCommunity\\Core\\ConfigFile given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/DatabaseProvider.php
+
+		-
 			message: '#^Unsafe usage of new static\(\)\.$#'
 			identifier: new.static
 			count: 1
@@ -22442,6 +24494,30 @@ parameters:
 			path: source/Core/DbMetaDataHandler.php
 
 		-
+			message: '#^Parameter \#2 \$iLangId of function getLangTableName expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/DbMetaDataHandler.php
+
+		-
+			message: '#^Parameter \#2 \$lang of method OxidEsales\\EshopCommunity\\Core\\DbMetaDataHandler\:\:_getCreateTableSetSql\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/DbMetaDataHandler.php
+
+		-
+			message: '#^Parameter \#2 \$mallInherit of method OxidEsales\\EshopCommunity\\Application\\Model\\Shop\:\:generateViews\(\) expects null, array\<object\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/DbMetaDataHandler.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Config\:\:setConfigParam\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/DbMetaDataHandler.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Core\\DbMetaDataHandler\:\:\$_iCurrentMaxLangId \(int\) does not accept null\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -22474,6 +24550,12 @@ parameters:
 			'''
 			identifier: method.deprecated
 			count: 2
+			path: source/Core/DebugInfo.php
+
+		-
+			message: '#^Parameter \#2 \$return of function print_r expects bool, int given\.$#'
+			identifier: argument.type
+			count: 1
 			path: source/Core/DebugInfo.php
 
 		-
@@ -22584,6 +24666,54 @@ parameters:
 		-
 			message: '#^PHPDoc tag @throws with type OxidEsales\\EshopCommunity\\Core\\OxidEsales\\Eshop\\Core\\Exception\\StandardException is not subtype of Throwable$#'
 			identifier: throws.notThrowable
+			count: 1
+			path: source/Core/DynamicImageGenerator.php
+
+		-
+			message: '#^Parameter \#1 \$num of function abs expects float\|int, bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/DynamicImageGenerator.php
+
+		-
+			message: '#^Parameter \#2 \$version2 of function version_compare expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/DynamicImageGenerator.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function str_replace expects array\<string\>\|string, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/DynamicImageGenerator.php
+
+		-
+			message: '#^Parameter \#5 \$aImageInfo of function resizeJpeg expects int, array\<int\|string, int\|string\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/DynamicImageGenerator.php
+
+		-
+			message: '#^Parameter \#5 \$aImageInfo of function resizePng expects int, array\<int\|string, int\|string\>\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/DynamicImageGenerator.php
+
+		-
+			message: '#^Parameter \#7 \$hDestinationImage of function resizeJpeg expects resource, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/DynamicImageGenerator.php
+
+		-
+			message: '#^Parameter \#7 \$hDestinationImage of function resizePng expects resource, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/DynamicImageGenerator.php
+
+		-
+			message: '#^Parameter \#7 \$iGDVer of function resizeGif expects int, bool given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/DynamicImageGenerator.php
 
@@ -22869,8 +24999,62 @@ parameters:
 			path: source/Core/Email.php
 
 		-
+			message: '#^Parameter \#1 \$absPath of method OxidEsales\\EshopCommunity\\Core\\DynamicImageGenerator\:\:getImagePath\(\) expects bool, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Email.php
+
+		-
+			message: '#^Parameter \#1 \$file of method OxidEsales\\EshopCommunity\\Core\\Config\:\:getPictureUrl\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Email.php
+
+		-
+			message: '#^Parameter \#1 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:setBaseLanguage\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Core/Email.php
+
+		-
+			message: '#^Parameter \#1 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:setTplLanguage\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Core/Email.php
+
+		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Email.php
+
+		-
+			message: '#^Parameter \#1 \$oxid of method OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\:\:load\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Email.php
+
+		-
 			message: '#^Parameter \#2 \$name \(null\) of method OxidEsales\\EshopCommunity\\Core\\Email\:\:setFrom\(\) should be compatible with parameter \$name \(string\) of method PHPMailer\\PHPMailer\\PHPMailer\:\:setFrom\(\)$#'
 			identifier: method.childParameterType
+			count: 1
+			path: source/Core/Email.php
+
+		-
+			message: '#^Parameter \#2 \$name of method OxidEsales\\EshopCommunity\\Core\\Email\:\:setFrom\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 6
+			path: source/Core/Email.php
+
+		-
+			message: '#^Parameter \#2 \$shopId of method OxidEsales\\EshopCommunity\\Core\\Email\:\:getUserIdByUserName\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Email.php
+
+		-
+			message: '#^Parameter \#2 \$userPassword of method OxidEsales\\EshopCommunity\\Core\\Email\:\:_setSmtpAuthInfo\(\) expects OxidEsales\\Eshop\\Application\\Model\\Shop\|null, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/Email.php
 
@@ -22967,6 +25151,12 @@ parameters:
 		-
 			message: '#^Function oxTriggerOfflinePageDisplay not found\.$#'
 			identifier: function.notFound
+			count: 1
+			path: source/Core/Exception/ExceptionHandler.php
+
+		-
+			message: '#^Parameter \#2 \$timestamp of function date expects int\|null, float given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/Exception/ExceptionHandler.php
 
@@ -23073,10 +25263,28 @@ parameters:
 			path: source/Core/Form/FormFieldsTrimmerInterface.php
 
 		-
+			message: '#^Parameter \#1 \$text of method OxidEsales\\EshopCommunity\\Core\\GenericImport\\GenericImport\:\:csvTextConvert\(\) expects string, list\<string\|null\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/GenericImport/GenericImport.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Core\\GenericImport\\GenericImport\:\:\$userId \(int\) does not accept string\.$#'
 			identifier: assign.propertyType
 			count: 1
 			path: source/Core/GenericImport/GenericImport.php
+
+		-
+			message: '#^Parameter \#2 \$articleId of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:onChange\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/GenericImport/ImportObject/Article.php
+
+		-
+			message: '#^Parameter \#3 \$parentArticleId of method OxidEsales\\EshopCommunity\\Application\\Model\\Article\:\:onChange\(\) expects null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/GenericImport/ImportObject/Article.php
 
 		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\GenericImport\\ImportObject\\ArticleExtends\:\:createShopObject\(\) should return OxidEsales\\Eshop\\Core\\Model\\MultiLanguageModel but returns OxidEsales\\Eshop\\Core\\Model\\BaseModel\.$#'
@@ -23133,6 +25341,18 @@ parameters:
 			path: source/Core/GenericImport/ImportObject/ImportObject.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Core/GenericImport/ImportObject/ImportObject.php
+
+		-
+			message: '#^Parameter \#3 \$shopId of function getViewName expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/GenericImport/ImportObject/ImportObject.php
+
+		-
 			message: '#^Variable \$id in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -23143,6 +25363,12 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: source/Core/GenericImport/ImportObject/OrderArticle.php
+
+		-
+			message: '#^Parameter \#1 \$file of method OxidEsales\\EshopCommunity\\Core\\Config\:\:getPictureUrl\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/GuaranteeLabelGenerator.php
 
 		-
 			message: '''
@@ -23315,6 +25541,12 @@ parameters:
 		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\InputValidator\:\:getFirstValidationError\(\) should return OxidEsales\\Eshop\\Core\\Exception\\StandardException but return statement is missing\.$#'
 			identifier: return.missing
+			count: 1
+			path: source/Core/InputValidator.php
+
+		-
+			message: '#^Parameter \#3 \$subject of function str_replace expects array\<string\>\|string, float given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/InputValidator.php
 
@@ -23513,6 +25745,42 @@ parameters:
 		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Language\:\:getUrlLang\(\) should return string but return statement is missing\.$#'
 			identifier: return.missing
+			count: 1
+			path: source/Core/Language.php
+
+		-
+			message: '#^Parameter \#1 \$language of method OxidEsales\\EshopCommunity\\Core\\Language\:\:getCustomFilePath\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 3
+			path: source/Core/Language.php
+
+		-
+			message: '#^Parameter \#1 \$sVal of method OxidEsales\\EshopCommunity\\Core\\Utils\:\:fRound\(\) expects string, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Language.php
+
+		-
+			message: '#^Parameter \#1 \$shopId of method OxidEsales\\EshopCommunity\\Core\\Language\:\:_getLanguageIdsFromDatabase\(\) expects null, int\<min, \-1\>\|int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Language.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function uasort expects callable\(stdClass, stdClass\)\: int, Closure\(object, object\)\: bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Language.php
+
+		-
+			message: '#^Parameter \#2 \$sShopId of method OxidEsales\\EshopCommunity\\Core\\Language\:\:_selectLanguageParamValues\(\) expects string\|null, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Language.php
+
+		-
+			message: '#^Parameter \#2 \$sValue of method OxidEsales\\EshopCommunity\\Core\\UtilsServer\:\:setOxCookie\(\) expects string, int given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/Language.php
 
@@ -23834,6 +26102,48 @@ parameters:
 			path: source/Core/Model/BaseModel.php
 
 		-
+			message: '#^Parameter \#1 \$model of class OxidEsales\\EshopCommunity\\Internal\\Transition\\ShopEvents\\AfterModelDeleteEvent constructor expects OxidEsales\\Eshop\\Core\\Model\\BaseModel, \$this\(OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Model/BaseModel.php
+
+		-
+			message: '#^Parameter \#1 \$model of class OxidEsales\\EshopCommunity\\Internal\\Transition\\ShopEvents\\AfterModelInsertEvent constructor expects OxidEsales\\Eshop\\Core\\Model\\BaseModel, \$this\(OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Model/BaseModel.php
+
+		-
+			message: '#^Parameter \#1 \$model of class OxidEsales\\EshopCommunity\\Internal\\Transition\\ShopEvents\\AfterModelUpdateEvent constructor expects OxidEsales\\Eshop\\Core\\Model\\BaseModel, \$this\(OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Model/BaseModel.php
+
+		-
+			message: '#^Parameter \#1 \$model of class OxidEsales\\EshopCommunity\\Internal\\Transition\\ShopEvents\\BeforeModelDeleteEvent constructor expects OxidEsales\\Eshop\\Core\\Model\\BaseModel, \$this\(OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Model/BaseModel.php
+
+		-
+			message: '#^Parameter \#1 \$model of class OxidEsales\\EshopCommunity\\Internal\\Transition\\ShopEvents\\BeforeModelUpdateEvent constructor expects OxidEsales\\Eshop\\Core\\Model\\BaseModel, \$this\(OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Model/BaseModel.php
+
+		-
+			message: '#^Parameter \#3 \$shopId of function getViewName expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Model/BaseModel.php
+
+		-
+			message: '#^Parameter \#3 \$shopId of function getViewName expects string\|null, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Model/BaseModel.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\:\:\$_sCacheKey \(string\) does not accept null\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -24098,8 +26408,38 @@ parameters:
 			path: source/Core/Model/MultiLanguageModel.php
 
 		-
+			message: '#^Parameter \#1 \$lang of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:setLanguage\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Model/MultiLanguageModel.php
+
+		-
+			message: '#^Parameter \#2 \$fieldStatus of method OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\:\:_addField\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Model/MultiLanguageModel.php
+
+		-
+			message: '#^Parameter \#2 \$iLangId of function getLangTableName expects int, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Model/MultiLanguageModel.php
+
+		-
 			message: '#^Parameter \#2 \$status \(string\) of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:_addField\(\) should be compatible with parameter \$fieldStatus \(int\) of method OxidEsales\\EshopCommunity\\Core\\Model\\BaseModel\:\:_addField\(\)$#'
 			identifier: method.childParameterType
+			count: 1
+			path: source/Core/Model/MultiLanguageModel.php
+
+		-
+			message: '#^Parameter \#3 \$shopId of function getViewName expects string\|null, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Core/Model/MultiLanguageModel.php
+
+		-
+			message: '#^Parameter \#3 \$shopId of function getViewName expects string\|null, int\|null given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/Model/MultiLanguageModel.php
 
@@ -24136,6 +26476,12 @@ parameters:
 		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Module\\Module\:\:getModuleFullPath\(\) should return string but returns false\.$#'
 			identifier: return.type
+			count: 1
+			path: source/Core/Module/Module.php
+
+		-
+			message: '#^Parameter \#1 \$iLanguage of method OxidEsales\\EshopCommunity\\Core\\Language\:\:getLanguageAbbr\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/Module/Module.php
 
@@ -24226,6 +26572,12 @@ parameters:
 		-
 			message: '#^PHPDoc tag @var has invalid value \(array\(id \=\> array\)\)\: Unexpected token "\(", expected TOKEN_HORIZONTAL_WS at offset 61 on line 5$#'
 			identifier: phpDoc.parseError
+			count: 1
+			path: source/Core/Module/ModuleList.php
+
+		-
+			message: '#^Parameter \#2 \$callback of function uasort expects callable\(object, object\)\: int, Closure\(object, object\)\: bool given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/Module/ModuleList.php
 
@@ -24563,6 +26915,18 @@ parameters:
 			path: source/Core/PictureHandler.php
 
 		-
+			message: '#^Parameter \#2 \$iIndex of method OxidEsales\\EshopCommunity\\Core\\PictureHandler\:\:getZoomName\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/PictureHandler.php
+
+		-
+			message: '#^Parameter \#5 \$sAltPath of method OxidEsales\\EshopCommunity\\Core\\PictureHandler\:\:getPicUrl\(\) expects string, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/PictureHandler.php
+
+		-
 			message: '''
 				#^Call to deprecated method _flushDiscounts\(\) of class OxidEsales\\EshopCommunity\\Core\\Price\:
 				underscore prefix violates PSR12, will be renamed to "flushDiscounts" in next major$#
@@ -24575,6 +26939,12 @@ parameters:
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Price\:\:compare\(\) should return null but returns int\.$#'
 			identifier: return.type
 			count: 1
+			path: source/Core/Price.php
+
+		-
+			message: '#^Parameter \#1 \$sVal of method OxidEsales\\EshopCommunity\\Core\\Utils\:\:fRound\(\) expects string, float given\.$#'
+			identifier: argument.type
+			count: 3
 			path: source/Core/Price.php
 
 		-
@@ -24604,6 +26974,18 @@ parameters:
 		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Registry\:\:getLogger\(\) should return Psr\\Log\\LoggerInterface but returns logger\.$#'
 			identifier: return.type
+			count: 1
+			path: source/Core/Registry.php
+
+		-
+			message: '#^Parameter \#1 \$className of static method OxidEsales\\EshopCommunity\\Core\\Registry\:\:get\(\) expects class\-string\<logger\>, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Registry.php
+
+		-
+			message: '#^Parameter \#1 \$className of static method OxidEsales\\EshopCommunity\\Core\\Registry\:\:set\(\) expects class\-string, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/Registry.php
 
@@ -25034,6 +27416,42 @@ parameters:
 			path: source/Core/SeoDecoder.php
 
 		-
+			message: '#^Parameter \#1 \$sParams of method OxidEsales\\EshopCommunity\\Core\\SeoDecoder\:\:_decodeSimpleUrl\(\) expects string, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/SeoDecoder.php
+
+		-
+			message: '#^Parameter \#1 \$sUrl of function error_404_handler expects string, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/SeoDecoder.php
+
+		-
+			message: '#^Parameter \#1 \$seoPageNumber of method OxidEsales\\EshopCommunity\\Core\\SeoDecoder\:\:convertSeoPageStringToActualPageNumber\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/SeoDecoder.php
+
+		-
+			message: '#^Parameter \#1 \$seoUrl of method OxidEsales\\EshopCommunity\\Core\\SeoDecoder\:\:_decodeOldUrl\(\) expects string, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/SeoDecoder.php
+
+		-
+			message: '#^Parameter \#1 \$seoUrl of method OxidEsales\\EshopCommunity\\Core\\SeoDecoder\:\:decodeUrl\(\) expects string, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/SeoDecoder.php
+
+		-
+			message: '#^Parameter \#3 \$iLanguage of method OxidEsales\\EshopCommunity\\Core\\SeoDecoder\:\:_getObjectUrl\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 4
+			path: source/Core/SeoDecoder.php
+
+		-
 			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Core\\SeoEncoder\:\:\$_aStaticUrlCache\.$#'
 			identifier: property.notFound
 			count: 1
@@ -25340,6 +27758,12 @@ parameters:
 			path: source/Core/SeoEncoder.php
 
 		-
+			message: '#^Parameter \#7 \$blFixed of method OxidEsales\\EshopCommunity\\Core\\SeoEncoder\:\:_saveToDb\(\) expects bool\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/SeoEncoder.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Core\\SeoEncoder\:\:\$_iIdLength \(int\) does not accept string\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -25465,6 +27889,24 @@ parameters:
 		-
 			message: '#^Call to function is_numeric\(\) with int will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
+			count: 1
+			path: source/Core/SepaIBANValidator.php
+
+		-
+			message: '#^Parameter \#2 \$num2 of function bcmod expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/SepaIBANValidator.php
+
+		-
+			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, array\<string, int\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/SepaIBANValidator.php
+
+		-
+			message: '#^Parameter \#2 \$subject of function preg_match expects string, int given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/SepaIBANValidator.php
 
@@ -25646,6 +28088,18 @@ parameters:
 			path: source/Core/Session.php
 
 		-
+			message: '#^Parameter \#1 \$oBasket of method OxidEsales\\EshopCommunity\\Core\\Session\:\:setBasket\(\) expects object, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Session.php
+
+		-
+			message: '#^Parameter \#2 \$sValue of method OxidEsales\\EshopCommunity\\Core\\UtilsServer\:\:setOxCookie\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Session.php
+
+		-
 			message: '''
 				#^Call to deprecated method getConfig\(\) of class OxidEsales\\EshopCommunity\\Core\\Base\:
 				since v6\.4\.0 \(2018\-10\-15\); This method will be removed completely\. Use \\OxidEsales\\Eshop\\Core\\Registry\:\:getConfig\(\)\.$#
@@ -25730,6 +28184,12 @@ parameters:
 		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\SettingsHandler\:\:setModuleType\(\) should return OxidEsales\\EshopCommunity\\Core\\oxSettingsHandler but returns \$this\(OxidEsales\\EshopCommunity\\Core\\SettingsHandler\)\.$#'
 			identifier: return.type
+			count: 1
+			path: source/Core/SettingsHandler.php
+
+		-
+			message: '#^Parameter \#4 \$shopId of method OxidEsales\\EshopCommunity\\Core\\Config\:\:saveShopConfVar\(\) expects string\|null, int given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/SettingsHandler.php
 
@@ -25886,6 +28346,36 @@ parameters:
 		-
 			message: '#^PHPDoc tag @var has invalid value \(\)\: Unexpected token "\\n     ", expected type at offset 122 on line 4$#'
 			identifier: phpDoc.parseError
+			count: 1
+			path: source/Core/ShopControl.php
+
+		-
+			message: '#^Parameter \#1 \$address of method PHPMailer\\PHPMailer\\PHPMailer\:\:addAddress\(\) expects string, OxidEsales\\EshopCommunity\\Core\\Email given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/ShopControl.php
+
+		-
+			message: '#^Parameter \#1 \$address of method PHPMailer\\PHPMailer\\PHPMailer\:\:setFrom\(\) expects string, OxidEsales\\EshopCommunity\\Core\\Email given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/ShopControl.php
+
+		-
+			message: '#^Parameter \#1 \$shopControl of class OxidEsales\\EshopCommunity\\Internal\\Transition\\ShopEvents\\BeforeHeadersSendEvent constructor expects OxidEsales\\Eshop\\Core\\ShopControl, \$this\(OxidEsales\\EshopCommunity\\Core\\ShopControl\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/ShopControl.php
+
+		-
+			message: '#^Parameter \#1 \$shopControl of class OxidEsales\\EshopCommunity\\Internal\\Transition\\ShopEvents\\ViewRenderedEvent constructor expects OxidEsales\\Eshop\\Core\\ShopControl, \$this\(OxidEsales\\EshopCommunity\\Core\\ShopControl\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/ShopControl.php
+
+		-
+			message: '#^Parameter \#2 \$output of method OxidEsales\\EshopCommunity\\Core\\Output\:\:output\(\) expects string, array given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/ShopControl.php
 
@@ -26091,6 +28581,42 @@ parameters:
 			path: source/Core/Smarty/Plugin/EmosAdapter.php
 
 		-
+			message: '#^Parameter \#1 \$sIiteId of method OxidEsales\\EshopCommunity\\Core\\Smarty\\Plugin\\Emos\:\:addSiteId\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Smarty/Plugin/EmosAdapter.php
+
+		-
+			message: '#^Parameter \#2 \$sResult of method OxidEsales\\EshopCommunity\\Core\\Smarty\\Plugin\\Emos\:\:addRegister\(\) expects string, float\|int\<0, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Smarty/Plugin/EmosAdapter.php
+
+		-
+			message: '#^Parameter \#2 \$sResult of method OxidEsales\\EshopCommunity\\Core\\Smarty\\Plugin\\Emos\:\:addRegister\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Smarty/Plugin/EmosAdapter.php
+
+		-
+			message: '#^Parameter \#3 \$iQty of method OxidEsales\\EshopCommunity\\Core\\Smarty\\Plugin\\EmosAdapter\:\:_convProd2EmosItem\(\) expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Smarty/Plugin/EmosAdapter.php
+
+		-
+			message: '#^Parameter \#3 \$iTotal of method OxidEsales\\EshopCommunity\\Core\\Smarty\\Plugin\\Emos\:\:addEmosBillingPageArray\(\) expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Smarty/Plugin/EmosAdapter.php
+
+		-
+			message: '#^Parameter \#3 \$oSmarty of method OxidEsales\\EshopCommunity\\Core\\Smarty\\Plugin\\EmosAdapter\:\:_setControllerInfo\(\) expects OxidEsales\\EshopCommunity\\Core\\Smarty\\Plugin\\Smarty, OxidEsales\\EshopCommunity\\Core\\Smarty\\Plugin\\smarty given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Smarty/Plugin/EmosAdapter.php
+
+		-
 			message: '#^Parameter \$oSmarty of method OxidEsales\\EshopCommunity\\Core\\Smarty\\Plugin\\EmosAdapter\:\:_setControllerInfo\(\) has invalid type OxidEsales\\EshopCommunity\\Core\\Smarty\\Plugin\\Smarty\.$#'
 			identifier: class.notFound
 			count: 1
@@ -26223,6 +28749,12 @@ parameters:
 			path: source/Core/Smarty/Plugin/function.oxid_include_dynamic.php
 
 		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Smarty/Plugin/function.oxinputhelp.php
+
+		-
 			message: '#^Variable \$sTranslation might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
@@ -26233,6 +28765,12 @@ parameters:
 			identifier: function.notFound
 			count: 1
 			path: source/Core/Smarty/Plugin/function.oxmailto.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Core/Smarty/Plugin/function.oxmultilang.php
 
 		-
 			message: '#^Variable \$blTranslationNotFound might not be defined\.$#'
@@ -26307,6 +28845,12 @@ parameters:
 			path: source/Core/Smarty/Plugin/function.oxvariantselect.php
 
 		-
+			message: '#^Parameter \#6 \$sCallMethod of function oxvariantselect_addSubvariants expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Smarty/Plugin/function.oxvariantselect.php
+
+		-
 			message: '#^Variable \$sSelectBoxName might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
@@ -26358,6 +28902,12 @@ parameters:
 			path: source/Core/Smarty/Plugin/insert.oxid_tracker.php
 
 		-
+			message: '#^Parameter \#2 \$oSmarty of method OxidEsales\\EshopCommunity\\Core\\Smarty\\Plugin\\EmosAdapter\:\:getCode\(\) expects OxidEsales\\EshopCommunity\\Core\\Smarty\\Plugin\\smarty, Smarty given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Smarty/Plugin/insert.oxid_tracker.php
+
+		-
 			message: '''
 				#^Call to deprecated function getStr\(\)\:
 				since v6\.0\.0 \(2016\-05\-16\); Use \\OxidEsales\\Eshop\\Core\\Str\:\:getStr\(\)\.$#
@@ -26406,6 +28956,12 @@ parameters:
 			path: source/Core/Smarty/Plugin/modifier.oxlower.php
 
 		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Smarty/Plugin/modifier.oxmultilangassign.php
+
+		-
 			message: '#^Variable \$blTranslationNotFound might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
@@ -26422,6 +28978,12 @@ parameters:
 			identifier: variable.undefined
 			count: 3
 			path: source/Core/Smarty/Plugin/modifier.oxmultilangassign.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Smarty/Plugin/modifier.oxmultilangsal.php
 
 		-
 			message: '#^Variable \$iLang in isset\(\) always exists and is not nullable\.$#'
@@ -26444,6 +29006,12 @@ parameters:
 		-
 			message: '#^Default value of the parameter \#2 \$sValue \(int\) of function smarty_modifier_oxnumberformat\(\) is incompatible with type string\.$#'
 			identifier: parameter.defaultValue
+			count: 1
+			path: source/Core/Smarty/Plugin/modifier.oxnumberformat.php
+
+		-
+			message: '#^Parameter \#1 \$dValue of method OxidEsales\\EshopCommunity\\Core\\Language\:\:formatCurrency\(\) expects float, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/Smarty/Plugin/modifier.oxnumberformat.php
 
@@ -26556,6 +29124,12 @@ parameters:
 			path: source/Core/StrMb.php
 
 		-
+			message: '#^Parameter \#4 \$flags of function preg_match expects 0\|256\|512\|768, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/StrMb.php
+
+		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\StrRegular\:\:hasSpecialChars\(\) should return bool but returns string\.$#'
 			identifier: return.type
 			count: 1
@@ -26574,6 +29148,12 @@ parameters:
 			path: source/Core/StrRegular.php
 
 		-
+			message: '#^Parameter \#4 \$flags of function preg_match expects 0\|256\|512\|768, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/StrRegular.php
+
+		-
 			message: '''
 				#^Call to method getDb\(\) of deprecated class OxidEsales\\EshopCommunity\\Core\\DatabaseProvider\:
 				since v6\.4\.0 \(2019\-09\-24\) use QueryBuilderFactoryInterface$#
@@ -26585,6 +29165,12 @@ parameters:
 		-
 			message: '#^Call to method getTime\(\) on an unknown class oxUtilsDate\.$#'
 			identifier: class.notFound
+			count: 1
+			path: source/Core/SystemEventHandler.php
+
+		-
+			message: '#^Parameter \#1 \$className of static method OxidEsales\\EshopCommunity\\Core\\Registry\:\:get\(\) expects class\-string\<oxUtilsDate\>, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/SystemEventHandler.php
 
@@ -27172,6 +29758,42 @@ parameters:
 			path: source/Core/Utils.php
 
 		-
+			message: '#^Parameter \#1 \$dPrice of method OxidEsales\\EshopCommunity\\Core\\Price\:\:setPrice\(\) expects float, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Utils.php
+
+		-
+			message: '#^Parameter \#1 \$dPrice of method OxidEsales\\EshopCommunity\\Core\\Utils\:\:_preparePrice\(\) expects float, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Utils.php
+
+		-
+			message: '#^Parameter \#1 \$num of function abs expects float\|int, bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/Utils.php
+
+		-
+			message: '#^Parameter \#1 \$sCacheName of method OxidEsales\\EshopCommunity\\Core\\Utils\:\:getCacheFilePath\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 4
+			path: source/Core/Utils.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Config\:\:setConfigParam\(\) expects string, false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Core/Utils.php
+
+		-
+			message: '#^Parameter \#2 \$value of method OxidEsales\\EshopCommunity\\Core\\Config\:\:setConfigParam\(\) expects string, true given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Core/Utils.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Core\\Utils\:\:\$_aStaticCache \(array\) does not accept null\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -27370,6 +29992,18 @@ parameters:
 			path: source/Core/UtilsCount.php
 
 		-
+			message: '#^Parameter \#4 \$dPriceFrom of method OxidEsales\\EshopCommunity\\Core\\UtilsCount\:\:setPriceCatArticleCount\(\) expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsCount.php
+
+		-
+			message: '#^Parameter \#5 \$dPriceTo of method OxidEsales\\EshopCommunity\\Core\\UtilsCount\:\:setPriceCatArticleCount\(\) expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsCount.php
+
+		-
 			message: '''
 				#^Call to deprecated function getStr\(\)\:
 				since v6\.0\.0 \(2016\-05\-16\); Use \\OxidEsales\\Eshop\\Core\\Str\:\:getStr\(\)\.$#
@@ -27534,6 +30168,60 @@ parameters:
 		-
 			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
+			count: 1
+			path: source/Core/UtilsDate.php
+
+		-
+			message: '#^Parameter \#1 \$aTime of method OxidEsales\\EshopCommunity\\Core\\UtilsDate\:\:_processDate\(\) expects string, list\<int\|string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsDate.php
+
+		-
+			message: '#^Parameter \#1 \$hour of function mktime expects int, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Core/UtilsDate.php
+
+		-
+			message: '#^Parameter \#1 \$hour of method DateTime\:\:setTime\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsDate.php
+
+		-
+			message: '#^Parameter \#1 \$iTimestamp of method OxidEsales\\EshopCommunity\\Core\\UtilsDate\:\:formatDBTimestamp\(\) expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsDate.php
+
+		-
+			message: '#^Parameter \#1 \$sDate of method OxidEsales\\EshopCommunity\\Core\\UtilsDate\:\:isEmptyDate\(\) expects array, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsDate.php
+
+		-
+			message: '#^Parameter \#2 \$minute of function mktime expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Core/UtilsDate.php
+
+		-
+			message: '#^Parameter \#2 \$minute of method DateTime\:\:setTime\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsDate.php
+
+		-
+			message: '#^Parameter \#3 \$second of function mktime expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Core/UtilsDate.php
+
+		-
+			message: '#^Parameter \#3 \$second of method DateTime\:\:setTime\(\) expects int, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/UtilsDate.php
 
@@ -27706,6 +30394,24 @@ parameters:
 			path: source/Core/UtilsFile.php
 
 		-
+			message: '#^Parameter \#1 \$sValue of method OxidEsales\\EshopCommunity\\Core\\UtilsFile\:\:_prepareImageName\(\) expects object, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsFile.php
+
+		-
+			message: '#^Parameter \#2 \$string of function explode expects string, object given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsFile.php
+
+		-
+			message: '#^Parameter \#3 \$blDemo of method OxidEsales\\EshopCommunity\\Core\\UtilsFile\:\:_prepareImageName\(\) expects object, bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsFile.php
+
+		-
 			message: '#^Variable \$sDir in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -27753,6 +30459,12 @@ parameters:
 		-
 			message: '#^PHPDoc tag @return has invalid value \(null;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 122 on line 6$#'
 			identifier: phpDoc.parseError
+			count: 1
+			path: source/Core/UtilsObject.php
+
+		-
+			message: '#^Parameter \#2 \$shopIdCalculator of class OxidEsales\\Eshop\\Core\\Module\\ModuleVariablesLocator constructor expects OxidEsales\\EshopCommunity\\Core\\Module\\ShopIdCalculator, OxidEsales\\EshopCommunity\\Core\\ShopIdCalculator given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/UtilsObject.php
 
@@ -27849,6 +30561,42 @@ parameters:
 		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\UtilsPic\:\:overwritePic\(\) should return null but returns false\.$#'
 			identifier: return.type
+			count: 1
+			path: source/Core/UtilsPic.php
+
+		-
+			message: '#^Parameter \#3 \$hDestinationImage of method OxidEsales\\EshopCommunity\\Core\\UtilsPic\:\:_resize\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsPic.php
+
+		-
+			message: '#^Parameter \#5 \$aImageInfo of function resizeJpeg expects int, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsPic.php
+
+		-
+			message: '#^Parameter \#5 \$aImageInfo of function resizePng expects int, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsPic.php
+
+		-
+			message: '#^Parameter \#7 \$hDestinationImage of function resizeJpeg expects resource, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsPic.php
+
+		-
+			message: '#^Parameter \#7 \$hDestinationImage of function resizePng expects resource, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsPic.php
+
+		-
+			message: '#^Parameter \#8 \$iDefQuality of function resizeJpeg expects int, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/UtilsPic.php
 
@@ -27997,6 +30745,30 @@ parameters:
 			path: source/Core/UtilsUrl.php
 
 		-
+			message: '#^Parameter \#1 \$iLanguage of method OxidEsales\\EshopCommunity\\Core\\Language\:\:getLanguageAbbr\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsUrl.php
+
+		-
+			message: '#^Parameter \#1 \$parametersToAdd of method OxidEsales\\EshopCommunity\\Core\\UtilsUrl\:\:removeNotSetParameters\(\) expects string, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsUrl.php
+
+		-
+			message: '#^Parameter \#2 \$component of function parse_url expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsUrl.php
+
+		-
+			message: '#^Parameter \#2 \$flag of method OxidEsales\\EshopCommunity\\Core\\UtilsUrl\:\:parseUrlAndAppendSchema\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Core/UtilsUrl.php
+
+		-
 			message: '#^Variable \$finalParameters in empty\(\) is never defined\.$#'
 			identifier: empty.variable
 			count: 1
@@ -28110,6 +30882,24 @@ parameters:
 		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
+			count: 1
+			path: source/Core/UtilsView.php
+
+		-
+			message: '#^Parameter \#1 \$function of method Smarty\:\:register_prefilter\(\) expects callback, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Core/UtilsView.php
+
+		-
+			message: '#^Parameter \#2 \$shopId of method OxidEsales\\EshopCommunity\\Core\\Module\\ModuleTemplateBlockRepository\:\:getBlocksCount\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/UtilsView.php
+
+		-
+			message: '#^Parameter \#3 \$shopId of method OxidEsales\\EshopCommunity\\Core\\Module\\ModuleTemplateBlockRepository\:\:getBlocks\(\) expects string, int given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Core/UtilsView.php
 
@@ -28320,6 +31110,36 @@ parameters:
 			path: source/Core/ViewConfig.php
 
 		-
+			message: '#^Parameter \#1 \$file of method OxidEsales\\EshopCommunity\\Core\\Config\:\:getPictureUrl\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/ViewConfig.php
+
+		-
+			message: '#^Parameter \#1 \$file of method OxidEsales\\EshopCommunity\\Core\\Config\:\:getTemplateUrl\(\) expects string\|null, bool given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/ViewConfig.php
+
+		-
+			message: '#^Parameter \#1 \$iLanguage of method OxidEsales\\EshopCommunity\\Core\\Language\:\:getLanguageAbbr\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Core/ViewConfig.php
+
+		-
+			message: '#^Parameter \#1 \$string of function md5 expects string, int\<1, max\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/ViewConfig.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\SeoEncoder\:\:getStaticUrl\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/ViewConfig.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Core\\ViewConfig\:\:\$_sActiveTheme \(null\) does not accept string\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -28392,10 +31212,76 @@ parameters:
 			path: source/Core/utils/oxpicgenerator.php
 
 		-
+			message: '#^Parameter \#1 \$dst_image of function imagecopyresampled expects GdImage, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/utils/oxpicgenerator.php
+
+		-
+			message: '#^Parameter \#1 \$image of function imagealphablending expects GdImage, resource given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/utils/oxpicgenerator.php
+
+		-
+			message: '#^Parameter \#1 \$image of function imagedestroy expects GdImage, resource given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/utils/oxpicgenerator.php
+
+		-
+			message: '#^Parameter \#1 \$image of function imagejpeg expects GdImage, resource given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/utils/oxpicgenerator.php
+
+		-
+			message: '#^Parameter \#1 \$image of function imagesavealpha expects GdImage, resource given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/utils/oxpicgenerator.php
+
+		-
+			message: '#^Parameter \#1 \$sDestinationImage of function copyAlteredImage expects string, GdImage\|resource\|false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/utils/oxpicgenerator.php
+
+		-
+			message: '#^Parameter \#1 \$sDestinationImage of function copyAlteredImage expects string, resource given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/utils/oxpicgenerator.php
+
+		-
+			message: '#^Parameter \#2 \$sSourceImage of function copyAlteredImage expects string, GdImage given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Core/utils/oxpicgenerator.php
+
+		-
+			message: '#^Parameter \#2 \$src_image of function imagecopyresampled expects GdImage, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Core/utils/oxpicgenerator.php
+
+		-
+			message: '#^Parameter \#5 \$aImageInfo of function copyAlteredImage expects array, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Core/utils/oxpicgenerator.php
+
+		-
 			message: '#^Variable \$hDestinationImage on left side of \?\?\= always exists and is not nullable\.$#'
 			identifier: nullCoalesce.variable
 			count: 2
 			path: source/Core/utils/oxpicgenerator.php
+
+		-
+			message: '#^Parameter \#1 \$container of method OxidEsales\\EshopCommunity\\Internal\\Framework\\DIContainer\\Service\\ContainerCacheInterface\:\:put\(\) expects Symfony\\Component\\DependencyInjection\\ContainerBuilder, Psr\\Container\\ContainerInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Internal/Container/ContainerFactory.php
 
 		-
 			message: '#^Static property OxidEsales\\EshopCommunity\\Internal\\Container\\ContainerFactory\:\:\$instance \(OxidEsales\\EshopCommunity\\Internal\\Container\\ContainerFactory\) does not accept null\.$#'
@@ -28480,6 +31366,12 @@ parameters:
 			identifier: property.onlyWritten
 			count: 1
 			path: source/Internal/Domain/Review/Bridge/UserRatingBridge.php
+
+		-
+			message: '#^Parameter \#2 \$objectId of method OxidEsales\\EshopCommunity\\Internal\\Domain\\Review\\Bridge\\UserReviewAndRatingBridge\:\:getObjectTitle\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Internal/Domain/Review/Bridge/UserReviewAndRatingBridge.php
 
 		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Internal\\Domain\\Review\\Bridge\\UserReviewBridge\:\:\$userReviewService is never read, only written\.$#'
@@ -28872,6 +31764,18 @@ parameters:
 			path: source/Internal/Framework/Module/MetaData/Dao/MetaDataProvider.php
 
 		-
+			message: '#^Parameter \#1 \$metaData of method OxidEsales\\EshopCommunity\\Internal\\Framework\\Module\\MetaData\\Converter\\MetaDataConverterInterface\:\:convert\(\) expects array, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Internal/Framework/Module/MetaData/Dao/MetaDataProvider.php
+
+		-
+			message: '#^Parameter \#1 \$metaData of method OxidEsales\\EshopCommunity\\Internal\\Framework\\Module\\MetaData\\Validator\\MetaDataValidatorInterface\:\:validate\(\) expects array, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Internal/Framework/Module/MetaData/Dao/MetaDataProvider.php
+
+		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Internal\\Framework\\Module\\MetaData\\Dao\\MetaDataProvider\:\:\$eventDispatcher is unused\.$#'
 			identifier: property.unused
 			count: 1
@@ -28989,6 +31893,12 @@ parameters:
 			path: source/Internal/Framework/Module/Setup/Handler/ModulePathHandler.php
 
 		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: source/Internal/Framework/Module/Setup/Handler/ShopConfigurationClassExtensionsHandler.php
+
+		-
 			message: '#^PHPDoc tag @return with type array is incompatible with native type OxidEsales\\EshopCommunity\\Internal\\Framework\\Module\\Configuration\\DataObject\\ClassExtensionsChain\.$#'
 			identifier: return.phpDocType
 			count: 1
@@ -29037,6 +31947,12 @@ parameters:
 			path: source/Internal/Framework/Module/TemplateExtension/TemplateBlockExtensionDao.php
 
 		-
+			message: '#^Parameter \#1 \$select of method Doctrine\\DBAL\\Query\\QueryBuilder\:\:select\(\) expects array\<string\>\|string\|null, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Internal/Framework/Module/TemplateExtension/TemplateBlockExtensionDao.php
+
+		-
 			message: '#^Access to an undefined property Smarty\:\:\$oxidcache\.$#'
 			identifier: property.notFound
 			count: 1
@@ -29051,6 +31967,12 @@ parameters:
 		-
 			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
+			count: 1
+			path: source/Internal/Framework/Smarty/SmartyBuilder.php
+
+		-
+			message: '#^Parameter \#1 \$function of method Smarty\:\:register_prefilter\(\) expects callback, \(int\|string\) given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Internal/Framework/Smarty/SmartyBuilder.php
 
@@ -29095,6 +32017,12 @@ parameters:
 			identifier: function.deprecated
 			count: 1
 			path: source/Internal/Framework/Twig/Extensions/Filters/DateFormatExtension.php
+
+		-
+			message: '#^Parameter \#1 \$size of method OxidEsales\\EshopCommunity\\Internal\\Transition\\Adapter\\TemplateLogic\\FileSizeLogic\:\:getFileSize\(\) expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Internal/Framework/Twig/Extensions/Filters/FileSizeExtension.php
 
 		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Internal\\Framework\\Twig\\Extensions\\Filters\\FormatCurrencyExtension\:\:getFilters\(\) should return array\<Twig\\TwigFunction\> but returns array\<int, Twig\\TwigFilter\>\.$#'
@@ -29175,6 +32103,18 @@ parameters:
 			path: source/Internal/Framework/Twig/Extensions/PhpFunctionsExtension.php
 
 		-
+			message: '#^Parameter \#1 \$expr of class Twig\\Node\\IncludeNode constructor expects Twig\\Node\\Expression\\AbstractExpression, Twig\\Node\\Node given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Internal/Framework/Twig/TokenParser/IncludeChainTokenParser.php
+
+		-
+			message: '#^Parameter \#1 \$expr of class OxidEsales\\EshopCommunity\\Internal\\Framework\\Twig\\Node\\IncludeDynamicNode constructor expects Twig\\Node\\Expression\\AbstractExpression, Twig\\Node\\Node given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Internal/Framework/Twig/TokenParser/IncludeDynamicTokenParser.php
+
+		-
 			message: '''
 				#^Call to deprecated method setEscaper\(\) of class Twig\\Extension\\EscaperExtension\:
 				since Twig 3\.10$#
@@ -29182,6 +32122,12 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: source/Internal/Framework/Twig/TwigEngine.php
+
+		-
+			message: '#^Parameter \#2 \$commandResolver of class OxidEsales\\EshopCommunity\\Internal\\ReleaseTooling\\Flow\\Gates\\TestSuiteGate constructor expects callable\(string, string\)\: array\<int, string\>, Closure\(string, string\)\: null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Internal/ReleaseTooling/Command/ReleaseCommand.php
 
 		-
 			message: '#^Strict comparison using \=\=\= between non\-empty\-string and '''' will always evaluate to false\.$#'
@@ -29286,6 +32232,18 @@ parameters:
 			path: source/Internal/Transition/Adapter/TemplateLogic/IfContentLogic.php
 
 		-
+			message: '#^Parameter \#1 \$sStringToTranslate of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects string, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Internal/Transition/Adapter/TemplateLogic/InputHelpLogic.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Internal/Transition/Adapter/TemplateLogic/InputHelpLogic.php
+
+		-
 			message: '#^Instanceof between Smarty and Smarty will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
@@ -29296,6 +32254,12 @@ parameters:
 			identifier: instanceof.alwaysTrue
 			count: 1
 			path: source/Internal/Transition/Adapter/TemplateLogic/InsertNewBasketItemLogicTwig.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateFilterLogic.php
 
 		-
 			message: '#^Variable \$blTranslationNotFound might not be defined\.$#'
@@ -29316,6 +32280,12 @@ parameters:
 			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateFilterLogic.php
 
 		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateFunctionLogic.php
+
+		-
 			message: '#^Variable \$suffixTranslation might not be defined\.$#'
 			identifier: variable.undefined
 			count: 1
@@ -29332,6 +32302,12 @@ parameters:
 			identifier: variable.undefined
 			count: 2
 			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateFunctionLogic.php
+
+		-
+			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateSalutationLogic.php
 
 		-
 			message: '#^Variable \$iLang in isset\(\) always exists and is not nullable\.$#'
@@ -29433,6 +32409,24 @@ parameters:
 			message: '#^Dead catch \- OxidEsales\\EshopCommunity\\Setup\\Exception\\CommandExecutionFailedException is never thrown in the try block\.$#'
 			identifier: catch.neverThrown
 			count: 1
+			path: source/Setup/Controller.php
+
+		-
+			message: '#^Parameter \#1 \$iStep of method OxidEsales\\EshopCommunity\\Setup\\Setup\:\:setNextStep\(\) expects int, null given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Setup/Controller.php
+
+		-
+			message: '#^Parameter \#4 \$setupStep of method OxidEsales\\EshopCommunity\\Setup\\Controller\:\:formMessageIgnoreDbVersionNotRecommended\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: source/Setup/Controller.php
+
+		-
+			message: '#^Parameter \#4 \$setupStep of method OxidEsales\\EshopCommunity\\Setup\\Controller\:\:formMessageInstallAnyway\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
 			path: source/Setup/Controller.php
 
 		-
@@ -29560,6 +32554,12 @@ parameters:
 				because MySQL 8 removed ENCODE and DECODE methods$#
 			'''
 			identifier: new.deprecatedClass
+			count: 1
+			path: source/Setup/Database.php
+
+		-
+			message: '#^Parameter \#1 \$aParams of method OxidEsales\\EshopCommunity\\Setup\\Database\:\:openDatabase\(\) expects array, null given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Setup/Database.php
 
@@ -29705,6 +32705,12 @@ parameters:
 				See parent class for details\.$#
 			'''
 			identifier: new.deprecatedClass
+			count: 1
+			path: source/Setup/Utilities.php
+
+		-
+			message: '#^Parameter \#1 \$prefix of function uniqid expects string, int\<0, max\> given\.$#'
+			identifier: argument.type
 			count: 1
 			path: source/Setup/Utilities.php
 
