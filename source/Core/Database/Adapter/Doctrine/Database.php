@@ -906,7 +906,7 @@ class Database implements DatabaseInterface
                  * See http://php.net/manual/de/class.pdoexception.php For details and discussion.
                  * Fortunately we can access PDOException and recover the original SQL error code and message.
                  */
-                /** @var $pdoException PDOException */
+                /** @var PDOException $pdoException */
                 $pdoException = $exception->getPrevious();
 
                 if ($pdoException instanceof PDOException) {

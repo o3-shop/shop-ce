@@ -21,7 +21,6 @@
 
 namespace OxidEsales\EshopCommunity\Core;
 
-use oxException;
 use OxidEsales\Eshop\Core\Contract\IDisplayError;
 use OxidEsales\Eshop\Core\Exception\StandardException;
 use OxidEsales\Eshop\Core\Module\Module;
@@ -548,7 +547,7 @@ class UtilsView extends \OxidEsales\Eshop\Core\Base
      * @deprecated since v6.0.0 (2016-04-13); Use ModuleTemplateBlockContentReader::getContent().
      *
      * @see getTemplateBlocks
-     * @throws oxException if block is not found
+     * @throws \OxidEsales\Eshop\Core\Exception\StandardException if block is not found
      *
      * @return string
      */

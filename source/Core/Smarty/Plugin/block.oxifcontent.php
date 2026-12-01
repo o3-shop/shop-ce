@@ -55,7 +55,7 @@ function smarty_block_oxifcontent($params, $content, &$smarty, &$repeat)
             ) {
                 $oContent = $sOxid ? $aContentCache[$sOxid] : $aContentCache[$sIdent];
             } else {
-                $oContent = oxNew('oxContent');
+                $oContent = oxNew(\OxidEsales\Eshop\Application\Model\Content::class);
                 $blLoaded = $sOxid ? $oContent->load($sOxid) : ($oContent->loadbyIdent($sIdent));
                 if ($blLoaded && $oContent->isActive()) {
                     $aContentCache[$oContent->getId()] = $aContentCache[$oContent->getLoadId()] = $oContent;

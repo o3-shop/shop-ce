@@ -66,7 +66,7 @@ class Str
      * to be possible to call this method statically ( \OxidEsales\Eshop\Core\Str::getStr() ), yet leaving the
      * possibility to extend it in modules by overriding _getStrHandler() method.
      *
-     * @return oxStrRegular|oxStrMb
+     * @return \OxidEsales\Eshop\Core\StrRegular|\OxidEsales\Eshop\Core\StrMb
      * @deprecated underscore prefix violates PSR12, will be renamed to "getStrHandler" in next major
      */
     protected function _getStrHandler() // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore

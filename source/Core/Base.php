@@ -53,7 +53,7 @@ class Base
     /**
      * oxrights instance
      *
-     * @var oxrights
+     * @var \OxidEsales\Eshop\Application\Model\Rights
      */
     protected static $rights = null;
 

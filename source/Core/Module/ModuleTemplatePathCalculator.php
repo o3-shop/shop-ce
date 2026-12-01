@@ -71,7 +71,7 @@ class ModuleTemplatePathCalculator
     {
         $moduleTemplates = Registry::getConfig()->getConfigParam('aModuleTemplates');
         if (!is_array($moduleTemplates)) {
-            throw oxNew('oxException', sprintf('Cannot find template "%s" in modules configuration.', $templateName));
+            throw oxNew(\OxidEsales\Eshop\Core\Exception\StandardException::class, sprintf('Cannot find template "%s" in modules configuration.', $templateName));
         }
         $this->activeThemes = array_reverse(
             (array)$this->theme->getActiveThemesList()
@@ -94,11 +94,11 @@ class ModuleTemplatePathCalculator
             }
             $moduleTemplatePath = $this->fileSystem->combinePaths($this->getModulesPath(), $mappedPath);
             if (!$this->fileSystem->isReadable($moduleTemplatePath)) {
-                throw oxNew('oxException', sprintf('Cannot find template file "%s".', $moduleTemplatePath));
+                throw oxNew(\OxidEsales\Eshop\Core\Exception\StandardException::class, sprintf('Cannot find template file "%s".', $moduleTemplatePath));
             }
             return $moduleTemplatePath;
         }
-        throw oxNew('oxException', sprintf('Cannot find template "%s" in modules configuration.', $templateName));
+        throw oxNew(\OxidEsales\Eshop\Core\Exception\StandardException::class, sprintf('Cannot find template "%s" in modules configuration.', $templateName));
     }
 
     private function twigNameToTplName(string $templateName): ?string

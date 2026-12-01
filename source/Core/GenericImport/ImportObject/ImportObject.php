@@ -374,7 +374,7 @@ abstract class ImportObject
                 $shopObject->setEnableMultilang(false);
             }
         } else {
-            $shopObject = oxNew('oxBase', 'core');
+            $shopObject = oxNew(\OxidEsales\Eshop\Core\Model\BaseModel::class, 'core');
             $shopObject->init($this->getBaseTableName());
         }
 

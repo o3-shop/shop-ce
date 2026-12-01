@@ -30,6 +30,9 @@ namespace OxidEsales\EshopCommunity\Core;
  *
  * T_RAW and T_TEXT types represent not the assignment logic, but rather a
  * returned value escaping status.
+ *
+ * @property mixed $value    the value, escaped from $rawValue on first read (T_TEXT)
+ * @property mixed $rawValue the unescaped value
  */
 class Field // extends \OxidEsales\Eshop\Core\Base
 {

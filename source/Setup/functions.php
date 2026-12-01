@@ -37,7 +37,7 @@ if (!function_exists('getSystemReqCheck')) {
     /**
      * Returns class responsible for system requirements check
      *
-     * @return oxSysRequirements
+     * @return \OxidEsales\Eshop\Core\SystemRequirements
      */
     function getSystemReqCheck()
     {

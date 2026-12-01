@@ -30,7 +30,6 @@ use OxidEsales\EshopCommunity\Internal\Framework\Templating\TemplateRendererBrid
 use OxidEsales\EshopCommunity\Internal\Framework\Templating\TemplateRendererInterface;
 use OxidEsales\EshopCommunity\Internal\Transition\ShopEvents\BeforeHeadersSendEvent;
 use OxidEsales\EshopCommunity\Internal\Transition\ShopEvents\ViewRenderedEvent;
-use oxOutput;
 use oxSystemComponentException;
 use PHPMailer\PHPMailer\PHPMailer;
 use ReflectionMethod;
@@ -108,7 +107,7 @@ class ShopControl extends \OxidEsales\Eshop\Core\Base
      *
      * @see _getOuput
      *
-     * @var oxOutput
+     * @var \OxidEsales\Eshop\Core\Output
      */
     protected $_oOutput = null;
 
@@ -359,7 +358,7 @@ class ShopControl extends \OxidEsales\Eshop\Core\Base
     protected function executeAction($view, $functionName)
     {
         if (!$this->_canExecuteFunction($view, $functionName)) {
-            throw oxNew('oxSystemComponentException', 'Non public method cannot be accessed');
+            throw oxNew(\OxidEsales\Eshop\Core\Exception\SystemComponentException::class, 'Non public method cannot be accessed');
         }
 
         $view->executeFunction($functionName);
@@ -550,7 +549,7 @@ class ShopControl extends \OxidEsales\Eshop\Core\Base
     /**
      * Return output handler.
      *
-     * @return oxOutput
+     * @return \OxidEsales\Eshop\Core\Output
      * @deprecated underscore prefix violates PSR12, will be renamed to "getOutputManager" in next major
      */
     protected function _getOutputManager() // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
@@ -975,7 +974,7 @@ class ShopControl extends \OxidEsales\Eshop\Core\Base
     protected function sendOfflineWarning(\OxidEsales\Eshop\Core\Exception\StandardException $exception)
     {
         $result = false;
-        /** @var  $emailAddress Email address to sent the message to */
+        /** @var  Email $emailAddress address to sent the message to */
         $emailAddress = Registry::get(\OxidEsales\Eshop\Core\ConfigFile::class)->getVar('sAdminEmail');
 
         if ($emailAddress) {

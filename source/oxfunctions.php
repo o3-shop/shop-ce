@@ -139,7 +139,7 @@ function getDb($blAssoc = true)
  *
  * @deprecated since v6.0.0 (2016-05-16); Use \OxidEsales\Eshop\Core\Str::getStr().
  *
- * @return oxStrRegular|oxStrMb
+ * @return \OxidEsales\Eshop\Core\StrRegular|\OxidEsales\Eshop\Core\StrMb
  */
 function getStr()
 {

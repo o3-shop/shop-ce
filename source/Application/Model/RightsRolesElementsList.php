@@ -158,7 +158,7 @@ class RightsRolesElementsList extends ListModel
         return array_combine(
             array_filter(
                 array_map(
-                    /** @var $item RightsRolesElement */
+                    /** @var RightsRolesElement $item */
                     fn ($item) => $item->getFieldData('elementid'),
                     $this->getArray()
                 ),
@@ -166,7 +166,7 @@ class RightsRolesElementsList extends ListModel
             ),
             array_filter(
                 array_map(
-                    /** @var $item RightsRolesElement */
+                    /** @var RightsRolesElement $item */
                     fn ($item) => $item->getFieldData('type'),
                     $this->getArray()
                 ),
