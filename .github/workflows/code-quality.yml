@@ -87,6 +87,10 @@ jobs:
           cp source/config.inc.php.dist source/config.inc.php
           composer install --prefer-dist --no-progress
 
+      # Known advisories are ignored in composer.json (config.policy.advisories).
+      - name: 🛡️ Composer audit
+        run: composer audit --locked --abandoned=report
+
       # Fails only on errors that are not in phpstan-baseline.neon.
       - name: 🔍 Run PHPStan
         run: vendor/bin/phpstan analyse --memory-limit=2G --no-progress

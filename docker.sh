@@ -337,7 +337,21 @@ run_npm_audits() {
   cd "$MY_DIR"
 }
 
+run_composer_audit() {
+  RED='\033[0;31m'
+  NC='\033[0m'
+  cd "$MY_DIR/docker" || { echo "Error: Docker directory not found"; exit 1; }
+  echo "---------------------------"
+  echo "Running composer audit:"
+  echo "---------------------------"
+  # Known advisories are ignored in composer.json (config.policy.advisories).
+  $DOCKER_COMPOSE exec -w /var/www/html shop composer audit --locked --abandoned=report \
+    || { echo -e "${RED}✗ composer audit found vulnerable packages. Update them (composer update <package>) before continuing.${NC}"; exit 1; }
+  cd "$MY_DIR"
+}
+
 run_full_test_with_cs_fixer() {
+  run_composer_audit
   run_npm_audits
   run_php_cs_fixer
   echo ""
@@ -348,6 +362,7 @@ run_full_test_with_cs_fixer() {
 }
 
 run_full_test_with_coverage() {
+  run_composer_audit
   run_npm_audits
   run_php_cs_fixer
   echo ""
