@@ -65,7 +65,7 @@ class ExtendsChainTokenParser extends AbstractTokenParser
             throw new SyntaxError('Multiple extends tags are forbidden.', $token->getLine(), $stream->getSourceContext());
         }
 
-        $expression = $this->parser->getExpressionParser()->parseExpression();
+        $expression = $this->parser->parseExpression();
         if ($expression instanceof ConstantExpression && is_string($expression->getAttribute('value'))) {
             // A module extension extends the next template of its chain; any other template (e.g. a theme
             // page extending its layout) extends the outermost template of the parent's chain.

@@ -52,11 +52,11 @@ class IfContentTokenParser extends AbstractTokenParser
         $reference = [];
 
         if ($stream->nextIf(Token::NAME_TYPE, 'ident')) {
-            $reference['ident'] = $this->parser->getExpressionParser()->parseExpression();
+            $reference['ident'] = $this->parser->parseExpression();
         }
 
         if ($stream->nextIf(Token::NAME_TYPE, 'oxid')) {
-            $reference['oxid'] = $this->parser->getExpressionParser()->parseExpression();
+            $reference['oxid'] = $this->parser->parseExpression();
         }
 
         if (empty($reference)) {
@@ -65,7 +65,7 @@ class IfContentTokenParser extends AbstractTokenParser
 
         if ($stream->nextIf(Token::NAME_TYPE, 'set')) {
             /** @var Node $variable */
-            $variable = $this->parser->getExpressionParser()->parseAssignmentExpression();
+            $variable = $this->parseAssignmentExpression();
         } else {
             $variable = new AssignNameExpression('oCont', $lineno);
         }

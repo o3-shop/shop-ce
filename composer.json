@@ -50,7 +50,7 @@
         "o3-shop/shop-facts": "^v1.0.0",
         "composer/composer": "^2.11",
         "symfony/process": "^5.4",
-        "twig/twig": "~3.11.0 || ~3.10.0"
+        "twig/twig": "^3.31.1"
     },
     "require-dev": {
         "o3-shop/testing-library": "dev-fix-isolated-process-config-cleanup as v1.2.7",
