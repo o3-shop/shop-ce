@@ -69,7 +69,7 @@ source/                          # Application code
 tests/
   Unit/                          # Unit tests (PHPUnit 9)
   Integration/                   # Integration tests
-  Acceptance/                    # Selenium acceptance tests
+  Acceptance/                    # Playwright browser tests (tests/Acceptance/playwright)
 docker/                          # Docker Compose setup (MySQL, Mailpit)
 bin/oe-console                   # Symfony Console CLI entry point
 ```

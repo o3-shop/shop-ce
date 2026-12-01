@@ -211,7 +211,7 @@ class ModuleListTest extends TestCase
             [
                 $moduleId => [
                     'extensions' => [
-                        'OxidEsales\Eshop\Application\Model\Article' => ['OxidEsales\EshopCommunity\Tests\Acceptance\Admin\testData\modules\oxid\InvalidNamespaceModule1\Model\NonExistentFile'],
+                        'OxidEsales\Eshop\Application\Model\Article' => ['OxidEsales\EshopCommunity\Tests\Integration\Core\Module\Fixtures\InvalidNamespaceModule\Model\NonExistentFile'],
                     ],
                 ],
             ],

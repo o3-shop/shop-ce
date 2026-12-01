@@ -202,7 +202,8 @@ EOF
         log "testing-library: satellite working tree already present, skipping clone"
     else
         log "Cloning testing-library from ${repo_url}..."
-        git clone --branch b-1.6 "$repo_url" "$satellite_dir" \
+        # testing-library branches per shop line; b-2.0 is the O3-Shop 2.0 line.
+        git clone --branch b-2.0 "$repo_url" "$satellite_dir" \
             || handle_error "Failed to clone testing-library from ${repo_url}"
     fi
 
