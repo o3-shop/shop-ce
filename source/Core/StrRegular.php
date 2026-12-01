@@ -90,7 +90,7 @@ class StrRegular
      * @param string $sNeedle   value to search for
      * @param int    $iOffset   initial search position
      *
-     * @return string
+     * @return int|false
      */
     public function strpos($sHaystack, $sNeedle, $iOffset = null)
     {
