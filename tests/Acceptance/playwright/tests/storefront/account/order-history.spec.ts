@@ -5,9 +5,6 @@ import { CheckoutPaymentPage } from '../../../pages/storefront/checkout/PaymentP
 import { OrderPage } from '../../../pages/storefront/checkout/OrderPage';
 import { DEMO_PRODUCT, PREPAYMENT_ID, TEST_ADDRESS, parsePrice, uniqueEmail } from '../../../helpers/shop-data';
 
-/** Flip to false when the o3-theme `empty()` bug in account/order.html.twig is fixed. */
-const KNOWN_BUG_MY_ORDERS_CRASHES = true;
-
 test.describe('account order history', () => {
   const email = uniqueEmail('order-history');
   const password = 'Sup3r-secret-pw';
@@ -25,12 +22,6 @@ test.describe('account order history', () => {
     const checkout = new CheckoutPaymentPage(storefrontPage);
     const catalog = new CatalogPage(storefrontPage);
     const order = new OrderPage(storefrontPage);
-
-    test.fail(
-      KNOWN_BUG_MY_ORDERS_CRASHES,
-      'o3-theme b-2.0: page/account/order.html.twig calls the undefined Twig function empty(), ' +
-        'so cl=account_order renders the maintenance page. Remove this annotation once the theme is fixed.',
-    );
 
     await account.register({ email, password, ...TEST_ADDRESS });
 

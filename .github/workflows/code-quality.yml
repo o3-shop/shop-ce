@@ -77,7 +77,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
-          tools: composer:2.2
+          tools: composer
           coverage: none
 
       - name: 📥 Install Dependencies
@@ -121,11 +121,11 @@ jobs:
           extensions: mbstring, xml, ctype, json, tokenizer, pdo, pdo_mysql, mysqli
           coverage: pcov
 
-      - name: ⬇️ Install Composer 2.2
+      - name: ⬇️ Install Composer
         run: |
           echo "::group::Install Composer"
           php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
-          php composer-setup.php --version=2.2.28
+          php composer-setup.php
           php -r "unlink('composer-setup.php');"
           sudo mv composer.phar /usr/local/bin/composer
           composer --version
@@ -319,6 +319,112 @@ jobs:
         if: env.TESTS_FAILED == 'true'
         run: exit 1
 
+  integration:
+    name: Integration (${{ matrix.shard }})
+    # ponytail: see e2e job, ondrej/php PPA has no 26.04 release
+    runs-on: ubuntu-24.04
+    # ── Integration tests — NOT in the PHP matrix ─────────────────────────────
+    # tests/Integration needs a fully installed shop (demodata) and, for a few
+    # tests (SEO pagination, URL validation, dynamic image generator), real HTTP
+    # requests to the shop. So it reuses the native e2e setup (setup-shop action)
+    # and serves the shop with Apache on :8080. PHP 8.2 only: the unit matrix
+    # covers 8.3-8.5. Sharded to cut wall-clock time (~23 min serially); a shard
+    # is a list of tests/Integration subdirectories, the "rest" shard takes every
+    # directory the other shards do not name, so new directories are never lost.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [core, internal-modules, rest]
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: o3shop_test
+          MYSQL_USER: o3shop
+          MYSQL_PASSWORD: o3shop
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+      mailpit:
+        image: axllent/mailpit
+        ports:
+          - 8025:8025
+          - 1025:1025
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-shop
+
+      - name: 🌐 Serve the shop with Apache on :8080 (as the runner user)
+        run: |
+          sudo a2enmod rewrite
+          sudo tee /etc/apache2/sites-available/o3shop.conf >/dev/null <<APACHE
+          Listen 8080
+          <VirtualHost *:8080>
+            DocumentRoot ${GITHUB_WORKSPACE}/source
+            <Directory ${GITHUB_WORKSPACE}/source>
+              AllowOverride All
+              Require all granted
+            </Directory>
+          </VirtualHost>
+          APACHE
+          sudo a2dissite 000-default || true
+          sudo a2ensite o3shop
+          # PHPUnit (runner) and the shop (Apache) both write source/tmp, log,
+          # out/pictures/generated and export. Running Apache as the runner user
+          # gives both the same owner, so no chmod 777 and no ownership fights.
+          sudo sed -i "s/^export APACHE_RUN_USER=.*/export APACHE_RUN_USER=$(id -un)/; s/^export APACHE_RUN_GROUP=.*/export APACHE_RUN_GROUP=$(id -gn)/" /etc/apache2/envvars
+          sudo service apache2 restart
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/ || echo 000)
+            echo "apache attempt $i: http=$code"
+            [ "$code" = "200" ] && { echo "shop serving"; break; }
+            if [ "$i" = "30" ]; then echo "::error::shop not serving"; sudo tail -100 /var/log/apache2/error.log 2>/dev/null; exit 1; fi
+            sleep 3
+          done
+
+      - name: ✅ Run PHPUnit (tests/Integration, ${{ matrix.shard }})
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          cd tests/Integration
+          case "$SHARD" in
+            core)             targets="Core" ;;
+            internal-modules) targets="Internal Modules" ;;
+            rest)             targets=$(ls -d */ | tr -d / | grep -vxE 'Core|Internal|Modules') ;;
+          esac
+          cd "$GITHUB_WORKSPACE"
+          # tests/phpunit.xml stops at the first failure; report all of them
+          # (same approach as run-tests.sh --all-failures) and add the shard as a
+          # test suite (PHPUnit 9 accepts only one path argument). The config path
+          # must be absolute: tests that run in separate processes re-read it.
+          dirs=""
+          for t in $targets; do dirs="$dirs<directory>$GITHUB_WORKSPACE/tests/Integration/$t</directory>"; done
+          echo "Shard '$SHARD' runs: $targets"
+          sed -e 's/stopOnError="true"/stopOnError="false"/' -e 's/stopOnFailure="true"/stopOnFailure="false"/' \
+              -e "s#</phpunit>#<testsuites><testsuite name=\"shard\">$dirs</testsuite></testsuites></phpunit>#" \
+            tests/phpunit.xml > tests/phpunit-all-failures.xml
+          # Absolute bootstrap path for the same reason.
+          php vendor/bin/phpunit \
+            --bootstrap "$GITHUB_WORKSPACE/vendor/o3-shop/testing-library/bootstrap.php" \
+            -c "$GITHUB_WORKSPACE/tests/phpunit-all-failures.xml" \
+            --testsuite shard \
+            --exclude-group quarantine \
+            --colors=always \
+            --log-junit "$GITHUB_WORKSPACE/junit-integration-$SHARD.xml"
+
+      - name: 📤 Upload JUnit + shop log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-${{ matrix.shard }}
+          path: |
+            junit-integration-*.xml
+            source/log/
+          retention-days: 7
+          if-no-files-found: ignore
+
   e2e:
     name: E2E (Playwright, native)
     # ponytail: ondrej/php PPA has no 26.04 release; move PHP install to packages.sury.org, then unpin
@@ -355,89 +461,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: 🐘 Install PHP 8.2 + Apache (mod_php) + msmtp
-        run: |
-          sudo add-apt-repository -y ppa:ondrej/php
-          sudo apt-get update
-          sudo apt-get install -y apache2 libapache2-mod-php8.2 \
-            php8.2 php8.2-mysql php8.2-gd php8.2-curl php8.2-mbstring php8.2-xml \
-            php8.2-intl php8.2-soap php8.2-bcmath php8.2-zip php8.2-bz2 \
-            libxml2-utils default-mysql-client msmtp msmtp-mta unzip git
-          sudo update-alternatives --set php /usr/bin/php8.2 || true
-          php -v
+      - uses: ./.github/actions/setup-shop
 
-      - name: 📮 Route PHP mail() → Mailpit (msmtp shim)
+      # tinymce-editor: the module the admin module-activation e2e spec toggles.
+      # Registered after bin/o3-setup (in setup-shop), so it shows in Extensions -> Modules.
+      - name: 🧩 tinymce-editor module
         run: |
-          printf 'defaults\nhost 127.0.0.1\nport 1025\ntls off\nauth off\nfrom ci@localhost\naccount default\n' \
-            | sudo tee /etc/msmtprc >/dev/null
-          echo 'sendmail_path = "/usr/bin/msmtp -t"' \
-            | sudo tee /etc/php/8.2/apache2/conf.d/99-mailpit.ini /etc/php/8.2/cli/conf.d/99-mailpit.ini >/dev/null
-
-      - name: ⬇️ Install Composer 2.2
-        run: |
-          php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
-          php composer-setup.php --version=2.2.28
-          php -r "unlink('composer-setup.php');"
-          sudo mv composer.phar /usr/local/bin/composer
-          composer --version
-
-      - name: 📥 Install dependencies + o3-theme
-        run: |
-          # The release line's branch alias (e.g. dev-b-1.7); a PR checkout would
-          # make composer guess dev-main. Exported for every later step too.
-          root_version=$(php bin/composer-root-version.php)
-          echo "COMPOSER_ROOT_VERSION=${root_version}" >> "$GITHUB_ENV"
-          export COMPOSER_ROOT_VERSION="${root_version}"
-          composer install --prefer-dist --no-progress --optimize-autoloader
-          # O3-Theme 2.x (Twig) for the b-2.0 line, cloned like docker/entrypoint.sh
-          # (see the unit job); its out/ symlink is set in the wave step below.
-          git clone --branch b-2.0 --depth 1 https://github.com/o3-shop/o3-Theme.git source/Application/views/o3-theme
-          # tinymce-editor module, the module the admin module-activation e2e spec toggles.
           mkdir -p source/modules/o3-shop
           git clone --depth 1 https://github.com/o3-shop/tinymce-editor.git source/modules/o3-shop/tinymce-editor
-
-      - name: 🧩 Clone satellites (testing-library, demodata) + symlinks
-        env:
-          # PR base branch (pull_request) or pushed branch (push). testing-library
-          # tracks its own release lines and currently has none past b-1.6, so we
-          # probe for a matching branch and fall back to b-1.6 when it has none —
-          # this auto-tracks the shop's release line once testing-library advances.
-          TARGET_REF: ${{ github.base_ref || github.ref_name }}
-        run: |
-          TL_BRANCH="b-1.6"
-          if git ls-remote --exit-code --heads https://github.com/o3-shop/testing-library.git "$TARGET_REF" >/dev/null 2>&1; then
-            TL_BRANCH="$TARGET_REF"
-          fi
-          echo "Cloning testing-library branch '$TL_BRANCH'."
-          git clone --branch "$TL_BRANCH" --depth 1 https://github.com/o3-shop/testing-library.git testing-library
-          rm -rf vendor/o3-shop/testing-library
-          ln -s ../../testing-library vendor/o3-shop/testing-library
-          [ -e testing-library/vendor ] || ln -s ../vendor testing-library/vendor
-          sed -i "s/ --skip-ssl//g" testing-library/library/Services/Library/DatabaseHandler.php || true
-          git clone --branch main --depth 1 https://github.com/o3-shop/shop-demodata-ce.git shop-demodata-ce
-          rm -rf vendor/o3-shop/shop-demodata-ce
-          ln -s ../../shop-demodata-ce vendor/o3-shop/shop-demodata-ce
-
-      - name: 🎨 Install wave theme + o3-theme out symlinks
-        run: |
-          git clone --branch main --depth 1 https://github.com/o3-shop/wave-theme.git source/Application/views/wave
-          mkdir -p source/out
-          ln -sf ../Application/views/wave/out/wave source/out/wave
-          ln -sf ../Application/views/o3-theme/out/o3-theme source/out/o3-theme || true
-
-      - name: 🔧 Shop config (.env.ci) + bin/o3-setup (schema + demodata)
-        run: |
-          cp .env.ci .env
-          cp source/config.inc.php.dist source/config.inc.php
-          for i in $(seq 1 30); do
-            mysqladmin ping -h 127.0.0.1 -P 3306 -uroot -proot --silent && { echo "db ready"; break; }
-            echo "waiting for db... ($i/30)"
-            if [ "$i" = "30" ]; then echo "::error::database not reachable"; exit 1; fi
-            sleep 2
-          done
-          mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS o3shop_test;"
-          php bin/o3-setup
-          # Register the module configuration so it shows up in admin Extensions -> Modules.
           php bin/oe-console oe:module:install-configuration source/modules/o3-shop/tinymce-editor
 
       - name: 🌐 Serve the shop with Apache on :8080

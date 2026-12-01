@@ -144,7 +144,7 @@ phase_load_fixture() {
 }
 
 phase_provision() {
-    echo "Starting PHP $PHP_VERSION container + provisioning (extensions, Composer 2.2)"
+    echo "Starting PHP $PHP_VERSION container + provisioning (extensions, Composer)"
     docker rm -f "$PHPC" >/dev/null 2>&1 || true
     docker run -d --name "$PHPC" --network "$NET" -w /app "php:${PHP_VERSION}-cli" sleep infinity >/dev/null
     docker exec "$PHPC" bash -lc '
@@ -165,7 +165,7 @@ phase_provision() {
             libonig-dev libxml2-dev libicu-dev libxslt1-dev default-mysql-client >/dev/null
         docker-php-ext-configure gd --with-freetype --with-jpeg >/dev/null
         docker-php-ext-install -j"$(nproc)" pdo_mysql gd zip mbstring soap bcmath intl exif calendar >/dev/null 2>&1
-        curl -fsSL https://getcomposer.org/download/2.2.21/composer.phar -o /usr/local/bin/composer
+        curl -fsSL https://getcomposer.org/download/latest-stable/composer.phar -o /usr/local/bin/composer
         chmod +x /usr/local/bin/composer
     '
     # git archive keeps the working tree clean (no vendor/ written into the repo). NOTE: it copies

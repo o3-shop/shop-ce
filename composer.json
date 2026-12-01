@@ -25,7 +25,7 @@
         "ext-pdo": "*",
         "ext-json": "*",
         "phpmailer/phpmailer": "^v6.5.0",
-        "o3-shop/smarty": "~2.6.34",
+        "o3-shop/smarty": "~2.6.37",
         "doctrine/dbal": "^2.13",
         "doctrine/collections": "^1.4.0",
         "monolog/monolog": "^v2.10",
@@ -42,7 +42,7 @@
         "symfony/finder": "^5.4",
         "symfony/filesystem": "^5.4",
         "vlucas/phpdotenv": "^5.5",
-        "o3-shop/shop-doctrine-migration-wrapper": "v1.0.4",
+        "o3-shop/shop-doctrine-migration-wrapper": "^v1.0.4",
         "o3-shop/shop-db-views-generator": "^v1.0.0",
         "o3-shop/shop-demodata-installer": "^v1.0.0",
         "o3-shop/shop-composer-plugin": "^v1.2.0",
@@ -53,10 +53,10 @@
         "twig/twig": "^3.31.1"
     },
     "require-dev": {
-        "o3-shop/testing-library": "dev-fix-isolated-process-config-cleanup as v1.2.7",
+        "o3-shop/testing-library": "^v1.2.7",
         "incenteev/composer-parameter-handler": "~v2.0",
         "o3-shop/shop-ide-helper": "^v1.0.0",
-        "squizlabs/php_codesniffer": "^3.5.4",
+        "squizlabs/php_codesniffer": "^3.13.6",
         "phpspec/prophecy": "^1.22",
         "rector/rector": "^2.1",
         "phpstan/phpstan": "^2.1",
@@ -141,14 +141,6 @@
                     },
                     "smarty/smarty": {
                         "reason": "Required by o3-shop/shop-unified-namespace-generator; same Smarty 2.6 line as o3-shop/smarty.",
-                        "on-audit": false
-                    },
-                    "symfony/dom-crawler": {
-                        "reason": "Dev only: pulled in by o3-shop/testing-library via o3-shop/mink-selenium-driver.",
-                        "on-audit": false
-                    },
-                    "symfony/polyfill-intl-idn": {
-                        "reason": "Dev only: pinned to 1.17.1 by o3-shop/testing-library.",
                         "on-audit": false
                     }
                 }

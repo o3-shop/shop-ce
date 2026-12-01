@@ -344,6 +344,22 @@ setup_db() {
 
 
 
+# bin/o3-setup and composer run as root here, so they leave the shop's writable
+# directories root-owned. Apache (www-data) must write the Smarty/Twig compile
+# dir, logs, generated pictures and exports, or the shop answers with HTTP 500
+# and the dynamic image generator cannot create its 404 placeholder.
+fix_writable_dirs() {
+    log "${YELLOW}Making the shop's writable directories owned by the web user...${NC}"
+    local web_user
+    web_user=$(. /etc/apache2/envvars && echo "${APACHE_RUN_USER}:${APACHE_RUN_GROUP}")
+    local dir
+    for dir in source/tmp source/log source/out/pictures source/export var; do
+        mkdir -p "$dir" || handle_error "Failed to create $dir"
+        chown -R "$web_user" "$dir" || handle_error "Failed to chown $dir to $web_user"
+    done
+    log "${GREEN}Writable directories owned by ${web_user}${NC}"
+}
+
 install_tinymce_editor() {
     local repo_url="https://github.com/o3-shop/tinymce-editor.git"
     local satellite_dir="tinymce-editor"
@@ -417,6 +433,7 @@ main() {
     install_theme || exit 127
     install_o3_theme || exit 127
     setup_db || exit 127
+    fix_writable_dirs || exit 127
     start_apache || exit 127
 }
 
