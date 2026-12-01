@@ -74,7 +74,7 @@ class Registry
      *
      * @static
      *
-     * @return null
+     * @return void
      */
     public static function set($className, $instance)
     {

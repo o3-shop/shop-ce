@@ -455,7 +455,7 @@ class DbMetaDataHandler extends \OxidEsales\Eshop\Core\Base
      * @param int    $langId    Language id
      * @param string $tableName Table name
      *
-     * @return null
+     * @return void
      */
     public function resetMultilangFields($langId, $tableName)
     {
@@ -509,7 +509,7 @@ class DbMetaDataHandler extends \OxidEsales\Eshop\Core\Base
      *
      * @param int $langId Language id
      *
-     * @return null
+     * @return void
      */
     public function resetLanguage($langId)
     {
@@ -617,7 +617,7 @@ class DbMetaDataHandler extends \OxidEsales\Eshop\Core\Base
      * Ensure that all *_set* tables for all tables in config parameter 'aMultiLangTables'
      * are created.
      *
-     * @return null
+     * @return void
      */
     protected function safeGuardAdditionalMultiLanguageTables()
     {

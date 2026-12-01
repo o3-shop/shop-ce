@@ -575,7 +575,7 @@ class Email extends PHPMailer
      *
      * @param Shop $shop Object, that keeps base shop info
      *
-     * @return null
+     * @return void
      */
     public function setSmtp($shop = null)
     {

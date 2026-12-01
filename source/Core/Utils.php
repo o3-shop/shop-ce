@@ -224,7 +224,7 @@ class Utils extends \OxidEsales\Eshop\Core\Base
      * @param bool   $blIsSe  sets if Search Engine is on
      * @param string $sClient user browser agent
      *
-     * @return null
+     * @return void
      */
     public function setSearchEngine($blIsSe = null, $sClient = null)
     {
@@ -1160,7 +1160,7 @@ class Utils extends \OxidEsales\Eshop\Core\Base
      * @param bool   $blAddRedirectParam add "redirect" param
      * @param int    $iHeaderCode        header code, default 302
      *
-     * @return null or exit
+     * @return void or exit
      */
     public function redirect($sUrl, $blAddRedirectParam = true, $iHeaderCode = 302)
     {
