@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "23ee9bf7f8f5d9a456cae39a1ccb1e1c",
+    "content-hash": "715885ae7189027282deff223464080c",
     "packages": [
         {
             "name": "composer/ca-bundle",
@@ -1963,16 +1963,16 @@
         },
         {
             "name": "o3-shop/smarty",
-            "version": "v2.6.36",
+            "version": "v2.6.37",
             "source": {
                 "type": "git",
                 "url": "https://github.com/o3-shop/smarty.git",
-                "reference": "19eb3e9b89d77aa94066dc0f079ec50dceafb5ba"
+                "reference": "a157d22a67de3e83d1ed72ffcb16de839df431f1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/o3-shop/smarty/zipball/19eb3e9b89d77aa94066dc0f079ec50dceafb5ba",
-                "reference": "19eb3e9b89d77aa94066dc0f079ec50dceafb5ba",
+                "url": "https://api.github.com/repos/o3-shop/smarty/zipball/a157d22a67de3e83d1ed72ffcb16de839df431f1",
+                "reference": "a157d22a67de3e83d1ed72ffcb16de839df431f1",
                 "shasum": ""
             },
             "require": {
@@ -2016,11 +2016,11 @@
                 "forum": "http://www.smarty.net/forums/",
                 "irc": "irc://irc.freenode.org/smarty",
                 "issues": "http://code.google.com/p/smarty-php/issues/list",
-                "source": "https://github.com/o3-shop/smarty/tree/v2.6.36"
+                "source": "https://github.com/o3-shop/smarty/tree/v2.6.37"
             },
             "abandoned": "smarty/smarty",
-            "time": "2026-06-25T07:59:05+00:00",
-            "published-time": "2026-06-30T09:27:26+00:00"
+            "time": "2026-12-01T09:16:01+00:00",
+            "published-time": "2026-12-01T09:16:57+00:00"
         },
         {
             "name": "phpmailer/phpmailer",
@@ -6227,23 +6227,23 @@
         },
         {
             "name": "o3-shop/mink-selenium-driver",
-            "version": "v1.0.1",
+            "version": "v1.0.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/o3-shop/MinkSeleniumDriver.git",
-                "reference": "5e1175cb112199ecd296470825ef42622da11f32"
+                "reference": "515cca4df5fa7a531e9b45df9e23a95a3828a4ff"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/o3-shop/MinkSeleniumDriver/zipball/5e1175cb112199ecd296470825ef42622da11f32",
-                "reference": "5e1175cb112199ecd296470825ef42622da11f32",
+                "url": "https://api.github.com/repos/o3-shop/MinkSeleniumDriver/zipball/515cca4df5fa7a531e9b45df9e23a95a3828a4ff",
+                "reference": "515cca4df5fa7a531e9b45df9e23a95a3828a4ff",
                 "shasum": ""
             },
             "require": {
                 "behat/mink": "~1.5.0",
                 "o3-shop/php-selenium": "~1.0.0",
                 "php": ">=5.3.1",
-                "symfony/dom-crawler": "~2.0"
+                "symfony/dom-crawler": "~2.0 || ^5.4.52"
             },
             "replace": {
                 "oxid-esales/mink-selenium-driver": "1.1.2"
@@ -6293,10 +6293,10 @@
             ],
             "support": {
                 "issues": "https://github.com/o3-shop/MinkSeleniumDriver/issues",
-                "source": "https://github.com/o3-shop/MinkSeleniumDriver/tree/v1.0.1"
+                "source": "https://github.com/o3-shop/MinkSeleniumDriver/tree/v1.0.2"
             },
-            "time": "2026-05-09T09:22:51+00:00",
-            "published-time": "2026-05-09T17:23:54+00:00"
+            "time": "2026-12-01T09:14:56+00:00",
+            "published-time": "2026-12-01T09:15:21+00:00"
         },
         {
             "name": "o3-shop/php-selenium",
@@ -6397,16 +6397,16 @@
         },
         {
             "name": "o3-shop/testing-library",
-            "version": "dev-fix-isolated-process-config-cleanup",
+            "version": "v1.2.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/o3-shop/testing-library.git",
-                "reference": "b70dcd6ffa51e91f36da4bb9559969b8b357289b"
+                "reference": "2507ac84d9ec0921dae51a8db43ad9dd1dfe994f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/o3-shop/testing-library/zipball/b70dcd6ffa51e91f36da4bb9559969b8b357289b",
-                "reference": "b70dcd6ffa51e91f36da4bb9559969b8b357289b",
+                "url": "https://api.github.com/repos/o3-shop/testing-library/zipball/2507ac84d9ec0921dae51a8db43ad9dd1dfe994f",
+                "reference": "2507ac84d9ec0921dae51a8db43ad9dd1dfe994f",
                 "shasum": ""
             },
             "require": {
@@ -6483,10 +6483,10 @@
             ],
             "support": {
                 "issues": "https://github.com/o3-shop/testing-library/issues",
-                "source": "https://github.com/o3-shop/testing-library/tree/fix-isolated-process-config-cleanup"
+                "source": "https://github.com/o3-shop/testing-library/tree/v1.2.7"
             },
-            "time": "2026-11-30T16:10:12+00:00",
-            "published-time": "2026-11-30T16:10:25+00:00"
+            "time": "2026-12-01T09:13:52+00:00",
+            "published-time": "2026-12-01T09:14:30+00:00"
         },
         {
             "name": "pdepend/pdepend",
@@ -7160,7 +7160,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-19T10:31:11+00:00"
+            "time": "2026-11-19T10:31:11+00:00",
+            "published-time": "2026-11-19T10:31:27+00:00"
         },
         {
             "name": "phpstan/phpstan-deprecation-rules",
@@ -8877,16 +8878,16 @@
         },
         {
             "name": "squizlabs/php_codesniffer",
-            "version": "3.13.5",
+            "version": "3.13.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/PHPCSStandards/PHP_CodeSniffer.git",
-                "reference": "0ca86845ce43291e8f5692c7356fccf3bcf02bf4"
+                "reference": "4c378e1a528ea066890fc2397cbdd2f94eb2fc91"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/PHPCSStandards/PHP_CodeSniffer/zipball/0ca86845ce43291e8f5692c7356fccf3bcf02bf4",
-                "reference": "0ca86845ce43291e8f5692c7356fccf3bcf02bf4",
+                "url": "https://api.github.com/repos/PHPCSStandards/PHP_CodeSniffer/zipball/4c378e1a528ea066890fc2397cbdd2f94eb2fc91",
+                "reference": "4c378e1a528ea066890fc2397cbdd2f94eb2fc91",
                 "shasum": ""
             },
             "require": {
@@ -8952,7 +8953,8 @@
                     "type": "thanks_dev"
                 }
             ],
-            "time": "2025-11-04T16:30:35+00:00"
+            "time": "2026-08-06T00:17:32+00:00",
+            "published-time": "2026-08-06T01:05:02+00:00"
         },
         {
             "name": "symfony/css-selector",
@@ -9013,34 +9015,36 @@
         },
         {
             "name": "symfony/dom-crawler",
-            "version": "v2.7.51",
+            "version": "v5.4.52",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/dom-crawler.git",
-                "reference": "d905e1c5885735ee66af60c205429b9941f24752"
+                "reference": "b4cf17ff405a77341ad86e81e06ff09298f5aa8f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/dom-crawler/zipball/d905e1c5885735ee66af60c205429b9941f24752",
-                "reference": "d905e1c5885735ee66af60c205429b9941f24752",
+                "url": "https://api.github.com/repos/symfony/dom-crawler/zipball/b4cf17ff405a77341ad86e81e06ff09298f5aa8f",
+                "reference": "b4cf17ff405a77341ad86e81e06ff09298f5aa8f",
                 "shasum": ""
             },
             "require": {
-                "php": ">=5.3.9",
-                "symfony/polyfill-ctype": "~1.8"
+                "php": ">=7.2.5",
+                "symfony/deprecation-contracts": "^2.1|^3",
+                "symfony/polyfill-ctype": "~1.8",
+                "symfony/polyfill-mbstring": "~1.0",
+                "symfony/polyfill-php80": "^1.16"
+            },
+            "conflict": {
+                "masterminds/html5": "<2.6"
             },
             "require-dev": {
-                "symfony/css-selector": "~2.3"
+                "masterminds/html5": "^2.6",
+                "symfony/css-selector": "^4.4|^5.0|^6.0"
             },
             "suggest": {
                 "symfony/css-selector": ""
             },
             "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-master": "2.7-dev"
-                }
-            },
             "autoload": {
                 "psr-4": {
                     "Symfony\\Component\\DomCrawler\\": ""
@@ -9063,13 +9067,31 @@
                     "homepage": "https://symfony.com/contributors"
                 }
             ],
-            "description": "Symfony DomCrawler Component",
+            "description": "Eases DOM navigation for HTML and XML documents",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/dom-crawler/tree/v2.7.51"
+                "source": "https://github.com/symfony/dom-crawler/tree/v5.4.52"
             },
-            "time": "2018-05-01T22:30:49+00:00",
-            "published-time": "2019-04-17T15:47:37+00:00"
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-04-17T07:30:55+00:00",
+            "published-time": "2026-05-20T08:27:36+00:00"
         },
         {
             "name": "symfony/polyfill-intl-idn",
@@ -9294,18 +9316,9 @@
             "published-time": "2025-11-17T20:04:52+00:00"
         }
     ],
-    "aliases": [
-        {
-            "package": "o3-shop/testing-library",
-            "version": "dev-fix-isolated-process-config-cleanup",
-            "alias": "v1.2.7",
-            "alias_normalized": "1.2.7.0"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "dev",
-    "stability-flags": {
-        "o3-shop/testing-library": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
