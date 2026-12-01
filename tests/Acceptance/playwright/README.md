@@ -2,9 +2,8 @@
 
 End-to-end browser tests for O3-Shop CE using **Playwright + TypeScript**.
 
-This is the new browser-test infrastructure being built in parallel to the
-existing Codeception/Selenium suite at `tests/Acceptance/`. The Codeception
-suite will be retired once Playwright coverage is sufficient.
+This is O3-Shop's browser-test suite; it replaced the Codeception/Selenium
+suites, which were removed in 2.0.
 
 ## Quick start
 
@@ -120,5 +119,4 @@ npm test -- --headed --workers=1           # interactive single-runner
 - **Browser binary missing**: run `npm run install-browsers`.
 - **Why a fresh login on every admin test?** OXID admin sessions use a
   per-request stoken plus a `force_admin_sid` URL param emitted at login
-  time; cookie storageState alone gets rejected by the next request. The
-  existing Codeception suite logs in fresh per test for the same reason.
+  time; cookie storageState alone gets rejected by the next request.

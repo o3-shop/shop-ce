@@ -53,7 +53,7 @@
         "twig/twig": "^3.31.1"
     },
     "require-dev": {
-        "o3-shop/testing-library": "^v1.2.7",
+        "o3-shop/testing-library": "^v2.0.1",
         "incenteev/composer-parameter-handler": "~v2.0",
         "o3-shop/shop-ide-helper": "^v1.0.0",
         "squizlabs/php_codesniffer": "^3.13.6",
