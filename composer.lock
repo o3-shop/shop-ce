@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "aa8cb6df43cc264a7c94bd5d9e7ba270",
+    "content-hash": "b2832b0ec83198c7a92377d77f260732",
     "packages": [
         {
             "name": "composer/ca-bundle",
@@ -5455,16 +5455,16 @@
         },
         {
             "name": "o3-shop/testing-library",
-            "version": "dev-drop-browser-toolchain",
+            "version": "v2.0.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/o3-shop/testing-library.git",
-                "reference": "557adcb9517852dc3551a05a04cdc089e02a952b"
+                "reference": "a4222ac775de43a6bbea8aff8bd916a93023dfb1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/o3-shop/testing-library/zipball/557adcb9517852dc3551a05a04cdc089e02a952b",
-                "reference": "557adcb9517852dc3551a05a04cdc089e02a952b",
+                "url": "https://api.github.com/repos/o3-shop/testing-library/zipball/a4222ac775de43a6bbea8aff8bd916a93023dfb1",
+                "reference": "a4222ac775de43a6bbea8aff8bd916a93023dfb1",
                 "shasum": ""
             },
             "require": {
@@ -5527,10 +5527,10 @@
             ],
             "support": {
                 "issues": "https://github.com/o3-shop/testing-library/issues",
-                "source": "https://github.com/o3-shop/testing-library/tree/drop-browser-toolchain"
+                "source": "https://github.com/o3-shop/testing-library/tree/v2.0.1"
             },
-            "time": "2026-12-01T10:58:19+00:00",
-            "published-time": "2026-12-01T10:58:26+00:00"
+            "time": "2026-12-01T11:46:53+00:00",
+            "published-time": "2026-12-01T11:52:41+00:00"
         },
         {
             "name": "pdepend/pdepend",
@@ -7918,18 +7918,9 @@
             "published-time": "2025-11-17T20:04:52+00:00"
         }
     ],
-    "aliases": [
-        {
-            "package": "o3-shop/testing-library",
-            "version": "dev-drop-browser-toolchain",
-            "alias": "2.0.0",
-            "alias_normalized": "2.0.0.0"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "dev",
-    "stability-flags": {
-        "o3-shop/testing-library": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
