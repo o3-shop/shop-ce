@@ -91,6 +91,17 @@ class MailCheckTest extends TestCase
         $this->assertSame('fail', $check->check());
     }
 
+    public function testFailedCacheWriteLeavesNoTemporaryFiles(): void
+    {
+        // a directory in place of the cache file makes the rename fail (tests run as root, so chmod cannot)
+        mkdir($this->cacheDir . '/health_mail.cache');
+        $server = stream_socket_server('tcp://127.0.0.1:0');
+
+        $this->assertSame('ok', $this->createCheck(stream_socket_get_name($server, false))->check());
+        $this->assertSame(['health_mail.cache'], array_values(array_diff(scandir($this->cacheDir), ['.', '..'])));
+        fclose($server);
+    }
+
     private function createCheck(string $smtp): MailCheck
     {
         $connection = $this->createMock(Connection::class);

@@ -43,10 +43,11 @@ final class HealthReport implements \JsonSerializable
     }
 
     /**
-     * @return array{status: string, checks: array<string, string>}
+     * @return array{status: string, checks: object}
      */
     public function jsonSerialize(): array
     {
-        return ['status' => $this->status, 'checks' => $this->checks];
+        // object: no checks must still be {} and not []
+        return ['status' => $this->status, 'checks' => (object) $this->checks];
     }
 }

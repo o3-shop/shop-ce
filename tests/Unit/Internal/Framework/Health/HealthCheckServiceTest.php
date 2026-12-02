@@ -179,6 +179,34 @@ class HealthCheckServiceTest extends TestCase
         $this->assertSame(['database' => 'ok'], $report->checks);
     }
 
+    public function testCoreCheckWinsANameClashWithAModuleCheckSortedBeforeIt(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->atLeastOnce())->method('log')->with(
+            $this->anything(),
+            $this->logicalOr(
+                $this->stringContains("Health check service 'Acme\\Health\\DatabaseCheck' uses the name 'database'"),
+                $this->stringContains("Health check 'database' reported 'fail'.")
+            )
+        );
+        // the container locator is sorted by service id: "Acme\..." comes before "OxidEsales\..."
+        $checks = new ServiceLocator([
+            'Acme\Health\DatabaseCheck' => fn () => $this->check('database', false, 'ok', $this->never()),
+            'OxidEsales\EshopCommunity\Internal\Framework\Health\Check\DatabaseCheck'
+                => fn () => $this->check('database', true, 'fail'),
+        ]);
+
+        $report = (new HealthCheckService($checks, $logger, $this->createContext()))->check();
+
+        $this->assertSame(HealthReport::FAIL, $report->status);
+        $this->assertSame(503, $report->getHttpStatusCode());
+    }
+
+    public function testNoChecksGiveAJsonObject(): void
+    {
+        $this->assertSame('{"status":"ok","checks":{}}', json_encode($this->createService([])->check()));
+    }
+
     public function testFailureIsLoggedOncePerMinute(): void
     {
         $logger = $this->createMock(LoggerInterface::class);

@@ -31,6 +31,7 @@ use OxidEsales\Eshop\Core\Registry;
 use OxidEsales\EshopCommunity\Internal\Container\ContainerFactory;
 use OxidEsales\EshopCommunity\Internal\Framework\Health\HealthCheckServiceInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Health\HealthLoggerFactory;
+use Symfony\Component\Filesystem\Path;
 
 const HEALTH_FAIL_RESPONSE = '{"status":"fail","checks":{}}';
 
@@ -51,7 +52,13 @@ try {
     // connect timeout (dropped packets) and read timeout (server accepts but does not answer), this request only
     ini_set('mysqlnd.net_read_timeout', '2');
     $configFile = Registry::get(ConfigFile::class);
-    $configFile->setVar('dbDriverOptions', (array) $configFile->getVar('dbDriverOptions') + [\PDO::ATTR_TIMEOUT => 2]);
+    // not persistent: the read timeout must not stick to a pooled connection used by shop requests later;
+    // an ATTR_TIMEOUT configured by the operator wins
+    $configFile->setVar(
+        'dbDriverOptions',
+        array_replace((array) $configFile->getVar('dbDriverOptions'), [\PDO::ATTR_PERSISTENT => false])
+        + [\PDO::ATTR_TIMEOUT => 2]
+    );
 
     $report = ContainerFactory::getInstance()
         ->getContainer()
@@ -65,7 +72,12 @@ try {
     echo HEALTH_FAIL_RESPONSE;
     $message = 'health.php - The health check could not run: \'' . str_replace(["\r", "\n"], ' ', $exception->getMessage()) . '\'.';
     try {
-        (new HealthLoggerFactory())->create()->error($message, ['exception' => $exception::class]);
+        // at most once per minute, like the check failures
+        $marker = Path::join((string) Registry::get(ConfigFile::class)->getVar('sCompileDir'), 'health_log_container');
+        if (!is_file($marker) || filemtime($marker) <= time() - 60) {
+            @touch($marker);
+            (new HealthLoggerFactory())->create()->error($message, ['exception' => $exception::class]);
+        }
     } catch (\Throwable) {
         error_log($message);
     }

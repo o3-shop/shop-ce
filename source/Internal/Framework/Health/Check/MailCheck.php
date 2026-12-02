@@ -100,8 +100,10 @@ class MailCheck implements HealthCheckInterface
     private function writeCache(string $cacheFile, string $value): void
     {
         $temporaryFile = $cacheFile . '.' . uniqid('', true);
-        if (@file_put_contents($temporaryFile, $value) !== false) {
-            @rename($temporaryFile, $cacheFile);
+        if (@file_put_contents($temporaryFile, $value) === false || !@rename($temporaryFile, $cacheFile)) {
+            // drop the cache too: the touch() before the probe would otherwise keep an old result alive
+            @unlink($temporaryFile);
+            @unlink($cacheFile);
         }
     }
 

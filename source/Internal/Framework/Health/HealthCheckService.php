@@ -57,8 +57,8 @@ class HealthCheckService implements HealthCheckServiceInterface
         $critical = [];
         /** @var array<string, HealthCheckInterface> $nonCritical */
         $nonCritical = [];
-        // the locator is sorted by service id, so the order of the checks comes from isCritical()
-        foreach (array_keys($this->checks->getProvidedServices()) as $serviceId) {
+        // the locator is sorted by service id; the run order comes from isCritical()
+        foreach ($this->getServiceIdsCoreFirst() as $serviceId) {
             try {
                 /** @var HealthCheckInterface $check */
                 $check = $this->checks->get($serviceId);
@@ -109,6 +109,19 @@ class HealthCheckService implements HealthCheckServiceInterface
         }
 
         return new HealthReport($status, $results);
+    }
+
+    /**
+     * Core checks first, so on a name clash a module check cannot replace a core one.
+     *
+     * @return string[]
+     */
+    private function getServiceIdsCoreFirst(): array
+    {
+        $serviceIds = array_keys($this->checks->getProvidedServices());
+        $isCore = static fn (string $serviceId): bool => str_starts_with($serviceId, 'OxidEsales\\EshopCommunity\\');
+
+        return [...array_filter($serviceIds, $isCore), ...array_filter($serviceIds, fn ($id) => !$isCore($id))];
     }
 
     private function run(string $name, HealthCheckInterface $check, bool $isCritical): ?string

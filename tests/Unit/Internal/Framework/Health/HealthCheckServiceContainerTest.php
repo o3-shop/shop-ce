@@ -43,10 +43,10 @@ class HealthCheckServiceContainerTest extends TestCase
 
         /** @var ServiceProviderInterface $checks */
         $checks = (new \ReflectionProperty($service, 'checks'))->getValue($service);
-        $this->assertSame(
-            [DatabaseCheck::class, FilesystemCheck::class, MailCheck::class, ShopCheck::class],
-            array_keys($checks->getProvidedServices())
-        );
+        // modules may add more checks
+        foreach ([DatabaseCheck::class, FilesystemCheck::class, MailCheck::class, ShopCheck::class] as $serviceId) {
+            $this->assertArrayHasKey($serviceId, $checks->getProvidedServices());
+        }
 
         $report = $service->check();
         $this->assertSame('ok', $report->checks['database']);
