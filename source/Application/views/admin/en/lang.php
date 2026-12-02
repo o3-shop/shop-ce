@@ -1274,6 +1274,7 @@ $aLang = [
     'SHOP_CONFIG_RSSTOPSHOP' => 'Top of the Shop',
     'SHOP_CONFIG_SEARCHFIELDS' => 'Fields to be considered in Search',
     'SHOP_CONFIG_SEARCHUSEAND' => 'If several Search Terms are entered, all Search Terms have to be found in Search Results (AND). (If this Setting is unchecked, only one Search Term has to be found (OR)',
+    'SHOP_CONFIG_SEARCHRELEVANCESORT' => 'Rank search results by relevance (field order of the search fields) on the first result page, unless a sorting is selected. Leave unchecked if a module replaces the search and brings its own sorting.',
     'SHOP_CONFIG_SEARCHSUGGEST' => 'Enable Search Suggest Dropdown',
     'SHOP_CONFIG_SEARCHSUGGESTCOUNT' => 'Number of entries in Search Suggest Dropdown',
     'SHOP_CONFIG_SELECTSHOPCOMPONENTS' => 'Select Shop components',

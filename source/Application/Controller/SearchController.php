@@ -198,7 +198,11 @@ class SearchController extends FrontendController
             $sInitialSearchCat,
             $sInitialSearchVendor,
             $sInitialSearchManufacturer,
-            ($this->getUserSelectedSorting() || (int) $oRequest->getRequestEscapedParameter('pgNr') > 0)
+            // Only with blSearchRelevanceSort the core ranks page 1 of a fresh search by relevance;
+            // otherwise the sorting is always passed on, so modules replacing Search keep their own order.
+            (!$myConfig->getConfigParam('blSearchRelevanceSort')
+                || $this->getUserSelectedSorting()
+                || (int) $oRequest->getRequestEscapedParameter('pgNr') > 0)
                 ? $this->getSortingSql($this->getSortIdent())
                 : false
         );

@@ -1275,6 +1275,7 @@ $aLang = [
     'SHOP_CONFIG_RSSTOPSHOP' => 'Top of the Shop',
     'SHOP_CONFIG_SEARCHFIELDS' => 'Felder, in denen gesucht wird',
     'SHOP_CONFIG_SEARCHUSEAND' => 'Wenn mehrere Suchbegriffe eingegeben werden, müssen alle Suchbegriffe in einem Suchergebnis vorkommen (AND). (Wenn die Option nicht aktiv ist, muss nur ein Suchbegriff vorkommen (OR).)',
+    'SHOP_CONFIG_SEARCHRELEVANCESORT' => 'Suchergebnisse auf der ersten Ergebnisseite nach Relevanz (Reihenfolge der Suchfelder) sortieren, solange keine Sortierung gewählt ist. Deaktiviert lassen, wenn ein Modul die Suche ersetzt und eine eigene Sortierung mitbringt.',
     'SHOP_CONFIG_SEARCHSUGGEST' => 'Such-Vorschau Dropdown aktivieren',
     'SHOP_CONFIG_SEARCHSUGGESTCOUNT' => 'Anzahl der Einträge im Such-Vorschau Dropdown',
     'SHOP_CONFIG_SELECTSHOPCOMPONENTS' => 'Shop Funktionen an/ausschalten',
