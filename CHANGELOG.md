@@ -50,6 +50,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   scripts need to account for the new exit code.
 
 ### Fixed
+- search: the sorting is passed to `Search::getSearchArticles()` on every result page again (as before
+  v1.7.0), so modules that replace `Search` and bring their own sort (e.g. D³ extsearch) work on page 1
+  too. The core relevance ranking on page 1 of a fresh search is now opt-in via the new shop setting
+  `blSearchRelevanceSort` (Master settings > Core settings > Search).
+  [o3-shop/o3-shop#263](https://github.com/o3-shop/o3-shop/issues/263)
 - no more "Undefined property: Category::$_blIsVisible" warning on every page that renders the category
   tree: `Category::setHasVisibleSubCats()` resets the cached visibility instead of unsetting it, and
   `BaseModel::isPropertyLoaded()` no longer reads a declared property that was unset [shop-ce#275](https://github.com/o3-shop/shop-ce/issues/275)
