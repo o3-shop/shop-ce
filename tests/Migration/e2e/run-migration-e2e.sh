@@ -45,9 +45,10 @@ RUN_ID="$MIGRATION_E2E_RUN"
 NET="${RUN_ID}-net"; DBC="${RUN_ID}-db"; PHPC="${RUN_ID}-php"; SIDECAR="${RUN_ID}-decode"
 
 # MariaDB 11 images dropped the mysql symlink; MariaDB >= 10.5 ships `mariadb`, MySQL only `mysql`.
-case "$DB_IMAGE" in mariadb*) DB_CLI=mariadb ;; *) DB_CLI=mysql ;; esac
+# Pick the client inside the container, so registry-prefixed image names work too.
+dbcli() { docker exec -i "$DBC" sh -c 'exec "$(command -v mariadb || command -v mysql)" "$@"' dbcli "$@"; }
 
-dbq() { docker exec "$DBC" $DB_CLI -uroot -proot -N -e "$1"; }        # scalar query helper
+dbq() { dbcli -uroot -proot -N -e "$1" </dev/null; }        # scalar query helper
 
 # ---- phases ---------------------------------------------------------------
 
@@ -66,7 +67,7 @@ phase_start_db() {
     # `mysqladmin ping` answers before the root password is applied — poll a real auth'd query.
     echo "Waiting for database to become auth-ready..."
     for _ in $(seq 1 60); do
-        docker exec "$DBC" $DB_CLI -uroot -proot -e "SELECT 1" >/dev/null 2>&1 && { echo "Database ready."; return 0; }
+        dbcli -uroot -proot -e "SELECT 1" </dev/null >/dev/null 2>&1 && { echo "Database ready."; return 0; }
         sleep 2
     done
     echo "Database never became auth-ready"; exit 1
@@ -121,12 +122,12 @@ phase_load_fixture() {
                 "SELECT table_name FROM information_schema.tables WHERE table_schema='$DBNAME' AND table_type='BASE TABLE'")
             # shellcheck disable=SC2086  # word-splitting is intentional: pass each table as its own arg
             docker exec "$SIDECAR" mariadb-dump -uroot -proot --no-tablespaces --single-transaction "$DBNAME" $base_tables \
-                | docker exec -i "$DBC" $DB_CLI -uroot -proot --init-command="SET SESSION sql_mode=''" "$DBNAME"
+                | dbcli -uroot -proot --init-command="SET SESSION sql_mode=''" "$DBNAME"
             docker rm -f "$SIDECAR" >/dev/null 2>&1 || true
             ;;
         *)
             echo "Importing fixture into $DBNAME ..."
-            gunzip -c "$FIXTURE" | docker exec -i "$DBC" $DB_CLI -uroot -proot "$DBNAME"
+            gunzip -c "$FIXTURE" | dbcli -uroot -proot "$DBNAME"
             ;;
     esac
     # Make the import unmistakably visible in the log AND assert the invariants as hard gates.

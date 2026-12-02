@@ -1,7 +1,8 @@
 services:
   db:
     profiles: [db]
-    # Oldest supported: mariadb:10.11. Try another with O3SHOP_DB_IMAGE=mariadb:11.8 ./docker.sh rebuild (fresh volume).
+    # Oldest supported: mariadb:10.11. Switch with O3SHOP_DB_IMAGE=mariadb:11.8 ./docker.sh start (kept in docker/.env).
+    # A datadir is never downgraded: remove the volume first (`docker compose --profile db down -v`) when switching.
     image: ${O3SHOP_DB_IMAGE:-mariadb:10.11}
     restart: always
     environment:
