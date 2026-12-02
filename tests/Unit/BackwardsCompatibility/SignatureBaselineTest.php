@@ -129,7 +129,8 @@ class SignatureBaselineTest extends TestCase
         if (empty($old['final']) && $new->isFinal()) {
             $reasons[] = 'made final';
         }
-        if ($new->hasReturnType() && strcasecmp($old['return'] ?? '', (string) $new->getReturnType()) !== 0) {
+        $class = $new->getDeclaringClass()->getName();
+        if ($new->hasReturnType() && !self::sameType($old['return'] ?? null, (string) $new->getReturnType(), $class)) {
             $reasons[] = 'return type ' . ($old['return'] ?? 'none') . ' -> ' . $new->getReturnType();
         }
 
@@ -145,7 +146,7 @@ class SignatureBaselineTest extends TestCase
             $label = "parameter \${$param->getName()}";
             $type = $param->hasType() ? (string) $param->getType() : null;
             // Any change breaks someone: a narrower type breaks callers, a wider one typed overrides.
-            if (strcasecmp($oldParam['type'] ?? '', $type ?? '') !== 0) {
+            if (!self::sameType($oldParam['type'] ?? null, $type, $class)) {
                 $reasons[] = "{$label} type " . ($oldParam['type'] ?? 'none') . ' -> ' . ($type ?? 'none');
             }
             if (!empty($oldParam['default']) && !$param->isDefaultValueAvailable() && !$param->isVariadic()) {
@@ -165,6 +166,18 @@ class SignatureBaselineTest extends TestCase
         }
 
         return $reasons;
+    }
+
+    /**
+     * PHP 8.5 reflection reports `self` as the class name, so both spellings count as the same type.
+     */
+    private static function sameType(?string $old, ?string $new, string $class): bool
+    {
+        $normalize = static fn (?string $type): string => strtolower(
+            preg_replace('/(?<![\w\\\\])self(?![\w\\\\])/i', $class, str_replace('\\' . $class, $class, $type ?? ''))
+        );
+
+        return $normalize($old) === $normalize($new);
     }
 
     /**
