@@ -34,4 +34,9 @@ interface MonologConfigurationInterface extends PsrLoggerConfigurationInterface
      * @return string
      */
     public function getLogFilePath();
+
+    /**
+     * Null (or a disabled configuration) means: no syslog.
+     */
+    public function getSyslogConfiguration(): ?SyslogConfiguration;
 }

@@ -291,6 +291,10 @@ set_exception_handler(
 );
 unset($debugMode);
 
+\OxidEsales\EshopCommunity\Internal\Framework\Logger\PhpErrorSyslogRegistrar::register(
+    (array) \OxidEsales\Eshop\Core\Registry::get(\OxidEsales\Eshop\Core\ConfigFile::class)->getVar('aLogSyslog')
+);
+
 /**
  * Generic utility method file.
  * The global object factory function oxNew is defined here.

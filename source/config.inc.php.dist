@@ -80,6 +80,21 @@ $this->sO3SHOPPHP = "o3shop.php";
 $this->sLogLevel = $_ENV['O3SHOP_CONF_LOG_LEVEL'];
 
 /**
+ * Send the shop log (and PHP errors) to a syslog server. Off as long as no host is set.
+ * See the O3SHOP_CONF_LOG_SYSLOG_* variables in .env.example.
+ */
+$this->aLogSyslog = [
+    'host'      => $_ENV['O3SHOP_CONF_LOG_SYSLOG_HOST'] ?? '',
+    'port'      => $_ENV['O3SHOP_CONF_LOG_SYSLOG_PORT'] ?? '514',
+    'transport' => $_ENV['O3SHOP_CONF_LOG_SYSLOG_TRANSPORT'] ?? 'udp',
+    'ident'     => $_ENV['O3SHOP_CONF_LOG_SYSLOG_IDENT'] ?? 'o3shop',
+    'facility'  => $_ENV['O3SHOP_CONF_LOG_SYSLOG_FACILITY'] ?? 'local0',
+    'level'     => $_ENV['O3SHOP_CONF_LOG_SYSLOG_LEVEL'] ?? '',
+    'file'      => $_ENV['O3SHOP_CONF_LOG_FILE'] ?? '1',
+    'phpErrors' => $_ENV['O3SHOP_CONF_LOG_SYSLOG_PHP_ERRORS'] ?? '1',
+];
+
+/**
  * Log all modifications performed in Admin
  */
 $this->blLogChangesInAdmin = false;

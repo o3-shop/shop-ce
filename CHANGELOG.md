@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [unreleased]
 
 ### Added
+- Send the shop log and PHP errors to a syslog server (UDP or TCP) with the `O3SHOP_CONF_LOG_SYSLOG_*` environment variables and optionally switch the file log off (`O3SHOP_CONF_LOG_FILE=0`), see `docs/syslog-logging.md`. [o3-shop/o3-shop#287](https://github.com/o3-shop/o3-shop/issues/287)
 - Twig 3 engine core in `source/Internal/Framework/Twig/` (service `oxid_esales.templating.twig_engine`).
   Adopted OXID twig-component v1.1.0 (GPL-3.0) into the core, ported to Twig 3; adds the
   `twig/twig` dependency. The Twig cache lives in `<sCompileDir>/twig/` and is emptied by
