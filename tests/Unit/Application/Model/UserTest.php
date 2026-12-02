@@ -2994,4 +2994,17 @@ class UserTest extends \OxidTestCase
 
         return $user->delete();
     }
+
+    /**
+     * The LDAP class does not exist in O3-Shop: _ldapLogin() must reject the login, not fail with a class-not-found error.
+     */
+    public function testLdapLoginRejectsLoginInsteadOfFataling()
+    {
+        $user = oxNew(User::class);
+
+        $this->expectException(\OxidEsales\Eshop\Core\Exception\UserException::class);
+        $this->expectExceptionMessage('ERROR_MESSAGE_USER_NOVALIDLOGIN');
+
+        $user->UNITldapLogin('ldapuser', 'secret', 1, '');
+    }
 }
