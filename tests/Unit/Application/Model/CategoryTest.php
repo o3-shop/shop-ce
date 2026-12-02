@@ -636,6 +636,35 @@ class CategoryTest extends \OxidTestCase
         $this->assertEquals($this->getConfig()->getShopUrl() . $expectation, $oCategory->getLink(1));
     }
 
+    /**
+     * o3-shop/shop-ce#275: resetting the cached visibility must not unset the declared property,
+     * which made the next isset() go through BaseModel::__isset() and raise "Undefined property".
+     */
+    public function testSetHasVisibleSubCatsResetsVisibilityWithoutWarning()
+    {
+        $this->getConfig()->setConfigParam('blDontShowEmptyCategories', false);
+        $category = oxNew('oxCategory');
+        $category->oxcategories__oxhidden = new oxField(false, oxField::T_RAW);
+        $category->setIsVisible(false);
+
+        $warnings = [];
+        $previous = error_reporting(E_ALL);
+        set_error_handler(static function (int $level, string $message) use (&$warnings) {
+            $warnings[] = $message;
+            return true;
+        }, E_WARNING);
+        try {
+            $category->setHasVisibleSubCats(true);
+            $visible = $category->getIsVisible();
+        } finally {
+            restore_error_handler();
+            error_reporting($previous);
+        }
+
+        $this->assertSame([], $warnings);
+        $this->assertTrue($visible);
+    }
+
     public function testGetIsVisible()
     {
         // case 1 - normal mode
