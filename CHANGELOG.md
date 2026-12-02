@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   scripts need to account for the new exit code.
 
 ### Fixed
+- the maintenance page of an offline shop and of an unreachable database now answers with `503 Service Unavailable` and a `Retry-After` header instead of `500 Internal Server Error` ([o3-shop/o3-shop#26](https://github.com/o3-shop/o3-shop/issues/26)). Unexpected errors keep `500`.
 - installing a module configuration now refreshes the stored module settings of the shops
   where the module is already active. Previously the shop kept serving the settings derived
   from the previous configuration until the module was deactivated and activated again -
