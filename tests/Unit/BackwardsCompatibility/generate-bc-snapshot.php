@@ -103,12 +103,22 @@ foreach ($classMap as $unifiedClass => $meta) {
 
         $visibility = $method->isPublic() ? 'public' : 'protected';
 
-        $methods[$method->getName()] = [
+        $entry = [
             'visibility'     => $visibility,
             'isFinal'        => $method->isFinal(),
             'isStatic'       => $method->isStatic(),
             'declaringClass' => $declaringClass,
         ];
+        // Native types are recorded only where present, so that adding one fails BackwardsCompatibilityTest.
+        if ($method->hasReturnType()) {
+            $entry['returnType'] = (string) $method->getReturnType();
+        }
+        foreach ($method->getParameters() as $parameter) {
+            if ($parameter->hasType()) {
+                $entry['paramTypes'][$parameter->getPosition()] = (string) $parameter->getType();
+            }
+        }
+        $methods[$method->getName()] = $entry;
     }
 
     ksort($methods);
