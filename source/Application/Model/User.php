@@ -50,7 +50,6 @@ use OxidEsales\Eshop\Core\Exception\StandardException;
 use OxidEsales\Eshop\Core\Exception\UserException;
 use OxidEsales\Eshop\Core\Field;
 use OxidEsales\Eshop\Core\InputValidator;
-use OxidEsales\Eshop\Core\LDAP;
 use OxidEsales\Eshop\Core\Model\BaseModel;
 use OxidEsales\Eshop\Core\Model\ListModel;
 use OxidEsales\Eshop\Core\OpenSSLFunctionalityChecker;
@@ -1714,69 +1713,19 @@ class User extends BaseModel
      * @param string $sShopID     Shop id
      * @param string $sShopSelect Shop select
      *
-     * @deprecated v5.3 (2016-10-06); LDAP will be moved to own module.
+     * @deprecated v5.3 (2016-10-06); LDAP will be moved to own module. The LDAP class does not exist in
+     *             O3-Shop, so this always rejects the login. Kept for modules overriding it.
      *
-     * @throws $oEx if user is wrong
+     * @throws UserException always
      */
     protected function _ldapLogin($sUser, $sPassword, $sShopID, $sShopSelect) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        $aLDAPParams = Registry::getConfig()->getConfigParam('aLDAPParams');
-        $oLDAP = oxNew(LDAP::class, $aLDAPParams['HOST'], $aLDAPParams['PORT']);
+        // The LDAP class this method relied on does not exist in O3-Shop; LDAP login needs a module.
+        Registry::getLogger()->warning(
+            __METHOD__ . ' - LDAP login is not supported, because the LDAP class is not part of the shop. Rejecting the login.'
+        );
 
-        // maybe this is LDAP user but supplied email Address instead of LDAP login
-        $oDb = DatabaseProvider::getDb();
-        $ldapSql = "select oxldapkey from oxuser 
-            where oxuser.oxactive = :oxactive and oxuser.oxusername = :oxusername $sShopSelect";
-        $sLDAPKey = $oDb->getOne($ldapSql, [
-            ':oxactive' => 1,
-            ':oxusername' => (string) $sUser,
-        ]);
-        if (isset($sLDAPKey) && $sLDAPKey) {
-            $sUser = $sLDAPKey;
-        }
-
-        //$throws oxConnectionException
-        $oLDAP->login($sUser, $sPassword, $aLDAPParams['USERQUERY'], $aLDAPParams['BASEDN'], $aLDAPParams['FILTER']);
-
-        $aData = $oLDAP->mapData($aLDAPParams['DATAMAP']);
-        if (isset($aData['OXUSERNAME']) && $aData['OXUSERNAME']) {
-            // login successful
-
-            // check if user is already in database
-            $sSelect = "select oxid from oxuser 
-                where oxuser.oxusername = :oxusername $sShopSelect";
-            $sOXID = $oDb->getOne($sSelect, [
-                ':oxusername' => (string) $aData['OXUSERNAME'],
-            ]);
-
-            if (!isset($sOXID) || !$sOXID) {
-                // we need to create a new user
-                //$oUser->oxuser__oxid->setValue($oUser->setId());
-                $this->setId();
-
-                // map all user data fields
-                foreach ($aData as $fieldName => $value) {
-                    $sField = 'oxuser__' . strtolower($fieldName);
-                    $this->$sField = new Field($aData[$fieldName]);
-                }
-
-                $this->oxuser__oxactive = new Field(1);
-                $this->oxuser__oxshopid = new Field($sShopID);
-                $this->oxuser__oxldapkey = new Field($sUser);
-                $this->oxuser__oxrights = new Field('user');
-                $this->setPassword('ldap user');
-
-                $this->save();
-            } else {
-                // LDAP user is already in OXID DB, load it
-                $this->load($sOXID);
-            }
-        } else {
-            /** @var UserException $oEx */
-            $oEx = oxNew(UserException::class);
-            $oEx->setMessage('ERROR_MESSAGE_USER_NOVALUES');
-            throw $oEx;
-        }
+        throw oxNew(UserException::class, 'ERROR_MESSAGE_USER_NOVALIDLOGIN');
     }
 
     /**

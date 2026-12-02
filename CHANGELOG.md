@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   scripts need to account for the new exit code.
 
 ### Fixed
+- login: `User::_ldapLogin()` no longer fails with a class-not-found error for the `LDAP` class, which
+  does not exist in O3-Shop. It logs a warning and rejects the login with the normal wrong-login message.
+  The method stays (deprecated) for modules overriding it. [o3-shop/o3-shop#295](https://github.com/o3-shop/o3-shop/issues/295)
 - installing a module configuration now refreshes the stored module settings of the shops
   where the module is already active. Previously the shop kept serving the settings derived
   from the previous configuration until the module was deactivated and activated again -
