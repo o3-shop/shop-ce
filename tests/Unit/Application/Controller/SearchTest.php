@@ -217,14 +217,15 @@ class SearchTest extends \OxidTestCase
         ));
         \OxidEsales\Eshop\Core\UtilsObject::setClassInstance(\OxidEsales\Eshop\Application\Model\Search::class, $search);
 
-        $controller = $this->getMock(\OxidEsales\Eshop\Application\Controller\SearchController::class, ['_processListArticles']);
+        $controller = $this->getMock(\OxidEsales\Eshop\Application\Controller\SearchController::class, ['_processListArticles', 'getDefaultSorting']);
+        $controller->method('getDefaultSorting')->willReturn(['sortby' => 'oxtitle', 'sortdir' => 'asc']);
         try {
             $controller->init();
         } finally {
             \OxidEsales\Eshop\Core\UtilsObject::resetClassInstances();
         }
 
-        return [$captured[4], $controller->getSortingSql($controller->getSortIdent())];
+        return $captured[4];
     }
 
     /**
@@ -232,10 +233,7 @@ class SearchTest extends \OxidTestCase
      */
     public function testInitPassesSortingToSearchOnFirstPageByDefault()
     {
-        [$sortArgument, $expected] = $this->initAndCaptureSortArgument();
-
-        $this->assertNotFalse($sortArgument);
-        $this->assertSame($expected, $sortArgument);
+        $this->assertSame('`oxtitle` asc', $this->initAndCaptureSortArgument());
     }
 
     /**
@@ -245,18 +243,19 @@ class SearchTest extends \OxidTestCase
     {
         $this->getConfig()->setConfigParam('blSearchRelevanceSort', true);
 
-        [$sortArgument] = $this->initAndCaptureSortArgument();
+        $this->assertFalse($this->initAndCaptureSortArgument());
+    }
 
-        $this->assertFalse($sortArgument);
+    public function testInitPassesSortingOnLaterPagesByDefault()
+    {
+        $this->assertSame('`oxtitle` asc', $this->initAndCaptureSortArgument(['pgNr' => 1]));
     }
 
     public function testInitPassesSortingOnLaterPagesWhenRelevanceEnabled()
     {
         $this->getConfig()->setConfigParam('blSearchRelevanceSort', true);
 
-        [$sortArgument, $expected] = $this->initAndCaptureSortArgument(['pgNr' => 1]);
-
-        $this->assertSame($expected, $sortArgument);
+        $this->assertSame('`oxtitle` asc', $this->initAndCaptureSortArgument(['pgNr' => 1]));
     }
 
     public function testRenderRss()

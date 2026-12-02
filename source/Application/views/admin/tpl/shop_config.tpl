@@ -128,6 +128,7 @@ function editThis(sID)
                 <dt>
                     <input type=hidden name=confbools[blSearchRelevanceSort] value=false>
                     <input type=checkbox name=confbools[blSearchRelevanceSort] value=true  [{if ($confbools.blSearchRelevanceSort)}]checked[{/if}] [{$readonly}]>
+                    [{oxinputhelp ident="HELP_SHOP_CONFIG_SEARCHRELEVANCESORT"}]
                 </dt>
                 <dd>
                     [{oxmultilang ident="SHOP_CONFIG_SEARCHRELEVANCESORT"}]
