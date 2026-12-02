@@ -49,8 +49,10 @@ class TemplateNameResolver implements TemplateNameResolverInterface
      */
     public function resolve(string $name): string
     {
-        if ($name !== '') {
-            $name = $name . '.' . $this->templateEngine->getDefaultFileExtension();
+        $extension = '.' . $this->templateEngine->getDefaultFileExtension();
+        // Twig templates reference each other with their full name, which must not get the extension twice.
+        if ($name !== '' && !str_ends_with($name, $extension)) {
+            $name .= $extension;
         }
         return $name;
     }
