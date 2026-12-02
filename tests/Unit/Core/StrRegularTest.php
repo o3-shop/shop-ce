@@ -282,6 +282,12 @@ class StrRegularTest extends \OxidTestCase
         $this->assertEquals('.  ', $this->_oSubj->cleanStr('. ;'));
     }
 
+    public function testJsonEncodeNonListArraysAreObjects()
+    {
+        $this->assertEquals('{"1":"a"}', $this->_oSubj->jsonEncode([1 => 'a']));
+        $this->assertEquals('{"0":"a","x":"b"}', $this->_oSubj->jsonEncode([0 => 'a', 'x' => 'b']));
+    }
+
     public function testJsonEncode()
     {
         $this->assertEquals('[". ;","asdasd",{"asd":"asdasd","0":"asda"}]', $this->_oSubj->jsonEncode(['. ;', 'asdasd', ['asd' => 'asdasd', 'asda']]));
