@@ -15,7 +15,7 @@
 #                    migrate · verify · asserts · cleanup
 #
 # Parameters (env vars):
-#   DB_IMAGE          DB service image            (default: mariadb:10.11)
+#   DB_IMAGE          DB service image            (default: mariadb:10.11; also tested: mariadb:11.8, mysql:8.0)
 #   PHP_VERSION       PHP version for o3-shop      (default: 8.2)
 #   TARGET_VERSION    COMPOSER_ROOT_VERSION        (default: dev-b-1.7)
 #   MIGRATION_E2E_RUN stable id for container names so separate phase invocations
@@ -44,7 +44,10 @@ DBNAME=o3migrate
 RUN_ID="$MIGRATION_E2E_RUN"
 NET="${RUN_ID}-net"; DBC="${RUN_ID}-db"; PHPC="${RUN_ID}-php"; SIDECAR="${RUN_ID}-decode"
 
-dbq() { docker exec "$DBC" mysql -uroot -proot -N -e "$1"; }        # scalar query helper
+# MariaDB 11 images dropped the mysql symlink; MariaDB >= 10.5 ships `mariadb`, MySQL only `mysql`.
+case "$DB_IMAGE" in mariadb*) DB_CLI=mariadb ;; *) DB_CLI=mysql ;; esac
+
+dbq() { docker exec "$DBC" $DB_CLI -uroot -proot -N -e "$1"; }        # scalar query helper
 
 # ---- phases ---------------------------------------------------------------
 
@@ -63,7 +66,7 @@ phase_start_db() {
     # `mysqladmin ping` answers before the root password is applied — poll a real auth'd query.
     echo "Waiting for database to become auth-ready..."
     for _ in $(seq 1 60); do
-        docker exec "$DBC" mysql -uroot -proot -e "SELECT 1" >/dev/null 2>&1 && { echo "Database ready."; return 0; }
+        docker exec "$DBC" $DB_CLI -uroot -proot -e "SELECT 1" >/dev/null 2>&1 && { echo "Database ready."; return 0; }
         sleep 2
     done
     echo "Database never became auth-ready"; exit 1
@@ -100,13 +103,13 @@ phase_load_fixture() {
                 -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE="$DBNAME" \
                 mariadb:10.11 --default-authentication-plugin=mysql_native_password >/dev/null
             for _ in $(seq 1 60); do
-                docker exec "$SIDECAR" mysql -uroot -proot -e "SELECT 1" >/dev/null 2>&1 && break
+                docker exec "$SIDECAR" mariadb -uroot -proot -e "SELECT 1" >/dev/null 2>&1 && break
                 sleep 2
             done
             echo "  - loading fixture into sidecar"
-            gunzip -c "$FIXTURE" | docker exec -i "$SIDECAR" mysql -uroot -proot "$DBNAME"
+            gunzip -c "$FIXTURE" | docker exec -i "$SIDECAR" mariadb -uroot -proot "$DBNAME"
             echo "  - decoding oxconfig.OXVARVALUE / oxuserpayments.OXVALUE"
-            docker exec -i "$SIDECAR" mysql -uroot -proot "$DBNAME" < "$HERE/lib/decode-mysql8.sql"
+            docker exec -i "$SIDECAR" mariadb -uroot -proot "$DBNAME" < "$HERE/lib/decode-mysql8.sql"
             # Transfer only BASE TABLES (views are regenerated later by db_views_generate), so we no
             # longer need --force to swallow MariaDB view-definition errors — a genuine base-table
             # import failure now fails the phase loudly. Load under a relaxed sql_mode so the decoded,
@@ -114,16 +117,16 @@ phase_load_fixture() {
             # strict mode instead of being silently skipped (matching the sidecar decode).
             echo "  - transferring decoded base tables to MySQL 8 (views regenerated later)"
             local base_tables
-            base_tables=$(docker exec "$SIDECAR" mysql -uroot -proot -N -e \
+            base_tables=$(docker exec "$SIDECAR" mariadb -uroot -proot -N -e \
                 "SELECT table_name FROM information_schema.tables WHERE table_schema='$DBNAME' AND table_type='BASE TABLE'")
             # shellcheck disable=SC2086  # word-splitting is intentional: pass each table as its own arg
-            docker exec "$SIDECAR" mysqldump -uroot -proot --no-tablespaces --single-transaction "$DBNAME" $base_tables \
-                | docker exec -i "$DBC" mysql -uroot -proot --init-command="SET SESSION sql_mode=''" "$DBNAME"
+            docker exec "$SIDECAR" mariadb-dump -uroot -proot --no-tablespaces --single-transaction "$DBNAME" $base_tables \
+                | docker exec -i "$DBC" $DB_CLI -uroot -proot --init-command="SET SESSION sql_mode=''" "$DBNAME"
             docker rm -f "$SIDECAR" >/dev/null 2>&1 || true
             ;;
         *)
             echo "Importing fixture into $DBNAME ..."
-            gunzip -c "$FIXTURE" | docker exec -i "$DBC" mysql -uroot -proot "$DBNAME"
+            gunzip -c "$FIXTURE" | docker exec -i "$DBC" $DB_CLI -uroot -proot "$DBNAME"
             ;;
     esac
     # Make the import unmistakably visible in the log AND assert the invariants as hard gates.

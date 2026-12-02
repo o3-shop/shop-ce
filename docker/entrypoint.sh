@@ -318,10 +318,14 @@ setup_db() {
   log "${YELLOW}Setting up the database"
 
   # Database connection parameters - match your PHP setup
-  local DB_HOST="db"
+  # Taken from .env so a stack can point at another DB container (e.g. MariaDB 11); defaults match the compose "db" service.
+  local DB_HOST DB_PORT
+  DB_HOST=$(sed -n 's/^O3SHOP_CONF_DBHOST="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' .env 2>/dev/null | tail -1)
+  DB_PORT=$(sed -n 's/^O3SHOP_CONF_DBPORT="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' .env 2>/dev/null | tail -1)
+  DB_HOST=${DB_HOST:-db}
+  DB_PORT=${DB_PORT:-3306}
   local DB_USER="o3shop"
   local DB_PWD="o3shop"
-  local DB_PORT="3306"
 
   log "${YELLOW}Waiting for database container (timeout 2 mins)..."
   local timeout=120

@@ -5,7 +5,7 @@
 - The project directory is **bind-mounted** into the container at `/var/www/html`.
 - **Do NOT use `docker cp`** to copy files into the container. File changes on the host are immediately visible inside the container.
 - Container name: `o3shop-app`
-- Database container: `o3shop-db` (MariaDB 10.11, named volume `db_data`)
+- Database container: `o3shop-db` (MariaDB 10.11 by default, `O3SHOP_DB_IMAGE=mariadb:11.8` to try 11.x; named volume `db_data`)
 
 ## Running Tests
 

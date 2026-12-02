@@ -117,7 +117,7 @@ jobs:
           MYSQL_PASSWORD: o3shop
         ports:
           - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-timeout=5s --health-retries=3
 
     steps:
       - uses: actions/checkout@v7
@@ -353,7 +353,7 @@ jobs:
           MYSQL_PASSWORD: o3shop
         ports:
           - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-timeout=5s --health-retries=5
       mailpit:
         image: axllent/mailpit
         ports:
@@ -460,7 +460,7 @@ jobs:
           MYSQL_PASSWORD: o3shop
         ports:
           - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-timeout=5s --health-retries=5
       mailpit:
         image: axllent/mailpit
         ports:

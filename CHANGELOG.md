@@ -30,6 +30,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   changing the module activation state. Module settings configured in the admin are kept.
   `--from-metadata` additionally merges the module's own metadata configuration into the
   project configuration first.
+- MariaDB 11 LTS (11.8) is supported and tested next to MariaDB 10.11 (oldest supported) and MySQL 8.0: the migration
+  e2e matrix runs it, the DB health checks use the version-independent `healthcheck.sh` (MariaDB 11 images no longer ship
+  `mysql`/`mysqladmin`), `MariaDbChecker` parses version strings without a suffix, and the docker stack can start another
+  image via `O3SHOP_DB_IMAGE` (default `mariadb:10.11`). [o3-shop/o3-shop#81](https://github.com/o3-shop/o3-shop/issues/81)
 
 ### Changed
 - the v2 dev setup (`docker/entrypoint.sh`) and CI install O3-Theme 2.x (Twig, branch `b-2.0` of

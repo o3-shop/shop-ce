@@ -1,7 +1,8 @@
 services:
   db:
     profiles: [db]
-    image: mariadb:10.11
+    # Oldest supported: mariadb:10.11. Try another with O3SHOP_DB_IMAGE=mariadb:11.8 ./docker.sh rebuild (fresh volume).
+    image: ${O3SHOP_DB_IMAGE:-mariadb:10.11}
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: ${O3SHOP_CONF_DBROOT}

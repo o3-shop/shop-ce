@@ -2,7 +2,7 @@
 
 End-to-end proof that an **OXID 6.4.3 CE demodata database migrates to a
 development o3-shop** and the result is healthy — across
-**{MariaDB 10.11, MySQL 8.0} × {PHP 7.4, 8.0, 8.1, 8.2}** (8 cells).
+**{MariaDB 10.11, MariaDB 11.8, MySQL 8.0} × {PHP 7.4, 8.0, 8.1, 8.2}** (12 cells).
 
 Phase 3 of o3-shop/o3-shop#152 (issue #206). Runs the same way locally and in CI
 (`.github/workflows/migration-e2e.yml`).
