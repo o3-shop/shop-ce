@@ -97,6 +97,26 @@ final class CmsContentViewDataTest extends TestCase
         $this->assertStringContainsString($this->expected($this->freshViewKey()), $output);
     }
 
+    public function testSmartyCmsContentSeesTemplateAssignsNotTheControllersOriginalViewData(): void
+    {
+        $this->activateTheme('wave', '');
+        $config = Registry::getConfig();
+        $view = oxNew(FrontendController::class);
+        $view->addTplParam('cmsprobe', 'controller');
+        $config->setActiveView($view);
+        // What [{assign var="cmsprobe" value="template"}] does on the page's shared Smarty instance.
+        Registry::getUtilsView()->getSmarty()->assign('cmsprobe', 'template');
+
+        try {
+            $this->assertSame(
+                'template',
+                Registry::getUtilsView()->parseThroughSmarty('[{$cmsprobe}]', 'c2_probe')
+            );
+        } finally {
+            $config->dropLastActiveView();
+        }
+    }
+
     public function testWithoutActiveViewCmsContentRendersWithoutPageVariables(): void
     {
         $config = Registry::getConfig();

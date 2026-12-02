@@ -32,6 +32,8 @@ use OxidEsales\Eshop\Core\Module\ModuleVariablesLocator;
 use OxidEsales\Eshop\Core\Registry;
 use OxidEsales\Eshop\Core\ShopIdCalculator as EshopShopIdCalculator;
 use OxidEsales\EshopCommunity\Internal\Framework\Smarty\Legacy\LegacySmartyEngineInterface;
+use OxidEsales\EshopCommunity\Internal\Framework\Templating\Engine\TemplateEngineName;
+use OxidEsales\EshopCommunity\Internal\Framework\Templating\Engine\ThemeTemplateEngineProviderInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Templating\TemplateRendererBridgeInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Templating\TemplateRendererInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Theme\Bridge\AdminThemeBridgeInterface;
@@ -257,6 +259,12 @@ class UtilsView extends \OxidEsales\Eshop\Core\Base
         );
     }
 
+    private function isTwigTheme(): bool
+    {
+        return $this->getContainer()->get(ThemeTemplateEngineProviderInterface::class)->getEngineName()
+            === TemplateEngineName::TWIG;
+    }
+
     /**
      * Data of the active views (page, then widgets), as a Smarty page render leaves it assigned on the shared Smarty
      * instance. A Twig page never assigns it there, so CMS content gets it passed. Variables only, never output.
@@ -264,7 +272,8 @@ class UtilsView extends \OxidEsales\Eshop\Core\Base
     private function getActiveViewsData(): array
     {
         $data = [];
-        if ($this->isAdmin()) {
+        // On a Smarty theme the shared instance already holds it, with the page template's own assigns on top.
+        if ($this->isAdmin() || !$this->isTwigTheme()) {
             return $data;
         }
         foreach (Registry::getConfig()->getActiveViewsList() as $view) {
