@@ -7,7 +7,7 @@ services:
     class: OxidEsales\EshopCommunity\Internal\Framework\Health\HealthCheckService
     public: true
     arguments:
-      $checks: !tagged_iterator oxid.health.check
+      $checks: !tagged_locator oxid.health.check
       $logger: '@oxid_esales.health.logger'
 
   OxidEsales\EshopCommunity\Internal\Framework\Health\HealthLoggerFactory: ~

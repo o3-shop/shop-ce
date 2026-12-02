@@ -29,6 +29,7 @@ use OxidEsales\EshopCommunity\Internal\Transition\Utility\BasicContextInterface;
 /**
  * Reports a deactivated shop (storefront shows the offline page) as "offline".
  * Informational only: the application itself is healthy, so the status stays "ok".
+ * Checks the default shop (shop-ID 1 in the Community Edition).
  */
 class ShopCheck implements HealthCheckInterface
 {
@@ -63,8 +64,11 @@ class ShopCheck implements HealthCheckInterface
             ->where('oxid = :shopId')
             ->setParameter('shopId', $this->context->getDefaultShopId());
 
-        return $connection->fetchOne($queryBuilder->getSQL(), $queryBuilder->getParameters())
-            ? self::OK
-            : self::OFFLINE;
+        $active = $connection->fetchOne($queryBuilder->getSQL(), $queryBuilder->getParameters());
+        if ($active === false) {
+            throw new \RuntimeException("Shop with shop-ID '{$this->context->getDefaultShopId()}' does not exist");
+        }
+
+        return $active ? self::OK : self::OFFLINE;
     }
 }

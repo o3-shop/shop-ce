@@ -41,10 +41,10 @@ class HealthLoggerFactory
     public function create(): LoggerInterface
     {
         $configFile = Registry::get(ConfigFile::class);
-        // same location as Config::getLogsDir(): <sShopDir><sLogDir>, sLogDir defaults to "log/"
+        // same location as Config::getLogsDir(): <sShopDir><sLogDir>, "log/" when sLogDir is not set
         $logFile = Path::join(
             (string) $configFile->getVar('sShopDir'),
-            (string) ($configFile->getVar('sLogDir') ?: 'log/'),
+            (string) ($configFile->getVar('sLogDir') ?? 'log/'),
             'oxideshop.log'
         );
 

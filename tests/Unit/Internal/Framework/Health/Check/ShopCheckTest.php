@@ -43,7 +43,15 @@ class ShopCheckTest extends TestCase
         $this->assertFalse($check->isCritical());
     }
 
-    private function createCheck(string $oxactive): ShopCheck
+    public function testMissingShopRowThrowsInsteadOfReportingOffline(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage("Shop with shop-ID '1' does not exist");
+
+        $this->createCheck(false)->check();
+    }
+
+    private function createCheck(string|false $oxactive): ShopCheck
     {
         $connection = $this->createMock(Connection::class);
         $connection->method('createQueryBuilder')->willReturnCallback(fn () => new QueryBuilder($connection));

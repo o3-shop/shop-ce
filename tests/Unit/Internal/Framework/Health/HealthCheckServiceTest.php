@@ -25,19 +25,36 @@ namespace OxidEsales\EshopCommunity\Tests\Unit\Internal\Framework\Health;
 use OxidEsales\EshopCommunity\Internal\Framework\Health\HealthCheckInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Health\HealthCheckService;
 use OxidEsales\EshopCommunity\Internal\Framework\Health\HealthReport;
+use OxidEsales\EshopCommunity\Internal\Transition\Utility\BasicContextInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
 use Psr\Log\NullLogger;
+use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\Filesystem\Filesystem;
 
 class HealthCheckServiceTest extends TestCase
 {
+    private string $cacheDir;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->cacheDir = sys_get_temp_dir() . '/health-service-' . uniqid();
+        mkdir($this->cacheDir);
+    }
+
+    protected function tearDown(): void
+    {
+        (new Filesystem())->remove($this->cacheDir);
+        parent::tearDown();
+    }
+
     public function testAllChecksOkGivesOkAnd200(): void
     {
-        $report = (new HealthCheckService(
-            [$this->check('database', true, 'ok'), $this->check('filesystem', true, 'ok')],
-            new NullLogger()
-        ))->check();
+        $report = $this->createService(
+            [$this->check('database', true, 'ok'), $this->check('filesystem', true, 'ok')]
+        )->check();
 
         $this->assertSame(HealthReport::OK, $report->status);
         $this->assertSame(200, $report->getHttpStatusCode());
@@ -56,13 +73,13 @@ class HealthCheckServiceTest extends TestCase
             ['exception' => \RuntimeException::class]
         );
 
-        $report = (new HealthCheckService(
+        $report = $this->createService(
             [
                 $this->check('database', true, new \RuntimeException("secret db-host.internal\nrefused")),
                 $this->check('filesystem', true, 'ok'),
             ],
             $logger
-        ))->check();
+        )->check();
 
         $this->assertSame(HealthReport::FAIL, $report->status);
         $this->assertSame(503, $report->getHttpStatusCode());
@@ -70,29 +87,36 @@ class HealthCheckServiceTest extends TestCase
         $this->assertStringNotContainsString('db-host', (string) json_encode($report));
     }
 
+    public function testCriticalFailResultIsLoggedToo(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('log')
+            ->with(LogLevel::ERROR, $this->stringContains("Health check 'database' reported 'fail'."), []);
+
+        $this->createService([$this->check('database', true, 'fail')], $logger)->check();
+    }
+
     public function testFailingNonCriticalCheckGivesDegradedAnd200(): void
     {
-        $report = (new HealthCheckService(
-            [$this->check('database', true, 'ok'), $this->check('mail', false, 'fail')],
-            new NullLogger()
-        ))->check();
+        $report = $this->createService(
+            [$this->check('database', true, 'ok'), $this->check('mail', false, 'fail')]
+        )->check();
 
         $this->assertSame(HealthReport::DEGRADED, $report->status);
         $this->assertSame(200, $report->getHttpStatusCode());
     }
 
-    public function testCriticalFailureSkipsLaterNonCriticalChecksButNotCriticalOnes(): void
+    public function testCriticalFailureSkipsNonCriticalChecksRegisteredBeforeOrAfterIt(): void
     {
         // e.g. database down: shop/mail checks need the database too and would only repeat the outage
-        $mail = $this->createMock(HealthCheckInterface::class);
-        $mail->method('getName')->willReturn('mail');
-        $mail->method('isCritical')->willReturn(false);
-        $mail->expects($this->never())->method('check');
-
-        $report = (new HealthCheckService(
-            [$this->check('database', true, 'fail'), $mail, $this->check('filesystem', true, 'ok')],
-            new NullLogger()
-        ))->check();
+        $report = $this->createService(
+            [
+                $this->check('mail', false, 'not run', $this->never()),
+                $this->check('database', true, 'fail'),
+                $this->check('shop', false, 'not run', $this->never()),
+                $this->check('filesystem', true, 'ok'),
+            ]
+        )->check();
 
         $this->assertSame(HealthReport::FAIL, $report->status);
         $this->assertSame(['database' => 'fail', 'filesystem' => 'ok'], $report->checks);
@@ -100,13 +124,69 @@ class HealthCheckServiceTest extends TestCase
 
     public function testSkippedAndInformationalChecksKeepStatusOk(): void
     {
-        $report = (new HealthCheckService(
-            [$this->check('shop', false, 'offline'), $this->check('mail', false, null)],
-            new NullLogger()
-        ))->check();
+        $report = $this->createService(
+            [$this->check('shop', false, 'offline'), $this->check('mail', false, null)]
+        )->check();
 
         $this->assertSame(HealthReport::OK, $report->status);
         $this->assertSame(['shop' => 'offline'], $report->checks);
+    }
+
+    public function testCheckThatCannotBeLoadedIsLeftOutLoggedAndDegrades(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('log')->with(
+            LogLevel::ERROR,
+            $this->stringContains("Health check service 'broken_module_check' could not be loaded"),
+            ['exception' => \LogicException::class]
+        );
+        $checks = new ServiceLocator([
+            'broken_module_check' => function () {
+                throw new \LogicException('constructor failed');
+            },
+            'database' => fn () => $this->check('database', true, 'ok'),
+        ]);
+
+        $report = (new HealthCheckService($checks, $logger, $this->createContext()))->check();
+
+        $this->assertSame(HealthReport::DEGRADED, $report->status);
+        $this->assertSame(['database' => 'ok'], $report->checks);
+    }
+
+    public function testCheckWithThrowingGetNameIsLeftOutAndDegrades(): void
+    {
+        $broken = $this->createMock(HealthCheckInterface::class);
+        $broken->method('getName')->willThrowException(new \RuntimeException('no name'));
+
+        $report = $this->createService([$broken, $this->check('database', true, 'ok')])->check();
+
+        $this->assertSame(HealthReport::DEGRADED, $report->status);
+        $this->assertSame(['database' => 'ok'], $report->checks);
+    }
+
+    public function testDuplicateNameIsLeftOutAndLogged(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('log')
+            ->with(LogLevel::WARNING, $this->stringContains("uses the name 'database' of another check"));
+
+        $report = $this->createService(
+            [$this->check('database', true, 'ok'), $this->check('database', true, 'fail', $this->never())],
+            $logger
+        )->check();
+
+        $this->assertSame(HealthReport::OK, $report->status);
+        $this->assertSame(['database' => 'ok'], $report->checks);
+    }
+
+    public function testFailureIsLoggedOncePerMinute(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('log');
+        $service = $this->createService([$this->check('database', true, new \RuntimeException('down'))], $logger);
+
+        $this->assertSame(HealthReport::FAIL, $service->check()->status);
+        $this->assertSame(HealthReport::FAIL, $service->check()->status);
     }
 
     public function testBrokenLoggerDoesNotBreakTheReport(): void
@@ -114,21 +194,47 @@ class HealthCheckServiceTest extends TestCase
         $logger = $this->createMock(LoggerInterface::class);
         $logger->method('log')->willThrowException(new \UnexpectedValueException('log not writable'));
 
-        $report = (new HealthCheckService([$this->check('mail', false, new \RuntimeException('down'))], $logger))
+        $report = $this->createService([$this->check('mail', false, new \RuntimeException('down'))], $logger)
             ->check();
 
         $this->assertSame(HealthReport::DEGRADED, $report->status);
     }
 
-    private function check(string $name, bool $critical, string|\Throwable|null $result): HealthCheckInterface
+    /**
+     * @param HealthCheckInterface[] $checks
+     */
+    private function createService(array $checks, ?LoggerInterface $logger = null): HealthCheckService
     {
+        $factories = [];
+        foreach ($checks as $index => $check) {
+            $factories["check_$index"] = fn () => $check;
+        }
+
+        return new HealthCheckService(new ServiceLocator($factories), $logger ?? new NullLogger(), $this->createContext());
+    }
+
+    private function createContext(): BasicContextInterface
+    {
+        $context = $this->createMock(BasicContextInterface::class);
+        $context->method('getCacheDirectory')->willReturn($this->cacheDir);
+
+        return $context;
+    }
+
+    private function check(
+        string $name,
+        bool $critical,
+        string|\Throwable|null $result,
+        ?\PHPUnit\Framework\MockObject\Rule\InvocationOrder $runs = null
+    ): HealthCheckInterface {
         $check = $this->createMock(HealthCheckInterface::class);
         $check->method('getName')->willReturn($name);
         $check->method('isCritical')->willReturn($critical);
+        $method = $check->expects($runs ?? $this->any())->method('check');
         if ($result instanceof \Throwable) {
-            $check->method('check')->willThrowException($result);
+            $method->willThrowException($result);
         } else {
-            $check->method('check')->willReturn($result);
+            $method->willReturn($result);
         }
 
         return $check;

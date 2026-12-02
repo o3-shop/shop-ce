@@ -21,17 +21,38 @@
 /**
  * Health endpoint for monitoring and container health checks: GET /health (or /health.php).
  * No session, no shop config, no templates. Public output is statuses only; details go to the log.
+ *
+ * Not covered: a fatal PHP error inside the bootstrap or a check still ends in the bootstrap's
+ * shutdown handler (HTML offline page, HTTP 500) - probes treat that as unhealthy, too.
  */
 
-require_once __DIR__ . '/bootstrap.php';
-
+use OxidEsales\Eshop\Core\ConfigFile;
+use OxidEsales\Eshop\Core\Registry;
 use OxidEsales\EshopCommunity\Internal\Container\ContainerFactory;
 use OxidEsales\EshopCommunity\Internal\Framework\Health\HealthCheckServiceInterface;
+use OxidEsales\EshopCommunity\Internal\Framework\Health\HealthLoggerFactory;
+
+const HEALTH_FAIL_RESPONSE = '{"status":"fail","checks":{}}';
 
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
+// the bootstrap answers a missing or unreadable config with the HTML offline page
+if (!is_readable(__DIR__ . '/config.inc.php')) {
+    http_response_code(503);
+    error_log('health.php - The shop configuration file config.inc.php is not readable.');
+    exit(HEALTH_FAIL_RESPONSE);
+}
+
+require_once __DIR__ . '/bootstrap.php';
+
 try {
+    // an unreachable database answers fast with 503 instead of hanging the probe:
+    // connect timeout (dropped packets) and read timeout (server accepts but does not answer), this request only
+    ini_set('mysqlnd.net_read_timeout', '2');
+    $configFile = Registry::get(ConfigFile::class);
+    $configFile->setVar('dbDriverOptions', (array) $configFile->getVar('dbDriverOptions') + [\PDO::ATTR_TIMEOUT => 2]);
+
     $report = ContainerFactory::getInstance()
         ->getContainer()
         ->get(HealthCheckServiceInterface::class)
@@ -41,5 +62,11 @@ try {
 } catch (\Throwable $exception) {
     // the container itself failed (e.g. no compiled container and an unwritable tmp dir)
     http_response_code(503);
-    echo '{"status":"fail","checks":{}}';
+    echo HEALTH_FAIL_RESPONSE;
+    $message = 'health.php - The health check could not run: \'' . str_replace(["\r", "\n"], ' ', $exception->getMessage()) . '\'.';
+    try {
+        (new HealthLoggerFactory())->create()->error($message, ['exception' => $exception::class]);
+    } catch (\Throwable) {
+        error_log($message);
+    }
 }

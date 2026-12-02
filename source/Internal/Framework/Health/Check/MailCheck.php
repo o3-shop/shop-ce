@@ -35,6 +35,7 @@ use Symfony\Component\Filesystem\Path;
 class MailCheck implements HealthCheckInterface
 {
     private const CACHE_FILE = 'health_mail.cache';
+    private const NOT_CONFIGURED = 'none';
     private const CACHE_TTL = 60;
     private const TIMEOUT = 2.0;
     private const DEFAULT_PORT = 25;
@@ -62,28 +63,46 @@ class MailCheck implements HealthCheckInterface
     {
         $cacheFile = Path::join((string) $this->context->getCacheDirectory(), self::CACHE_FILE);
         if (is_file($cacheFile) && filemtime($cacheFile) > time() - self::CACHE_TTL) {
-            // a cached failure was logged when it was probed
-            return (string) file_get_contents($cacheFile) ?: null;
+            $cached = (string) @file_get_contents($cacheFile);
+            if ($cached === self::NOT_CONFIGURED) {
+                return null;
+            }
+            if ($cached === self::OK || $cached === self::FAIL) {
+                // a cached failure was logged when it was probed
+                return $cached;
+            }
         }
+        // concurrent requests keep using the previous result while this one probes
+        @touch($cacheFile);
 
         $smtp = $this->getSmtpServer();
         if ($smtp === '') {
-            @file_put_contents($cacheFile, '');
+            $this->writeCache($cacheFile, self::NOT_CONFIGURED);
             return null;
         }
 
         // same format as Email::_isValidSmtpHost(): [scheme://]host[:port]
         preg_match('@^(?:[a-z0-9]+://)?(.*?)(?::(\d+))?$@i', $smtp, $match);
         $address = sprintf('%s:%d', $match[1], (int) ($match[2] ?? 0) ?: self::DEFAULT_PORT);
-
         $socket = @stream_socket_client('tcp://' . $address, $errorCode, $errorMessage, self::TIMEOUT);
-        @file_put_contents($cacheFile, $socket ? self::OK : self::FAIL);
+        $this->writeCache($cacheFile, $socket ? self::OK : self::FAIL);
         if (!$socket) {
             throw new \RuntimeException("SMTP server '$address' is not reachable: '$errorMessage'");
         }
         fclose($socket);
 
         return self::OK;
+    }
+
+    /**
+     * Write to a temporary file and rename it, so a concurrent reader never sees a half-written cache.
+     */
+    private function writeCache(string $cacheFile, string $value): void
+    {
+        $temporaryFile = $cacheFile . '.' . uniqid('', true);
+        if (@file_put_contents($temporaryFile, $value) !== false) {
+            @rename($temporaryFile, $cacheFile);
+        }
     }
 
     private function getSmtpServer(): string

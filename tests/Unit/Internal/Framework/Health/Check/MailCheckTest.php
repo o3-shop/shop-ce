@@ -27,6 +27,7 @@ use Doctrine\DBAL\Query\QueryBuilder;
 use OxidEsales\EshopCommunity\Internal\Framework\Health\Check\MailCheck;
 use OxidEsales\EshopCommunity\Internal\Transition\Utility\BasicContextInterface;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Filesystem;
 
 class MailCheckTest extends TestCase
 {
@@ -41,14 +42,26 @@ class MailCheckTest extends TestCase
 
     protected function tearDown(): void
     {
-        @unlink($this->cacheDir . '/health_mail.cache');
-        rmdir($this->cacheDir);
+        (new Filesystem())->remove($this->cacheDir);
         parent::tearDown();
     }
 
-    public function testNoSmtpServerConfiguredSkipsTheCheck(): void
+    public function testNoSmtpServerConfiguredSkipsTheCheckAndIsCached(): void
     {
-        $this->assertNull($this->createCheck('')->check());
+        $check = $this->createCheck('');
+
+        $this->assertNull($check->check());
+        // second call within the cache time: no DB query (fetchOne expects exactly one call)
+        $this->assertNull($check->check());
+    }
+
+    public function testEmptyCacheFileBeingWrittenConcurrentlyIsNotTakenAsNotConfigured(): void
+    {
+        $server = stream_socket_server('tcp://127.0.0.1:0');
+        file_put_contents($this->cacheDir . '/health_mail.cache', '');
+
+        $this->assertSame('ok', $this->createCheck(stream_socket_get_name($server, false))->check());
+        fclose($server);
     }
 
     public function testReachableSmtpServerIsOk(): void

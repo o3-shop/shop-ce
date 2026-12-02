@@ -12,8 +12,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   `ok`/`degraded`, 503 for `fail`, `Cache-Control: no-store`, no session. Checks: database (`SELECT 1`) and writable
   `sCompileDir` are critical; SMTP reachability (only if `oxsmtp` is set, 2 s timeout, cached 60 s) only degrades.
   A deactivated shop reports `"shop":"offline"` with status `ok`/HTTP 200 (the application is healthy). The response
-  holds statuses only; error details go to `oxideshop.log`. Modules add checks by tagging a
-  `HealthCheckInterface` service with `oxid.health.check`. The dev Docker stack uses it as shop healthcheck.
+  holds statuses only; error details go to `oxideshop.log`, at most once per minute and check. An unreachable
+  database answers 503 within ~2 s (connect/read timeout for this request only). Modules add checks by tagging a
+  `HealthCheckInterface` service with `oxid.health.check`; a check that cannot be loaded or reuses a name is left out
+  and logged (a broken one degrades the status). The dev Docker stack uses it as shop healthcheck.
 - Twig 3 engine core in `source/Internal/Framework/Twig/` (service `oxid_esales.templating.twig_engine`).
   Adopted OXID twig-component v1.1.0 (GPL-3.0) into the core, ported to Twig 3; adds the
   `twig/twig` dependency. The Twig cache lives in `<sCompileDir>/twig/` and is emptied by
