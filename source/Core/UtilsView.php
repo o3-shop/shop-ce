@@ -375,7 +375,7 @@ class UtilsView extends \OxidEsales\Eshop\Core\Base
     private function getAdminCustomThemeTemplateDir(): ?string
     {
         $config = \OxidEsales\Eshop\Core\Registry::getConfig();
-        $customTheme = (string) $config->getConfigParam('sAdminCustomTheme');
+        $customTheme = $config->getAdminCustomTheme();
         $templateDir = $config->getViewsDir() . $customTheme . DIRECTORY_SEPARATOR . 'tpl' . DIRECTORY_SEPARATOR;
 
         return $customTheme !== '' && is_dir($templateDir) ? $templateDir : null;

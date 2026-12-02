@@ -20,10 +20,12 @@
 
 namespace OxidEsales\EshopCommunity\Tests\Unit\Core;
 
+use OxidEsales\Eshop\Core\Base;
 use OxidEsales\Eshop\Core\Config;
 use OxidEsales\Eshop\Core\Language;
 use OxidEsales\Eshop\Core\Registry;
 use OxidEsales\Eshop\Core\UtilsView;
+use OxidEsales\Eshop\Core\ViewConfig;
 
 /**
  * Admin child theme (config param sAdminCustomTheme), o3-shop/o3-shop#25.
@@ -37,12 +39,24 @@ class AdminChildThemeTest extends \OxidTestCase
         parent::setUp();
         Registry::getUtils()->cleanStaticCache();
 
-        $vfs = $this->getVfsStreamWrapper();
         // nested on purpose: path keys sharing a parent folder overwrite each other in the wrapper
-        $this->root = $vfs->createStructure([
+        $this->root = $this->getVfsStreamWrapper()->createStructure([
             'views' => [
-                'admin' => ['tpl' => ['login.tpl' => '', 'home.tpl' => '']],
-                'child' => ['tpl' => ['login.tpl' => '']],
+                'admin' => [
+                    'tpl' => ['login.tpl' => '', 'home.tpl' => ''],
+                    'de' => [
+                        'lang.php' => "<?php \$aLang = ['LOGIN_TITLE' => 'admin title', 'GENERAL_USER' => 'admin user'];",
+                        'map.php' => "<?php \$aMap = ['TO' => 'ADMIN_MAP'];",
+                    ],
+                ],
+                'child' => [
+                    'tpl' => ['login.tpl' => ''],
+                    'de' => [
+                        'lang.php' => "<?php \$aLang = ['LOGIN_TITLE' => 'child title'];",
+                        'map.php' => "<?php \$aMap = ['TO' => 'CHILD_MAP'];",
+                    ],
+                ],
+                'shoptheme' => ['theme.php' => '<?php'],
             ],
             'out' => [
                 'admin' => ['src' => ['main.css' => '', 'login.css' => '']],
@@ -54,6 +68,8 @@ class AdminChildThemeTest extends \OxidTestCase
     public function tearDown(): void
     {
         Registry::getUtils()->cleanStaticCache();
+        // Base keeps the config in a static property: let it pick up the restored Registry config again
+        oxNew(Base::class)->setConfig(null);
         $this->getConfig()->setConfigParam('sAdminCustomTheme', '');
         parent::tearDown();
     }
@@ -99,9 +115,72 @@ class AdminChildThemeTest extends \OxidTestCase
         $this->assertSame($this->root . 'out/admin/src/main.css', $this->getConfigMock('child')->getDir('main.css', 'src', false, 0, 1, 'admin'));
     }
 
+    /** The stock admin templates call getResourceUrl('main.css') (headitem.tpl). */
+    public function testHeaditemCssCallUsesChildFile(): void
+    {
+        $this->useConfig($this->getConfigMock('child'));
+
+        $this->assertStringEndsWith('/out/child/src/main.css', $this->getAdminViewConfig()->getResourceUrl('main.css'));
+    }
+
+    /** Without a child the file call returns the same URL the templates built from the folder before. */
+    public function testHeaditemCssCallUnchangedWithoutChild(): void
+    {
+        $this->useConfig($this->getConfigMock(''));
+        $viewConfig = $this->getAdminViewConfig();
+
+        $this->assertSame($viewConfig->getResourceUrl() . 'main.css', $viewConfig->getResourceUrl('main.css'));
+    }
+
+    /** Folder URL + file name in a stock admin template would bypass the child theme. */
+    public function testStockAdminTemplatesRequestSingleFiles(): void
+    {
+        $templateDir = $this->getConfig()->getConfigParam('sShopDir') . 'Application/views/admin/tpl/';
+        $folderConcats = [];
+        $templates = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($templateDir, \FilesystemIterator::SKIP_DOTS));
+        foreach ($templates as $template) {
+            preg_match_all('#get(?:Resource|Image)Url\(\)\}\]/?([^"\'\s>]+)#', file_get_contents($template->getPathname()), $matches);
+            foreach ($matches[1] as $file) {
+                $folderConcats[] = $template->getFilename() . ': ' . $file;
+            }
+        }
+
+        // these two images do not exist in out/admin/img, a file call would turn the broken URL into ''
+        $this->assertEqualsCanonicalizing(
+            ['article_userdef.tpl: edit_back.gif', 'user_overview.tpl: edit_back.gif', 'email_pricealarm_customer.tpl: logo_white.gif'],
+            $folderConcats
+        );
+    }
+
+    public static function invalidChildThemeProvider(): array
+    {
+        return [
+            'path traversal' => ['../child'],
+            'slash' => ['child/x'],
+            'admin theme itself' => ['admin'],
+            'storefront theme' => ['shoptheme'],
+        ];
+    }
+
+    /**
+     * @dataProvider invalidChildThemeProvider
+     */
+    public function testInvalidChildThemeIsIgnored(string $value): void
+    {
+        $config = $this->getConfigMock($value);
+
+        $this->assertSame('', $config->getAdminCustomTheme());
+        $this->assertSame($this->root . 'out/admin/src/main.css', $config->getResourcePath('main.css', true));
+    }
+
+    public function testValidChildThemeIsReturned(): void
+    {
+        $this->assertSame('child', $this->getConfigMock('child')->getAdminCustomTheme());
+    }
+
     public function testChildTemplateDirComesFirstInAdmin(): void
     {
-        Registry::set(Config::class, $this->getConfigMock('child'));
+        $this->useConfig($this->getConfigMock('child'));
 
         $this->assertSame(
             [$this->root . 'views/child/tpl/', $this->root . 'views/admin/tpl/'],
@@ -111,9 +190,36 @@ class AdminChildThemeTest extends \OxidTestCase
 
     public function testTemplateDirsWithoutChildTheme(): void
     {
-        Registry::set(Config::class, $this->getConfigMock(''));
+        $this->useConfig($this->getConfigMock(''));
 
         $this->assertSame([$this->root . 'views/admin/tpl/'], $this->getUtilsViewMock(true)->getTemplateDirs());
+    }
+
+    public function testStorefrontTemplateDirsIgnoreChildTheme(): void
+    {
+        $this->useConfig($this->getConfigMock('child'));
+
+        $this->assertNotContains($this->root . 'views/child/tpl/', $this->getUtilsViewMock(false)->getTemplateDirs());
+    }
+
+    public function testCompileIdDiffersWithChildTheme(): void
+    {
+        $this->useConfig($this->getConfigMock(''));
+        $withoutChild = $this->getUtilsViewMock(true)->getTemplateCompileId();
+
+        $this->useConfig($this->getConfigMock('child'));
+        $withChild = $this->getUtilsViewMock(true)->getTemplateCompileId();
+
+        $this->assertNotSame($withoutChild, $withChild);
+    }
+
+    public function testLangCacheNameContainsChildThemeForAdminOnly(): void
+    {
+        $this->getConfig()->setConfigParam('sAdminCustomTheme', 'child');
+        $language = $this->getProxyClass(Language::class);
+
+        $this->assertStringContainsString('_child_default', $language->UNITgetLangFileCacheName(true, 0));
+        $this->assertStringNotContainsString('child', $language->UNITgetLangFileCacheName(false, 0));
     }
 
     public function testChildLangFilesLoadAfterAdminLangFiles(): void
@@ -142,15 +248,47 @@ class AdminChildThemeTest extends \OxidTestCase
         $this->assertNotContains($this->getConfig()->getAppDir() . 'views/child/de/lang.php', $files);
     }
 
+    public function testChildTranslationWinsAndAdminOnesStay(): void
+    {
+        $this->useConfig($this->getConfigMock('child'));
+        Registry::getUtils()->resetLanguageCache();
+
+        $translations = $this->getProxyClass(Language::class)->UNITgetLanguageFileData(true, 0);
+
+        $this->assertSame('child title', $translations['LOGIN_TITLE']);
+        $this->assertSame('admin user', $translations['GENERAL_USER']);
+    }
+
+    public function testChildMapWins(): void
+    {
+        $this->useConfig($this->getConfigMock('child'));
+
+        $this->assertSame(['TO' => 'CHILD_MAP'], $this->getProxyClass(Language::class)->UNITgetLanguageMap(0, true));
+    }
+
+    public function testAdminMapWithoutChild(): void
+    {
+        $this->useConfig($this->getConfigMock(''));
+
+        $this->assertSame(['TO' => 'ADMIN_MAP'], $this->getProxyClass(Language::class)->UNITgetLanguageMap(0, true));
+    }
+
     private function getConfigMock(string $customAdminTheme): Config
     {
-        $config = $this->getMock(Config::class, ['getOutDir', 'getViewsDir']);
+        $config = $this->getMock(Config::class, ['getOutDir', 'getViewsDir', 'getAppDir']);
         $config->method('getOutDir')->willReturn($this->root . 'out/');
         $config->method('getViewsDir')->willReturn($this->root . 'views/');
+        $config->method('getAppDir')->willReturn($this->root);
         $config->init();
         $config->setConfigParam('sAdminCustomTheme', $customAdminTheme);
 
         return $config;
+    }
+
+    private function useConfig(Config $config): void
+    {
+        Registry::set(Config::class, $config);
+        oxNew(Base::class)->setConfig($config);
     }
 
     private function getUtilsViewMock(bool $admin): UtilsView
@@ -159,5 +297,13 @@ class AdminChildThemeTest extends \OxidTestCase
         $utilsView->method('isAdmin')->willReturn($admin);
 
         return $utilsView;
+    }
+
+    private function getAdminViewConfig(): ViewConfig
+    {
+        $viewConfig = $this->getMock(ViewConfig::class, ['isAdmin']);
+        $viewConfig->method('isAdmin')->willReturn(true);
+
+        return $viewConfig;
     }
 }

@@ -827,8 +827,9 @@ class Language extends \OxidEsales\Eshop\Core\Base
             'translit_lang.php';
         $langFiles = $this->_appendLangFile($langFiles, $adminPath);
 
-        // admin child theme lang files override the admin theme ones
-        $customAdminThemeName = (string) $config->getConfigParam('sAdminCustomTheme');
+        // admin child theme lang files override the admin theme ones (module lang files load later and win;
+        // the child cust_lang.php is added last and wins over everything)
+        $customAdminThemeName = $config->getAdminCustomTheme();
         if ($customAdminThemeName !== '') {
             $customAdminPath = $appDirectory . 'views' . DIRECTORY_SEPARATOR . $customAdminThemeName . DIRECTORY_SEPARATOR . $language;
             $langFiles[] = $customAdminPath . DIRECTORY_SEPARATOR . 'lang.php';
@@ -887,7 +888,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
         if ($forAdmin) {
             $adminThemeName = $this->getContainer()->get(AdminThemeBridgeInterface::class)->getActiveTheme();
             $languageFiles[] = $this->getCustomFilePath($language, $adminThemeName);
-            $customAdminThemeName = (string) $this->getConfig()->getConfigParam('sAdminCustomTheme');
+            $customAdminThemeName = $this->getConfig()->getAdminCustomTheme();
             if ($customAdminThemeName !== '') {
                 $languageFiles[] = $this->getCustomFilePath($language, $customAdminThemeName);
             }
@@ -968,7 +969,8 @@ class Language extends \OxidEsales\Eshop\Core\Base
         }
 
         // an admin child theme gets its own cache, so switching it on/off needs no tmp cleanup
-        $adminCustomTheme = $blAdmin ? (string) $myConfig->getConfigParam('sAdminCustomTheme') : '';
+        $adminCustomTheme = $blAdmin ? $myConfig->getAdminCustomTheme() : '';
+        $adminCustomTheme = $adminCustomTheme !== '' ? '_' . $adminCustomTheme : '';
 
         return 'langcache_' . ((int) $blAdmin) . "_{$iLang}_" . $myConfig->getShopId() . '_' . $myConfig->getConfigParam('sTheme') . $adminCustomTheme . $sLangFilesIdent;
     }
@@ -1053,7 +1055,12 @@ class Language extends \OxidEsales\Eshop\Core\Base
             $parentMapFile = $this->getLanguageMappingFilePath($language, $parentThemeDirectory);
             $customThemeMapFile = $this->getLanguageMappingFilePath($language, $customThemeDirectory);
 
-            if (file_exists($customThemeMapFile) && is_readable($customThemeMapFile)) {
+            $adminCustomTheme = $isAdmin ? $config->getAdminCustomTheme() : '';
+            $adminCustomThemeMapFile = $adminCustomTheme !== '' ? $this->getLanguageMappingFilePath($language, $adminCustomTheme) : '';
+
+            if ($adminCustomThemeMapFile && is_readable($adminCustomThemeMapFile)) {
+                $mapFile = $adminCustomThemeMapFile;
+            } elseif (file_exists($customThemeMapFile) && is_readable($customThemeMapFile)) {
                 $mapFile = $customThemeMapFile;
             } elseif (file_exists($parentMapFile) && is_readable($parentMapFile)) {
                 $mapFile = $parentMapFile;
