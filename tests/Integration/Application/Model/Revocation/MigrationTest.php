@@ -24,6 +24,7 @@ namespace OxidEsales\EshopCommunity\Tests\Integration\Application\Model\Revocati
 
 use OxidEsales\Eshop\Core\DatabaseProvider;
 use OxidEsales\TestingLibrary\UnitTestCase;
+use Symfony\Component\Process\Process;
 
 /**
  * Integration tests for the §356a revocation migration (Version20260427090000).
@@ -182,5 +183,30 @@ SQL
                 [$original['OXTITLE'], $original['OXCONTENT'], (int) $original['OXACTIVE'], self::SNIPPET_LOADID]
             );
         }
+    }
+
+    /**
+     * o3-shop/o3-shop#237: on an update from 20250924111451 this migration runs first in its process, so no
+     * earlier migration has registered the ENUM mapping that reading the shop's schema needs. A dry run
+     * still calls up() (and reads the schema) but writes nothing.
+     */
+    public function testMigrationRunsAloneInAFreshProcess(): void
+    {
+        $shopRoot = dirname(__DIR__, 5);
+        $process = new Process([
+            PHP_BINARY,
+            'vendor/bin/doctrine-migrations',
+            'migrations:execute',
+            '20260427090000',
+            '--up',
+            '--dry-run',
+            '--no-interaction',
+            '--configuration=source/migration/migrations.yml',
+            '--db-configuration=vendor/o3-shop/shop-doctrine-migration-wrapper/src/migrations-db.php',
+        ], $shopRoot);
+        $process->run();
+
+        $this->assertSame(0, $process->getExitCode(), $process->getOutput() . $process->getErrorOutput());
+        $this->assertStringNotContainsString('Unknown database type enum', $process->getErrorOutput());
     }
 }
