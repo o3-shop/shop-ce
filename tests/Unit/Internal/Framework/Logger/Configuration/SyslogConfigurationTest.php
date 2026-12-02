@@ -106,4 +106,45 @@ class SyslogConfigurationTest extends TestCase
         $this->assertStringContainsString("Syslog transport 'smoke' is not supported", (string) file_get_contents($log));
         unlink($log);
     }
+
+    /**
+     * @dataProvider emptyBooleanProvider
+     */
+    public function testEmptyOrUnparsableBooleansMeanDefaultOn(mixed $value, bool $expected): void
+    {
+        $configuration = SyslogConfiguration::fromArray(['host' => 'h', 'file' => $value, 'phpErrors' => $value]);
+
+        $this->assertSame($expected, $configuration->isFileLogEnabled());
+        $this->assertSame($expected, $configuration->isPhpErrorsEnabled());
+    }
+
+    public static function emptyBooleanProvider(): array
+    {
+        return [
+            'empty string' => ['', true],
+            'null' => [null, true],
+            'garbage' => ['maybe', true],
+            'zero' => ['0', false],
+            'false' => ['false', false],
+            'one' => ['1', true],
+        ];
+    }
+
+    /**
+     * @dataProvider identProvider
+     */
+    public function testIdentIsSanitized(string $ident, string $expected): void
+    {
+        $this->assertSame($expected, SyslogConfiguration::fromArray(['ident' => $ident])->getIdent());
+    }
+
+    public static function identProvider(): array
+    {
+        return [
+            'space' => ['my shop', 'my-shop'],
+            'umlaut' => ["sh\u{F6}p", 'sh--p'],
+            'empty' => ['   ', 'o3shop'],
+            'too long' => [str_repeat('a', 60), str_repeat('a', 48)],
+        ];
+    }
 }

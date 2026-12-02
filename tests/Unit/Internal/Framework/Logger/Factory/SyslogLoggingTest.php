@@ -154,4 +154,75 @@ class SyslogLoggingTest extends TestCase
 
         $this->assertStringContainsString('Still logged to file.', (string) file_get_contents($this->logFile));
     }
+
+    private function udpServer(&$port)
+    {
+        $server = stream_socket_server('udp://127.0.0.1:0', $errno, $error, STREAM_SERVER_BIND);
+        $port = (int) substr(strrchr((string) stream_socket_get_name($server, false), ':'), 1);
+
+        return $server;
+    }
+
+    public function testMultibyteTextIsNotSplit(): void
+    {
+        $server = $this->udpServer($port);
+
+        $this->createLogger(['host' => '127.0.0.1', 'port' => $port])->error("Kunde \u{C5}sa \u{20AC} \u{1F600}");
+
+        $line = $this->receive($server);
+        $this->assertStringContainsString("Kunde \u{C5}sa \u{20AC} \u{1F600}", $line);
+        $this->assertTrue(mb_check_encoding($line, 'UTF-8'));
+    }
+
+    public function testStackTraceIsSentOneMessagePerLine(): void
+    {
+        $server = $this->udpServer($port);
+
+        $this->createLogger(['host' => '127.0.0.1', 'port' => $port])
+            ->error('Failed.', ['exception' => new \RuntimeException('boom')]);
+
+        $lines = [$this->receive($server), $this->receive($server), $this->receive($server)];
+        $this->assertStringContainsString('Failed.', $lines[0]);
+        $this->assertStringContainsString('[stacktrace]', implode("\n", $lines));
+        foreach ($lines as $line) {
+            $this->assertStringNotContainsString("\n", $line);
+        }
+    }
+
+    public function testIdentIsSanitized(): void
+    {
+        $server = $this->udpServer($port);
+
+        $this->createLogger(['host' => '127.0.0.1', 'port' => $port, 'ident' => 'my shop'])->error('x');
+
+        $this->assertMatchesRegularExpression('/ my-shop \d+ - - /', $this->receive($server));
+    }
+
+    public function testNothingIsSentAfterTheFirstFailure(): void
+    {
+        $probe = stream_socket_server('tcp://127.0.0.1:0');
+        $port = (int) substr(strrchr((string) stream_socket_get_name($probe, false), ':'), 1);
+        fclose($probe); // nothing listens on the port any more
+
+        $logger = $this->createLogger(['host' => '127.0.0.1', 'port' => $port, 'transport' => 'tcp']);
+        $logger->error('First, fails.');
+
+        $server = stream_socket_server("tcp://127.0.0.1:$port");
+        $logger->error('Second, must not reconnect.');
+
+        $this->assertFalse(@stream_socket_accept($server, 1));
+    }
+
+    public function testBlackholedServerCostsTheTimeoutOnlyOnce(): void
+    {
+        $logger = $this->createLogger(['host' => '192.0.2.1', 'port' => 514, 'transport' => 'tcp']);
+
+        $start = microtime(true);
+        $logger->error('One.');
+        $logger->error('Two.');
+        $logger->error('Three.');
+
+        $this->assertLessThan(3.5, microtime(true) - $start); // 3 x 2 s without the failed flag
+        $this->assertStringContainsString('Three.', (string) file_get_contents($this->logFile));
+    }
 }

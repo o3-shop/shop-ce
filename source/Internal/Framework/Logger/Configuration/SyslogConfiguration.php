@@ -73,11 +73,11 @@ class SyslogConfiguration
             trim((string)($settings['host'] ?? '')),
             $port,
             $transport,
-            trim((string)($settings['ident'] ?? '')) ?: 'o3shop',
+            self::sanitizeIdent((string)($settings['ident'] ?? '')),
             strtolower(trim((string)($settings['facility'] ?? ''))) ?: 'local0',
             $level,
-            filter_var($settings['file'] ?? true, FILTER_VALIDATE_BOOLEAN),
-            filter_var($settings['phpErrors'] ?? true, FILTER_VALIDATE_BOOLEAN)
+            self::toBool($settings['file'] ?? null),
+            self::toBool($settings['phpErrors'] ?? null)
         );
     }
 
@@ -94,6 +94,28 @@ class SyslogConfiguration
 
             return self::fromArray([]);
         }
+    }
+
+    /**
+     * RFC 5424 APP-NAME: 1 to 48 printable ASCII characters without spaces.
+     */
+    private static function sanitizeIdent(string $ident): string
+    {
+        $ident = substr((string)preg_replace('/[^!-~]/', '-', trim($ident)), 0, 48);
+
+        return $ident !== '' ? $ident : 'o3shop';
+    }
+
+    /**
+     * Empty or unparsable values (e.g. `VAR=` from a compose file) mean the default: on.
+     */
+    private static function toBool(mixed $value): bool
+    {
+        if ($value === null || (is_string($value) && trim($value) === '')) {
+            return true; // filter_var() would turn '' into false
+        }
+
+        return filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? true;
     }
 
     public function isEnabled(): bool

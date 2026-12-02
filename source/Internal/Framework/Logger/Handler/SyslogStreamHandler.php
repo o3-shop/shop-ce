@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace OxidEsales\EshopCommunity\Internal\Framework\Logger\Handler;
 
+use Monolog\Formatter\FormatterInterface;
+use Monolog\Formatter\LineFormatter;
 use Monolog\Handler\AbstractSyslogHandler;
 
 /**
@@ -39,8 +41,13 @@ class SyslogStreamHandler extends AbstractSyslogHandler
     // shortcut: longer lines are cut, as most receivers drop or truncate messages above ~8 kB anyway
     private const MAX_LINE_LENGTH = 8000;
 
+    private const MAX_LINES_PER_RECORD = 100;
+
     /** @var resource|null */
     private $stream = null;
+
+    /** After the first failure nothing is sent any more in this process, so a dead server costs the timeout once. */
+    private bool $failed = false;
 
     public function __construct(
         private readonly string $host,
@@ -57,9 +64,24 @@ class SyslogStreamHandler extends AbstractSyslogHandler
     {
         $header = $this->getHeader($this->logLevels[$record['level']], $record['datetime']);
 
-        foreach (preg_split('/\R/', (string)$record['formatted'], -1, PREG_SPLIT_NO_EMPTY) as $line) {
-            $this->send($header . substr($line, 0, self::MAX_LINE_LENGTH));
+        // not /\R/: without the u flag it also matches single bytes of multibyte characters (e.g. C3 85)
+        $lines = preg_split('/\r\n|\r|\n/', (string)$record['formatted'], -1, PREG_SPLIT_NO_EMPTY);
+        if (count($lines) > self::MAX_LINES_PER_RECORD) {
+            $lines = array_slice($lines, 0, self::MAX_LINES_PER_RECORD);
+            $lines[] = '(further lines of this record are cut)';
         }
+        foreach ($lines as $line) {
+            $this->send($header . mb_strcut($line, 0, self::MAX_LINE_LENGTH));
+        }
+    }
+
+    protected function getDefaultFormatter(): FormatterInterface
+    {
+        // keep line breaks and stack traces, write() sends one syslog message per line
+        $formatter = new LineFormatter('%channel%.%level_name%: %message% %context% %extra%', null, true, true);
+        $formatter->includeStacktraces(true);
+
+        return $formatter;
     }
 
     public function close(): void
@@ -73,7 +95,7 @@ class SyslogStreamHandler extends AbstractSyslogHandler
     private function getHeader(int $severity, \DateTimeInterface $dateTime): string
     {
         return '<' . ($this->facility + $severity) . '>1 ' . $dateTime->format(\DateTime::RFC3339) . ' '
-            . (gethostname() ?: '-') . ' ' . $this->ident . ' ' . (getmypid() ?: '-') . ' - - ';
+            . substr(gethostname() ?: '-', 0, 255) . ' ' . $this->ident . ' ' . (getmypid() ?: '-') . ' - - ';
     }
 
     /**
@@ -81,6 +103,9 @@ class SyslogStreamHandler extends AbstractSyslogHandler
      */
     private function send(string $message): void
     {
+        if ($this->failed) {
+            return;
+        }
         if (!is_resource($this->stream)) {
             $stream = @stream_socket_client(
                 "{$this->transport}://{$this->host}:{$this->port}",
@@ -89,13 +114,16 @@ class SyslogStreamHandler extends AbstractSyslogHandler
                 self::TIMEOUT_SECONDS
             );
             if ($stream === false) {
+                $this->failed = true;
                 throw new \RuntimeException("Syslog connection to '{$this->host}:{$this->port}' failed: '$errorMessage'.");
             }
             stream_set_timeout($stream, self::TIMEOUT_SECONDS);
             $this->stream = $stream;
         }
 
-        if (@fwrite($this->stream, $this->transport === 'tcp' ? $message . "\n" : $message) === false) {
+        $payload = $this->transport === 'tcp' ? $message . "\n" : $message;
+        if (@fwrite($this->stream, $payload) !== strlen($payload)) {
+            $this->failed = true;
             $this->close();
             throw new \RuntimeException("Writing to syslog '{$this->host}:{$this->port}' failed.");
         }

@@ -27,9 +27,12 @@ Invalid values (unknown transport, port, level) are reported to PHP's error log 
 - Messages are RFC 5424: `<PRI>1 TIMESTAMP HOSTNAME IDENT PID - - message`. Multi-line records (stack traces) are
   sent as one syslog message per line. UDP and TCP both use PHP streams; the PHP `sockets` extension is not needed.
 - TCP messages end with a newline (non-transparent framing), which rsyslog, syslog-ng and Graylog accept by default.
+- `O3SHOP_CONF_LOG_FILE=0` also stops the last-resort fatal error line that bootstrap writes to the log file.
+- Stack traces are kept and sent as one message per line (at most 100 lines per record, 8000 bytes per line).
 - A syslog problem never breaks a request: the handler is wrapped in Monolog's `WhatFailureGroupHandler`, connect and
-  write time out after 2 seconds. A refused connection costs nothing; a blackholed host can cost up to 2 seconds
-  per request. The file log is not affected.
+  write time out after 2 seconds. After the first failed connect or write nothing more is sent in that request, so an
+  unreachable or blackholed host costs the timeout at most once per logger (the shop log and the PHP error log each
+  count once) and request. The file log is not affected.
 - If syslog cannot be set up (e.g. unknown facility) while the file log is switched off, the file log is used anyway.
 - PHP errors: Monolog's `ErrorHandler` is registered at bootstrap on a separate syslog-only logger (channel `php`,
   ident and facility as above, level `warning` unless `O3SHOP_CONF_LOG_SYSLOG_LEVEL` is set). The previous error

@@ -37,15 +37,32 @@ use OxidEsales\EshopCommunity\Internal\Framework\Logger\Factory\SyslogHandlerFac
  */
 class PhpErrorSyslogRegistrar
 {
+    private static bool $fileLogSwitchedOff = false;
+
+    /**
+     * True once syslog works and the file log is switched off: bootstrap's last-resort fatal error
+     * handler then must not write to the log file either.
+     */
+    public static function isFileLogSwitchedOff(): bool
+    {
+        return self::$fileLogSwitchedOff;
+    }
+
     public static function register(array $settings): void
     {
         try {
             $configuration = SyslogConfiguration::fromArrayOrDisabled($settings);
-            if (!$configuration->isEnabled() || !$configuration->isPhpErrorsEnabled()) {
+            self::$fileLogSwitchedOff = false;
+            if (!$configuration->isEnabled()) {
+                return;
+            }
+            $handler = (new SyslogHandlerFactory())->create($configuration, 'warning');
+            self::$fileLogSwitchedOff = !$configuration->isFileLogEnabled();
+            if (!$configuration->isPhpErrorsEnabled()) {
                 return;
             }
             $logger = new Logger('php');
-            $logger->pushHandler((new SyslogHandlerFactory())->create($configuration, 'warning'));
+            $logger->pushHandler($handler);
 
             $errorHandler = new ErrorHandler($logger);
             $errorHandler->registerErrorHandler([], true);
