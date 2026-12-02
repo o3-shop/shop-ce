@@ -195,6 +195,9 @@ SQL
         $shopRoot = dirname(__DIR__, 5);
         $process = new Process([
             PHP_BINARY,
+            // config.inc.php reads $_ENV; the DB settings may come in as inherited environment variables.
+            '-d',
+            'variables_order=EGPCS',
             'vendor/bin/doctrine-migrations',
             'migrations:execute',
             '20260427090000',
