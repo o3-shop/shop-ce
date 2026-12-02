@@ -50,6 +50,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   scripts need to account for the new exit code.
 
 ### Fixed
+- no more "Undefined property: Category::$_blIsVisible" warning on every page that renders the category
+  tree: `Category::setHasVisibleSubCats()` resets the cached visibility instead of unsetting it, and
+  `BaseModel::isPropertyLoaded()` no longer reads a declared property that was unset [shop-ce#275](https://github.com/o3-shop/shop-ce/issues/275)
 - updating a shop from migration `20250924111451` no longer aborts at migration `20260427090000`
   (§356a revocation) with "Unknown database type enum requested" [o3-shop/o3-shop#237](https://github.com/o3-shop/o3-shop/issues/237)
 - the revocation asset check (admin revocation settings, theme and language activation,
