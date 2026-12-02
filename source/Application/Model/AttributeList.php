@@ -179,7 +179,7 @@ class AttributeList extends ListModel
      * @param string $sCategoryId category Id
      * @param integer $iLang language No
      *
-     * @return object;
+     * @return object
      * @throws DatabaseConnectionException
      * @throws DatabaseErrorException
      */

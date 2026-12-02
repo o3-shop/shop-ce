@@ -2120,12 +2120,6 @@ parameters:
 			path: source/Application/Controller/Admin/AdminController.php
 
 		-
-			message: '#^PHPDoc tag @return has invalid value \(\)\: Unexpected token "\\n     ", expected type at offset 51 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Application/Controller/Admin/AdminController.php
-
-		-
 			message: '#^Parameter \#1 \$iLanguage of method OxidEsales\\EshopCommunity\\Core\\Language\:\:getLanguageAbbr\(\) expects int\|null, string given\.$#'
 			identifier: argument.type
 			count: 1
@@ -15469,12 +15463,6 @@ parameters:
 			path: source/Application/Model/AttributeList.php
 
 		-
-			message: '#^PHPDoc tag @return has invalid value \(object;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 172 on line 7$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Application/Model/AttributeList.php
-
-		-
 			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Model\\Basket\:\:\$_isForOrderRecalculation\.$#'
 			identifier: property.notFound
 			count: 1
@@ -17677,18 +17665,6 @@ parameters:
 			path: source/Application/Model/MdVariant.php
 
 		-
-			message: '#^PHPDoc tag @return has invalid value \(array\[string\]OxMdSubvariants\)\: Unexpected token "OxMdSubvariants", expected TOKEN_HORIZONTAL_WS at offset 80 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Application/Model/MdVariant.php
-
-		-
-			message: '#^PHPDoc tag @var has invalid value \(array\[string\]oxMdVariant\)\: Unexpected token "oxMdVariant", expected TOKEN_HORIZONTAL_WS at offset 60 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Application/Model/MdVariant.php
-
-		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
 			count: 2
@@ -19249,12 +19225,6 @@ parameters:
 			path: source/Application/Model/SelectList.php
 
 		-
-			message: '#^PHPDoc tag @var has invalid value \(array\(\)\)\: Unexpected token "\(", expected TOKEN_HORIZONTAL_WS at offset 52 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Application/Model/SelectList.php
-
-		-
 			message: '#^Parameter \#1 \$sOXID \(null\) of method OxidEsales\\EshopCommunity\\Application\\Model\\SelectList\:\:delete\(\) should be compatible with parameter \$oxid \(string\) of method OxidEsales\\EshopCommunity\\Core\\Model\\MultiLanguageModel\:\:delete\(\)$#'
 			identifier: method.childParameterType
 			count: 1
@@ -20662,18 +20632,6 @@ parameters:
 			path: source/Application/Model/User.php
 
 		-
-			message: '#^PHPDoc tag @return has invalid value \(\$sWishId\)\: Unexpected token "\$sWishId", expected type at offset 74 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Application/Model/User.php
-
-		-
-			message: '#^PHPDoc tag @throws has invalid value \(\$oEx if user is wrong\)\: Unexpected token "\$oEx", expected type at offset 318 on line 11$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Application/Model/User.php
-
-		-
 			message: '#^PHPDoc tag @throws with type object is not subtype of Throwable$#'
 			identifier: throws.notThrowable
 			count: 2
@@ -21156,12 +21114,6 @@ parameters:
 		-
 			message: '#^Loose comparison using \!\= between null and null will always evaluate to false\.$#'
 			identifier: notEqual.alwaysFalse
-			count: 1
-			path: source/Application/Model/UserPayment.php
-
-		-
-			message: '#^PHPDoc tag @var has invalid value \(string\.\)\: Unexpected token "\.", expected TOKEN_HORIZONTAL_WS at offset 199 on line 6$#'
-			identifier: phpDoc.parseError
 			count: 1
 			path: source/Application/Model/UserPayment.php
 
@@ -23384,12 +23336,6 @@ parameters:
 			path: source/Core/Config.php
 
 		-
-			message: '#^PHPDoc tag @return has invalid value \(array\[string\]mixed\)\: Unexpected token "mixed", expected TOKEN_HORIZONTAL_WS at offset 82 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/ConfigFile.php
-
-		-
 			message: '''
 				#^Call to deprecated method _executeNewAction\(\) of class OxidEsales\\EshopCommunity\\Core\\Controller\\BaseController\:
 				underscore prefix violates PSR12, will be renamed to "executeNewAction" in next major$#
@@ -23838,12 +23784,6 @@ parameters:
 			identifier: return.deprecatedInterface
 			count: 1
 			path: source/Core/Dao/ApplicationServerDao.php
-
-		-
-			message: '#^PHPDoc tag @return has invalid value \(\)\: Unexpected token "\\n     ", expected type at offset 688 on line 14$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/Database/Adapter/DatabaseInterface.php
 
 		-
 			message: '#^Access to an undefined property OxidEsales\\Eshop\\Core\\Database\\Adapter\\ResultSetInterface\:\:\$fields\.$#'
@@ -25754,18 +25694,6 @@ parameters:
 			path: source/Core/Model/ListModel.php
 
 		-
-			message: '#^PHPDoc tag @return has invalid value \(null;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 53 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/Model/ListModel.php
-
-		-
-			message: '#^PHPDoc tag @return has invalid value \(null;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 75 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/Model/ListModel.php
-
-		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Core\\Model\\ListModel\:\:\$_sShopID \(string\) does not accept int\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -26038,24 +25966,6 @@ parameters:
 		-
 			message: '#^Constant VENDOR_PATH not found\.$#'
 			identifier: constant.notFound
-			count: 1
-			path: source/Core/Module/ModuleList.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Module\\ModuleList\:\:_sortModules\(\) should return bool but returns int\<\-1, 1\>\.$#'
-			identifier: return.type
-			count: 1
-			path: source/Core/Module/ModuleList.php
-
-		-
-			message: '#^PHPDoc tag @var has invalid value \(array\(id \=\> array\)\)\: Unexpected token "\(", expected TOKEN_HORIZONTAL_WS at offset 61 on line 5$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/Module/ModuleList.php
-
-		-
-			message: '#^Parameter \#2 \$callback of function uasort expects callable\(object, object\)\: int, Closure\(object, object\)\: bool given\.$#'
-			identifier: argument.type
 			count: 1
 			path: source/Core/Module/ModuleList.php
 
@@ -26392,12 +26302,6 @@ parameters:
 		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\PriceList\:\:getMostUsedVatPercent\(\) should return float but empty return statement found\.$#'
 			identifier: return.empty
-			count: 1
-			path: source/Core/PriceList.php
-
-		-
-			message: '#^PHPDoc tag @return has invalid value \(null;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 149 on line 4$#'
-			identifier: phpDoc.parseError
 			count: 1
 			path: source/Core/PriceList.php
 
@@ -26828,18 +26732,6 @@ parameters:
 			path: source/Core/SeoDecoder.php
 
 		-
-			message: '#^PHPDoc tag @return has invalid value \(array \|\| false\)\: Unexpected token "\|", expected type at offset 202 on line 7$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/SeoDecoder.php
-
-		-
-			message: '#^PHPDoc tag @return has invalid value \(string \|\| false\)\: Unexpected token "\|", expected type at offset 223 on line 8$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/SeoDecoder.php
-
-		-
 			message: '#^Parameter \#1 \$sParams of method OxidEsales\\EshopCommunity\\Core\\SeoDecoder\:\:_decodeSimpleUrl\(\) expects string, array given\.$#'
 			identifier: argument.type
 			count: 1
@@ -27166,18 +27058,6 @@ parameters:
 		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: source/Core/SeoEncoder.php
-
-		-
-			message: '#^PHPDoc tag @param has invalid value \(\\OxidEsales\\Eshop\\Application\\Model\\ \$object     Object, atm category, vendor, manufacturer, recommendationList\.\)\: Unexpected token "\\\\", expected variable at offset 96 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/SeoEncoder.php
-
-		-
-			message: '#^PHPDoc tag @return has invalid value \(string \|\| false\)\: Unexpected token "\|", expected type at offset 565 on line 14$#'
-			identifier: phpDoc.parseError
 			count: 1
 			path: source/Core/SeoEncoder.php
 
@@ -27762,12 +27642,6 @@ parameters:
 			path: source/Core/ShopControl.php
 
 		-
-			message: '#^PHPDoc tag @var has invalid value \(\)\: Unexpected token "\\n     ", expected type at offset 122 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/ShopControl.php
-
-		-
 			message: '#^Parameter \#1 \$address of method PHPMailer\\PHPMailer\\PHPMailer\:\:addAddress\(\) expects string, OxidEsales\\EshopCommunity\\Core\\Email given\.$#'
 			identifier: argument.type
 			count: 1
@@ -28197,42 +28071,6 @@ parameters:
 			path: source/Core/Smarty/Plugin/function.oxprice.php
 
 		-
-			message: '#^PHPDoc tag @param has invalid value \(array\[int\]\[int\]string    &\$aSelectBoxes  Cummulative array of select boxes\)\: Unexpected token "string", expected variable at offset 213 on line 6$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/Smarty/Plugin/function.oxvariantselect.php
-
-		-
-			message: '#^PHPDoc tag @param has invalid value \(array\[int\]\[int\]string \$aSelectBoxes Select box array\)\: Unexpected token "string", expected variable at offset 81 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/Smarty/Plugin/function.oxvariantselect.php
-
-		-
-			message: '#^PHPDoc tag @param has invalid value \(array\[string\]OxMdVariant \$oMdVariants    Variant list\)\: Unexpected token "OxMdVariant", expected variable at offset 84 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/Smarty/Plugin/function.oxvariantselect.php
-
-		-
-			message: '#^PHPDoc tag @param has invalid value \(array\[string\]string      &\$aRealVariants Cummulative array or real variants\)\: Unexpected token "string", expected variable at offset 296 on line 7$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/Smarty/Plugin/function.oxvariantselect.php
-
-		-
-			message: '#^PHPDoc tag @param has invalid value \(array\[string\]string \$aOptions  Select box options\)\: Unexpected token "string", expected variable at offset 115 on line 5$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/Smarty/Plugin/function.oxvariantselect.php
-
-		-
-			message: '#^PHPDoc tag @param has invalid value \(array\[string\]string \$aRealVariants Select box array\)\: Unexpected token "string", expected variable at offset 81 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/Smarty/Plugin/function.oxvariantselect.php
-
-		-
 			message: '#^Parameter \#6 \$sCallMethod of function oxvariantselect_addSubvariants expects string, null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -28407,36 +28245,6 @@ parameters:
 			path: source/Core/Smarty/Plugin/modifier.oxwordwrap.php
 
 		-
-			message: '#^Function smarty_modifier_smartwordwrap\(\) should return int but returns string\.$#'
-			identifier: return.type
-			count: 2
-			path: source/Core/Smarty/Plugin/modifier.smartwordwrap.php
-
-		-
-			message: '#^PHPDoc tag @param has invalid value \(integer\)\: Unexpected token "\\n \* ", expected variable at offset 208 on line 9$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/Smarty/Plugin/modifier.smartwordwrap.php
-
-		-
-			message: '#^PHPDoc tag @param has invalid value \(integer\)\: Unexpected token "\\n \* ", expected variable at offset 243 on line 11$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/Smarty/Plugin/modifier.smartwordwrap.php
-
-		-
-			message: '#^PHPDoc tag @param has invalid value \(string\)\: Unexpected token "\\n \* ", expected variable at offset 190 on line 8$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/Smarty/Plugin/modifier.smartwordwrap.php
-
-		-
-			message: '#^PHPDoc tag @param has invalid value \(string\)\: Unexpected token "\\n \* ", expected variable at offset 225 on line 10$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: source/Core/Smarty/Plugin/modifier.smartwordwrap.php
-
-		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 1
@@ -28448,12 +28256,6 @@ parameters:
 				underscore prefix violates PSR12, will be renamed to "getStrHandler" in next major$#
 			'''
 			identifier: method.deprecated
-			count: 1
-			path: source/Core/Str.php
-
-		-
-			message: '#^PHPDoc tag @return has invalid value \(null;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 149 on line 4$#'
-			identifier: phpDoc.parseError
 			count: 1
 			path: source/Core/Str.php
 
@@ -28748,12 +28550,6 @@ parameters:
 		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
-			count: 1
-			path: source/Core/SystemRequirements.php
-
-		-
-			message: '#^PHPDoc tag @return has invalid value \(null;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 149 on line 4$#'
-			identifier: phpDoc.parseError
 			count: 1
 			path: source/Core/SystemRequirements.php
 
@@ -29106,12 +28902,6 @@ parameters:
 		-
 			message: '#^Offset string on list\<array\{\(int\|string\), mixed\}\> in isset\(\) does not exist\.$#'
 			identifier: isset.offset
-			count: 1
-			path: source/Core/Utils.php
-
-		-
-			message: '#^PHPDoc tag @return has invalid value \(null;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 134 on line 6$#'
-			identifier: phpDoc.parseError
 			count: 1
 			path: source/Core/Utils.php
 
@@ -29757,12 +29547,6 @@ parameters:
 		-
 			message: '#^Call to function is_null\(\) with OxidEsales\\Eshop\\Core\\Module\\ModuleChainsGenerator will always evaluate to false\.$#'
 			identifier: function.impossibleType
-			count: 1
-			path: source/Core/UtilsObject.php
-
-		-
-			message: '#^PHPDoc tag @return has invalid value \(null;\)\: Unexpected token ";", expected TOKEN_HORIZONTAL_WS at offset 122 on line 6$#'
-			identifier: phpDoc.parseError
 			count: 1
 			path: source/Core/UtilsObject.php
 

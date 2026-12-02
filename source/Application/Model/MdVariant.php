@@ -83,7 +83,7 @@ class MdVariant extends Base
     /**
      * Subvariant array
      *
-     * @var array[string]oxMdVariant
+     * @var array
      */
     protected $_aSubvariants = [];
 
@@ -140,7 +140,7 @@ class MdVariant extends Base
     /**
      * Returns full array of subvariants
      *
-     * @return array[string]OxMdSubvariants
+     * @return array
      */
     public function getMdSubvariants()
     {

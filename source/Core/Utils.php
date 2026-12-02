@@ -439,7 +439,7 @@ class Utils extends \OxidEsales\Eshop\Core\Base
      *
      * @param string $sKey Cache key.
      *
-     * @return null;
+     * @return mixed
      */
     public function fromPhpFileCache($sKey)
     {

@@ -53,7 +53,7 @@ class SelectList extends MultiLanguageModel implements ISelectList
     /**
      * Selections array
      *
-     * @var array()
+     * @var array|false|null
      */
     protected $_aList = null;
 

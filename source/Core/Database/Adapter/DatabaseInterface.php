@@ -389,7 +389,7 @@ interface DatabaseInterface
      *
      * @throws \InvalidArgumentException|DatabaseErrorException
      *
-     * @return
+     * @return mixed
      */
     public function setTransactionIsolationLevel($level);
 

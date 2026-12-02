@@ -46,7 +46,7 @@ class UserPayment extends BaseModel
      *
      * @deprecated since v6.5.1 (2020-02-07); Database encoding was completely removed and property is not used anymore.
      *
-     * @var string.
+     * @var string
      */
     protected $_sPaymentKey = 'fq45QS09_fqyx09239QQ';
 
