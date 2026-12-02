@@ -41,9 +41,57 @@ class DelegatingTemplateEngine implements TemplateEngineInterface
     /** @var array<int, true> object ids of the engines that hold every remembered global */
     private $engineIdsInSync = [];
 
-    public function __construct(TemplateEngineResolverInterface $resolver)
+    /** @var \Closure|null returns the Smarty engine, built only when a 1.x style call needs it */
+    private $smartyEngine;
+
+    public function __construct(TemplateEngineResolverInterface $resolver, ?\Closure $smartyEngine = null)
     {
         $this->resolver = $resolver;
+        $this->smartyEngine = $smartyEngine;
+    }
+
+    /**
+     * BC for 1.x modules that reached Smarty through the TemplateEngineInterface service (which was the Smarty
+     * engine there). Always the Smarty engine, whatever the active theme uses.
+     *
+     * @deprecated since 2.0, use LegacySmartyEngineInterface.
+     */
+    public function getSmarty(): \Smarty
+    {
+        return $this->legacySmarty()->getSmarty();
+    }
+
+    /**
+     * @deprecated since 2.0, use LegacySmartyEngineInterface.
+     */
+    public function setSmarty(\Smarty $smarty)
+    {
+        $this->legacySmarty()->setSmarty($smarty);
+    }
+
+    /**
+     * @deprecated since 2.0, use LegacySmartyEngineInterface.
+     */
+    public function __get($name)
+    {
+        return $this->legacySmarty()->$name;
+    }
+
+    /**
+     * @deprecated since 2.0, use LegacySmartyEngineInterface.
+     */
+    public function __set($name, $value)
+    {
+        $this->legacySmarty()->$name = $value;
+    }
+
+    private function legacySmarty()
+    {
+        if ($this->smartyEngine === null) {
+            throw new \BadMethodCallException('The Smarty engine is not available on this template engine.');
+        }
+
+        return ($this->smartyEngine)();
     }
 
     public function addGlobal(string $name, $value)
