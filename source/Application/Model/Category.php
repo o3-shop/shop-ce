@@ -70,9 +70,9 @@ class Category extends MultiLanguageModel implements IUrl
     protected $_iNrOfArticles;
 
     /**
-     * visibility of a category
+     * visibility of a category, null until computed
      *
-     * @var bool
+     * @var bool|null
      */
     protected $_blIsVisible;
 
