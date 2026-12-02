@@ -1,0 +1,9 @@
+{
+    "_doc": "Reviewed exceptions for SignatureBaselineTest: v1.7.3 methods whose HEAD signature is deliberately stricter. Key = \"FQCN::method\" (or \"FQCN\" for class-level changes), value = why no 1.x module can depend on the old signature. SignatureBaselineTest fails on entries that no longer match a change.",
+    "allowlist": {
+        "OxidEsales\\EshopCommunity\\Internal\\Framework\\Event\\ShopAwareEventDispatcher::doDispatch": "Symfony 5 removed EventDispatcher::doDispatch(); the shop-aware filtering moved to callListeners(), which Symfony now calls. Overriding doDispatch() had no effect any more anyway.",
+        "OxidEsales\\EshopCommunity\\Internal\\Framework\\Smarty\\Bridge\\SmartyTemplateRendererBridge::__construct": "Internal service built by the DI container (Smarty/services.yaml), not via oxNew; the new LegacySmartyEngineInterface argument is wired there. Internal classes are not module extension points.",
+        "OxidEsales\\EshopCommunity\\Internal\\Framework\\Storage\\YamlFileStorage::__construct": "symfony/lock removed Symfony\\Component\\Lock\\Factory; its successor LockFactory is the only type the old argument can have. Internal service built by the DI container.",
+        "OxidEsales\\EshopCommunity\\Internal\\Framework\\Storage\\YamlFileStorageFactory::__construct": "symfony/lock removed Symfony\\Component\\Lock\\Factory; its successor LockFactory is the only type the old argument can have. Internal service built by the DI container."
+    }
+}
