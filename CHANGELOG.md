@@ -50,6 +50,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   scripts need to account for the new exit code.
 
 ### Fixed
+- updating a shop from migration `20250924111451` no longer aborts at migration `20260427090000`
+  (§356a revocation) with "Unknown database type enum requested" [o3-shop/o3-shop#237](https://github.com/o3-shop/o3-shop/issues/237)
 - the revocation asset check (admin revocation settings, theme and language activation,
   `o3:check-templates`) looks for `.html.twig` templates under a Twig theme instead of reporting
   every revocation template as missing and blocking the save.

@@ -48,12 +48,16 @@ final class Version20260427090000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
+        // hasTable() reads every table; shop tables have ENUM columns (o3-shop/o3-shop#237).
+        $this->connection->getDatabasePlatform()->registerDoctrineTypeMapping('enum', 'string');
         $this->createRevocationTable($schema);
         $this->seedOperatorNoticeSnippet();
     }
 
     public function down(Schema $schema): void
     {
+        // hasTable() reads every table; shop tables have ENUM columns (o3-shop/o3-shop#237).
+        $this->connection->getDatabasePlatform()->registerDoctrineTypeMapping('enum', 'string');
         if ($schema->hasTable(self::TABLE_NAME)) {
             $schema->dropTable(self::TABLE_NAME);
         }
