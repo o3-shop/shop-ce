@@ -238,7 +238,7 @@ class ArticleDetails extends \OxidEsales\Eshop\Application\Component\Widget\Widg
      *
      * @param string $sParentId parent product id
      *
-     * @return Article
+     * @return Article|false|null
      * @throws DatabaseConnectionException
      * @deprecated Use getParentProduct() instead. This underscore-prefixed name is
      *             retained only for backward compatibility with module subclasses that
@@ -264,7 +264,7 @@ class ArticleDetails extends \OxidEsales\Eshop\Application\Component\Widget\Widg
      *
      * @param string $sParentId parent product id
      *
-     * @return Article
+     * @return Article|false|null
      * @throws DatabaseConnectionException
      *
      * @internal If your override does not fully replace the behavior, call
@@ -272,7 +272,7 @@ class ArticleDetails extends \OxidEsales\Eshop\Application\Component\Widget\Widg
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function getParentProduct(string $sParentId): \OxidEsales\Eshop\Application\Model\Article
+    protected function getParentProduct($sParentId)
     {
         return $this->_getParentProduct($sParentId);
     }
@@ -335,7 +335,7 @@ class ArticleDetails extends \OxidEsales\Eshop\Application\Component\Widget\Widg
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function processProduct(object $oProduct)
+    protected function processProduct($oProduct)
     {
         $this->_processProduct($oProduct);
     }
@@ -825,7 +825,7 @@ class ArticleDetails extends \OxidEsales\Eshop\Application\Component\Widget\Widg
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getSubject() the canonical override target.
      */
-    protected function getSubject(int $iLang): object
+    protected function getSubject($iLang)
     {
         return $this->_getSubject($iLang);
     }
@@ -1161,7 +1161,7 @@ class ArticleDetails extends \OxidEsales\Eshop\Application\Component\Widget\Widg
      *           _additionalChecksForArticle()) so downstream overrides in the class chain
      *           are preserved. Template-method refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function additionalChecksForArticle(\OxidEsales\Eshop\Core\Utils $myUtils, \OxidEsales\Eshop\Core\Config $myConfig)
+    protected function additionalChecksForArticle($myUtils, $myConfig)
     {
         $this->_additionalChecksForArticle($myUtils, $myConfig);
     }

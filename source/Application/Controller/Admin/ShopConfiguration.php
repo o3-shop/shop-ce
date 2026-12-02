@@ -170,7 +170,7 @@ class ShopConfiguration extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getModuleForConfigVars() the canonical override target.
      */
-    protected function getModuleForConfigVars(): string
+    protected function getModuleForConfigVars()
     {
         return $this->_getModuleForConfigVars();
     }
@@ -326,7 +326,7 @@ class ShopConfiguration extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make parseConstraint() the canonical override target.
      */
-    protected function parseConstraint(string $type, string $constraint): ?array
+    protected function parseConstraint($type, $constraint)
     {
         return $this->_parseConstraint($type, $constraint);
     }
@@ -367,7 +367,7 @@ class ShopConfiguration extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make serializeConstraint() the canonical override target.
      */
-    protected function serializeConstraint(string $type, mixed $constraint): string
+    protected function serializeConstraint($type, $constraint)
     {
         return $this->_serializeConstraint($type, $constraint);
     }
@@ -494,7 +494,7 @@ class ShopConfiguration extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make arrayToMultiline() the canonical override target.
      */
-    protected function arrayToMultiline(array $input): string
+    protected function arrayToMultiline($input)
     {
         return $this->_arrayToMultiline($input);
     }
@@ -540,7 +540,7 @@ class ShopConfiguration extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make multilineToArray() the canonical override target.
      */
-    protected function multilineToArray(string $multiline)
+    protected function multilineToArray($multiline)
     {
         return $this->_multilineToArray($multiline);
     }
@@ -586,7 +586,7 @@ class ShopConfiguration extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make aarrayToMultiline() the canonical override target.
      */
-    protected function aarrayToMultiline(array $input)
+    protected function aarrayToMultiline($input)
     {
         return $this->_aarrayToMultiline($input);
     }
@@ -636,7 +636,7 @@ class ShopConfiguration extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make multilineToAarray() the canonical override target.
      */
-    protected function multilineToAarray(string $multiline): array
+    protected function multilineToAarray($multiline)
     {
         return $this->_multilineToAarray($multiline);
     }

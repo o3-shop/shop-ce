@@ -97,7 +97,7 @@ class AdminDetailsController extends AdminController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getEditValue() the canonical override target.
      */
-    protected function getEditValue(\OxidEsales\Eshop\Core\Model\BaseModel $oObject, string $sField): string
+    protected function getEditValue($oObject, $sField)
     {
         return $this->_getEditValue($oObject, $sField);
     }
@@ -138,7 +138,7 @@ class AdminDetailsController extends AdminController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function processEditValue(string $sValue): string
+    protected function processEditValue($sValue)
     {
         return $this->_processEditValue($sValue);
     }
@@ -206,7 +206,7 @@ class AdminDetailsController extends AdminController
      *
      * @return string Editor output
      */
-    protected function generateTextEditor(int $width, int $height, \OxidEsales\Eshop\Core\Model\BaseModel $object, string $field, ?string $stylesheet = null): string
+    protected function generateTextEditor($width, $height, $object, $field, $stylesheet = null)
     {
         return $this->_generateTextEditor($width, $height, $object, $field, $stylesheet);
     }
@@ -300,7 +300,7 @@ class AdminDetailsController extends AdminController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function createCategoryTree(string $sTplVarName, string $sEditCatId = '', bool $blForceNonCache = false, ?int $iTreeShopId = null): object
+    protected function createCategoryTree($sTplVarName, $sEditCatId = '', $blForceNonCache = false, $iTreeShopId = null)
     {
         return $this->_createCategoryTree($sTplVarName, $sEditCatId, $blForceNonCache, $iTreeShopId);
     }
@@ -372,12 +372,12 @@ class AdminDetailsController extends AdminController
      *           refactor tracked in o3-shop/o3-shop#108.
      */
     protected function getCategoryTree(
-        string $sTplVarName,
-        string $sSelectedCatId,
-        string $sEditCatId = '',
-        bool $blForceNonCache = false,
-        ?int $iTreeShopId = null
-    ): string {
+        $sTplVarName,
+        $sSelectedCatId,
+        $sEditCatId = '',
+        $blForceNonCache = false,
+        $iTreeShopId = null
+    ) {
         return $this->_getCategoryTree($sTplVarName, $sSelectedCatId, $sEditCatId, $blForceNonCache, $iTreeShopId);
     }
 
@@ -476,7 +476,7 @@ class AdminDetailsController extends AdminController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make resetCounts() the canonical override target.
      */
-    protected function resetCounts(array $aIds)
+    protected function resetCounts($aIds)
     {
         $this->_resetCounts($aIds);
     }

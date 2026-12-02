@@ -347,4 +347,59 @@ class BackwardsCompatibilityTest extends TestCase
             "    php tests/Unit/BackwardsCompatibility/generate-bc-snapshot.php\n"
         );
     }
+
+    /**
+     * No method may gain a native parameter or return type it did not have in the
+     * snapshot: an untyped module override of it would no longer compile.
+     */
+    public function testNoNativeTypeAddedToSnapshotMethod(): void
+    {
+        $violations = [];
+
+        foreach (self::$apiSnapshot as $unifiedClass => $classEntry) {
+            $editionClass = $classEntry['editionClassName'];
+
+            if (!class_exists($editionClass, true) && !interface_exists($editionClass, true)) {
+                continue;
+            }
+
+            $reflection = new ReflectionClass($editionClass);
+
+            foreach ($classEntry['methods'] as $methodName => $methodMeta) {
+                if (!$reflection->hasMethod($methodName)) {
+                    continue;
+                }
+
+                $method = $reflection->getMethod($methodName);
+
+                if ($method->hasReturnType() && (string) $method->getReturnType() !== ($methodMeta['returnType'] ?? null)) {
+                    $violations[] = "{$editionClass}::{$methodName}() return type " .
+                        ($methodMeta['returnType'] ?? 'none') . ' -> ' . $method->getReturnType();
+                }
+
+                foreach ($method->getParameters() as $parameter) {
+                    $snapshotType = $methodMeta['paramTypes'][$parameter->getPosition()] ?? null;
+                    if ($parameter->hasType() && (string) $parameter->getType() !== $snapshotType) {
+                        $violations[] = "{$editionClass}::{$methodName}() parameter \${$parameter->getName()} type " .
+                            ($snapshotType ?? 'none') . ' -> ' . $parameter->getType();
+                    }
+                }
+            }
+        }
+
+        $this->assertEmpty(
+            $violations,
+            "\n\n" .
+            "SAFE HARBOUR VIOLATION: Native types added\n" .
+            "==========================================\n\n" .
+            "A module override (class X extends X_parent) without these types no longer compiles\n" .
+            "('must be compatible'), and callers passing null or other values now get a TypeError.\n\n" .
+            'Type changes (' . count($violations) . "):\n  - " .
+            implode("\n  - ", $violations) . "\n\n" .
+            "What to do:\n" .
+            "  - Remove the native type and document it in PHPDoc instead.\n" .
+            "  - If this was intentional and reviewed (major release), regenerate the snapshot:\n" .
+            "    php tests/Unit/BackwardsCompatibility/generate-bc-snapshot.php\n"
+        );
+    }
 }

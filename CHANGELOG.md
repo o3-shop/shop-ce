@@ -36,11 +36,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   `o3-shop/o3-Theme`); `main` stays the Smarty 1.x line. An existing `source/Application/views/o3-theme`
   checkout is kept as is: switch it with `git -C source/Application/views/o3-theme switch b-2.0`.
 - **Breaking:** O3-Shop 2.0 requires PHP 8.2 or newer; PHP 7.4, 8.0 and 8.1 are no longer supported (setup blocks them, CI tests 8.2) (o3-shop/o3-shop#134)
-- **Breaking:** the non-underscore `method()` counterparts of the deprecated `_method()` shims declare native parameter and return types taken from their PHPDoc (147 parameters, 101 return types on 135 methods), and core overrides of them were adjusted (o3-shop/o3-shop#108). For module authors:
-  - An override of such a `method()` must declare a compatible return type (fatal error otherwise); its parameters may stay untyped.
-  - Most `method()`s still delegate to `_method()`. An override of only `_method()` keeps working, but its return value now has to match the declared type of `method()` (TypeError otherwise).
-  - Calls with arguments of the wrong type (`null` for a non-nullable parameter, an array for a string, …) throw a TypeError; scalars are still coerced (no `strict_types`).
-  - Left untyped on purpose: methods that override an untyped parent or interface method, methods without `@return`, and return types the core itself does not keep (e.g. `Curl::execute()` returns `false` on failure, the SEO encoders' `getAltUri()` can return `null`).
+- public and protected methods that already existed in 1.7.3 keep their 1.7.3 signatures: no native parameter or return
+  types were added to them, so OXID 6.4 / O3 1.x module overrides keep working. Their types are documented in PHPDoc
+  only; `BackwardsCompatibilityTest` fails when a native type is added to a method of the v6 API snapshot
+  (o3-shop/o3-shop#108).
 - the v2 dev setup (`docker/entrypoint.sh`) and CI install O3-Theme 2.x (Twig, branch `b-2.0` of
   `o3-shop/o3-Theme`); `main` stays the Smarty 1.x line. An existing `source/Application/views/o3-theme`
   checkout is kept as is: switch it with `git -C source/Application/views/o3-theme switch b-2.0`.

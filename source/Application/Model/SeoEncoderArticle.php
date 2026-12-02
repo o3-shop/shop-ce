@@ -74,7 +74,7 @@ class SeoEncoderArticle extends SeoEncoder
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getUrlExtension() the canonical override target.
      */
-    protected function getUrlExtension(): string
+    protected function getUrlExtension()
     {
         return $this->_getUrlExtension();
     }
@@ -121,7 +121,7 @@ class SeoEncoderArticle extends SeoEncoder
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getProductForLang() the canonical override target.
      */
-    protected function getProductForLang(\OxidEsales\Eshop\Application\Model\Article $oArticle, int $iLang): \OxidEsales\Eshop\Application\Model\Article
+    protected function getProductForLang($oArticle, $iLang)
     {
         return $this->_getProductForLang($oArticle, $iLang);
     }
@@ -196,7 +196,7 @@ class SeoEncoderArticle extends SeoEncoder
     /**
      * Returns active list type
      *
-     * @return string
+     * @return string|null
      * @deprecated Transitional during #107. Modules SHOULD override _getListType()
       *             for now — internal call paths route through it. The
       *             longer-term direction (issue #108) is a template-method
@@ -213,14 +213,14 @@ class SeoEncoderArticle extends SeoEncoder
     /**
      * Returns active list type
      *
-     * @return string
+     * @return string|null
      *
      * @internal Public delegate during the #107 transition. Module subclasses
       *           SHOULD override _getListType(), not this — internal call paths
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getListType() the canonical override target.
      */
-    protected function getListType(): string
+    protected function getListType()
     {
         return $this->_getListType();
     }
@@ -291,7 +291,7 @@ class SeoEncoderArticle extends SeoEncoder
       *           bypass this name. Issue #108 will eventually invert this and
       *           make createArticleCategoryUri() the canonical override target.
      */
-    protected function createArticleCategoryUri(\OxidEsales\Eshop\Application\Model\Article $oArticle, \OxidEsales\Eshop\Application\Model\Category $oCategory, int $iLang): string
+    protected function createArticleCategoryUri($oArticle, $oCategory, $iLang)
     {
         return $this->_createArticleCategoryUri($oArticle, $oCategory, $iLang);
     }
@@ -380,7 +380,7 @@ class SeoEncoderArticle extends SeoEncoder
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getCategory() the canonical override target.
      */
-    protected function getCategory(\OxidEsales\Eshop\Application\Model\Article $oArticle, int $iLang): ?\OxidEsales\Eshop\Application\Model\Category
+    protected function getCategory($oArticle, $iLang)
     {
         return $this->_getCategory($oArticle, $iLang);
     }
@@ -390,7 +390,7 @@ class SeoEncoderArticle extends SeoEncoder
      *
      * @param Article $oArticle product
      *
-     * @return Category
+     * @return Category|null
      * @throws DatabaseConnectionException
      * @deprecated Transitional during #107. Modules SHOULD override _getMainCategory()
       *             for now — internal call paths route through it. The
@@ -440,7 +440,7 @@ class SeoEncoderArticle extends SeoEncoder
      *
      * @param Article $oArticle product
      *
-     * @return Category
+     * @return Category|null
      * @throws DatabaseConnectionException
      *
      * @internal Public delegate during the #107 transition. Module subclasses
@@ -448,7 +448,7 @@ class SeoEncoderArticle extends SeoEncoder
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getMainCategory() the canonical override target.
      */
-    protected function getMainCategory(\OxidEsales\Eshop\Application\Model\Article $oArticle): \OxidEsales\Eshop\Application\Model\Category
+    protected function getMainCategory($oArticle)
     {
         return $this->_getMainCategory($oArticle);
     }
@@ -557,7 +557,7 @@ class SeoEncoderArticle extends SeoEncoder
       *           bypass this name. Issue #108 will eventually invert this and
       *           make prepareArticleTitle() the canonical override target.
      */
-    protected function prepareArticleTitle(\OxidEsales\Eshop\Application\Model\Article $oArticle): string
+    protected function prepareArticleTitle($oArticle)
     {
         return $this->_prepareArticleTitle($oArticle);
     }
@@ -661,7 +661,7 @@ class SeoEncoderArticle extends SeoEncoder
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getVendor() the canonical override target.
      */
-    protected function getVendor(\OxidEsales\Eshop\Application\Model\Article $oArticle, int $iLang): ?\OxidEsales\Eshop\Application\Model\Vendor
+    protected function getVendor($oArticle, $iLang)
     {
         return $this->_getVendor($oArticle, $iLang);
     }
@@ -765,7 +765,7 @@ class SeoEncoderArticle extends SeoEncoder
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getManufacturer() the canonical override target.
      */
-    protected function getManufacturer(\OxidEsales\Eshop\Application\Model\Article $oArticle, int $iLang): ?\OxidEsales\Eshop\Application\Model\Manufacturer
+    protected function getManufacturer($oArticle, $iLang)
     {
         return $this->_getManufacturer($oArticle, $iLang);
     }
@@ -887,7 +887,7 @@ class SeoEncoderArticle extends SeoEncoder
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getAltUri() the canonical override target.
      */
-    protected function getAltUri(string $sObjectId, int $iLang)
+    protected function getAltUri($sObjectId, $iLang)
     {
         return $this->_getAltUri($sObjectId, $iLang);
     }

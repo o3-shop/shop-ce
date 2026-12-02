@@ -94,7 +94,7 @@ class Information extends \OxidEsales\Eshop\Application\Component\Widget\WidgetC
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function getContentList(): object
+    protected function getContentList()
     {
         return $this->_getContentList();
     }

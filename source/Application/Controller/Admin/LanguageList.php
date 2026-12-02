@@ -169,7 +169,7 @@ class LanguageList extends AdminListController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getLanguagesList() the canonical override target.
      */
-    protected function getLanguagesList(): array
+    protected function getLanguagesList()
     {
         return $this->_getLanguagesList();
     }
@@ -217,7 +217,7 @@ class LanguageList extends AdminListController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make sortLanguagesCallback() the canonical override target.
      */
-    protected function sortLanguagesCallback(object $oLang1, object $oLang2)
+    protected function sortLanguagesCallback($oLang1, $oLang2)
     {
         return $this->_sortLanguagesCallback($oLang1, $oLang2);
     }
@@ -275,7 +275,7 @@ class LanguageList extends AdminListController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make resetMultiLangDbFields() the canonical override target.
      */
-    protected function resetMultiLangDbFields(string $iLangId)
+    protected function resetMultiLangDbFields($iLangId)
     {
         $this->_resetMultiLangDbFields($iLangId);
     }

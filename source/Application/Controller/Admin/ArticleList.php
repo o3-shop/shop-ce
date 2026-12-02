@@ -257,7 +257,7 @@ class ArticleList extends AdminListController
     /**
      * Builds and returns SQL query string.
      *
-     * @param null $listObject list main object
+     * @param object|null $listObject list main object
      *
      * @return string
      * @throws DatabaseConnectionException
@@ -310,7 +310,7 @@ class ArticleList extends AdminListController
     /**
      * Builds and returns SQL query string.
      *
-     * @param null $listObject list main object
+     * @param object|null $listObject list main object
      *
      * @return string
      * @throws DatabaseConnectionException
@@ -320,7 +320,7 @@ class ArticleList extends AdminListController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function buildSelectString($listObject = null): string
+    protected function buildSelectString($listObject = null)
     {
         return $this->_buildSelectString($listObject);
     }

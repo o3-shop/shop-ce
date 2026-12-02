@@ -127,7 +127,7 @@ class ListReview extends ArticleList
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function buildSelectString($listObject = null): string
+    protected function buildSelectString($listObject = null)
     {
         return $this->_buildSelectString($listObject);
     }
@@ -178,7 +178,7 @@ class ListReview extends ArticleList
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function prepareWhereQuery($whereQuery, $fullQuery): string
+    protected function prepareWhereQuery($whereQuery, $fullQuery)
     {
         return $this->_prepareWhereQuery($whereQuery, $fullQuery);
     }
