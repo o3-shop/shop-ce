@@ -26,6 +26,8 @@ use OxidEsales\EshopCommunity\Internal\Framework\Console\AbstractShopAwareComman
 use OxidEsales\EshopCommunity\Internal\Framework\Console\CommandsProvider\ServicesCommandsProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Command\LazyCommand;
+use Symfony\Component\Console\CommandLoader;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\NullOutput;
@@ -117,5 +119,40 @@ class ServicesCommandsProviderTest extends TestCase
         [$provided] = (new ServicesCommandsProvider($container))->getCommands();
 
         $this->assertSame(3, $provided->run(new ArrayInput([]), new NullOutput()));
+    }
+
+    public function testLazyWrappedShopAwareCommandIsFilteredAndKeepsLegacyExitCode(): void
+    {
+        $inactive = new class ('lazy:inactive') extends AbstractShopAwareCommand {
+            public function isActive(): bool
+            {
+                return false;
+            }
+
+            protected function execute(InputInterface $input, OutputInterface $output)
+            {
+            }
+        };
+        $active = new class ('lazy:active') extends AbstractShopAwareCommand {
+            public function isActive(): bool
+            {
+                return true;
+            }
+
+            protected function execute(InputInterface $input, OutputInterface $output)
+            {
+            }
+        };
+        $loader = new CommandLoader\FactoryCommandLoader([
+            'lazy:inactive' => fn () => new LazyCommand('lazy:inactive', [], '', false, fn () => $inactive),
+            'lazy:active' => fn () => new LazyCommand('lazy:active', [], '', false, fn () => $active),
+        ]);
+        $container = new Container();
+        $container->set('console.command_loader', $loader);
+
+        $commands = (new ServicesCommandsProvider($container))->getCommands();
+
+        $this->assertCount(1, $commands);
+        $this->assertSame(0, $commands[0]->run(new ArrayInput([]), new NullOutput()));
     }
 }

@@ -47,7 +47,11 @@ class FilesystemContainerCache implements ContainerCacheInterface
     public function put(ContainerBuilder $container): void
     {
         $dumper = new PhpDumper($container);
-        file_put_contents($this->context->getContainerCacheFilePath(), $dumper->dump());
+        $cacheFile = $this->context->getContainerCacheFilePath();
+        // Atomic replace: concurrent requests include the cache file while it is rebuilt.
+        $tmpFile = $cacheFile . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        file_put_contents($tmpFile, $dumper->dump());
+        rename($tmpFile, $cacheFile);
     }
 
     public function get(): ContainerInterface

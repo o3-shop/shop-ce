@@ -80,6 +80,21 @@ final class FilesystemContainerCacheStalenessTest extends TestCase
         $this->assertFalse($this->cache()->exists());
     }
 
+    public function testPutWritesAtomicallyWithoutLeavingTempFiles(): void
+    {
+        $cacheFile = $this->dir . '/container_cache.php';
+        file_put_contents($cacheFile, 'old');
+        $inode = fileinode($cacheFile);
+
+        $container = new \Symfony\Component\DependencyInjection\ContainerBuilder();
+        $container->compile();
+        $this->cache()->put($container);
+
+        $this->assertStringContainsString('class ProjectServiceContainer', file_get_contents($cacheFile));
+        $this->assertNotSame($inode, fileinode($cacheFile), 'cache must be replaced via rename, not truncated in place');
+        $this->assertSame([$cacheFile], glob($this->dir . '/*'));
+    }
+
     private function cache(): FilesystemContainerCache
     {
         $context = $this->createMock(BasicContextInterface::class);

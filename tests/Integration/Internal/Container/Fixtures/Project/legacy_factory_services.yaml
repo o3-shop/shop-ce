@@ -1,0 +1,8 @@
+# An OXID 6.4-era module services.yaml using the Symfony 3.4 "service:method" short syntax.
+services:
+  oxid_esales.tests.internal.legacy_factory:
+    class: OxidEsales\EshopCommunity\Tests\Integration\Internal\Container\Fixtures\Project\LegacyFactory
+  oxid_esales.tests.internal.legacy_factory_product:
+    class: OxidEsales\EshopCommunity\Tests\Integration\Internal\Container\Fixtures\Project\DummyExecutor
+    factory: 'oxid_esales.tests.internal.legacy_factory:create'
+    configurator: 'oxid_esales.tests.internal.legacy_factory:configure'

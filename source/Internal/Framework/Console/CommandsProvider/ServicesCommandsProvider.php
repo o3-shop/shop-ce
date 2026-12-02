@@ -25,6 +25,7 @@ namespace OxidEsales\EshopCommunity\Internal\Framework\Console\CommandsProvider;
 
 use OxidEsales\EshopCommunity\Internal\Framework\Console\AbstractShopAwareCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Command\LazyCommand;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 class ServicesCommandsProvider implements CommandsProviderInterface
@@ -69,6 +70,10 @@ class ServicesCommandsProvider implements CommandsProviderInterface
             $commandLoader = $this->container->get('console.command_loader');
             foreach ($commandLoader->getNames() as $commandName) {
                 $service = $commandLoader->get($commandName);
+                // AddConsoleCommandPass wraps described commands; unwrap so the filters see the real command.
+                if ($service instanceof LazyCommand) {
+                    $service = $service->getCommand();
+                }
                 $this->setShopAwareCommands($service);
                 $this->setNonShopAwareCommands($service);
             }

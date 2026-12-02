@@ -364,10 +364,7 @@ class StrRegular
         if (is_array($data)) {
             $ret = '';
             $blWasOne = false;
-            $blNumerical = true;
-            while ($blNumerical && $key = array_key_first($data)) {
-                $blNumerical = !is_string($key);
-            }
+            $blNumerical = array_is_list($data);
             if ($blNumerical) {
                 return '[' . implode(',', array_map($this->jsonEncode(...), $data)) . ']';
             } else {

@@ -70,6 +70,32 @@ class ContainerBuilderTest extends TestCase
         );
     }
 
+    public function testLegacySingleColonFactoryAndConfiguratorAreNormalised(): void
+    {
+        $context = $this->makeContextStub();
+        $context->setEdition(EditionSelector::COMMUNITY);
+        $context->setGeneratedServicesFilePath(__DIR__ . '/Fixtures/Project/legacy_factory_services.yaml');
+        $deprecations = [];
+        set_error_handler(function (int $no, string $message) use (&$deprecations) {
+            if (str_contains($message, 'notation for the')) {
+                $deprecations[] = $message;
+            }
+            return true;
+        }, E_USER_DEPRECATED);
+        try {
+            $container = $this->makeContainer($context);
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertInstanceOf(
+            Fixtures\Project\DummyExecutor::class,
+            $container->get('oxid_esales.tests.internal.legacy_factory_product')
+        );
+        $this->assertCount(2, $deprecations, implode("\n", $deprecations));
+        $this->assertStringContainsString('oxid_esales.tests.internal.legacy_factory_product', $deprecations[0]);
+    }
+
     /**
      * @param ContextInterface $context
      * @return Container

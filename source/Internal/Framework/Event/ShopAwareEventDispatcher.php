@@ -23,7 +23,9 @@ declare(strict_types=1);
 
 namespace OxidEsales\EshopCommunity\Internal\Framework\Event;
 
+use Psr\EventDispatcher\StoppableEventInterface;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Contracts\EventDispatcher\Event;
 
 class ShopAwareEventDispatcher extends EventDispatcher
 {
@@ -38,7 +40,7 @@ class ShopAwareEventDispatcher extends EventDispatcher
     public function dispatch($event, $eventName = null): object
     {
         if (is_string($event)) {
-            [$event, $eventName] = [$eventName, $event];
+            [$event, $eventName] = [$eventName ?? new Event(), $event];
         }
 
         return parent::dispatch($event, $eventName);
@@ -53,7 +55,7 @@ class ShopAwareEventDispatcher extends EventDispatcher
     protected function callListeners(iterable $listeners, string $eventName, object $event)
     {
         foreach ($listeners as $listener) {
-            if ($event->isPropagationStopped()) {
+            if ($event instanceof StoppableEventInterface && $event->isPropagationStopped()) {
                 break;
             }
             if (

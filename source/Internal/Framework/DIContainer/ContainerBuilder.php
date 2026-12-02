@@ -34,7 +34,9 @@ use Symfony\Component\Config\Exception\FileLocatorFileNotFoundException;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\Console\DependencyInjection\AddConsoleCommandPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder as SymfonyContainerBuilder;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
+use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\EventDispatcher\DependencyInjection\RegisterListenersPass;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Filesystem\Filesystem;
@@ -117,9 +119,31 @@ class ContainerBuilder
     {
         $editionServiceIds = array_flip(array_map(spl_object_id(...), $editionServices));
         $allServices = array_merge($symfonyContainer->getDefinitions(), $symfonyContainer->getAliases());
-        foreach ($allServices as $service) {
+        foreach ($allServices as $id => $service) {
             if (!isset($editionServiceIds[spl_object_id($service)])) {
                 $service->setPublic(true);
+                if ($service instanceof Definition) {
+                    $this->normaliseLegacyCallables((string) $id, $service);
+                }
+            }
+        }
+    }
+
+    /**
+     * Symfony 3.4 accepted 'service.id:method' for factories and configurators, 5.x
+     * treats it as a function name. Rewrites it to [Reference, method], as OXID 6.4 modules still use it.
+     */
+    private function normaliseLegacyCallables(string $id, Definition $definition): void
+    {
+        foreach (['Factory', 'Configurator'] as $kind) {
+            $callable = $definition->{'get' . $kind}();
+            if (is_string($callable) && preg_match('/^([^:@]+):([^:]+)$/', $callable, $matches)) {
+                trigger_error(
+                    "The '$callable' notation for the $kind of service '$id' is deprecated, " .
+                    "use ['@$matches[1]', '$matches[2]'] in the module's services.yaml.",
+                    E_USER_DEPRECATED
+                );
+                $definition->{'set' . $kind}([new Reference($matches[1]), $matches[2]]);
             }
         }
     }
