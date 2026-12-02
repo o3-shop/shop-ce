@@ -44,7 +44,7 @@ class AdminLogSqlDecorator
     /**
      * Get currently logged in admin user id
      *
-     * @return string
+     * @return string|null
      */
     protected function getUserId()
     {
@@ -52,6 +52,8 @@ class AdminLogSqlDecorator
         if ($user->loadAdminUser()) {
             return $user->getId();
         }
+
+        return null;
     }
 
     /**

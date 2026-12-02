@@ -82,7 +82,7 @@ interface DatabaseInterface
     /**
      * Force database master connection.
      *
-     * @return null
+     * @return void
      */
     public function forceMasterConnection();
 
@@ -92,14 +92,14 @@ interface DatabaseInterface
      * can lead to write access to a MySQL slave and getting replication out
      * of sync.
      *
-     * @return null
+     * @return void
      */
     public function forceSlaveConnection();
 
     /**
      * Closes an open connection
      *
-     * @return null
+     * @return void
      */
     public function closeConnection();
 

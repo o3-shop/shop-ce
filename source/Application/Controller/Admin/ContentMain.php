@@ -226,6 +226,8 @@ class ContentMain extends AdminDetailsController
         if ($sIdent) {
             return Str::getStr()->preg_replace('/[^a-zA-Z0-9_]*/', '', $sIdent);
         }
+
+        return null;
     }
 
     /**

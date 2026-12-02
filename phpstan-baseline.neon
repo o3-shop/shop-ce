@@ -298,12 +298,6 @@ parameters:
 			path: source/Application/Component/CategoriesComponent.php
 
 		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Application\\Component\\CategoriesComponent\:\:_loadCategoryTree\(\) should return null but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Application/Component/CategoriesComponent.php
-
-		-
 			message: '#^Return type \(OxidEsales\\Eshop\\Application\\Model\\CategoryList\|void\) of method OxidEsales\\EshopCommunity\\Application\\Component\\CategoriesComponent\:\:render\(\) should be compatible with return type \(string\) of method OxidEsales\\EshopCommunity\\Core\\Controller\\BaseController\:\:render\(\)$#'
 			identifier: method.childReturnType
 			count: 1
@@ -949,12 +943,6 @@ parameters:
 		-
 			message: '#^Instanceof between OxidEsales\\Eshop\\Application\\Model\\Category and OxidEsales\\Eshop\\Application\\Model\\Category will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
-			count: 1
-			path: source/Application/Component/Widget/ArticleDetails.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Application\\Component\\Widget\\ArticleDetails\:\:_getAddUrlParams\(\) should return string\|null but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: source/Application/Component/Widget/ArticleDetails.php
 
@@ -2803,12 +2791,6 @@ parameters:
 				since v6\.5\.0 \(2019\-09\-24\); Use OxidEsales\\EshopCommunity\\Internal\\Framework\\Database\\QueryBuilderFactoryInterface$#
 			'''
 			identifier: method.deprecatedInterface
-			count: 1
-			path: source/Application/Controller/Admin/ArticleAccessoriesAjax.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleAccessoriesAjax\:\:_getSorting\(\) should return string but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: source/Application/Controller/Admin/ArticleAccessoriesAjax.php
 
@@ -4936,12 +4918,6 @@ parameters:
 		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ContentMain\:\:_checkIdent\(\) should return null but returns bool\.$#'
 			identifier: return.type
-			count: 1
-			path: source/Application/Controller/Admin/ContentMain.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ContentMain\:\:_prepareIdent\(\) should return string\|null but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: source/Application/Controller/Admin/ContentMain.php
 
@@ -7148,12 +7124,6 @@ parameters:
 			path: source/Application/Controller/Admin/GenericImportMain.php
 
 		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\GenericImportMain\:\:_getUploadedCsvFilePath\(\) should return string\|null but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Application/Controller/Admin/GenericImportMain.php
-
-		-
 			message: '#^Offset ''name'' on null in isset\(\) does not exist\.$#'
 			identifier: isset.offset
 			count: 1
@@ -7808,12 +7778,6 @@ parameters:
 			path: source/Application/Controller/Admin/ListComponentAjax.php
 
 		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax\:\:_getActionIds\(\) should return array\|null but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Application/Controller/Admin/ListComponentAjax.php
-
-		-
 			message: '#^Parameter \#1 \$iPrice of method OxidEsales\\EshopCommunity\\Core\\UtilsCount\:\:resetPriceCatArticleCount\(\) expects int, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -8300,12 +8264,6 @@ parameters:
 			'''
 			identifier: method.deprecated
 			count: 2
-			path: source/Application/Controller/Admin/NavigationController.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\NavigationController\:\:_checkVersion\(\) should return string but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
 			path: source/Application/Controller/Admin/NavigationController.php
 
 		-
@@ -9868,12 +9826,6 @@ parameters:
 		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ShopRdfa\:\:\$_sThisTemplate \(array\) does not accept default value of type string\.$#'
 			identifier: property.defaultValue
-			count: 1
-			path: source/Application/Controller/Admin/ShopRdfa.php
-
-		-
-			message: '#^Variable \$aCustomersConf in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
 			count: 1
 			path: source/Application/Controller/Admin/ShopRdfa.php
 
@@ -17782,12 +17734,6 @@ parameters:
 			path: source/Application/Model/News.php
 
 		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Application\\Model\\News\:\:_update\(\) should return bool but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Application/Model/News.php
-
-		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 1
@@ -20676,7 +20622,7 @@ parameters:
 		-
 			message: '#^If condition is always true\.$#'
 			identifier: if.alwaysTrue
-			count: 3
+			count: 2
 			path: source/Application/Model/User.php
 
 		-
@@ -21759,12 +21705,6 @@ parameters:
 				since v6\.5\.0 \(2019\-09\-24\); Use OxidEsales\\EshopCommunity\\Internal\\Framework\\Database\\QueryBuilderFactoryInterface$#
 			'''
 			identifier: method.deprecatedInterface
-			count: 1
-			path: source/Core/AdminLogSqlDecorator.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\AdminLogSqlDecorator\:\:getUserId\(\) should return string but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: source/Core/AdminLogSqlDecorator.php
 
@@ -23336,32 +23276,8 @@ parameters:
 			path: source/Core/Config.php
 
 		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Config\:\:getCurrencyObject\(\) should return stdClass\|null but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Core/Config.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Config\:\:getMallShopUrl\(\) should return string\|null but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Core/Config.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Config\:\:getShopConfVar\(\) should return object but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Core/Config.php
-
-		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Config\:\:getShopCurrency\(\) should return string but returns int\.$#'
 			identifier: return.type
-			count: 1
-			path: source/Core/Config.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Config\:\:getShopUrlByLanguage\(\) should return string\|null but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: source/Core/Config.php
 
@@ -24074,12 +23990,6 @@ parameters:
 			path: source/Core/Database/Adapter/Doctrine/Database.php
 
 		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Database\\Adapter\\Doctrine\\Database\:\:closeConnection\(\) should return null but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Core/Database/Adapter/Doctrine/Database.php
-
-		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Database\\Adapter\\Doctrine\\Database\:\:convertErrorCode\(\) should return string but returns int\.$#'
 			identifier: return.type
 			count: 1
@@ -24088,18 +23998,6 @@ parameters:
 		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Database\\Adapter\\Doctrine\\Database\:\:convertException\(\) should return OxidEsales\\Eshop\\Core\\Exception\\StandardException but returns oxException\.$#'
 			identifier: return.type
-			count: 1
-			path: source/Core/Database/Adapter/Doctrine/Database.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Database\\Adapter\\Doctrine\\Database\:\:forceMasterConnection\(\) should return null but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Core/Database/Adapter/Doctrine/Database.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Database\\Adapter\\Doctrine\\Database\:\:forceSlaveConnection\(\) should return null but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: source/Core/Database/Adapter/Doctrine/Database.php
 
@@ -24126,12 +24024,6 @@ parameters:
 			identifier: booleanOr.alwaysFalse
 			count: 1
 			path: source/Core/Database/Adapter/Doctrine/Database.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Database\\Adapter\\Doctrine\\ResultSet\:\:close\(\) should return bool but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Core/Database/Adapter/Doctrine/ResultSet.php
 
 		-
 			message: '#^Property OxidEsales\\EshopCommunity\\Core\\Database\\Adapter\\Doctrine\\ResultSet\:\:\$currentRow is never read, only written\.$#'
@@ -24273,12 +24165,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#2 \$lang of method OxidEsales\\EshopCommunity\\Core\\DbMetaDataHandler\:\:_getCreateTableSetSql\(\) expects string, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: source/Core/DbMetaDataHandler.php
-
-		-
-			message: '#^Parameter \#2 \$mallInherit of method OxidEsales\\EshopCommunity\\Application\\Model\\Shop\:\:generateViews\(\) expects null, array\<object\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: source/Core/DbMetaDataHandler.php
@@ -25281,26 +25167,8 @@ parameters:
 			path: source/Core/InputValidator.php
 
 		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\InputValidator\:\:checkEmail\(\) should return null but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Core/InputValidator.php
-
-		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\InputValidator\:\:checkEmail\(\) should return null but returns OxidEsales\\Eshop\\Core\\Exception\\StandardException\.$#'
 			identifier: return.type
-			count: 2
-			path: source/Core/InputValidator.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\InputValidator\:\:checkPassword\(\) should return OxidEsales\\EshopCommunity\\Core\\Exception\\StandardException\|null but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Core/InputValidator.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\InputValidator\:\:checkVatId\(\) should return null but return statement is missing\.$#'
-			identifier: return.missing
 			count: 2
 			path: source/Core/InputValidator.php
 
@@ -25308,12 +25176,6 @@ parameters:
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\InputValidator\:\:checkVatId\(\) should return null but returns OxidEsales\\Eshop\\Core\\Exception\\StandardException\.$#'
 			identifier: return.type
 			count: 2
-			path: source/Core/InputValidator.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\InputValidator\:\:getFirstValidationError\(\) should return OxidEsales\\Eshop\\Core\\Exception\\StandardException but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
 			path: source/Core/InputValidator.php
 
 		-
@@ -25461,12 +25323,6 @@ parameters:
 			path: source/Core/Language.php
 
 		-
-			message: '#^Call to function is_null\(\) with string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: source/Core/Language.php
-
-		-
 			message: '#^If condition is always false\.$#'
 			identifier: if.alwaysFalse
 			count: 3
@@ -25485,38 +25341,14 @@ parameters:
 			path: source/Core/Language.php
 
 		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Language\:\:_getBrowserLanguage\(\) should return string but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Core/Language.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Language\:\:detectLanguageByBrowser\(\) should return int but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Core/Language.php
-
-		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Language\:\:getBaseLanguage\(\) should return string but returns int\.$#'
 			identifier: return.type
 			count: 1
 			path: source/Core/Language.php
 
 		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Language\:\:getFormLang\(\) should return string but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Core/Language.php
-
-		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Language\:\:getSeoReplaceChars\(\) should return null but returns array\.$#'
 			identifier: return.type
-			count: 1
-			path: source/Core/Language.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Language\:\:getUrlLang\(\) should return string but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: source/Core/Language.php
 
@@ -27158,12 +26990,6 @@ parameters:
 			path: source/Core/SeoDecoder.php
 
 		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\SeoDecoder\:\:_getObjectUrl\(\) should return string but return statement is missing\.$#'
-			identifier: return.missing
-			count: 2
-			path: source/Core/SeoDecoder.php
-
-		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\SeoDecoder\:\:_getParams\(\) should return array but returns string\.$#'
 			identifier: return.type
 			count: 1
@@ -27838,12 +27664,6 @@ parameters:
 		-
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
-			count: 1
-			path: source/Core/Session.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Session\:\:_setSessionId\(\) should return null but return statement is missing\.$#'
-			identifier: return.missing
 			count: 1
 			path: source/Core/Session.php
 
@@ -29094,12 +28914,6 @@ parameters:
 			path: source/Core/SystemRequirements.php
 
 		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\SystemRequirements\:\:getModuleInfo\(\) should return int but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Core/SystemRequirements.php
-
-		-
 			message: '#^Negated boolean expression is always false\.$#'
 			identifier: booleanNot.alwaysFalse
 			count: 1
@@ -29860,12 +29674,6 @@ parameters:
 			path: source/Core/UtilsDate.php
 
 		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\UtilsDate\:\:convertDBTimestamp\(\) should return string but return statement is missing\.$#'
-			identifier: return.missing
-			count: 2
-			path: source/Core/UtilsDate.php
-
-		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\UtilsDate\:\:formatDBDate\(\) should return string but returns null\.$#'
 			identifier: return.type
 			count: 1
@@ -30031,18 +29839,6 @@ parameters:
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
 			count: 1
-			path: source/Core/UtilsFile.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\UtilsFile\:\:_getImageSize\(\) should return array\|null but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Core/UtilsFile.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\UtilsFile\:\:deleteDir\(\) should return null but return statement is missing\.$#'
-			identifier: return.missing
-			count: 2
 			path: source/Core/UtilsFile.php
 
 		-
@@ -30829,12 +30625,6 @@ parameters:
 			identifier: function.deprecated
 			count: 1
 			path: source/Core/ViewHelper/JavaScriptRegistrator.php
-
-		-
-			message: '#^Method OxidEsales\\EshopCommunity\\Core\\ViewHelper\\JavaScriptRenderer\:\:enclose\(\) should return string but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: source/Core/ViewHelper/JavaScriptRenderer.php
 
 		-
 			message: '''

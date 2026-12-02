@@ -436,6 +436,8 @@ class GenericImportMain extends AdminDetailsController
 
             return $this->_sCsvFilePath;
         }
+
+        return null;
     }
 
     /**

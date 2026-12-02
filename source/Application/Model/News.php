@@ -155,8 +155,9 @@ class News extends MultiLanguageModel
     {
         $this->oxnews__oxdate->setValue(Registry::getUtilsDate()->formatDBDate($this->oxnews__oxdate->value, true));
 
-        parent::_update();
+        return parent::_update();
     }
+
 
     /**
      * Inserts object details to DB, returns true on success.

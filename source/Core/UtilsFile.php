@@ -240,6 +240,8 @@ class UtilsFile extends \OxidEsales\Eshop\Core\Base
         } elseif (file_exists($sSourceDir)) {
             return unlink($sSourceDir);
         }
+
+        return null;
     }
 
     /**
@@ -355,6 +357,8 @@ class UtilsFile extends \OxidEsales\Eshop\Core\Base
         if ($sSize) {
             return explode('*', $sSize);
         }
+
+        return null;
     }
 
     /**

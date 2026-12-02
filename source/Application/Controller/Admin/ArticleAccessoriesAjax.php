@@ -162,7 +162,7 @@ class ArticleAccessoriesAjax extends ListComponentAjax
      */
     protected function _getSorting() // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        $this->getSorting();
+        return $this->getSorting();
     }
 
     /**

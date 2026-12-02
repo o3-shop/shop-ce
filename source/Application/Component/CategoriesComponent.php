@@ -195,7 +195,7 @@ class CategoriesComponent extends BaseController
      * Category tree loader
      *
      * @param string $sActCat active category id
-     * @return null
+     * @return void
      * @throws DatabaseConnectionException
      * @deprecated Use loadCategoryTree() instead. This underscore-prefixed name is retained
      *             only for backward compatibility with module subclasses that already override

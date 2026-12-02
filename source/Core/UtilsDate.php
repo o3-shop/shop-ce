@@ -225,7 +225,7 @@ class UtilsDate extends \OxidEsales\Eshop\Core\Base
      * @param object $oObject       oxField type object that keeps db field info
      * @param bool   $blToTimeStamp if true - converts value to database compatible timestamp value
      *
-     * @return string
+     * @return string|null
      */
     public function convertDBTimestamp($oObject, $blToTimeStamp = false)
     {
@@ -271,6 +271,8 @@ class UtilsDate extends \OxidEsales\Eshop\Core\Base
                 return $oObject->value;
             }
         }
+
+        return null;
     }
 
     /**

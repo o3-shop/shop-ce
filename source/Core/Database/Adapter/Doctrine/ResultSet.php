@@ -77,9 +77,12 @@ class ResultSet implements \IteratorAggregate, ResultSetInterface
      */
     public function close()
     {
-        $this->getStatement()->closeCursor();
+        $closed = $this->getStatement()->closeCursor();
         $this->fields = [];
+
+        return $closed;
     }
+
 
     /**
      * Fetches the next row from a result set and fills the fields array.

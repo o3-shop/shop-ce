@@ -1109,7 +1109,7 @@ class SystemRequirements
      *
      * @param string $sModule module name to check
      *
-     * @return integer $iModStat
+     * @return integer|null $iModStat
      */
     public function getModuleInfo($sModule = null)
     {
@@ -1120,6 +1120,8 @@ class SystemRequirements
 
             return $iModStat;
         }
+
+        return null;
     }
 
     /**
