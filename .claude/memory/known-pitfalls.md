@@ -234,3 +234,6 @@ type: feedback
 
 ## `internal-shim-call-sites-exclusions.json` is keyed by line number (2026-11-30)
 Inserting lines above an excluded `$this->method(` call site (e.g. a new property declaration at the top of the class) makes `InternalShimCallSitesTest` report it as a new violation. Shift the `line` of every exclusion entry below your insertion by the number of inserted lines; don't add new entries.
+
+## `source/tmp/` is wiped by every `./docker.sh test` (2026-12-02)
+`run_tests` runs `oe:cache:clear` first, which empties `source/tmp/`. Never park scratch data there (e.g. an extracted old tag for `generate-signature-baseline.php`); use a hidden dir at the repo root (`.v1.7.3/`) and delete it afterwards. 1.7.3 signature changes are guarded by `SignatureBaselineTest` (all 1143 source/ classes) — exceptions go to `signature-baseline-allowlist.json` with a reason.

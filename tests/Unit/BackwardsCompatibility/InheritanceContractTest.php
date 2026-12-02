@@ -256,12 +256,14 @@ class InheritanceContractTest extends TestCase
             $throwable = $t;
         }
 
-        if ($instance->__inheritanceContractProbeFired ?? false) {
+        $fired = $instance->__inheritanceContractProbeFired ?? false;
+        // A TypeError after dispatch means a native type on the shim rejects what an untyped override returned.
+        if ($fired && !$throwable instanceof \TypeError) {
             self::assertTrue(true);
             return;
         }
 
-        $observed = $throwable !== null ? 'exception_before_dispatch' : 'override_not_called';
+        $observed = $fired ? 'type_error_after_dispatch' : ($throwable !== null ? 'exception_before_dispatch' : 'override_not_called');
         $notes = $throwable !== null
             ? get_class($throwable) . ': ' . $throwable->getMessage()
             : "{$siblingMethod}() did not dispatch to \$this->{$underscoreMethod}()";
