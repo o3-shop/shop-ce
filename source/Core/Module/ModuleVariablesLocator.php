@@ -38,12 +38,12 @@ class ModuleVariablesLocator
     /** @var FileCache */
     private $fileCache;
 
-    /** @var ShopIdCalculator */
+    /** @var \OxidEsales\EshopCommunity\Core\ShopIdCalculator */
     private $shopIdCalculator;
 
     /**
      * @param FileCache        $fileCache
-     * @param ShopIdCalculator $shopIdCalculator
+     * @param \OxidEsales\EshopCommunity\Core\ShopIdCalculator $shopIdCalculator
      */
     public function __construct($fileCache, $shopIdCalculator)
     {
@@ -156,7 +156,7 @@ class ModuleVariablesLocator
     }
 
     /**
-     * @return ShopIdCalculator
+     * @return \OxidEsales\EshopCommunity\Core\ShopIdCalculator
      */
     protected function getShopIdCalculator()
     {

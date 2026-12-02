@@ -25,7 +25,6 @@ use Doctrine\DBAL\Configuration;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ConnectionException;
 use Doctrine\DBAL\DBALException;
-use Doctrine\DBAL\Driver\Connection as DriverConnection;
 use Doctrine\DBAL\Driver\PDOException;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Exception;
@@ -57,7 +56,7 @@ class Database implements DatabaseInterface
     protected $connectionParameters = [];
 
     /**
-     * @var DriverConnection The database connection.
+     * @var Connection|null The database connection.
      */
     protected $connection = null;
 
@@ -788,7 +787,7 @@ class Database implements DatabaseInterface
     /**
      * Get the database connection.
      *
-     * @return DriverConnection $oConnection The database connection we want to use.
+     * @return Connection $oConnection The database connection we want to use.
      */
     protected function getConnection()
     {
@@ -932,7 +931,6 @@ class Database implements DatabaseInterface
                 break;
         }
 
-        /** @var \oxException $convertedException */
         $convertedException = new $exceptionClass($message, $code, $exception);
 
         return $convertedException;
