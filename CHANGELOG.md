@@ -31,8 +31,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   `--from-metadata` additionally merges the module's own metadata configuration into the
   project configuration first.
 - MariaDB 11 LTS (11.8) is supported next to MariaDB 10.11 (oldest supported) and MySQL 8.0; CI-tested via the
-  migration e2e matrix. MariaDB 11 images no longer ship `mysql`/`mysqladmin`, so the DB health checks, the worktree DB
-  creation in `docker.sh` and the e2e script pick the client that exists; the code-quality jobs now use `mariadb:10.11`
+  migration e2e matrix. MariaDB 11 images no longer ship `mysql`/`mysqladmin`, so the CI DB health checks use the image's
+  `healthcheck.sh`, and the worktree DB creation in `docker.sh` and the e2e script pick the client that exists; the code-quality jobs now use `mariadb:10.11`
   instead of 10.10. The docker stack can start another image via `O3SHOP_DB_IMAGE` (default `mariadb:10.11`).
   [o3-shop/o3-shop#81](https://github.com/o3-shop/o3-shop/issues/81)
 
