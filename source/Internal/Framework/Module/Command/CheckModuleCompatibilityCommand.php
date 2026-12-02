@@ -165,6 +165,9 @@ class CheckModuleCompatibilityCommand extends Command
                 'findings' => array_map(static fn (Finding $finding): array => $finding->toArray(), $findings),
             ];
         }
-        $output->writeln((string)json_encode($json, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        $output->writeln(json_encode(
+            $json,
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR
+        ));
     }
 }

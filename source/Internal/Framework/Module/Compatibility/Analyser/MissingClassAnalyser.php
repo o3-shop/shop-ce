@@ -60,13 +60,13 @@ class MissingClassAnalyser implements ModuleCompatibilityAnalyserInterface
         $findings = [];
         foreach ($module->files as $file => $statements) {
             $reported = [];
-            foreach ($this->referencedNames($statements) as $name) {
+            foreach ($this->referencedNames($statements) as [$name, $fatal]) {
                 $className = $name->toString();
                 $key = strtolower($className) . ':' . $name->getStartLine();
                 if (isset($reported[$key]) || $module->isModuleClass($className)) {
                     continue;
                 }
-                $finding = $this->check($className, $file, $name->getStartLine());
+                $finding = $this->check($className, $file, $name->getStartLine(), $fatal);
                 if ($finding !== null) {
                     $reported[$key] = true;
                     $findings[] = $finding;
@@ -77,13 +77,13 @@ class MissingClassAnalyser implements ModuleCompatibilityAnalyserInterface
         return $findings;
     }
 
-    private function check(string $className, string $file, int $line): ?Finding
+    private function check(string $className, string $file, int $line, bool $fatal): ?Finding
     {
         $lowerName = strtolower($className);
         foreach (self::TEST_ONLY_PREFIXES as $prefix) {
             if (str_starts_with($lowerName, $prefix)) {
                 return new Finding(
-                    Finding::ERROR,
+                    $fatal ? Finding::ERROR : Finding::WARNING,
                     $file,
                     $line,
                     sprintf("Test framework class '%s' is used outside a test directory.", $className),
@@ -117,42 +117,60 @@ class MissingClassAnalyser implements ModuleCompatibilityAnalyserInterface
         }
 
         return new Finding(
-            Finding::ERROR,
+            $fatal ? Finding::ERROR : Finding::WARNING,
             $file,
             $line,
-            sprintf("Class '%s' does not exist in O3-Shop 2.0.", $className),
+            sprintf(
+                $fatal
+                    ? "Class '%s' does not exist in O3-Shop 2.0."
+                    : "Class '%s' does not exist in O3-Shop 2.0; this type check or catch never matches.",
+                $className
+            ),
             $hint
         );
     }
 
     /**
-     * Class names in places where PHP needs the class (functions and constants excluded).
+     * Class names in places where PHP needs the class (functions and constants excluded), each with
+     * whether a missing class is fatal there. Foo::class, instanceof, catch and type declarations do
+     * not load the class.
      *
      * @param Node[] $statements
      *
-     * @return Name[]
+     * @return array<array{Name, bool}>
      */
     private function referencedNames(array $statements): array
     {
         $names = [];
         foreach ((new NodeFinder())->find($statements, static fn (Node $node): bool => true) as $node) {
+            $fatal = true;
             $candidates = match (true) {
+                $node instanceof Expr\ClassConstFetch
+                    && $node->name instanceof Node\Identifier && $node->name->toLowerString() === 'class' => [],
                 $node instanceof Expr\New_,
                 $node instanceof Expr\StaticCall,
                 $node instanceof Expr\StaticPropertyFetch,
-                $node instanceof Expr\ClassConstFetch,
-                $node instanceof Expr\Instanceof_ => [$node->class],
+                $node instanceof Expr\ClassConstFetch => [$node->class],
                 $node instanceof Stmt\Class_ => [$node->extends, ...$node->implements],
                 $node instanceof Stmt\Interface_ => $node->extends,
                 $node instanceof Stmt\TraitUse => $node->traits,
-                $node instanceof Stmt\Catch_ => $node->types,
-                $node instanceof Node\Param,
-                $node instanceof Stmt\Property => [$node->type],
-                $node instanceof Node\FunctionLike => [$node->getReturnType()],
-                default => [],
+                default => null,
             };
+            if ($candidates === null) {
+                $fatal = false;
+                $candidates = match (true) {
+                    $node instanceof Expr\Instanceof_ => [$node->class],
+                    $node instanceof Stmt\Catch_ => $node->types,
+                    $node instanceof Node\Param,
+                    $node instanceof Stmt\Property => [$node->type],
+                    $node instanceof Node\FunctionLike => [$node->getReturnType()],
+                    default => [],
+                };
+            }
             foreach ($candidates as $candidate) {
-                array_push($names, ...$this->namesOf($candidate));
+                foreach ($this->namesOf($candidate) as $name) {
+                    $names[] = [$name, $fatal];
+                }
             }
         }
 

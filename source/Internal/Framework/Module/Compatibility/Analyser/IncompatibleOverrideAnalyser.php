@@ -52,8 +52,27 @@ class IncompatibleOverrideAnalyser implements ModuleCompatibilityAnalyserInterfa
         $findings = [];
         foreach ($module->files as $file => $statements) {
             foreach ((new NodeFinder())->findInstanceOf($statements, Class_::class) as $class) {
-                foreach ($this->parents($class, $module) as $parent) {
-                    array_push($findings, ...$this->compare($class, $parent, $module, $file));
+                foreach ($this->parents($class, $module) as $parentName) {
+                    try {
+                        $parent = $this->classLocator->reflect($parentName);
+                        if ($parent !== null) { // missing parents are reported by MissingClassAnalyser
+                            array_push($findings, ...$this->compare($class, $parent, $module, $file));
+                        }
+                    } catch (\Throwable $exception) {
+                        // e.g. a library class whose own parent is not installed
+                        $findings[] = new Finding(
+                            Finding::WARNING,
+                            $file,
+                            $class->getStartLine(),
+                            sprintf(
+                                "%s cannot be compared with '%s': '%s'.",
+                                $class->namespacedName?->toString() ?? (string)$class->name,
+                                $parentName,
+                                $exception->getMessage()
+                            ),
+                            'Check that the parent class and its dependencies are installed.'
+                        );
+                    }
                 }
             }
         }
@@ -62,7 +81,9 @@ class IncompatibleOverrideAnalyser implements ModuleCompatibilityAnalyserInterfa
     }
 
     /**
-     * @return \ReflectionClass[]
+     * Shop and library classes (never module classes: loading one may build module chains).
+     *
+     * @return string[]
      */
     private function parents(Class_ $class, ModuleSource $module): array
     {
@@ -70,7 +91,9 @@ class IncompatibleOverrideAnalyser implements ModuleCompatibilityAnalyserInterfa
         $className = $class->namespacedName?->toString() ?? '';
         $shopClass = $module->extendedShopClasses[strtolower($className)] ?? null;
         if ($shopClass !== null) {
-            $names[] = $shopClass;
+            if (!$module->isModuleClass($shopClass)) { // a module extending another module's class
+                $names[] = $shopClass;
+            }
         } elseif ($class->extends !== null && !$module->isModuleClass($class->extends->toString())) {
             $names[] = $class->extends->toString();
         }
@@ -80,8 +103,7 @@ class IncompatibleOverrideAnalyser implements ModuleCompatibilityAnalyserInterfa
             }
         }
 
-        // missing parents are reported by MissingClassAnalyser
-        return array_filter(array_map($this->classLocator->reflect(...), $names));
+        return $names;
     }
 
     /**
@@ -166,12 +188,11 @@ class IncompatibleOverrideAnalyser implements ModuleCompatibilityAnalyserInterfa
         }
 
         $returnType = $method->getReturnType();
-        if ($parent->hasReturnType() && $returnType === null) {
+        if (!$parent->hasReturnType() || ($returnType === null && $method->name->toLowerString() === '__tostring')) {
+            // nothing to compare; PHP adds ": string" to __toString() implicitly
+        } elseif ($returnType === null) {
             $problems[] = sprintf('the return type %s is missing', $parent->getReturnType());
-        } elseif (
-            $parent->hasReturnType()
-            && !$this->isSubtype($this->typeNames($returnType), $this->reflectionTypeNames($parent->getReturnType()), $module)
-        ) {
+        } elseif (!$this->isSubtype($this->typeNames($returnType), $this->reflectionTypeNames($parent->getReturnType()), $module)) {
             $problems[] = sprintf('the return type is not compatible with %s', $parent->getReturnType());
         }
 
@@ -251,6 +272,9 @@ class IncompatibleOverrideAnalyser implements ModuleCompatibilityAnalyserInterfa
         if (in_array('mixed', $parent, true) || $this->containsUndecidable($child) || $this->containsUndecidable($parent)) {
             return true;
         }
+        if (in_array('iterable', $child, true)) {
+            $child = [...array_diff($child, ['iterable']), 'array', \Traversable::class];
+        }
         foreach ($child as $type) {
             if ($type === 'never' || in_array($type, $parent, true)) {
                 continue;
@@ -268,17 +292,16 @@ class IncompatibleOverrideAnalyser implements ModuleCompatibilityAnalyserInterfa
             if (in_array('object', $parent, true) || $module->isModuleClass($type)) {
                 continue;
             }
-            $reflection = $this->classLocator->reflect($type);
-            if ($reflection === null) {
-                continue; // reported by MissingClassAnalyser
-            }
-            $accepted = in_array('iterable', $parent, true) && $reflection->implementsInterface(\Traversable::class);
+            $accepted = false;
             foreach ($parent as $parentType) {
-                if ($this->isBuiltin($parentType)) {
+                if ($parentType === 'iterable') {
+                    $parentType = \Traversable::class;
+                } elseif ($this->isBuiltin($parentType)) {
                     continue;
                 }
+                // null: a missing class (reported by MissingClassAnalyser), undecidable
                 $accepted = $accepted || $module->isModuleClass($parentType)
-                    || $reflection->isSubclassOf($parentType) || strcasecmp($reflection->getName(), $parentType) === 0;
+                    || $this->classLocator->isA($type, $parentType) !== false;
             }
             if (!$accepted) {
                 return false;

@@ -52,6 +52,25 @@ class ClassLocator
     }
 
     /**
+     * Is $className the same as, a subclass of or an implementation of $parentName (1.x aliases resolved)?
+     * Null when either class does not exist or cannot be loaded. Only call this for names that are not
+     * module classes.
+     */
+    public function isA(string $className, string $parentName): ?bool
+    {
+        $className = $this->resolve($className);
+        $parentName = $this->resolve($parentName);
+        if ($className === null || $parentName === null) {
+            return null;
+        }
+        try {
+            return is_a($className, $parentName, true);
+        } catch (\Throwable) {
+            return null; // e.g. a library class whose own parent is not installed
+        }
+    }
+
+    /**
      * The real class behind a class_alias() of a library class (e.g. the Symfony BC aliases
      * in Core/Compatibility), or null. The 1.x shop aliases (oxarticle) are not reported.
      */

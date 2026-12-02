@@ -6,13 +6,30 @@ use Symfony\Contracts\EventDispatcher\Event;
 
 class Article extends Article_parent
 {
-    public function getLink($iLang = null, $blMain = false, $extra = null)
+    // PHP does not check constructor signatures
+    public function __construct(int $required)
     {
-        return parent::getLink($iLang, $blMain);
+        parent::__construct();
+    }
+
+    // variadic covers the parent's parameters
+    public function getLink(...$arguments)
+    {
+        return parent::getLink(...$arguments);
+    }
+
+    // private in the parent: not an override
+    public function resolveManufacturerTitle(int $other): int
+    {
+        return $other;
+    }
+
+    protected function _getAttribsString(&$sAttributeSql, &$iCnt)
+    {
     }
 
     public function createEvent(): Event
     {
-        return new Event();
+        return class_exists(\Some\Optional\Thing::class) ? new Event() : new Event();
     }
 }

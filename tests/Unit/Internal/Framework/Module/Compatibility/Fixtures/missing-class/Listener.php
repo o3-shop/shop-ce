@@ -9,6 +9,10 @@ class Listener extends ExceptionHandler
 {
     public function onEvent(Event $event): Helper
     {
-        return new Helper();
+        try {
+            return $event instanceof \Some\Removed\Event ? new Helper() : new Helper();
+        } catch (\Some\Removed\Exception $exception) {
+            return new Helper();
+        }
     }
 }

@@ -37,8 +37,11 @@ use PhpParser\ParserFactory;
  */
 class ModuleCompatibilityChecker
 {
-    /** Directories and files whose code never runs in the shop (dot files are skipped too). */
-    private const SKIPPED = ['tests', 'test', 'vendor', 'node_modules', 'rector.php', 'ecs.php'];
+    /** Entries in the module root whose code never runs in the shop (dot files are skipped everywhere). */
+    private const SKIPPED = ['tests', 'test', 'node_modules', 'rector.php', 'ecs.php'];
+
+    /** The module's bundled dependencies: only read for the class names they declare. */
+    private const VENDOR = 'vendor';
 
     private Parser $parser;
 
@@ -64,13 +67,14 @@ class ModuleCompatibilityChecker
         $moduleClasses = [];
         foreach ($modules as $id => $module) {
             $parsed[$id] = $this->parseDirectory($module['path']);
-            foreach ($parsed[$id]['files'] as $statements) {
+            foreach ([...array_values($parsed[$id]['files']), ...$parsed[$id]['vendor']] as $statements) {
                 foreach ((new NodeFinder())->findInstanceOf($statements, ClassLike::class) as $classLike) {
                     if ($classLike->namespacedName !== null) {
                         $moduleClasses[strtolower($classLike->namespacedName->toString())] = true;
                     }
                 }
             }
+            $parsed[$id]['vendor'] = [];
         }
 
         $findings = [];
@@ -112,11 +116,12 @@ class ModuleCompatibilityChecker
     }
 
     /**
-     * @return array{files: array<string, Node[]>, errors: Finding[]}
+     * @return array{files: array<string, Node[]>, vendor: array<Node[]>, errors: Finding[]}
      */
     private function parseDirectory(string $path): array
     {
-        $result = ['files' => [], 'errors' => []];
+        $result = ['files' => [], 'vendor' => [], 'errors' => []];
+        $path = rtrim($path, '/');
         if (!is_dir($path)) {
             $result['errors'][] = new Finding(
                 Finding::ERROR,
@@ -132,7 +137,7 @@ class ModuleCompatibilityChecker
         $directories = new \RecursiveCallbackFilterIterator(
             new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS),
             static fn (\SplFileInfo $file): bool => !str_starts_with($file->getFilename(), '.')
-                && !in_array(strtolower($file->getFilename()), self::SKIPPED, true)
+                && !($file->getPath() === $path && in_array(strtolower($file->getFilename()), self::SKIPPED, true))
         );
         $files = [];
         foreach (new \RecursiveIteratorIterator($directories) as $file) {
@@ -143,10 +148,14 @@ class ModuleCompatibilityChecker
         sort($files);
 
         foreach ($files as $file) {
-            $relativePath = substr($file, strlen(rtrim($path, '/')) + 1);
+            $relativePath = substr($file, strlen($path) + 1);
+            $isVendor = stripos($relativePath, self::VENDOR . '/') === 0;
             try {
                 $statements = $this->parser->parse((string)file_get_contents($file)) ?? [];
             } catch (Error $error) {
+                if ($isVendor) {
+                    continue; // not the module's own code
+                }
                 $result['errors'][] = new Finding(
                     Finding::ERROR,
                     $relativePath,
@@ -156,8 +165,12 @@ class ModuleCompatibilityChecker
                 );
                 continue;
             }
-            $traverser = new NodeTraverser(new NameResolver());
-            $result['files'][$relativePath] = $traverser->traverse($statements);
+            $statements = (new NodeTraverser(new NameResolver()))->traverse($statements);
+            if ($isVendor) {
+                $result['vendor'][] = $statements;
+            } else {
+                $result['files'][$relativePath] = $statements;
+            }
         }
 
         return $result;

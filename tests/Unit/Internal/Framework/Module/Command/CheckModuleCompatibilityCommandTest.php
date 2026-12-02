@@ -57,7 +57,7 @@ final class CheckModuleCompatibilityCommandTest extends TestCase
 
         $this->assertSame(1, $tester->execute([]));
         $this->assertStringContainsString('Listener.php:8', $tester->getDisplay());
-        $this->assertStringContainsString('2 module(s) checked: 1 error(s), 1 warning(s).', $tester->getDisplay());
+        $this->assertStringContainsString('2 module(s) checked: 2 error(s), 4 warning(s).', $tester->getDisplay());
     }
 
     public function testWarningsFailOnlyWithStrict(): void
@@ -84,8 +84,17 @@ final class CheckModuleCompatibilityCommandTest extends TestCase
         [$tester] = $this->tester(['missing-class']);
 
         $this->assertSame(1, $tester->execute(['--format' => 'json']));
-        $finding = json_decode($tester->getDisplay(), true)['modules'][0]['findings'][0];
-        $this->assertSame(['error', 'Listener.php', 8], [$finding['severity'], $finding['file'], $finding['line']]);
+        $finding = json_decode($tester->getDisplay(), true)['modules'][0]['findings'][1];
+        $this->assertSame(['error', 'Controller/Test/Probe.php', 9], [$finding['severity'], $finding['file'], $finding['line']]);
+    }
+
+    public function testJsonSurvivesInvalidUtf8(): void
+    {
+        [$tester] = $this->tester(['latin1-services']);
+
+        $tester->execute(['--format' => 'json']);
+        $json = json_decode($tester->getDisplay(), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertStringContainsString("Caf\u{FFFD}\\MailerFactory", $json['modules'][0]['findings'][0]['message']);
     }
 
     public function testMetadataClassExtensionsAreChecked(): void
@@ -96,7 +105,7 @@ final class CheckModuleCompatibilityCommandTest extends TestCase
         ]);
 
         $this->assertSame(1, $tester->execute([]));
-        $this->assertStringContainsString('1 module(s) checked: 6 error(s), 0 warning(s).', $tester->getDisplay());
+        $this->assertStringContainsString('1 module(s) checked: 8 error(s), 0 warning(s).', $tester->getDisplay());
     }
 
     public function testUnknownModuleAndFormatFail(): void

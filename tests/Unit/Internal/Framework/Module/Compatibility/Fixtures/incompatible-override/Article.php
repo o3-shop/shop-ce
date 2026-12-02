@@ -8,4 +8,8 @@ class Article extends Article_parent
     {
         return '';
     }
+
+    protected function _getAttribsString($sAttributeSql, &$iCnt)
+    {
+    }
 }

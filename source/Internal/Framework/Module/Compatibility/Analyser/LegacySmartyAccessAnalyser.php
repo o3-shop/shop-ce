@@ -24,7 +24,6 @@ namespace OxidEsales\EshopCommunity\Internal\Framework\Module\Compatibility\Anal
 
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Compatibility\Finding;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Compatibility\ModuleSource;
-use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
 use PhpParser\NodeFinder;
@@ -37,32 +36,17 @@ use PhpParser\NodeFinder;
  */
 class LegacySmartyAccessAnalyser implements ModuleCompatibilityAnalyserInterface
 {
-    private const TEMPLATING_NAMES = [
-        'oxidesales\eshopcommunity\internal\framework\templating\templaterendererbridgeinterface',
-        'oxidesales\eshopcommunity\internal\framework\templating\templateengineinterface',
-        'oxidesales\eshopcommunity\internal\framework\templating\templaterendererinterface',
-    ];
-
     public function analyse(ModuleSource $module): array
     {
         $findings = [];
-        $finder = new NodeFinder();
         foreach ($module->files as $file => $statements) {
-            $usesTemplatingServices = $finder->findFirst(
-                $statements,
-                static fn (Node $node): bool => $node instanceof Node\Name
-                    && in_array(strtolower($node->toString()), self::TEMPLATING_NAMES, true)
-            ) !== null;
-
-            foreach ($finder->findInstanceOf($statements, MethodCall::class) as $call) {
+            foreach ((new NodeFinder())->findInstanceOf($statements, MethodCall::class) as $call) {
                 $method = $call->name instanceof Identifier ? $call->name->toLowerString() : '';
-                if (!in_array($method, ['getsmarty', 'setsmarty'], true)) {
-                    continue;
-                }
-                $onTemplateEngine = $call->var instanceof MethodCall
+                $onTemplateEngine = in_array($method, ['getsmarty', 'setsmarty'], true)
+                    && $call->var instanceof MethodCall
                     && $call->var->name instanceof Identifier
                     && $call->var->name->toLowerString() === 'gettemplateengine';
-                if (!$onTemplateEngine && !$usesTemplatingServices) {
+                if (!$onTemplateEngine) {
                     continue;
                 }
                 $findings[] = new Finding(
