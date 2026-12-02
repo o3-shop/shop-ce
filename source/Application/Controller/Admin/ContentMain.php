@@ -240,7 +240,7 @@ class ContentMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make prepareIdent() the canonical override target.
      */
-    protected function prepareIdent(string $sIdent)
+    protected function prepareIdent($sIdent)
     {
         return $this->_prepareIdent($sIdent);
     }
@@ -299,7 +299,7 @@ class ContentMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make checkIdent() the canonical override target.
      */
-    protected function checkIdent(string $sIdent, string $sOxId)
+    protected function checkIdent($sIdent, $sOxId)
     {
         return $this->_checkIdent($sIdent, $sOxId);
     }

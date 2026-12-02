@@ -135,7 +135,7 @@ class AccountDownloadsController extends AccountController
      *           so downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function prepareForTemplate(\OxidEsales\Eshop\Application\Model\OrderFileList $oOrderFileList): array
+    protected function prepareForTemplate($oOrderFileList)
     {
         return $this->_prepareForTemplate($oOrderFileList);
     }

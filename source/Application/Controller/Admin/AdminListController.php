@@ -212,7 +212,7 @@ class AdminListController extends AdminController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    public function getViewListSize(): int
+    public function getViewListSize()
     {
         return $this->_getViewListSize();
     }
@@ -248,7 +248,7 @@ class AdminListController extends AdminController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function getUserDefListSize(): int
+    protected function getUserDefListSize()
     {
         return $this->_getUserDefListSize();
     }
@@ -337,7 +337,7 @@ class AdminListController extends AdminController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function calcListItemsCount(string $sql)
+    protected function calcListItemsCount($sql)
     {
         $this->_calcListItemsCount($sql);
     }
@@ -378,7 +378,7 @@ class AdminListController extends AdminController
      *           so downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function setCurrentListPosition(?string $page = null)
+    protected function setCurrentListPosition($page = null)
     {
         $this->_setCurrentListPosition($page);
     }
@@ -453,7 +453,7 @@ class AdminListController extends AdminController
     /**
      * Builds and returns SQL query string.
      *
-     * @param object $listObject list main object
+     * @param object|null $listObject list main object
      *
      * @return string
      * @deprecated Use buildSelectString() instead. This underscore-prefixed name is
@@ -469,7 +469,7 @@ class AdminListController extends AdminController
     /**
      * Builds and returns SQL query string.
      *
-     * @param object $listObject list main object
+     * @param object|null $listObject list main object
      *
      * @return string
      *
@@ -478,7 +478,7 @@ class AdminListController extends AdminController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function buildSelectString(?object $listObject = null): string
+    protected function buildSelectString($listObject = null)
     {
         return $this->_buildSelectString($listObject);
     }
@@ -520,7 +520,7 @@ class AdminListController extends AdminController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make processFilter() the canonical override target.
      */
-    protected function processFilter(string $fieldValue): string
+    protected function processFilter($fieldValue)
     {
         return $this->_processFilter($fieldValue);
     }
@@ -568,7 +568,7 @@ class AdminListController extends AdminController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make buildFilter() the canonical override target.
      */
-    protected function buildFilter(string $value, bool $isSearchValue): string
+    protected function buildFilter($value, $isSearchValue)
     {
         return $this->_buildFilter($value, $isSearchValue);
     }
@@ -601,7 +601,7 @@ class AdminListController extends AdminController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make isSearchValue() the canonical override target.
      */
-    protected function isSearchValue(string $fieldValue): bool
+    protected function isSearchValue($fieldValue)
     {
         return $this->_isSearchValue($fieldValue);
     }
@@ -689,7 +689,7 @@ class AdminListController extends AdminController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function prepareWhereQuery(array $whereQuery, string $fullQuery): string
+    protected function prepareWhereQuery($whereQuery, $fullQuery)
     {
         return $this->_prepareWhereQuery($whereQuery, $fullQuery);
     }

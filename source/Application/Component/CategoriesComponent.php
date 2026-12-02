@@ -130,7 +130,7 @@ class CategoriesComponent extends BaseController
     /**
      * get active category id
      *
-     * @return string
+     * @return string|null
      * @throws DatabaseConnectionException
      * @throws DatabaseErrorException
      * @throws ObjectException
@@ -176,7 +176,7 @@ class CategoriesComponent extends BaseController
     /**
      * get active category id
      *
-     * @return string
+     * @return string|null
      * @throws DatabaseConnectionException
      * @throws DatabaseErrorException
      * @throws ObjectException
@@ -186,7 +186,7 @@ class CategoriesComponent extends BaseController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getActCat() the canonical override target.
      */
-    protected function getActCat(): string
+    protected function getActCat()
     {
         return $this->_getActCat();
     }
@@ -229,7 +229,7 @@ class CategoriesComponent extends BaseController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function loadCategoryTree(string $sActCat)
+    protected function loadCategoryTree($sActCat)
     {
         $this->_loadCategoryTree($sActCat);
     }
@@ -237,7 +237,7 @@ class CategoriesComponent extends BaseController
     /**
      * Manufacturer tree loader
      *
-     * @param string $sActManufacturer active Manufacturer id
+     * @param string|null $sActManufacturer active Manufacturer id
      * @deprecated Use loadManufacturerTree() instead. This underscore-prefixed name is
      *             retained only for backward compatibility with module subclasses that
      *             already override it; new code, including new modules, MUST NOT call or
@@ -267,14 +267,14 @@ class CategoriesComponent extends BaseController
     /**
      * Manufacturer tree loader
      *
-     * @param string $sActManufacturer active Manufacturer id
+     * @param string|null $sActManufacturer active Manufacturer id
      *
      * @internal If your override does not fully replace the behavior, call
      *           parent::loadManufacturerTree() (not the deprecated _loadManufacturerTree())
      *           so downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function loadManufacturerTree(string $sActManufacturer)
+    protected function loadManufacturerTree($sActManufacturer)
     {
         $this->_loadManufacturerTree($sActManufacturer);
     }
@@ -307,11 +307,11 @@ class CategoriesComponent extends BaseController
      * Adds additional parameters: active category, list type and category id
      *
      * @param Article $oProduct loaded product
-     * @param string $sActCat active category id
-     * @param string $sActManufacturer active manufacturer id
-     * @param string $sActVendor active vendor
+     * @param string|null $sActCat active category id
+     * @param string|null $sActManufacturer active manufacturer id
+     * @param string|null $sActVendor active vendor
      *
-     * @return string $sActCat
+     * @return string|null $sActCat
      * @throws DatabaseConnectionException
      * @throws DatabaseErrorException
      * @throws ObjectException
@@ -361,11 +361,11 @@ class CategoriesComponent extends BaseController
      * Adds additional parameters: active category, list type and category id
      *
      * @param Article $oProduct loaded product
-     * @param string $sActCat active category id
-     * @param string $sActManufacturer active manufacturer id
-     * @param string $sActVendor active vendor
+     * @param string|null $sActCat active category id
+     * @param string|null $sActManufacturer active manufacturer id
+     * @param string|null $sActVendor active vendor
      *
-     * @return string $sActCat
+     * @return string|null $sActCat
      * @throws DatabaseConnectionException
      * @throws DatabaseErrorException
      * @throws ObjectException
@@ -375,7 +375,7 @@ class CategoriesComponent extends BaseController
      *           so downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function addAdditionalParams(\OxidEsales\Eshop\Application\Model\Article $oProduct, string $sActCat, string $sActManufacturer, string $sActVendor): string
+    protected function addAdditionalParams($oProduct, $sActCat, $sActManufacturer, $sActVendor)
     {
         return $this->_addAdditionalParams($oProduct, $sActCat, $sActManufacturer, $sActVendor);
     }
@@ -426,7 +426,7 @@ class CategoriesComponent extends BaseController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function getDefaultParams(\OxidEsales\Eshop\Application\Model\Article $oProduct): array
+    protected function getDefaultParams($oProduct)
     {
         return $this->_getDefaultParams($oProduct);
     }

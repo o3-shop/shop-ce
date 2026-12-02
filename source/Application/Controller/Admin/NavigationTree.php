@@ -103,7 +103,7 @@ class NavigationTree extends Base
       *           bypass this name. Issue #108 will eventually invert this and
       *           make cleanEmptyParents() the canonical override target.
      */
-    protected function cleanEmptyParents(\DOMDocument $dom, string $parentXPath, string $childXPath)
+    protected function cleanEmptyParents($dom, $parentXPath, $childXPath)
     {
         $this->_cleanEmptyParents($dom, $parentXPath, $childXPath);
     }

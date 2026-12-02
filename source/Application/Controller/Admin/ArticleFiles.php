@@ -265,7 +265,7 @@ class ArticleFiles extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make processOptions() the canonical override target.
      */
-    protected function processOptions(array $aParams): array
+    protected function processOptions($aParams)
     {
         return $this->_processOptions($aParams);
     }

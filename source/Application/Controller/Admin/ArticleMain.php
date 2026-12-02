@@ -165,7 +165,7 @@ class ArticleMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getEditValue() the canonical override target.
      */
-    protected function getEditValue($oObject, $sField): string
+    protected function getEditValue($oObject, $sField)
     {
         return $this->_getEditValue($oObject, $sField);
     }
@@ -290,7 +290,7 @@ class ArticleMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make processLongDesc() the canonical override target.
      */
-    protected function processLongDesc(string $sValue): string
+    protected function processLongDesc($sValue)
     {
         return $this->_processLongDesc($sValue);
     }
@@ -333,7 +333,7 @@ class ArticleMain extends AdminDetailsController
      *           so downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function resetCategoriesCounter(string $sArticleId)
+    protected function resetCategoriesCounter($sArticleId)
     {
         $this->_resetCategoriesCounter($sArticleId);
     }
@@ -510,7 +510,7 @@ class ArticleMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make copyCategories() the canonical override target.
      */
-    protected function copyCategories(string $sOldId, string $newArticleId)
+    protected function copyCategories($sOldId, $newArticleId)
     {
         $this->_copyCategories($sOldId, $newArticleId);
     }

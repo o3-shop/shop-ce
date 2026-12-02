@@ -167,9 +167,9 @@ class UtilsComponent extends BaseController
      * Adds chosen product to defined user list. if amount is 0, item is removed from the list
      *
      * @param string $sListType user product list type
-     * @param string $sProductId product id
+     * @param string|null $sProductId product id
      * @param double $dAmount product amount
-     * @param array $aSel product selection list
+     * @param array|null $aSel product selection list
      * @throws Exception
      * @deprecated Transitional during #107. Modules SHOULD override _toList()
       *             for now — internal call paths route through it. The
@@ -241,9 +241,9 @@ class UtilsComponent extends BaseController
      * Adds chosen product to defined user list. if amount is 0, item is removed from the list
      *
      * @param string $sListType user product list type
-     * @param string $sProductId product id
-     * @param double $dAmount product amount
-     * @param array $aSel product selection list
+     * @param string|null $sProductId product id
+     * @param double|string|null $dAmount product amount
+     * @param array|null $aSel product selection list
      * @throws Exception
      *
      * @internal Public delegate during the #107 transition. Module subclasses
@@ -251,7 +251,7 @@ class UtilsComponent extends BaseController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make toList() the canonical override target.
      */
-    protected function toList(string $sListType, string $sProductId, float $dAmount, array $aSel)
+    protected function toList($sListType, $sProductId, $dAmount, $aSel)
     {
         return $this->_toList($sListType, $sProductId, $dAmount, $aSel);
     }

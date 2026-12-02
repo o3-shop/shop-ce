@@ -458,7 +458,7 @@ class InputValidator extends \OxidEsales\Eshop\Core\Base
       *           bypass this name. Issue #108 will eventually invert this and
       *           make addValidationError() the canonical override target.
      */
-    public function addValidationError(string $fieldName, \OxidEsales\Eshop\Core\Exception\StandardException $error): \OxidEsales\Eshop\Core\Exception\StandardException
+    public function addValidationError($fieldName, $error)
     {
         return $this->_addValidationError($fieldName, $error);
     }

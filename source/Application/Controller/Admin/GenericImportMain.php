@@ -261,7 +261,7 @@ class GenericImportMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getCsvFieldsNames() the canonical override target.
      */
-    protected function getCsvFieldsNames(): array
+    protected function getCsvFieldsNames()
     {
         return $this->_getCsvFieldsNames();
     }
@@ -400,7 +400,7 @@ class GenericImportMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make checkErrors() the canonical override target.
      */
-    protected function checkErrors(int $iNavStep): int
+    protected function checkErrors($iNavStep)
     {
         return $this->_checkErrors($iNavStep);
     }
@@ -487,7 +487,7 @@ class GenericImportMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make checkImportErrors() the canonical override target.
      */
-    protected function checkImportErrors(object $oErpImport)
+    protected function checkImportErrors($oErpImport)
     {
         $this->_checkImportErrors($oErpImport);
     }

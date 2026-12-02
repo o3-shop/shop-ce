@@ -219,7 +219,7 @@ class ArticleVariant extends AdminDetailsController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function isAnythingChanged(\OxidEsales\Eshop\Application\Model\Article $oProduct, array $aData): bool
+    protected function isAnythingChanged($oProduct, $aData)
     {
         return $this->_isAnythingChanged($oProduct, $aData);
     }
@@ -265,7 +265,7 @@ class ArticleVariant extends AdminDetailsController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function getProductParent(string $sParentId): \OxidEsales\Eshop\Application\Model\Article
+    protected function getProductParent($sParentId)
     {
         return $this->_getProductParent($sParentId);
     }

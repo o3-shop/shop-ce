@@ -212,7 +212,7 @@ class CategoryMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make processLongDesc() the canonical override target.
      */
-    protected function processLongDesc(string $sValue): string
+    protected function processLongDesc($sValue)
     {
         return $this->_processLongDesc($sValue);
     }
@@ -320,7 +320,7 @@ class CategoryMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make deleteCatPicture() the canonical override target.
      */
-    protected function deleteCatPicture(\OxidEsales\Eshop\Application\Model\Category $item, string $field): void
+    protected function deleteCatPicture($item, $field)
     {
         $this->_deleteCatPicture($item, $field);
     }
@@ -384,7 +384,7 @@ class CategoryMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make parseRequestParametersForSave() the canonical override target.
      */
-    protected function parseRequestParametersForSave(array $aReqParams): array
+    protected function parseRequestParametersForSave($aReqParams)
     {
         return $this->_parseRequestParametersForSave($aReqParams);
     }

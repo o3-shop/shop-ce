@@ -346,7 +346,7 @@ class BasketComponent extends BaseController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function getRedirectUrl(): string
+    protected function getRedirectUrl()
     {
         return $this->_getRedirectUrl();
     }
@@ -371,10 +371,10 @@ class BasketComponent extends BaseController
      * Collects and returns array of items to add to basket. Product info is taken not only from
      * given parameters, but additionally from request 'aproducts' parameter
      *
-     * @param string $sProductId product ID
-     * @param double $dAmount    product amount
-     * @param array  $aSel       product select lists
-     * @param array  $aPersParam product persistent parameters
+     * @param string|null $sProductId product ID
+     * @param double|string|null $dAmount    product amount
+     * @param array|null $aSel      product select lists
+     * @param array|null $aPersParam product persistent parameters
      * @param bool   $blOverride amount override status
      *
      * @return array|bool
@@ -442,10 +442,10 @@ class BasketComponent extends BaseController
      * Collects and returns array of items to add to basket. Product info is taken not only from
      * given parameters, but additionally from request 'aproducts' parameter
      *
-     * @param string $sProductId product ID
-     * @param double $dAmount    product amount
-     * @param array  $aSel       product select lists
-     * @param array  $aPersParam product persistent parameters
+     * @param string|null $sProductId product ID
+     * @param double|string|null $dAmount    product amount
+     * @param array|null $aSel      product select lists
+     * @param array|null $aPersParam product persistent parameters
      * @param bool   $blOverride amount override status
      *
      * @return array|bool
@@ -456,12 +456,12 @@ class BasketComponent extends BaseController
       *           make getItems() the canonical override target.
      */
     protected function getItems(
-        ?string $sProductId = null,
-        ?float $dAmount = null,
-        ?array $aSel = null,
-        ?array $aPersParam = null,
-        bool $blOverride = false
-    ): array|bool {
+        $sProductId = null,
+        $dAmount = null,
+        $aSel = null,
+        $aPersParam = null,
+        $blOverride = false
+    ) {
         return $this->_getItems($sProductId, $dAmount, $aSel, $aPersParam, $blOverride);
     }
 
@@ -557,7 +557,7 @@ class BasketComponent extends BaseController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make setLastCall() the canonical override target.
      */
-    protected function setLastCall(string $sCallName, array $aProductInfo, array $aBasketInfo)
+    protected function setLastCall($sCallName, $aProductInfo, $aBasketInfo)
     {
         $this->_setLastCall($sCallName, $aProductInfo, $aBasketInfo);
     }
@@ -585,7 +585,7 @@ class BasketComponent extends BaseController
      *           overrides in the class chain are preserved. Template-method refactor tracked
      *           in o3-shop/o3-shop#108.
      */
-    protected function setLastCallFnc(string $sCallName)
+    protected function setLastCallFnc($sCallName)
     {
         $this->_setLastCallFnc($sCallName);
     }
@@ -593,7 +593,7 @@ class BasketComponent extends BaseController
     /**
      * Getting last call function name (data used by econda)
      *
-     * @return string
+     * @return string|null
      * @deprecated Use getLastCallFnc() instead. This underscore-prefixed name is retained only
      *             for backward compatibility with module subclasses that already override it;
      *             new code, including new modules, MUST NOT call or override _getLastCallFnc().
@@ -606,14 +606,14 @@ class BasketComponent extends BaseController
     /**
      * Getting last call function name (data used by econda)
      *
-     * @return string
+     * @return string|null
      *
      * @internal If your override does not fully replace the behavior, call
      *           parent::getLastCallFnc() (not the deprecated _getLastCallFnc()) so downstream
      *           overrides in the class chain are preserved. Template-method refactor tracked
      *           in o3-shop/o3-shop#108.
      */
-    protected function getLastCallFnc(): string
+    protected function getLastCallFnc()
     {
         return $this->_getLastCallFnc();
     }

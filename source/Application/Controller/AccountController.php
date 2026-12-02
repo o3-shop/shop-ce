@@ -182,7 +182,7 @@ class AccountController extends FrontendController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function getLoginTemplate(): string
+    protected function getLoginTemplate()
     {
         return $this->_getLoginTemplate();
     }

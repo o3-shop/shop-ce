@@ -81,7 +81,7 @@ class ManufacturerSeo extends ObjectSeo
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getEncoder() the canonical override target.
      */
-    protected function getEncoder(): \OxidEsales\Eshop\Application\Model\SeoEncoderManufacturer
+    protected function getEncoder()
     {
         return $this->_getEncoder();
     }
@@ -123,7 +123,7 @@ class ManufacturerSeo extends ObjectSeo
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getType() the canonical override target.
      */
-    protected function getType(): string
+    protected function getType()
     {
         return $this->_getType();
     }

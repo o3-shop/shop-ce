@@ -80,7 +80,7 @@ class ActionsOrderAjax extends ListComponentAjax
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getQuery() the canonical override target.
      */
-    protected function getQuery(): string
+    protected function getQuery()
     {
         return $this->_getQuery();
     }

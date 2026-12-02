@@ -61,7 +61,7 @@ class SeoEncoderContent extends SeoEncoder
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getUrlExtension() the canonical override target.
      */
-    protected function getUrlExtension(): string
+    protected function getUrlExtension()
     {
         return $this->_getUrlExtension();
     }
@@ -189,7 +189,7 @@ class SeoEncoderContent extends SeoEncoder
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getAltUri() the canonical override target.
      */
-    protected function getAltUri(string $sObjectId, int $iLang)
+    protected function getAltUri($sObjectId, $iLang)
     {
         return $this->_getAltUri($sObjectId, $iLang);
     }

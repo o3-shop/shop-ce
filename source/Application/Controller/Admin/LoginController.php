@@ -266,7 +266,7 @@ class LoginController extends AdminController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getAvailableLanguages() the canonical override target.
      */
-    protected function getAvailableLanguages(): array
+    protected function getAvailableLanguages()
     {
         return $this->_getAvailableLanguages();
     }
@@ -298,7 +298,7 @@ class LoginController extends AdminController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getBrowserLanguage() the canonical override target.
      */
-    protected function getBrowserLanguage(): string
+    protected function getBrowserLanguage()
     {
         return $this->_getBrowserLanguage();
     }

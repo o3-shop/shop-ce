@@ -239,7 +239,7 @@ class UserComponent extends BaseController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function loadSessionUser(): void
+    protected function loadSessionUser()
     {
         $this->_loadSessionUser();
     }
@@ -347,7 +347,7 @@ class UserComponent extends BaseController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make afterLogin() the canonical override target.
      */
-    protected function afterLogin(\OxidEsales\Eshop\Application\Model\User $oUser): string
+    protected function afterLogin($oUser)
     {
         return $this->_afterLogin($oUser);
     }
@@ -1004,7 +1004,7 @@ class UserComponent extends BaseController
      *           overrides in the class chain are preserved. Template-method refactor tracked
      *           in o3-shop/o3-shop#108.
      */
-    protected function getLogoutLink(): string
+    protected function getLogoutLink()
     {
         return $this->_getLogoutLink();
     }

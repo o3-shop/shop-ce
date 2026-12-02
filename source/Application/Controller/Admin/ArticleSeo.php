@@ -228,7 +228,7 @@ class ArticleSeo extends ObjectSeo
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function getCategoryList(\OxidEsales\Eshop\Application\Model\Article $oArticle): array
+    protected function getCategoryList($oArticle)
     {
         return $this->_getCategoryList($oArticle);
     }

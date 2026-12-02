@@ -2389,7 +2389,7 @@ class Email extends PHPMailer
      *
      * @return Shop
      */
-    public function getShop(): \OxidEsales\Eshop\Application\Model\Shop
+    public function getShop()
     {
         return $this->_getShop();
     }

@@ -67,7 +67,7 @@ class SeoEncoderVendor extends SeoEncoder
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getUrlExtension() the canonical override target.
      */
-    protected function getUrlExtension(): string
+    protected function getUrlExtension()
     {
         return $this->_getUrlExtension();
     }
@@ -212,7 +212,7 @@ class SeoEncoderVendor extends SeoEncoder
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getAltUri() the canonical override target.
      */
-    protected function getAltUri(string $vendorId, int $languageId)
+    protected function getAltUri($vendorId, $languageId)
     {
         return $this->_getAltUri($vendorId, $languageId);
     }

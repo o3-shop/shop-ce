@@ -112,7 +112,7 @@ class DiagnosticsMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make hasError() the canonical override target.
      */
-    protected function hasError(): bool
+    protected function hasError()
     {
         return $this->_hasError();
     }
@@ -144,7 +144,7 @@ class DiagnosticsMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getErrorMessage() the canonical override target.
      */
-    protected function getErrorMessage(): string
+    protected function getErrorMessage()
     {
         return $this->_getErrorMessage();
     }
@@ -393,7 +393,7 @@ class DiagnosticsMain extends AdminDetailsController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make runBasicDiagnostics() the canonical override target.
      */
-    protected function runBasicDiagnostics(): array
+    protected function runBasicDiagnostics()
     {
         return $this->_runBasicDiagnostics();
     }

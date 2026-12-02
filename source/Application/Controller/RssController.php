@@ -93,7 +93,7 @@ class RssController extends FrontendController
       *           bypass this name. Issue #108 will eventually invert this and
       *           make getRssFeed() the canonical override target.
      */
-    protected function getRssFeed(): \OxidEsales\Eshop\Application\Model\RssFeed
+    protected function getRssFeed()
     {
         return $this->_getRssFeed();
     }
@@ -167,7 +167,7 @@ class RssController extends FrontendController
      *           downstream overrides in the class chain are preserved. Template-method
      *           refactor tracked in o3-shop/o3-shop#108.
      */
-    protected function processOutput(string $sInput): string
+    protected function processOutput($sInput)
     {
         return $this->_processOutput($sInput);
     }

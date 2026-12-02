@@ -83,7 +83,7 @@ class AdminRightsMainAjax extends ListComponentAjax
      * @return string
      * @throws DatabaseConnectionException
      */
-    protected function getQuery(): string
+    protected function getQuery()
     {
         $myConfig = Registry::getConfig();
 

@@ -401,11 +401,11 @@ class UtilsServer extends \OxidEsales\Eshop\Core\Base
     /**
      * Compares current URL to supplied string
      *
-     * @param string $sURL URL
+     * @param string|null $sURL URL
      *
      * @return bool true if $sURL is equal to current page URL
      */
-    public function isCurrentUrl(string $sURL): bool
+    public function isCurrentUrl($sURL)
     {
         // Missing protocol, cannot proceed, assuming true.
         if (!$sURL || (!str_starts_with($sURL, 'http'))) {
