@@ -1396,7 +1396,6 @@ class Utils extends \OxidEsales\Eshop\Core\Base
         $sType = false;
 
         if ($iLastDot !== false) {
-
             $sType = substr($sFileName, $iLastDot + 1);
             $sType = match ($sType) {
                 'gif' => 'image/gif',

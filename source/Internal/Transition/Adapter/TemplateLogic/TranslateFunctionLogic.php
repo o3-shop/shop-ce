@@ -47,8 +47,7 @@ class TranslateFunctionLogic
         $translation = $suffixTranslation = '';
         $translationNotFound = true;
         try {
-            $translation = $language
-->translateString($ident, $tplLang, $isAdmin);
+            $translation = $language->translateString($ident, $tplLang, $isAdmin);
             $translationNotFound = !$language->isTranslated();
             if ('NO_SUFFIX' != $suffix) {
                 $suffixTranslation = $language->translateString($suffix, $tplLang, $isAdmin);

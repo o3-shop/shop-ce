@@ -5665,7 +5665,6 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
         $sSqlSets = [];
 
         foreach ($this->_getCopyParentFields() as $sField) {
-
             $sValue = $this->$sField->value ?? 0;
             $sSqlSets[] = '`' . str_replace('oxarticles__', '', $sField) . '` = ' . $oDb->quote($sValue);
         }

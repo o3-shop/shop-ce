@@ -123,7 +123,6 @@ class VariantHandler extends Base
             $aValues = [];
             $aSelTitle = [];
             foreach ($aConfLanguages as $sKey => $sLang) {
-
                 $sPrefix = $myLang->getLanguageTag($sKey);
                 $aSelValues = $myUtils->assignValuesFromText($oSel->{'oxselectlist__oxvaldesc' . $sPrefix}->value);
                 foreach ($aSelValues as $sI => $oValue) {
@@ -456,7 +455,6 @@ class VariantHandler extends Base
         $aVariantSelections = [];
         // creating selection lists
         foreach ($aVarSelects as $iKey => $sLabel) {
-
             $aVariantSelections[$iKey] = oxNew(VariantSelectList::class, $sLabel, $iKey);
         }
 

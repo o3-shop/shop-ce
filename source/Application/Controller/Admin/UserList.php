@@ -113,8 +113,7 @@ class UserList extends AdminListController
     {
         $nameWhere = null;
         $name = '';
-        if (isset
-($whereQuery['oxuser.oxlname']) && ($name = $whereQuery['oxuser.oxlname'])) {
+        if (isset($whereQuery['oxuser.oxlname']) && ($name = $whereQuery['oxuser.oxlname'])) {
             // check if this is search string (contains % sign at beginning and end of string)
             $isSearchValue = $this->_isSearchValue($name);
             $name = $this->_processFilter($name);

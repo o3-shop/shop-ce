@@ -1224,8 +1224,7 @@ class User extends BaseModel
         // stays null when $blForceCheckOptIn short-circuits the status read, so the opt-in mail is sent
         $iOptInStatus = null;
         if ($oNewsSubscription) {
-            if ($blSubscribe && ($blForceCheckOptIn
- || ($iOptInStatus = $oNewsSubscription->getOptInStatus()) != 1)) {
+            if ($blSubscribe && ($blForceCheckOptIn || ($iOptInStatus = $oNewsSubscription->getOptInStatus()) != 1)) {
                 if (!$blSendOptIn) {
                     // double-opt-in check is disabled - assigning automatically
                     $this->addToGroup('oxidnewsletter');

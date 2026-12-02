@@ -693,8 +693,7 @@ class CategoryList extends ListModel
                 ]);
                 $parentOxRootId = $parentRight = null;
                 while (!$rs3->EOF) {
-                    $parentOxRootId
- = $rs3->fields[0];
+                    $parentOxRootId = $rs3->fields[0];
                     $parentRight = (int) $rs3->fields[1];
                     $rs3->fetchRow();
                 }

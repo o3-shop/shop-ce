@@ -158,7 +158,6 @@ class News extends MultiLanguageModel
         return parent::_update();
     }
 
-
     /**
      * Inserts object details to DB, returns true on success.
      *

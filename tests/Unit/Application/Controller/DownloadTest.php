@@ -131,7 +131,6 @@ class DownloadTest extends \OxidTestCase
      * @return null
      */
     public function testRenderFileDoesnotExists()
-
     {
         oxTestModules::addFunction('oxUtils', 'redirect', "{ throw new exception( 'testDownload', 123 );}");
         $this->setRequestParameter('sorderfileid', '_testOrderFile');

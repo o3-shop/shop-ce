@@ -951,7 +951,6 @@ class ArticleList extends ListModel
         $sFilterSql = '';
 
         if ($aIds) {
-
             foreach ($aIds as $aArt) {
                 if ($sIds) {
                     $sIds .= ', ';

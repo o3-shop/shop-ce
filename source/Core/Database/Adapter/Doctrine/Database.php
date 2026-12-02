@@ -947,8 +947,7 @@ class Database implements DatabaseInterface
      * @throws DatabaseConnectionException
      * @throws DatabaseErrorException
      */
-    protected function handleException(
-\OxidEsales\Eshop\Core\Exception\StandardException $exception)
+    protected function handleException(\OxidEsales\Eshop\Core\Exception\StandardException $exception)
     {
         throw $exception;
     }

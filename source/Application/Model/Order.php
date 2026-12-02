@@ -1487,7 +1487,6 @@ class Order extends BaseModel
         $aCurrencies = Registry::getConfig()->getCurrencyArray();
         $oBasketCur = null;
         foreach ($aCurrencies as $oCur) {
-
             if ($oCur->name == $this->oxorder__oxcurrency->value) {
                 $oBasketCur = $oCur;
                 break;

@@ -80,8 +80,7 @@ function oxvariantselect_addSubvariants($oMdVariants, $iLevel, &$aSelectBoxes, &
         $blVisible = false;
         $sSelectedVariant = null;
         $sSelectBoxName = '';
-        foreach ($oMdVariants
- as $sKey => $oVariant) {
+        foreach ($oMdVariants as $sKey => $oVariant) {
             $sSelectBoxName = 'mdVariantSelect_' . $oVariant->getParentId();
             $aSelectBoxes[$iLevel][] = $sSelectBoxName;
             $aOptions[$oVariant->getId()] = $oVariant->getName();

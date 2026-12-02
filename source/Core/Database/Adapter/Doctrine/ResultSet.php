@@ -83,7 +83,6 @@ class ResultSet implements \IteratorAggregate, ResultSetInterface
         return $closed;
     }
 
-
     /**
      * Fetches the next row from a result set and fills the fields array.
      *

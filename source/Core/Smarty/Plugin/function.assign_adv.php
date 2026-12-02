@@ -120,8 +120,7 @@ function smarty_function_assign_adv($params, &$smarty)
         return;
     }
     $value = $params['value'];
-    if (preg_match
-('/^\s*array\s*\(\s*(.*)\s*\)\s*$/s', $value, $match)) {
+    if (preg_match('/^\s*array\s*\(\s*(.*)\s*\)\s*$/s', $value, $match)) {
         $value = (new StringInputParser())->parseArray("array({$match[1]});");
     } elseif (preg_match('/^\s*range\s*\(\s*(.*)\s*\)\s*$/s', $value, $match)) {
         $value = (new StringInputParser())->parseRange("range({$match[1]})");

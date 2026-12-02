@@ -1592,7 +1592,6 @@ class FrontendController extends BaseController
 
         if (Registry::getUtils()->seoIsActive()) {
             if ($displayObj = $this->_getSubject($languageId)) {
-
                 $url = $displayObj->getLink($languageId);
             } else {
                 $encoder = Registry::getSeoEncoder();

@@ -294,7 +294,6 @@ class Controller extends Core
         $database = $this->getDatabaseInstance();
         try {
             $database->openDatabase($databaseConfigValues);
-
         } catch (Exception $exception) {
             if (($exception->getCode() === Database::ERROR_COULD_NOT_CREATE_DB) && $this->userDecidedIgnoreDBWarning()) {
                 //User agreed to ignore SystemRequirements warning, database does not exist yet, create database.

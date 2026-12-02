@@ -540,7 +540,6 @@ class PaymentController extends FrontendController
             }
             $sCheckedId = null;
             if ($sPaymentID) {
-
                 $sCheckedId = $sPaymentID;
             } elseif (($sSelectedPaymentID = Registry::getSession()->getVariable('_selected_paymentid'))) {
                 $sCheckedId = $sSelectedPaymentID;

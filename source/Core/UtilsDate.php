@@ -309,7 +309,6 @@ class UtilsDate extends \OxidEsales\Eshop\Core\Base
         $blDefTimeFound = false;
 
         foreach (array_keys($aDefTimePatterns) as $sDefTimePattern) {
-
             if ($oStr->preg_match($sDefTimePattern, $sDate)) {
                 $blDefTimeFound = true;
                 break;

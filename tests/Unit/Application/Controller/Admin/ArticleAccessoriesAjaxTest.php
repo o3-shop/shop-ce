@@ -73,7 +73,6 @@ class ArticleAccessoriesAjaxTest extends \OxidTestCase
      * @return null
      */
     public function testGetQuery()
-
     {
         $oView = oxNew('article_accessories_ajax');
         $this->assertEquals('from ' . $this->getArticleViewTable() . ' where 1  and ' . $this->getArticleViewTable() . ".oxparentid = ''  and " . $this->getArticleViewTable() . ".oxid != ''", trim($oView->UNITgetQuery()));

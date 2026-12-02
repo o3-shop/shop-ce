@@ -57,8 +57,7 @@ function smarty_function_oxmultilang($params, &$smarty)
     $sTranslation = $sSuffixTranslation = '';
     $blTranslationNotFound = true;
     try {
-        $sTranslation = $oLang
-->translateString($sIdent, $iLang, $blAdmin);
+        $sTranslation = $oLang->translateString($sIdent, $iLang, $blAdmin);
         $blTranslationNotFound = !$oLang->isTranslated();
         if ('NO_SUFFIX' != $sSuffix) {
             $sSuffixTranslation = $oLang->translateString($sSuffix, $iLang, $blAdmin);

@@ -85,7 +85,6 @@ class ShopRdfa extends ShopConfiguration
         $aCustomersConf = Registry::getConfig()->getShopConfVar('aRDFaCustomers');
         $aCustomers = [];
         if (isset($aCustomersConf)) {
-
             foreach ($this->_aCustomers as $sCustomer => $iValue) {
                 $aCustomers[$sCustomer] = (in_array($sCustomer, $aCustomersConf)) ? 1 : 0;
             }

@@ -54,7 +54,6 @@ class DownloadController extends FrontendController
         $sFileOrderId = Registry::getRequest()->getRequestEscapedParameter('sorderfileid');
         $sError = null;
 
-
         if ($sFileOrderId) {
             $oArticleFile = oxNew(File::class);
             try {
@@ -71,7 +70,6 @@ class DownloadController extends FrontendController
                 } else {
                     $sError = 'ERROR_MESSAGE_WRONG_DOWNLOAD_LINK';
                 }
-
             } catch (StandardException $oEx) {
                 $sError = 'ERROR_MESSAGE_FILE_DOWNLOAD_FAILED';
             }

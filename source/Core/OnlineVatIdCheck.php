@@ -209,7 +209,6 @@ class OnlineVatIdCheck extends \OxidEsales\Eshop\Core\CompanyVatInChecker
 
             // stays null when every SOAP attempt failed
             return (bool) $oRes?->valid;
-
         } else {
             $this->setError('SERVICE_UNREACHABLE');
 

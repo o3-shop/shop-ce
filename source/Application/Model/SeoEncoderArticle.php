@@ -316,7 +316,6 @@ class SeoEncoderArticle extends SeoEncoder
 
         $oActCat = $this->_getCategory($oArticle, $iLang);
 
-
         if ($oActCat instanceof Category) {
             $sActCatId = $oActCat->getId();
         } elseif ($oActCat = $this->_getMainCategory($oArticle)) {

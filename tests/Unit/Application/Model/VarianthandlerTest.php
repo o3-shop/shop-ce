@@ -160,8 +160,7 @@ class VarianthandlerTest extends \OxidTestCase
         oxNew('oxVariantHandler')->genVariantFromSell(['_testSellA', '_testSellB'], $oArticle);
 
         // 3 variants from list A + 2 from list B; list A's third value must not leak into list B
-        $this->assertEquals(5
-, oxDb::getDb()->getOne("select count(*) from oxarticles where oxparentid = '2000'"));
+        $this->assertEquals(5, oxDb::getDb()->getOne("select count(*) from oxarticles where oxparentid = '2000'"));
     }
 
     /**

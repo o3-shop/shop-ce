@@ -143,7 +143,6 @@ class MediaUrl extends MultiLanguageModel
         $sYoutubeUrl = $sUrl;
 
         if (strpos($sUrl, 'youtube.com')) {
-
             $sYoutubeUrl = str_replace('www.youtube.com/watch?v=', 'www.youtube.com/embed/', $sUrl);
             $sYoutubeUrl = preg_replace('/&amp;/', '?', $sYoutubeUrl, 1);
         }

@@ -183,8 +183,7 @@ class ForgotPasswordController extends FrontendController
     public function isExpiredLink()
     {
         $blExpired = false;
-        if
- (($sKey = $this->getUpdateId())) {
+        if (($sKey = $this->getUpdateId())) {
             $blExpired = oxNew(User::class)->isExpiredUpdateId($sKey);
         }
 
