@@ -827,6 +827,14 @@ class Language extends \OxidEsales\Eshop\Core\Base
             'translit_lang.php';
         $langFiles = $this->_appendLangFile($langFiles, $adminPath);
 
+        // admin child theme lang files override the admin theme ones
+        $customAdminThemeName = (string) $config->getConfigParam('sAdminCustomTheme');
+        if ($customAdminThemeName !== '') {
+            $customAdminPath = $appDirectory . 'views' . DIRECTORY_SEPARATOR . $customAdminThemeName . DIRECTORY_SEPARATOR . $language;
+            $langFiles[] = $customAdminPath . DIRECTORY_SEPARATOR . 'lang.php';
+            $langFiles = $this->_appendLangFile($langFiles, $customAdminPath);
+        }
+
         // themes options lang files
         $themePath = $appDirectory . 'views/*/' . $language;
         $langFiles = $this->_appendLangFile($langFiles, $themePath, 'options');
@@ -879,6 +887,10 @@ class Language extends \OxidEsales\Eshop\Core\Base
         if ($forAdmin) {
             $adminThemeName = $this->getContainer()->get(AdminThemeBridgeInterface::class)->getActiveTheme();
             $languageFiles[] = $this->getCustomFilePath($language, $adminThemeName);
+            $customAdminThemeName = (string) $this->getConfig()->getConfigParam('sAdminCustomTheme');
+            if ($customAdminThemeName !== '') {
+                $languageFiles[] = $this->getCustomFilePath($language, $customAdminThemeName);
+            }
         } else {
             $config = $this->getConfig();
             if ($config->getConfigParam('sTheme')) {
@@ -893,7 +905,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
     }
 
     /**
-     * @param int    $language  The language index
+     * @param string $language  The language abbreviation
      * @param string $themeName The name of the theme
      *
      * @return string
@@ -955,7 +967,10 @@ class Language extends \OxidEsales\Eshop\Core\Base
             $sLangFilesIdent = '_' . md5(implode('+', $aLangFiles));
         }
 
-        return 'langcache_' . ((int) $blAdmin) . "_{$iLang}_" . $myConfig->getShopId() . '_' . $myConfig->getConfigParam('sTheme') . $sLangFilesIdent;
+        // an admin child theme gets its own cache, so switching it on/off needs no tmp cleanup
+        $adminCustomTheme = $blAdmin ? (string) $myConfig->getConfigParam('sAdminCustomTheme') : '';
+
+        return 'langcache_' . ((int) $blAdmin) . "_{$iLang}_" . $myConfig->getShopId() . '_' . $myConfig->getConfigParam('sTheme') . $adminCustomTheme . $sLangFilesIdent;
     }
 
     /**

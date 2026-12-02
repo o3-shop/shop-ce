@@ -350,6 +350,11 @@ class UtilsView extends \OxidEsales\Eshop\Core\Base
     {
         $config = \OxidEsales\Eshop\Core\Registry::getConfig();
 
+        // admin child theme templates win over the admin theme templates
+        if ($this->isAdmin()) {
+            $this->setTemplateDir($this->getAdminCustomThemeTemplateDir());
+        }
+
         // buffer for CE (main) edition templates
         $mainTemplatesDirectory = $config->getTemplateDir($this->isAdmin());
 
@@ -362,6 +367,18 @@ class UtilsView extends \OxidEsales\Eshop\Core\Base
         }
 
         return $this->_aTemplateDir;
+    }
+
+    /**
+     * Returns the tpl directory of the admin child theme (config param sAdminCustomTheme), or null.
+     */
+    private function getAdminCustomThemeTemplateDir(): ?string
+    {
+        $config = \OxidEsales\Eshop\Core\Registry::getConfig();
+        $customTheme = (string) $config->getConfigParam('sAdminCustomTheme');
+        $templateDir = $config->getViewsDir() . $customTheme . DIRECTORY_SEPARATOR . 'tpl' . DIRECTORY_SEPARATOR;
+
+        return $customTheme !== '' && is_dir($templateDir) ? $templateDir : null;
     }
 
     /**

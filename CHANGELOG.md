@@ -30,6 +30,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   changing the module activation state. Module settings configured in the admin are kept.
   `--from-metadata` additionally merges the module's own metadata configuration into the
   project configuration first.
+- Admin child theme: the config param `sAdminCustomTheme` (`O3SHOP_CONF_ADMINCUSTOMTHEME`) names a folder in
+  `Application/views/` and `out/` whose templates, CSS/JS/images and language files override the admin theme
+  file by file ([o3-shop/o3-shop#25](https://github.com/o3-shop/o3-shop/issues/25)).
 
 ### Changed
 - the v2 dev setup (`docker/entrypoint.sh`) and CI install O3-Theme 2.x (Twig, branch `b-2.0` of

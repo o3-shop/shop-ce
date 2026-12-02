@@ -1322,6 +1322,11 @@ class Config extends \OxidEsales\Eshop\Core\Base
             $return = $this->getDir($file, $dir, $admin, $lang, $shop, $customTheme, $absolute);
         }
 
+        // Check for admin child theme (files only: folder lookups keep pointing to the admin theme)
+        if (!$return && $admin && !$ignoreCust && $file) {
+            $return = $this->getAdminCustomThemeFile($file, $dir, $langAbbr, $base, $absBase);
+        }
+
         //test lang level ..
         if (!$return && !$admin && is_readable($absBase . $path)) {
             $return = $base . $path;
@@ -1362,6 +1367,26 @@ class Config extends \OxidEsales\Eshop\Core\Base
         Registry::getUtils()->toStaticCache($cacheKey, $return);
 
         return $return;
+    }
+
+    /**
+     * Returns the file from the admin child theme (config param sAdminCustomTheme), or false.
+     */
+    private function getAdminCustomThemeFile(string $file, string $dir, string $langAbbr, string $base, string $absBase): string|false
+    {
+        $customTheme = (string) $this->getConfigParam('sAdminCustomTheme');
+        if ($customTheme === '') {
+            return false;
+        }
+
+        // language level first, as for the admin theme ($langAbbr is '-' when the language check is skipped)
+        foreach (["$customTheme/$langAbbr/$dir/$file", "$customTheme/$dir/$file"] as $path) {
+            if (is_readable($absBase . $path)) {
+                return $base . $path;
+            }
+        }
+
+        return false;
     }
 
     /**
