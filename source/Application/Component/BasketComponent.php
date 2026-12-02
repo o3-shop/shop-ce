@@ -488,8 +488,10 @@ class BasketComponent extends BaseController
         $basketInfo = $basket->getBasketSummary();
 
         $basketItemAmounts = [];
+        $basketItem = null;
 
         foreach ($products as $addProductId => $productInfo) {
+
             $data = $this->prepareProductInformation($addProductId, $productInfo);
             $productAmount = 0;
             if (isset($basketInfo->aArticles[$data['id']])) {

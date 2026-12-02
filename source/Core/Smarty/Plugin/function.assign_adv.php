@@ -119,7 +119,9 @@ function smarty_function_assign_adv($params, &$smarty)
         $smarty->trigger_error("assign_adv: missing 'value' parameter");
         return;
     }
-    if (preg_match('/^\s*array\s*\(\s*(.*)\s*\)\s*$/s', $value, $match)) {
+    $value = $params['value'];
+    if (preg_match
+('/^\s*array\s*\(\s*(.*)\s*\)\s*$/s', $value, $match)) {
         $value = (new StringInputParser())->parseArray("array({$match[1]});");
     } elseif (preg_match('/^\s*range\s*\(\s*(.*)\s*\)\s*$/s', $value, $match)) {
         $value = (new StringInputParser())->parseRange("range({$match[1]})");

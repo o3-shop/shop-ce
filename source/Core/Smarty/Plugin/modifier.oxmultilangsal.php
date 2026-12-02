@@ -44,8 +44,10 @@ function smarty_modifier_oxmultilangsal($sIdent)
         $iLang ??= 0;
     }
 
+    $sTranslation = '';
     try {
-        $sTranslation = $oLang->translateString($sIdent, $iLang, $oLang->isAdmin());
+        $sTranslation = $oLang
+->translateString($sIdent, $iLang, $oLang->isAdmin());
     } catch (\OxidEsales\Eshop\Core\Exception\LanguageException $oEx) {
         // is thrown in debug mode and has to be caught here, as smarty hangs otherwise!
     }

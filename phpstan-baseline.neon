@@ -163,12 +163,6 @@ parameters:
 			path: source/Application/Component/BasketComponent.php
 
 		-
-			message: '#^Variable \$basketItem might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Application/Component/BasketComponent.php
-
-		-
 			message: '#^Variable \$dAmount on left side of \?\?\= always exists and is always null\.$#'
 			identifier: nullCoalesce.variable
 			count: 1
@@ -306,12 +300,6 @@ parameters:
 		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Application\\Component\\CategoriesComponent\:\:_loadCategoryTree\(\) should return null but return statement is missing\.$#'
 			identifier: return.missing
-			count: 1
-			path: source/Application/Component/CategoriesComponent.php
-
-		-
-			message: '#^Negated boolean expression is always true\.$#'
-			identifier: booleanNot.alwaysTrue
 			count: 1
 			path: source/Application/Component/CategoriesComponent.php
 
@@ -955,7 +943,7 @@ parameters:
 		-
 			message: '#^If condition is always true\.$#'
 			identifier: if.alwaysTrue
-			count: 6
+			count: 5
 			path: source/Application/Component/Widget/ArticleDetails.php
 
 		-
@@ -973,12 +961,6 @@ parameters:
 		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Application\\Component\\Widget\\ArticleDetails\:\:getPriceAlarmStatus\(\) should return int but returns array\|string\.$#'
 			identifier: return.type
-			count: 1
-			path: source/Application/Component/Widget/ArticleDetails.php
-
-		-
-			message: '#^Negated boolean expression is always false\.$#'
-			identifier: booleanNot.alwaysFalse
 			count: 1
 			path: source/Application/Component/Widget/ArticleDetails.php
 
@@ -1100,12 +1082,6 @@ parameters:
 			message: '#^Right side of && is always true\.$#'
 			identifier: booleanAnd.rightAlwaysTrue
 			count: 4
-			path: source/Application/Component/Widget/ArticleDetails.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
 			path: source/Application/Component/Widget/ArticleDetails.php
 
 		-
@@ -3383,12 +3359,6 @@ parameters:
 			path: source/Application/Controller/Admin/ArticleList.php
 
 		-
-			message: '#^Parameter \#1 \$listObject \(null\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleList\:\:_buildSelectString\(\) should be compatible with parameter \$listObject \(object\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminListController\:\:_buildSelectString\(\)$#'
-			identifier: method.childParameterType
-			count: 1
-			path: source/Application/Controller/Admin/ArticleList.php
-
-		-
 			message: '#^Return type \(string\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleList\:\:render\(\) should be compatible with return type \(null\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminListController\:\:render\(\)$#'
 			identifier: method.childReturnType
 			count: 1
@@ -3688,12 +3658,6 @@ parameters:
 		-
 			message: '#^Variable \$oParentArticle in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
-			count: 1
-			path: source/Application/Controller/Admin/ArticleMain.php
-
-		-
-			message: '#^Variable \$oParentArticle might not be defined\.$#'
-			identifier: variable.undefined
 			count: 1
 			path: source/Application/Controller/Admin/ArticleMain.php
 
@@ -7892,18 +7856,6 @@ parameters:
 			path: source/Application/Controller/Admin/ListReview.php
 
 		-
-			message: '#^Parameter \#1 \$listObject \(object\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListReview\:\:_buildSelectString\(\) should be compatible with parameter \$listObject \(null\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleList\:\:_buildSelectString\(\)$#'
-			identifier: method.childParameterType
-			count: 1
-			path: source/Application/Controller/Admin/ListReview.php
-
-		-
-			message: '#^Parameter \#1 \$listObject \(object\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListReview\:\:buildSelectString\(\) should be compatible with parameter \$listObject \(null\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ArticleList\:\:buildSelectString\(\)$#'
-			identifier: method.childParameterType
-			count: 1
-			path: source/Application/Controller/Admin/ListReview.php
-
-		-
 			message: '#^Return type \(string\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListUser\:\:render\(\) should be compatible with return type \(null\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\UserList\:\:render\(\)$#'
 			identifier: method.childReturnType
 			count: 1
@@ -8865,12 +8817,6 @@ parameters:
 			identifier: isset.variable
 			count: 1
 			path: source/Application/Controller/Admin/OrderDownloads.php
-
-		-
-			message: '#^Parameter \#1 \$listObject \(null\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\OrderList\:\:_buildSelectString\(\) should be compatible with parameter \$listObject \(object\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminListController\:\:_buildSelectString\(\)$#'
-			identifier: method.childParameterType
-			count: 1
-			path: source/Application/Controller/Admin/OrderList.php
 
 		-
 			message: '#^Return type \(string\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\OrderList\:\:render\(\) should be compatible with return type \(null\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminListController\:\:render\(\)$#'
@@ -9926,12 +9872,6 @@ parameters:
 			path: source/Application/Controller/Admin/ShopRdfa.php
 
 		-
-			message: '#^Variable \$aCustomers might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Application/Controller/Admin/ShopRdfa.php
-
-		-
 			message: '#^Variable \$aCustomersConf in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -10012,12 +9952,6 @@ parameters:
 		-
 			message: '#^Parameter \#2 \$iShopId of method OxidEsales\\EshopCommunity\\Core\\SeoEncoder\:\:encodeStaticUrls\(\) expects int, string given\.$#'
 			identifier: argument.type
-			count: 1
-			path: source/Application/Controller/Admin/ShopSeo.php
-
-		-
-			message: '#^Variable \$aSeoUrls might not be defined\.$#'
-			identifier: variable.undefined
 			count: 1
 			path: source/Application/Controller/Admin/ShopSeo.php
 
@@ -10333,12 +10267,6 @@ parameters:
 		-
 			message: '#^Result of method OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\AdminListController\:\:deleteEntry\(\) \(void\) is used\.$#'
 			identifier: staticMethod.void
-			count: 1
-			path: source/Application/Controller/Admin/UserList.php
-
-		-
-			message: '#^Variable \$name might not be defined\.$#'
-			identifier: variable.undefined
 			count: 1
 			path: source/Application/Controller/Admin/UserList.php
 
@@ -11867,21 +11795,9 @@ parameters:
 			path: source/Application/Controller/CreditsController.php
 
 		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 1
-			path: source/Application/Controller/DownloadController.php
-
-		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Application\\Controller\\DownloadController\:\:render\(\) should return string but return statement is missing\.$#'
 			identifier: return.missing
-			count: 1
-			path: source/Application/Controller/DownloadController.php
-
-		-
-			message: '#^Variable \$sError might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
+			count: 2
 			path: source/Application/Controller/DownloadController.php
 
 		-
@@ -11914,12 +11830,6 @@ parameters:
 		-
 			message: '#^Return type \(array\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\ForgotPasswordController\:\:getBreadCrumb\(\) should be compatible with return type \(null\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:getBreadCrumb\(\)$#'
 			identifier: method.childReturnType
-			count: 1
-			path: source/Application/Controller/ForgotPasswordController.php
-
-		-
-			message: '#^Variable \$blExpired might not be defined\.$#'
-			identifier: variable.undefined
 			count: 1
 			path: source/Application/Controller/ForgotPasswordController.php
 
@@ -12310,12 +12220,6 @@ parameters:
 			path: source/Application/Controller/FrontendController.php
 
 		-
-			message: '#^Variable \$url might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Application/Controller/FrontendController.php
-
-		-
 			message: '''
 				#^Call to method isValidEmail\(\) of deprecated class OxidEsales\\EshopCommunity\\Core\\MailValidator\:
 				on 6\.5\.1 at 2020\-02\-20\. Use OxidEsales\\EshopCommunity\\Internal\\Domain\\Email\\EmailValidationService instead\.$#
@@ -12585,12 +12489,6 @@ parameters:
 		-
 			message: '#^Return type \(array\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\NewsletterController\:\:getBreadCrumb\(\) should be compatible with return type \(null\) of method OxidEsales\\EshopCommunity\\Application\\Controller\\FrontendController\:\:getBreadCrumb\(\)$#'
 			identifier: method.childReturnType
-			count: 1
-			path: source/Application/Controller/NewsletterController.php
-
-		-
-			message: '#^Variable \$sConstant might not be defined\.$#'
-			identifier: variable.undefined
 			count: 1
 			path: source/Application/Controller/NewsletterController.php
 
@@ -12895,12 +12793,6 @@ parameters:
 			message: '#^Variable \$oPaymentList in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
-			path: source/Application/Controller/PaymentController.php
-
-		-
-			message: '#^Variable \$sCheckedId might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
 			path: source/Application/Controller/PaymentController.php
 
 		-
@@ -15211,12 +15103,6 @@ parameters:
 			path: source/Application/Model/Article.php
 
 		-
-			message: '#^Variable \$sSqlSets might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Application/Model/Article.php
-
-		-
 			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Application\\Model\\ArticleList\:\:\$_aOrderMap\.$#'
 			identifier: property.notFound
 			count: 1
@@ -15432,12 +15318,6 @@ parameters:
 				See parent class for details\.$#
 			'''
 			identifier: parameter.deprecatedInterface
-			count: 1
-			path: source/Application/Model/ArticleList.php
-
-		-
-			message: '#^Variable \$sFilterSql might not be defined\.$#'
-			identifier: variable.undefined
 			count: 1
 			path: source/Application/Model/ArticleList.php
 
@@ -16756,18 +16636,6 @@ parameters:
 			path: source/Application/Model/CategoryList.php
 
 		-
-			message: '#^Variable \$parentOxRootId might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: source/Application/Model/CategoryList.php
-
-		-
-			message: '#^Variable \$parentRight might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: source/Application/Model/CategoryList.php
-
-		-
 			message: '''
 				#^Call to deprecated method _cleanUp\(\) of class OxidEsales\\EshopCommunity\\Application\\Model\\CompanyVatIn\:
 				underscore prefix violates PSR12, will be renamed to "cleanUp" in next major$#
@@ -17902,12 +17770,6 @@ parameters:
 			path: source/Application/Model/MediaUrl.php
 
 		-
-			message: '#^Variable \$sYoutubeUrl might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: source/Application/Model/MediaUrl.php
-
-		-
 			message: '#^If condition is always true\.$#'
 			identifier: if.alwaysTrue
 			count: 1
@@ -18508,12 +18370,6 @@ parameters:
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
 			count: 4
-			path: source/Application/Model/Order.php
-
-		-
-			message: '#^Variable \$oBasketCur might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
 			path: source/Application/Model/Order.php
 
 		-
@@ -19684,12 +19540,6 @@ parameters:
 			path: source/Application/Model/SeoEncoderArticle.php
 
 		-
-			message: '#^If condition is always true\.$#'
-			identifier: if.alwaysTrue
-			count: 2
-			path: source/Application/Model/SeoEncoderArticle.php
-
-		-
 			message: '#^Instanceof between \*NEVER\* and OxidEsales\\Eshop\\Core\\Controller\\BaseController will always evaluate to false\.$#'
 			identifier: instanceof.alwaysFalse
 			count: 1
@@ -19720,12 +19570,6 @@ parameters:
 			path: source/Application/Model/SeoEncoderArticle.php
 
 		-
-			message: '#^Ternary operator condition is always true\.$#'
-			identifier: ternary.alwaysTrue
-			count: 1
-			path: source/Application/Model/SeoEncoderArticle.php
-
-		-
 			message: '#^Variable \$iLang in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
 			count: 1
@@ -19735,12 +19579,6 @@ parameters:
 			message: '#^Variable \$iLang on left side of \?\?\= always exists and is always null\.$#'
 			identifier: nullCoalesce.variable
 			count: 2
-			path: source/Application/Model/SeoEncoderArticle.php
-
-		-
-			message: '#^Variable \$sSeoUri might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
 			path: source/Application/Model/SeoEncoderArticle.php
 
 		-
@@ -21193,12 +21031,6 @@ parameters:
 			path: source/Application/Model/User.php
 
 		-
-			message: '#^Variable \$iOptInStatus might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Application/Model/User.php
-
-		-
 			message: '#^Variable \$sId on left side of \?\?\= always exists and is always null\.$#'
 			identifier: nullCoalesce.variable
 			count: 1
@@ -21388,12 +21220,6 @@ parameters:
 			path: source/Application/Model/UserPayment.php
 
 		-
-			message: '#^Variable \$sEncodedValue might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Application/Model/UserPayment.php
-
-		-
 			message: '''
 				#^Call to deprecated method _applyVariantSelectionsFilter\(\) of class OxidEsales\\EshopCommunity\\Application\\Model\\VariantHandler\:
 				underscore prefix violates PSR12, will be renamed to "applyVariantSelectionsFilter" in next major$#
@@ -21480,30 +21306,6 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$aParams of method OxidEsales\\EshopCommunity\\Application\\Model\\VariantHandler\:\:_createNewVariant\(\) expects null, array\<string, mixed\> given\.$#'
 			identifier: argument.type
-			count: 2
-			path: source/Application/Model/VariantHandler.php
-
-		-
-			message: '#^Variable \$aMDVariants might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Application/Model/VariantHandler.php
-
-		-
-			message: '#^Variable \$aSelTitle might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Application/Model/VariantHandler.php
-
-		-
-			message: '#^Variable \$aValues might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Application/Model/VariantHandler.php
-
-		-
-			message: '#^Variable \$aVariantSelections might not be defined\.$#'
-			identifier: variable.undefined
 			count: 2
 			path: source/Application/Model/VariantHandler.php
 
@@ -24326,36 +24128,6 @@ parameters:
 			path: source/Core/Database/Adapter/Doctrine/Database.php
 
 		-
-			message: '#^Variable \$columns might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Core/Database/Adapter/Doctrine/Database.php
-
-		-
-			message: '#^Variable \$isRollbackOnly might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Core/Database/Adapter/Doctrine/Database.php
-
-		-
-			message: '#^Variable \$isTransactionActive might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Core/Database/Adapter/Doctrine/Database.php
-
-		-
-			message: '#^Variable \$lastInsertId might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Core/Database/Adapter/Doctrine/Database.php
-
-		-
-			message: '#^Variable \$result might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: source/Core/Database/Adapter/Doctrine/Database.php
-
-		-
 			message: '#^Method OxidEsales\\EshopCommunity\\Core\\Database\\Adapter\\Doctrine\\ResultSet\:\:close\(\) should return bool but return statement is missing\.$#'
 			identifier: return.missing
 			count: 1
@@ -26789,12 +26561,6 @@ parameters:
 			path: source/Core/OnlineVatIdCheck.php
 
 		-
-			message: '#^Variable \$oRes might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Core/OnlineVatIdCheck.php
-
-		-
 			message: '''
 				#^Call to deprecated function getStr\(\)\:
 				since v6\.0\.0 \(2016\-05\-16\); Use \\OxidEsales\\Eshop\\Core\\Str\:\:getStr\(\)\.$#
@@ -28713,12 +28479,6 @@ parameters:
 			path: source/Core/Smarty/Plugin/compiler.defun.php
 
 		-
-			message: '#^Variable \$value might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: source/Core/Smarty/Plugin/function.assign_adv.php
-
-		-
 			message: '#^Access to an undefined property Smarty\:\:\$oxidcache\.$#'
 			identifier: property.notFound
 			count: 1
@@ -28755,12 +28515,6 @@ parameters:
 			path: source/Core/Smarty/Plugin/function.oxinputhelp.php
 
 		-
-			message: '#^Variable \$sTranslation might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Core/Smarty/Plugin/function.oxinputhelp.php
-
-		-
 			message: '#^Function smarty_function_mailto not found\.$#'
 			identifier: function.notFound
 			count: 1
@@ -28770,24 +28524,6 @@ parameters:
 			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
 			identifier: argument.type
 			count: 2
-			path: source/Core/Smarty/Plugin/function.oxmultilang.php
-
-		-
-			message: '#^Variable \$blTranslationNotFound might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: source/Core/Smarty/Plugin/function.oxmultilang.php
-
-		-
-			message: '#^Variable \$sSuffixTranslation might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Core/Smarty/Plugin/function.oxmultilang.php
-
-		-
-			message: '#^Variable \$sTranslation might not be defined\.$#'
-			identifier: variable.undefined
-			count: 4
 			path: source/Core/Smarty/Plugin/function.oxmultilang.php
 
 		-
@@ -28847,12 +28583,6 @@ parameters:
 		-
 			message: '#^Parameter \#6 \$sCallMethod of function oxvariantselect_addSubvariants expects string, null given\.$#'
 			identifier: argument.type
-			count: 1
-			path: source/Core/Smarty/Plugin/function.oxvariantselect.php
-
-		-
-			message: '#^Variable \$sSelectBoxName might not be defined\.$#'
-			identifier: variable.undefined
 			count: 1
 			path: source/Core/Smarty/Plugin/function.oxvariantselect.php
 
@@ -28962,21 +28692,9 @@ parameters:
 			path: source/Core/Smarty/Plugin/modifier.oxmultilangassign.php
 
 		-
-			message: '#^Variable \$blTranslationNotFound might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Core/Smarty/Plugin/modifier.oxmultilangassign.php
-
-		-
 			message: '#^Variable \$sIdent on left side of \?\?\= always exists and is not nullable\.$#'
 			identifier: nullCoalesce.variable
 			count: 1
-			path: source/Core/Smarty/Plugin/modifier.oxmultilangassign.php
-
-		-
-			message: '#^Variable \$sTranslation might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
 			path: source/Core/Smarty/Plugin/modifier.oxmultilangassign.php
 
 		-
@@ -28994,12 +28712,6 @@ parameters:
 		-
 			message: '#^Variable \$iLang on left side of \?\?\= always exists and is not nullable\.$#'
 			identifier: nullCoalesce.variable
-			count: 1
-			path: source/Core/Smarty/Plugin/modifier.oxmultilangsal.php
-
-		-
-			message: '#^Variable \$sTranslation might not be defined\.$#'
-			identifier: variable.undefined
 			count: 1
 			path: source/Core/Smarty/Plugin/modifier.oxmultilangsal.php
 
@@ -29812,12 +29524,6 @@ parameters:
 			path: source/Core/Utils.php
 
 		-
-			message: '#^Variable \$sType might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Core/Utils.php
-
-		-
 			message: '#^Access to an undefined property OxidEsales\\Eshop\\Core\\Database\\Adapter\\ResultSetInterface\:\:\$EOF\.$#'
 			identifier: property.notFound
 			count: 1
@@ -30232,38 +29938,8 @@ parameters:
 			path: source/Core/UtilsDate.php
 
 		-
-			message: '#^Variable \$aDFields might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: source/Core/UtilsDate.php
-
-		-
 			message: '#^Variable \$aDate in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.variable
-			count: 1
-			path: source/Core/UtilsDate.php
-
-		-
-			message: '#^Variable \$aTFields might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Core/UtilsDate.php
-
-		-
-			message: '#^Variable \$blDefTimeFound might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Core/UtilsDate.php
-
-		-
-			message: '#^Variable \$sDateFormat might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: source/Core/UtilsDate.php
-
-		-
-			message: '#^Variable \$sTimeFormat might not be defined\.$#'
-			identifier: variable.undefined
 			count: 1
 			path: source/Core/UtilsDate.php
 
@@ -30943,12 +30619,6 @@ parameters:
 			path: source/Core/UtilsView.php
 
 		-
-			message: '#^Variable \$result might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Core/UtilsView.php
-
-		-
 			message: '#^Access to an undefined property OxidEsales\\EshopCommunity\\Core\\ViewConfig\:\:\$_dBasketTimeLeft\.$#'
 			identifier: property.notFound
 			count: 1
@@ -31617,12 +31287,6 @@ parameters:
 			path: source/Internal/Framework/Module/Command/RefreshModuleSettingsCommand.php
 
 		-
-			message: '#^Variable \$moduleId might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Internal/Framework/Module/Command/UninstallModuleConfigurationCommand.php
-
-		-
 			message: '''
 				#^Call to deprecated method getPath\(\) of class OxidEsales\\EshopCommunity\\Internal\\Framework\\Module\\Configuration\\DataObject\\ModuleConfiguration\:
 				6\.6\.1 `path` parameter will be removed from moduleConfiguration in the next major version$#
@@ -32262,44 +31926,14 @@ parameters:
 			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateFilterLogic.php
 
 		-
-			message: '#^Variable \$blTranslationNotFound might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateFilterLogic.php
-
-		-
 			message: '#^Variable \$sIdent on left side of \?\?\= always exists and is not nullable\.$#'
 			identifier: nullCoalesce.variable
 			count: 1
 			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateFilterLogic.php
 
 		-
-			message: '#^Variable \$sTranslation might not be defined\.$#'
-			identifier: variable.undefined
-			count: 3
-			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateFilterLogic.php
-
-		-
 			message: '#^Parameter \#2 \$iLang of method OxidEsales\\EshopCommunity\\Core\\Language\:\:translateString\(\) expects int\|null, string given\.$#'
 			identifier: argument.type
-			count: 2
-			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateFunctionLogic.php
-
-		-
-			message: '#^Variable \$suffixTranslation might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateFunctionLogic.php
-
-		-
-			message: '#^Variable \$translation might not be defined\.$#'
-			identifier: variable.undefined
-			count: 4
-			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateFunctionLogic.php
-
-		-
-			message: '#^Variable \$translationNotFound might not be defined\.$#'
-			identifier: variable.undefined
 			count: 2
 			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateFunctionLogic.php
 
@@ -32318,12 +31952,6 @@ parameters:
 		-
 			message: '#^Variable \$iLang on left side of \?\?\= always exists and is not nullable\.$#'
 			identifier: nullCoalesce.variable
-			count: 1
-			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateSalutationLogic.php
-
-		-
-			message: '#^Variable \$sTranslation might not be defined\.$#'
-			identifier: variable.undefined
 			count: 1
 			path: source/Internal/Transition/Adapter/TemplateLogic/TranslateSalutationLogic.php
 
@@ -32427,12 +32055,6 @@ parameters:
 			message: '#^Parameter \#4 \$setupStep of method OxidEsales\\EshopCommunity\\Setup\\Controller\:\:formMessageInstallAnyway\(\) expects string, int given\.$#'
 			identifier: argument.type
 			count: 2
-			path: source/Setup/Controller.php
-
-		-
-			message: '#^Variable \$database might not be defined\.$#'
-			identifier: variable.undefined
-			count: 12
 			path: source/Setup/Controller.php
 
 		-
@@ -32570,12 +32192,6 @@ parameters:
 				because MySQL 8 removed ENCODE and DECODE methods$#
 			'''
 			identifier: parameter.deprecatedClass
-			count: 1
-			path: source/Setup/Database.php
-
-		-
-			message: '#^Variable \$databaseConnectException might not be defined\.$#'
-			identifier: variable.undefined
 			count: 1
 			path: source/Setup/Database.php
 

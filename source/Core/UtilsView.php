@@ -316,7 +316,9 @@ class UtilsView extends \OxidEsales\Eshop\Core\Base
         }
 
         if (is_array($sDesc)) {
+            $result = [];
             foreach ($sDesc as $name => $aData) {
+
                 $result[$name] = $this->getRenderedContent($aData[1], $oActView->getViewData(), $sOxid);
             }
         } else {

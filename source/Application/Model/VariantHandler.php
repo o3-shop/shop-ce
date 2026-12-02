@@ -120,7 +120,10 @@ class VariantHandler extends Base
             $oSel->init('oxselectlist');
             $oSel->load($sSelId);
             $sVarNameUpdate = '';
+            $aValues = [];
+            $aSelTitle = [];
             foreach ($aConfLanguages as $sKey => $sLang) {
+
                 $sPrefix = $myLang->getLanguageTag($sKey);
                 $aSelValues = $myUtils->assignValuesFromText($oSel->{'oxselectlist__oxvaldesc' . $sPrefix}->value);
                 foreach ($aSelValues as $sI => $oValue) {
@@ -162,6 +165,7 @@ class VariantHandler extends Base
         $myLang = Registry::getLang();
         $iCounter = 0;
         $aVarselect = []; //multilanguage names of existing variants
+        $aMDVariants = [];
         //iterating through all select list values (e.g. $oValue->name = S, M, X, XL)
         for ($i = 0; $i < count($aValues); $i++) {
             $oValue = $aValues[$i][0];
@@ -449,8 +453,10 @@ class VariantHandler extends Base
      */
     protected function _buildVariantSelectionsList($aVarSelects, $aSelections) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
+        $aVariantSelections = [];
         // creating selection lists
         foreach ($aVarSelects as $iKey => $sLabel) {
+
             $aVariantSelections[$iKey] = oxNew(VariantSelectList::class, $sLabel, $iKey);
         }
 

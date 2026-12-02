@@ -312,8 +312,10 @@ class SeoEncoderArticle extends SeoEncoder
         startProfile(__FUNCTION__);
 
         $sActCatId = '';
+        $sSeoUri = null;
 
         $oActCat = $this->_getCategory($oArticle, $iLang);
+
 
         if ($oActCat instanceof Category) {
             $sActCatId = $oActCat->getId();

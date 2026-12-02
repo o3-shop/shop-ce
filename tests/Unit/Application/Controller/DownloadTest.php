@@ -106,12 +106,32 @@ class DownloadTest extends \OxidTestCase
         $this->fail('Redirect was not called');
     }
 
+    public function testRenderUnknownOrderFileRedirectsWithError()
+    {
+        oxTestModules::addFunction('oxUtils', 'redirect', "{ throw new exception( 'testDownload', 123 );}");
+        $this->setRequestParameter('sorderfileid', '_unknownOrderFile');
+        $oOrderFile = $this->getMock(\OxidEsales\Eshop\Application\Model\OrderFile::class, ['load']);
+        $oOrderFile->expects($this->any())->method('load')->will($this->returnValue(false));
+        oxTestModules::addModuleObject('oxOrderFile', $oOrderFile);
+
+        try {
+            oxNew('Download')->render();
+        } catch (Exception $oEx) {
+            $this->assertEquals(123, $oEx->getCode());
+
+            return;
+        }
+
+        $this->fail('Redirect was not called');
+    }
+
     /**
      * Test get article list.
      *
      * @return null
      */
     public function testRenderFileDoesnotExists()
+
     {
         oxTestModules::addFunction('oxUtils', 'redirect', "{ throw new exception( 'testDownload', 123 );}");
         $this->setRequestParameter('sorderfileid', '_testOrderFile');

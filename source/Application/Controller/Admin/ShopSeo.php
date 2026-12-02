@@ -104,7 +104,9 @@ class ShopSeo extends ShopConfiguration
                 ':oxshopid' => $iShopId,
             ]);
             if ($oRs && $oRs->count() > 0) {
+                $aSeoUrls = [];
                 while (!$oRs->EOF) {
+
                     $aSeoUrls[$oRs->fields['oxlang']] = [$sActObject, $oRs->fields['oxseourl']];
                     $oRs->fetchRow();
                 }

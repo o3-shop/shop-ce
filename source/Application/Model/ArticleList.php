@@ -948,8 +948,10 @@ class ArticleList extends ListModel
         $sArticleTable = Registry::get(TableViewNameGenerator::class)->getViewName('oxarticles');
         $aIds = DatabaseProvider::getDb(DatabaseProvider::FETCH_MODE_ASSOC)->getAll($this->_getFilterIdsSql($sCatId, $aFilter));
         $sIds = '';
+        $sFilterSql = '';
 
         if ($aIds) {
+
             foreach ($aIds as $aArt) {
                 if ($sIds) {
                     $sIds .= ', ';

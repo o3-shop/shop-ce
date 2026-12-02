@@ -185,6 +185,7 @@ class OnlineVatIdCheck extends \OxidEsales\Eshop\Core\CompanyVatInChecker
 
             // setting local error handler to catch possible soap errors
             set_error_handler($this->catchWarning(...), E_WARNING);
+            $oRes = null;
 
             do {
                 try {
@@ -206,7 +207,9 @@ class OnlineVatIdCheck extends \OxidEsales\Eshop\Core\CompanyVatInChecker
             // restoring previous error handler
             restore_error_handler();
 
-            return (bool) $oRes->valid;
+            // stays null when every SOAP attempt failed
+            return (bool) $oRes?->valid;
+
         } else {
             $this->setError('SERVICE_UNREACHABLE');
 

@@ -1588,9 +1588,11 @@ class FrontendController extends BaseController
         $languageId ??= Registry::getLang()->getBaseLanguage();
 
         $config = Registry::getConfig();
+        $url = null;
 
         if (Registry::getUtils()->seoIsActive()) {
             if ($displayObj = $this->_getSubject($languageId)) {
+
                 $url = $displayObj->getLink($languageId);
             } else {
                 $encoder = Registry::getSeoEncoder();

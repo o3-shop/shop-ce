@@ -112,7 +112,9 @@ class UserList extends AdminListController
     public function _prepareWhereQuery($whereQuery, $fullQuery) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
         $nameWhere = null;
-        if (isset($whereQuery['oxuser.oxlname']) && ($name = $whereQuery['oxuser.oxlname'])) {
+        $name = '';
+        if (isset
+($whereQuery['oxuser.oxlname']) && ($name = $whereQuery['oxuser.oxlname'])) {
             // check if this is search string (contains % sign at beginning and end of string)
             $isSearchValue = $this->_isSearchValue($name);
             $name = $this->_processFilter($name);

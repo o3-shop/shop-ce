@@ -1393,8 +1393,10 @@ class Utils extends \OxidEsales\Eshop\Core\Base
     {
         $sFileName = strtolower($sFileName);
         $iLastDot = strrpos($sFileName, '.');
+        $sType = false;
 
         if ($iLastDot !== false) {
+
             $sType = substr($sFileName, $iLastDot + 1);
             $sType = match ($sType) {
                 'gif' => 'image/gif',
