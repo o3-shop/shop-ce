@@ -3000,11 +3000,20 @@ class UserTest extends \OxidTestCase
      */
     public function testLdapLoginRejectsLoginInsteadOfFataling()
     {
+        $logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+        $logger->expects($this->once())->method('warning')
+            ->with($this->stringContains('LDAP login is not supported'));
+        \OxidEsales\Eshop\Core\Registry::set('logger', $logger);
+
         $user = oxNew(User::class);
 
         $this->expectException(\OxidEsales\Eshop\Core\Exception\UserException::class);
         $this->expectExceptionMessage('ERROR_MESSAGE_USER_NOVALIDLOGIN');
 
-        $user->UNITldapLogin('ldapuser', 'secret', 1, '');
+        try {
+            $user->UNITldapLogin('ldapuser', 'secret', '1', '');
+        } finally {
+            \OxidEsales\Eshop\Core\Registry::set('logger', getLogger());
+        }
     }
 }
