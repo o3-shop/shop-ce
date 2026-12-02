@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [unreleased]
 
 ### Added
+- Health endpoint `GET /health` (fallback `/health.php`) for monitoring and Docker/Kubernetes probes: JSON
+  `{"status":"ok|degraded|fail","checks":{"database":…,"filesystem":…,"shop":…,"mail":…}}`, HTTP 200 for
+  `ok`/`degraded`, 503 for `fail`, `Cache-Control: no-store`, no session. Checks: database (`SELECT 1`) and writable
+  `sCompileDir` are critical; SMTP reachability (only if `oxsmtp` is set, 2 s timeout, cached 60 s) only degrades.
+  A deactivated shop reports `"shop":"offline"` with status `ok`/HTTP 200 (the application is healthy). The response
+  holds statuses only; error details go to `oxideshop.log`. Modules add checks by tagging a
+  `HealthCheckInterface` service with `oxid.health.check`. The dev Docker stack uses it as shop healthcheck.
 - Twig 3 engine core in `source/Internal/Framework/Twig/` (service `oxid_esales.templating.twig_engine`).
   Adopted OXID twig-component v1.1.0 (GPL-3.0) into the core, ported to Twig 3; adds the
   `twig/twig` dependency. The Twig cache lives in `<sCompileDir>/twig/` and is emptied by

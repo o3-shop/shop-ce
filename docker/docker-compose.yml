@@ -41,7 +41,8 @@ services:
       - "${O3SHOP_PORT_HTTPS:-8443}:443"
     working_dir: /var/www/html
     healthcheck:
-      test: [ "CMD", "test", "!", "-f", "/tmp/o3setup-running" ]
+      # healthy = first-run setup finished and GET /health answers 200 (ok/degraded; 503 when the DB is down)
+      test: [ "CMD-SHELL", "test ! -f /tmp/o3setup-running && curl -fsS -o /dev/null http://localhost/health" ]
       interval: 5s
       timeout: 10s
       retries: 20

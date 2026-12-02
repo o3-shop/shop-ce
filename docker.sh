@@ -27,7 +27,7 @@ check_docker_compose() {
 # After `up -d` returns, the shop entrypoint still runs composer install, the
 # DB schema + demodata import and theme setup (~1-2 min on a first run) before
 # Apache answers requests. The compose healthcheck (`test ! -f
-# /tmp/o3setup-running`) flips to "healthy" only once that work is done, so we
+# /tmp/o3setup-running` + GET /health) flips to "healthy" only once that work is done, so we
 # poll it and show progress dots. Note: with the current healthcheck timing
 # (interval 5s / retries 20 / start_period 5s) a long first-run setup can make
 # the container report "unhealthy" transiently before it goes "healthy" — so we
