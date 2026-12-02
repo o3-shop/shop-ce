@@ -51,6 +51,8 @@ class MissingClassAnalyser implements ModuleCompatibilityAnalyserInterface
         'phpunit\\',
     ];
 
+    private const TYPE_ERROR = 'passing or returning a value of this type fails with a TypeError';
+
     public function __construct(private ClassLocator $classLocator)
     {
     }
@@ -60,16 +62,21 @@ class MissingClassAnalyser implements ModuleCompatibilityAnalyserInterface
         $findings = [];
         foreach ($module->files as $file => $statements) {
             $reported = [];
-            foreach ($this->referencedNames($statements) as [$name, $fatal]) {
+            foreach ($this->referencedNames($statements) as [$name, $consequence]) {
                 $className = $name->toString();
                 $key = strtolower($className) . ':' . $name->getStartLine();
-                if (isset($reported[$key]) || $module->isModuleClass($className)) {
+                $index = $reported[$key] ?? null;
+                // one finding per class and line; a fatal use replaces a non-fatal one
+                if (
+                    ($index !== null && ($findings[$index]->isError() || $consequence !== null))
+                    || $module->isModuleClass($className)
+                ) {
                     continue;
                 }
-                $finding = $this->check($className, $file, $name->getStartLine(), $fatal);
+                $finding = $this->check($className, $file, $name->getStartLine(), $consequence);
                 if ($finding !== null) {
-                    $reported[$key] = true;
-                    $findings[] = $finding;
+                    $reported[$key] = $index ?? count($findings);
+                    $findings[$reported[$key]] = $finding;
                 }
             }
         }
@@ -77,8 +84,12 @@ class MissingClassAnalyser implements ModuleCompatibilityAnalyserInterface
         return $findings;
     }
 
-    private function check(string $className, string $file, int $line, bool $fatal): ?Finding
+    /**
+     * @param string|null $consequence what happens at this use if the class is missing; null: a fatal error
+     */
+    private function check(string $className, string $file, int $line, ?string $consequence): ?Finding
     {
+        $fatal = $consequence === null;
         $lowerName = strtolower($className);
         foreach (self::TEST_ONLY_PREFIXES as $prefix) {
             if (str_starts_with($lowerName, $prefix)) {
@@ -120,30 +131,25 @@ class MissingClassAnalyser implements ModuleCompatibilityAnalyserInterface
             $fatal ? Finding::ERROR : Finding::WARNING,
             $file,
             $line,
-            sprintf(
-                $fatal
-                    ? "Class '%s' does not exist in O3-Shop 2.0."
-                    : "Class '%s' does not exist in O3-Shop 2.0; this type check or catch never matches.",
-                $className
-            ),
+            sprintf("Class '%s' does not exist in O3-Shop 2.0%s.", $className, $fatal ? '' : '; ' . $consequence),
             $hint
         );
     }
 
     /**
      * Class names in places where PHP needs the class (functions and constants excluded), each with
-     * whether a missing class is fatal there. Foo::class, instanceof, catch and type declarations do
-     * not load the class.
+     * what a missing class causes there: null for a fatal error. Foo::class, instanceof, catch and type
+     * declarations do not load the class.
      *
      * @param Node[] $statements
      *
-     * @return array<array{Name, bool}>
+     * @return array<array{Name, string|null}>
      */
     private function referencedNames(array $statements): array
     {
         $names = [];
         foreach ((new NodeFinder())->find($statements, static fn (Node $node): bool => true) as $node) {
-            $fatal = true;
+            $consequence = null;
             $candidates = match (true) {
                 $node instanceof Expr\ClassConstFetch
                     && $node->name instanceof Node\Identifier && $node->name->toLowerString() === 'class' => [],
@@ -157,19 +163,18 @@ class MissingClassAnalyser implements ModuleCompatibilityAnalyserInterface
                 default => null,
             };
             if ($candidates === null) {
-                $fatal = false;
-                $candidates = match (true) {
-                    $node instanceof Expr\Instanceof_ => [$node->class],
-                    $node instanceof Stmt\Catch_ => $node->types,
+                [$candidates, $consequence] = match (true) {
+                    $node instanceof Expr\Instanceof_ => [[$node->class], 'this instanceof check never matches'],
+                    $node instanceof Stmt\Catch_ => [$node->types, 'this catch block never runs'],
                     $node instanceof Node\Param,
-                    $node instanceof Stmt\Property => [$node->type],
-                    $node instanceof Node\FunctionLike => [$node->getReturnType()],
-                    default => [],
+                    $node instanceof Stmt\Property => [[$node->type], self::TYPE_ERROR],
+                    $node instanceof Node\FunctionLike => [[$node->getReturnType()], self::TYPE_ERROR],
+                    default => [[], null],
                 };
             }
             foreach ($candidates as $candidate) {
                 foreach ($this->namesOf($candidate) as $name) {
-                    $names[] = [$name, $fatal];
+                    $names[] = [$name, $consequence];
                 }
             }
         }

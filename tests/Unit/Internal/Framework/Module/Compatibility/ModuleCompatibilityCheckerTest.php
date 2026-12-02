@@ -109,21 +109,62 @@ final class ModuleCompatibilityCheckerTest extends TestCase
 
     public function testMissingAndAliasedClasses(): void
     {
-        $notLoaded = "' does not exist in O3-Shop 2.0; this type check or catch never matches.";
+        $missing = static fn (string $class, string $consequence = ''): string
+            => "Class '$class' does not exist in O3-Shop 2.0" . ($consequence === '' ? '.' : "; $consequence.");
+        $typeError = 'passing or returning a value of this type fails with a TypeError';
         $this->assertSame([
-            // a missing type in an override's signature: reported, the comparison must not crash
-            ['warning', 'Command.php', 7, "Class 'Some\\Removed\\Application" . $notLoaded],
+            // a missing class in an override's signature: PHP cannot check the override (compile-time fatal)
+            ['error', 'Command.php', 7, 'CompatFixture\Missing\Command::setApplication() is incompatible with '
+                . 'Symfony\Component\Console\Command\Command::setApplication(): class \'Some\Removed\Application\' '
+                . 'does not exist, so PHP cannot check the compatibility (fatal).'],
+            ['error', 'RolesList.php', 7, 'CompatFixture\Missing\RolesList::getQueryBuilder() is incompatible with '
+                . 'OxidEsales\EshopCommunity\Application\Model\RightsRolesElementsList::getQueryBuilder(): class '
+                . '\'Gone\QueryBuilder\' does not exist, so PHP cannot check the compatibility (fatal).'],
+            ['warning', 'Command.php', 7, $missing('Some\Removed\Application', $typeError)],
             // only test directories in the module root are skipped
-            ['error', 'Controller/Test/Probe.php', 9, "Class 'Symfony\\Component\\Debug\\Debug' does not exist in O3-Shop 2.0."],
-            ['error', 'Listener.php', 8, "Class 'Symfony\\Component\\Debug\\ExceptionHandler' does not exist in O3-Shop 2.0."],
-            ['warning', 'Listener.php', 10, "Class 'Symfony\\Component\\EventDispatcher\\Event' was removed from its library; "
-                . "O3-Shop 2.0 only keeps a deprecated alias of 'Symfony\\Contracts\\EventDispatcher\\Event'."],
-            ['warning', 'Listener.php', 13, "Class 'Some\\Removed\\Event" . $notLoaded],
-            ['warning', 'Listener.php', 14, "Class 'Some\\Removed\\Exception" . $notLoaded],
+            ['error', 'Controller/Test/Probe.php', 9, $missing('Symfony\Component\Debug\Debug')],
+            // the fatal "new" wins over the return type on the same line
+            ['error', 'Factory.php', 7, $missing('Gone\Thing')],
+            ['error', 'Listener.php', 8, $missing('Symfony\Component\Debug\ExceptionHandler')],
+            ['warning', 'Listener.php', 10, "Class 'Symfony\Component\EventDispatcher\Event' was removed from its library; "
+                . "O3-Shop 2.0 only keeps a deprecated alias of 'Symfony\Contracts\EventDispatcher\Event'."],
+            ['warning', 'Listener.php', 13, $missing('Some\Removed\Event', 'this instanceof check never matches')],
+            ['warning', 'Listener.php', 14, $missing('Some\Removed\Exception', 'this catch block never runs')],
+            ['warning', 'RolesList.php', 7, $missing('Gone\QueryBuilder', $typeError)],
         ], array_map(
             static fn (Finding $finding): array => [$finding->severity, $finding->file, $finding->line, $finding->message],
             $this->findings('missing-class')
         ));
+    }
+
+    public function testVendorAstsAreNotKept(): void
+    {
+        $vendor = sys_get_temp_dir() . '/o3-compat-vendor-' . uniqid();
+        mkdir($vendor . '/vendor/acme', 0777, true);
+        // 40 small vendor files: keeping all their syntax trees costs over 100 MB
+        $code = "<?php\nnamespace Acme;\nclass Big%d { public function f() { return [" . str_repeat('1, ', 2000) . "]; } }\n";
+        for ($i = 0; $i < 40; $i++) {
+            file_put_contents("$vendor/vendor/acme/Big$i.php", sprintf($code, $i));
+        }
+        file_put_contents("$vendor/Uses.php", "<?php\nnew \\Acme\\Big7();\n");
+
+        try {
+            memory_reset_peak_usage();
+            $before = memory_get_usage();
+            $findings = self::checker()->check(['vendor' => ['path' => $vendor, 'classExtensions' => []]])['vendor'];
+            $retained = memory_get_usage() - $before;
+            $peak = memory_get_peak_usage();
+        } finally {
+            array_map('unlink', glob("$vendor/vendor/acme/*.php") ?: []);
+            unlink("$vendor/Uses.php");
+            rmdir("$vendor/vendor/acme");
+            rmdir("$vendor/vendor");
+            rmdir($vendor);
+        }
+
+        $this->assertSame([], $findings, 'bundled vendor classes are known');
+        $this->assertLessThan(32_000_000, $peak - $before);
+        $this->assertLessThan(1_000_000, $retained);
     }
 
     public function testSmartyAccessViaTemplateEngine(): void

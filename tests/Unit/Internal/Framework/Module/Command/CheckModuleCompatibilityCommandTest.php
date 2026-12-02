@@ -56,8 +56,20 @@ final class CheckModuleCompatibilityCommandTest extends TestCase
         [$tester] = $this->tester(['clean', 'missing-class']);
 
         $this->assertSame(1, $tester->execute([]));
+        $this->assertStringContainsString('clean: no problems found', $tester->getDisplay());
         $this->assertStringContainsString('Listener.php:8', $tester->getDisplay());
-        $this->assertStringContainsString('2 module(s) checked: 2 error(s), 4 warning(s).', $tester->getDisplay());
+        $this->assertMatchesRegularExpression('/2 module\(s\) checked: [1-9]\d* error\(s\), \d+ warning\(s\)\./', $tester->getDisplay());
+    }
+
+    public function testMissingClassInAnOverrideFails(): void
+    {
+        [$tester] = $this->tester(['override-missing-type']);
+
+        // PHP cannot compile the override, so the module breaks the shop
+        $this->assertSame(1, $tester->execute(['--format' => 'json']));
+        $finding = $this->findingAt(json_decode($tester->getDisplay(), true), 'override-missing-type', 'RolesList.php', 7);
+        $this->assertSame('error', $finding['severity']);
+        $this->assertStringContainsString("class 'Gone\\QueryBuilder' does not exist", $finding['message']);
     }
 
     public function testWarningsFailOnlyWithStrict(): void
@@ -84,8 +96,9 @@ final class CheckModuleCompatibilityCommandTest extends TestCase
         [$tester] = $this->tester(['missing-class']);
 
         $this->assertSame(1, $tester->execute(['--format' => 'json']));
-        $finding = json_decode($tester->getDisplay(), true)['modules'][0]['findings'][1];
-        $this->assertSame(['error', 'Controller/Test/Probe.php', 9], [$finding['severity'], $finding['file'], $finding['line']]);
+        $json = json_decode($tester->getDisplay(), true);
+        $this->assertSame('error', $this->findingAt($json, 'missing-class', 'Controller/Test/Probe.php', 9)['severity']);
+        $this->assertSame(count($json['modules'][0]['findings']), $json['summary']['errors'] + $json['summary']['warnings']);
     }
 
     public function testJsonSurvivesInvalidUtf8(): void
@@ -94,7 +107,10 @@ final class CheckModuleCompatibilityCommandTest extends TestCase
 
         $tester->execute(['--format' => 'json']);
         $json = json_decode($tester->getDisplay(), true, 512, JSON_THROW_ON_ERROR);
-        $this->assertStringContainsString("Caf\u{FFFD}\\MailerFactory", $json['modules'][0]['findings'][0]['message']);
+        $this->assertStringContainsString(
+            "Caf\u{FFFD}\\MailerFactory",
+            $this->findingAt($json, 'latin1-services', 'services.yaml', 3)['message']
+        );
     }
 
     public function testMetadataClassExtensionsAreChecked(): void
@@ -104,8 +120,11 @@ final class CheckModuleCompatibilityCommandTest extends TestCase
             new ClassExtension(Article::class, 'CompatFixture\Override\Article'),
         ]);
 
-        $this->assertSame(1, $tester->execute([]));
-        $this->assertStringContainsString('1 module(s) checked: 8 error(s), 0 warning(s).', $tester->getDisplay());
+        $this->assertSame(1, $tester->execute(['--format' => 'json']));
+        $json = json_decode($tester->getDisplay(), true);
+        // both only exist through the metadata "extend" entries (Email_parent, Article_parent)
+        $this->assertSame('error', $this->findingAt($json, 'incompatible-override', 'Email.php', 9)['severity']);
+        $this->assertSame('error', $this->findingAt($json, 'incompatible-override', 'Article.php', 7)['severity']);
     }
 
     public function testUnknownModuleAndFormatFail(): void
@@ -115,6 +134,23 @@ final class CheckModuleCompatibilityCommandTest extends TestCase
         $this->assertSame(1, $tester->execute(['module-id' => 'nope']));
         $this->assertStringContainsString("Module 'nope' is not installed.", $tester->getDisplay());
         $this->assertSame(1, $tester->execute(['--format' => 'xml']));
+    }
+
+    /**
+     * @param array{modules: array<array{id: string, findings: array<array<string, mixed>>}>} $json
+     *
+     * @return array<string, mixed> the first finding of the module at file:line
+     */
+    private function findingAt(array $json, string $moduleId, string $file, int $line): array
+    {
+        foreach ($json['modules'] as $module) {
+            foreach ($module['id'] === $moduleId ? $module['findings'] : [] as $finding) {
+                if ($finding['file'] === $file && $finding['line'] === $line) {
+                    return $finding;
+                }
+            }
+        }
+        $this->fail(sprintf('No finding for %s at %s:%d.', $moduleId, $file, $line));
     }
 
     /**

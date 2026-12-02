@@ -55,6 +55,13 @@ class CheckModuleCompatibilityCommand extends Command
                 'Checks installed modules for code that breaks or is deprecated in this shop version, '
                 . 'without loading the modules.'
             )
+            ->setHelp(
+                'Reports overrides PHP rejects against the current shop and library classes, references to '
+                . 'removed classes, deprecated service definitions and Smarty access via the template engine. '
+                . 'Module code is only parsed, never loaded. Shop and library classes are loaded to compare '
+                . 'signatures: an installed library that is itself incompatible with this PHP version stops the '
+                . 'command with a fatal error that names the library.'
+            )
             ->addArgument('module-id', InputArgument::OPTIONAL, 'Module to check. Default: every installed module.')
             ->addOption('format', null, InputOption::VALUE_REQUIRED, 'Output format: table or json.', 'table')
             ->addOption('strict', null, InputOption::VALUE_NONE, 'Exit with 1 on warnings too.');

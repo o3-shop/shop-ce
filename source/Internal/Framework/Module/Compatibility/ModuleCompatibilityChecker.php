@@ -67,14 +67,10 @@ class ModuleCompatibilityChecker
         $moduleClasses = [];
         foreach ($modules as $id => $module) {
             $parsed[$id] = $this->parseDirectory($module['path']);
-            foreach ([...array_values($parsed[$id]['files']), ...$parsed[$id]['vendor']] as $statements) {
-                foreach ((new NodeFinder())->findInstanceOf($statements, ClassLike::class) as $classLike) {
-                    if ($classLike->namespacedName !== null) {
-                        $moduleClasses[strtolower($classLike->namespacedName->toString())] = true;
-                    }
-                }
+            $moduleClasses += $parsed[$id]['vendorClasses'];
+            foreach ($parsed[$id]['files'] as $statements) {
+                $moduleClasses += $this->declaredClasses($statements);
             }
-            $parsed[$id]['vendor'] = [];
         }
 
         $findings = [];
@@ -116,11 +112,28 @@ class ModuleCompatibilityChecker
     }
 
     /**
-     * @return array{files: array<string, Node[]>, vendor: array<Node[]>, errors: Finding[]}
+     * @param Node[] $statements
+     *
+     * @return array<string, true> lower-case class-like names
+     */
+    private function declaredClasses(array $statements): array
+    {
+        $classes = [];
+        foreach ((new NodeFinder())->findInstanceOf($statements, ClassLike::class) as $classLike) {
+            if ($classLike->namespacedName !== null) {
+                $classes[strtolower($classLike->namespacedName->toString())] = true;
+            }
+        }
+
+        return $classes;
+    }
+
+    /**
+     * @return array{files: array<string, Node[]>, vendorClasses: array<string, true>, errors: Finding[]}
      */
     private function parseDirectory(string $path): array
     {
-        $result = ['files' => [], 'vendor' => [], 'errors' => []];
+        $result = ['files' => [], 'vendorClasses' => [], 'errors' => []];
         $path = rtrim($path, '/');
         if (!is_dir($path)) {
             $result['errors'][] = new Finding(
@@ -167,7 +180,7 @@ class ModuleCompatibilityChecker
             }
             $statements = (new NodeTraverser(new NameResolver()))->traverse($statements);
             if ($isVendor) {
-                $result['vendor'][] = $statements;
+                $result['vendorClasses'] += $this->declaredClasses($statements); // the syntax tree is dropped
             } else {
                 $result['files'][$relativePath] = $statements;
             }

@@ -192,6 +192,10 @@ class IncompatibleOverrideAnalyser implements ModuleCompatibilityAnalyserInterfa
             // nothing to compare; PHP adds ": string" to __toString() implicitly
         } elseif ($returnType === null) {
             $problems[] = sprintf('the return type %s is missing', $parent->getReturnType());
+        } elseif (
+            ($missing = $this->missingClasses($this->typeNames($returnType), $this->reflectionTypeNames($parent->getReturnType()), $module)) !== []
+        ) {
+            array_push($problems, ...$missing);
         } elseif (!$this->isSubtype($this->typeNames($returnType), $this->reflectionTypeNames($parent->getReturnType()), $module)) {
             $problems[] = sprintf('the return type is not compatible with %s', $parent->getReturnType());
         }
@@ -216,8 +220,15 @@ class IncompatibleOverrideAnalyser implements ModuleCompatibilityAnalyserInterfa
             if ($parameter->byRef !== $parentParameter->isPassedByReference()) {
                 $problems[] = sprintf('parameter #%d differs in pass-by-reference', $position + 1);
             }
+            $missing = $parameter->type === null || !$parentParameter->hasType() ? [] : $this->missingClasses(
+                $this->typeNames($parameter->type),
+                $this->reflectionTypeNames($parentParameter->getType()),
+                $module
+            );
+            array_push($problems, ...$missing);
             if (
                 $parameter->type !== null
+                && $missing === []
                 && !$this->isSubtype(
                     $parentParameter->hasType() ? $this->reflectionTypeNames($parentParameter->getType()) : ['mixed'],
                     $this->parameterTypeNames($parameter),
@@ -256,6 +267,33 @@ class IncompatibleOverrideAnalyser implements ModuleCompatibilityAnalyserInterfa
             $problems[] = $parent->hasType()
                 ? sprintf('the type must be %s', $parent->getType())
                 : 'the parent property has no type';
+        }
+
+        return $problems;
+    }
+
+    /**
+     * Classes in an override's type that do not exist. When the parent's type names a class, PHP loads
+     * the override's classes to compare them, and a missing one is a compile-time fatal error.
+     *
+     * @param string[] $own    the override's type
+     * @param string[] $parent the parent's type
+     *
+     * @return string[] problems
+     */
+    private function missingClasses(array $own, array $parent, ModuleSource $module): array
+    {
+        $parentClasses = array_filter($parent, fn (string $type): bool => !$this->isBuiltin($type));
+        if ($parentClasses === [] || $this->containsUndecidable($own) || $this->containsUndecidable($parent)) {
+            return [];
+        }
+        $problems = [];
+        foreach ($own as $type) {
+            $sameAsParent = array_filter($parentClasses, static fn (string $class): bool => strcasecmp(ltrim($class, '\\'), $type) === 0);
+            if ($this->isBuiltin($type) || $sameAsParent !== [] || $module->isModuleClass($type) || $this->classLocator->exists($type)) {
+                continue;
+            }
+            $problems[] = sprintf("class '%s' does not exist, so PHP cannot check the compatibility (fatal)", $type);
         }
 
         return $problems;
