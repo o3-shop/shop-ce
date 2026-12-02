@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * This guards the URL scheme only. It does not check that a page or anchor
  * exists (that needs the network); check new links by hand.
  *
- * Refs: o3-shop/o3-shop#28
+ * Refs: o3-shop/o3-shop#28, o3-shop/o3-shop#283
  */
 final class DocumentationLinksTest extends TestCase
 {
@@ -78,6 +78,49 @@ final class DocumentationLinksTest extends TestCase
             $contents,
             "'$file' links to a page on www.o3-shop.com or oxid-esales.com; their manual pages no longer exist."
         );
+    }
+
+    /**
+     * @return array<string,array{string}>
+     */
+    public function textFiles(): array
+    {
+        return [
+            'admin lang EN' => ['source/Application/views/admin/en/lang.php'],
+            'admin lang DE' => ['source/Application/views/admin/de/lang.php'],
+            'admin help EN' => ['source/Application/views/admin/en/help_lang.php'],
+            'admin help DE' => ['source/Application/views/admin/de/help_lang.php'],
+            'setup initial data (credits page)' => ['source/Setup/Sql/initial_data.sql'],
+        ];
+    }
+
+    /**
+     * Admin hints, admin help and the storefront credits page used to link to
+     * OXID manual pages and to www.o3-shop.com pages that do not exist.
+     *
+     * @dataProvider textFiles
+     */
+    public function testTextsLinkNeitherToOxidNorToWwwPages(string $file): void
+    {
+        $this->assertDoesNotMatchRegularExpression(
+            '#https?://(www\.)?o3-shop\.com/[a-z]|https?://([a-z0-9-]+\.)*oxid-esales\.com/[a-z]#i',
+            $this->read($file),
+            "'$file' links to a page on www.o3-shop.com or oxid-esales.com; those pages no longer exist."
+        );
+    }
+
+    /**
+     * @dataProvider textFiles
+     */
+    public function testTextsUseTheCurrentDocsScheme(string $file): void
+    {
+        foreach ($this->docsUrls($file) as $url) {
+            $this->assertMatchesRegularExpression(
+                '#^https://docs\.o3-shop\.com/en/latest/(User|Extensions|Developer)/#',
+                $url,
+                "Outdated documentation link in '$file'."
+            );
+        }
     }
 
     /**

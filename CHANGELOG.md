@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   scripts need to account for the new exit code.
 
 ### Fixed
+- dead documentation links: the admin version-checker and module hints now point to docs.o3-shop.com, the scale price help drops its dead OXID link, and the storefront credits page (new installs) links the GPL FAQ at gnu.org and the project on GitHub instead of missing www.o3-shop.com pages; the unused `VERSION_UPDATE_LINK` language key is removed ([o3-shop/o3-shop#283](https://github.com/o3-shop/o3-shop/issues/283), [o3-shop/o3-shop#238](https://github.com/o3-shop/o3-shop/issues/238))
 - installing a module configuration now refreshes the stored module settings of the shops
   where the module is already active. Previously the shop kept serving the settings derived
   from the previous configuration until the module was deactivated and activated again -
