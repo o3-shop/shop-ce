@@ -1149,8 +1149,16 @@ class Utils extends \OxidEsales\Eshop\Core\Base
      */
     public function showOfflinePage()
     {
-        \oxTriggerOfflinePageDisplay(503);
+        $this->triggerOfflinePage(503);
         $this->showMessageAndExit('');
+    }
+
+    /**
+     * Seam for the global bootstrap function, so the requested status can be tested.
+     */
+    protected function triggerOfflinePage(int $statusCode): void
+    {
+        \oxTriggerOfflinePageDisplay($statusCode);
     }
 
     /**

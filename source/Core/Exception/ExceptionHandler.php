@@ -152,8 +152,10 @@ class ExceptionHandler
         if ($this->_iDebug || defined('OXID_PHP_UNIT') || php_sapi_name() === 'cli') {
             throw $exception;
         } else {
-            // An unreachable database is a temporary outage (503), anything else an internal error (500).
-            $this->triggerOfflinePage($exception instanceof \OxidEsales\Eshop\Core\Exception\DatabaseException ? 503 : 500);
+            // Database errors are a temporary outage (503); anything else stays on the overridable 500 path.
+            503 === $this->getOfflinePageStatusCode($exception)
+                ? $this->triggerOfflinePage(503)
+                : $this->displayOfflinePage();
             $this->exitApplication();
         }
     }
@@ -203,6 +205,14 @@ class ExceptionHandler
         $this->triggerOfflinePage(500);
 
         return;
+    }
+
+    /**
+     * HTTP status of the offline page: 503 for database errors, 500 for anything else.
+     */
+    protected function getOfflinePageStatusCode(\Throwable $exception): int
+    {
+        return $exception instanceof \OxidEsales\Eshop\Core\Exception\DatabaseException ? 503 : 500;
     }
 
     /**
