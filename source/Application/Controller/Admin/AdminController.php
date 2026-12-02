@@ -113,7 +113,7 @@ class AdminController extends BaseController
     /**
      * Active shop object
      *
-     * @return
+     * @var \OxidEsales\Eshop\Application\Model\Shop|null
      */
     protected $_oEditShop = null;
 

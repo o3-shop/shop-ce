@@ -177,6 +177,8 @@ class InputValidator extends \OxidEsales\Eshop\Core\Base
 
             return $this->_addValidationError('oxuser__oxusername', $exception);
         }
+
+        return null;
     }
 
     /**
@@ -214,6 +216,8 @@ class InputValidator extends \OxidEsales\Eshop\Core\Base
 
             return $this->_addValidationError('oxuser__oxpassword', $exception);
         }
+
+        return null;
     }
 
     /**
@@ -357,6 +361,8 @@ class InputValidator extends \OxidEsales\Eshop\Core\Base
 
             return $this->_addValidationError('oxuser__oxcompany', $exception);
         }
+
+        return null;
     }
 
     /**
@@ -388,7 +394,7 @@ class InputValidator extends \OxidEsales\Eshop\Core\Base
     /**
      * Returns first user input validation error.
      *
-     * @return StandardException
+     * @return StandardException|null
      */
     public function getFirstValidationError()
     {
@@ -396,6 +402,8 @@ class InputValidator extends \OxidEsales\Eshop\Core\Base
         if (is_array($aErr)) {
             return reset($aErr);
         }
+
+        return null;
     }
 
     /**

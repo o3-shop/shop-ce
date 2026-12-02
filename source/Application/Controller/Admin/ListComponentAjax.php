@@ -116,6 +116,8 @@ class ListComponentAjax extends Base
                 return Registry::getRequest()->getRequestEscapedParameter('_' . $iPos);
             }
         }
+
+        return null;
     }
 
     /**

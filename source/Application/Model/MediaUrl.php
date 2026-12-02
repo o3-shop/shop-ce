@@ -140,6 +140,7 @@ class MediaUrl extends MultiLanguageModel
     {
         $sUrl = $this->oxmediaurls__oxurl->value;
         $sDesc = $this->oxmediaurls__oxdesc->value;
+        $sYoutubeUrl = $sUrl;
 
         if (strpos($sUrl, 'youtube.com')) {
             $sYoutubeUrl = str_replace('www.youtube.com/watch?v=', 'www.youtube.com/embed/', $sUrl);

@@ -121,7 +121,7 @@ class ShopControl extends \OxidEsales\Eshop\Core\Base
     /**
      * Path to the file, which holds the timestamp of the moment the last offline warning was sent.
      *
-     * @var
+     * @var string
      */
     protected $offlineWarningTimestampFile;
 

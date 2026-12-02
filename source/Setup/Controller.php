@@ -219,9 +219,10 @@ class Controller extends Core
             throw new SetupControllerExitException();
         }
 
+        $database = $this->getDatabaseInstance();
         try {
             // ok check DB Connection
-            $database = $this->getDatabaseInstance();
+
             $database->openDatabase($databaseConfigValues);
         } catch (Exception $exception) {
             if ($exception->getCode() === Database::ERROR_DB_CONNECT) {
@@ -290,8 +291,8 @@ class Controller extends Core
 
         $databaseConfigValues = $session->getSessionParam('aDB');
 
+        $database = $this->getDatabaseInstance();
         try {
-            $database = $this->getDatabaseInstance();
             $database->openDatabase($databaseConfigValues);
         } catch (Exception $exception) {
             if (($exception->getCode() === Database::ERROR_COULD_NOT_CREATE_DB) && $this->userDecidedIgnoreDBWarning()) {

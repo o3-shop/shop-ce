@@ -151,7 +151,7 @@ class Shop extends MultiLanguageModel
      * (Re)generates shop views
      *
      * @param bool $multishopInheritCategories Config option blMultishopInherit_oxcategories
-     * @param null $mallInherit Array of config options blMallInherit
+     * @param array|null $mallInherit Array of config options blMallInherit
      *
      * @return bool is all views generated successfully
      * @throws DatabaseConnectionException

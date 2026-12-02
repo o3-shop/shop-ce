@@ -329,6 +329,7 @@ class NewsletterController extends FrontendController
      */
     public function getTitle()
     {
+        $sConstant = '';
         if ($this->getNewsletterStatus() == 4 || !$this->getNewsletterStatus()) {
             $sConstant = 'STAY_INFORMED';
         } elseif ($this->getNewsletterStatus() == 1) {

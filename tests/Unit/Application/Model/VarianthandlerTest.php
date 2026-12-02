@@ -149,8 +149,23 @@ class VarianthandlerTest extends \OxidTestCase
         $this->assertEquals(18, $myDB->getOne("select count(*) from oxobject2attribute where oxobjectid in ( select art.oxid from oxarticles as art where art.oxparentid = '2000')"));
     }
 
+    public function testGenVariantFromSellDoesNotLeakValuesOfPreviousSelectionList()
+    {
+        $sShopId = ShopIdCalculator::BASE_SHOP_ID;
+        $this->addToDatabase("insert into oxselectlist (oxid, oxshopid, oxtitle, oxident, oxvaldesc) values ('_testSellA', '$sShopId', 'a', 'a', 'red!P!10__@@blue!P!10__@@black!P!10__@@')", 'oxselectlist');
+        $this->addToDatabase("insert into oxselectlist (oxid, oxshopid, oxtitle, oxident, oxvaldesc) values ('_testSellB', '$sShopId', 'b', 'b', 'S__@@M__@@')", 'oxselectlist');
+
+        $oArticle = oxNew('oxArticle');
+        $oArticle->load('2000');
+        oxNew('oxVariantHandler')->genVariantFromSell(['_testSellA', '_testSellB'], $oArticle);
+
+        // 3 variants from list A + 2 from list B; list A's third value must not leak into list B
+        $this->assertEquals(5, oxDb::getDb()->getOne("select count(*) from oxarticles where oxparentid = '2000'"));
+    }
+
     /**
      * test for bug#1447
+
      *
      */
     public function testGenVariantFromSellOxVarCountUpdated()

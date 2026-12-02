@@ -40,7 +40,7 @@ class Str
     /**
      * Class constructor. The constructor is defined in order to be possible to call parent::__construct() in modules.
      *
-     * @return null;
+     * @return void
      */
     public function __construct()
     {

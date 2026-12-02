@@ -26,11 +26,11 @@
  * Name:     smartwordwrap<br>
  * Purpose:  wrap a string of text at a given length and row count
  *
- * @param string
- * @param integer
- * @param string
- * @param integer
- * @return integer
+ * @param string  $string
+ * @param integer $length
+ * @param string  $break
+ * @param integer $cutrows
+ * @return string
  */
 function smarty_modifier_smartwordwrap($string, $length = 80, $break = "\n", $cutrows = 0, $tollerance = 0, $etc = '...')
 {

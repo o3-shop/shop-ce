@@ -273,7 +273,7 @@ class NavigationController extends AdminController
     /**
      * Checks if newer shop version available. If true - returns message
      *
-     * @return string
+     * @return string|null
      * @throws Exception
      * @deprecated Transitional during #107. Modules SHOULD override _checkVersion()
       *             for now — internal call paths route through it. The
@@ -295,6 +295,8 @@ class NavigationController extends AdminController
                 $result->getLatestCoreVersion()
             );
         }
+
+        return null;
     }
 
     /**

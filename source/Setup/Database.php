@@ -233,8 +233,10 @@ class Database extends Core
                 throw new Exception($this->getInstance('Language')->getText('ERROR_MYSQL_VERSION_DOES_NOT_FIT_REQUIREMENTS'), Database::ERROR_MYSQL_VERSION_DOES_NOT_FIT_REQUIREMENTS);
             }
 
+            $databaseConnectException = null;
             try {
-                $this->_oConn->exec("USE `{$aParams['dbName']}`");
+                $this->_oConn->exec("USE
+ `{$aParams['dbName']}`");
             } catch (Exception $e) {
                 $databaseConnectException = new Exception($this->getInstance('Language')->getText('ERROR_COULD_NOT_CREATE_DB') . ' - ' . $e->getMessage(), Database::ERROR_COULD_NOT_CREATE_DB, $e);
             }

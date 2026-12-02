@@ -1011,6 +1011,8 @@ class Session extends \OxidEsales\Eshop\Core\Base
 
         $this->setId($sSessId);
         $this->setSessionCookie($sSessId);
+
+        return null;
     }
 
     /**

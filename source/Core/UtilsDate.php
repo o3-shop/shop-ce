@@ -148,6 +148,8 @@ class UtilsDate extends \OxidEsales\Eshop\Core\Base
         $blTimeFound = false;
         $aDateMatches = [];
         $aTimeMatches = [];
+        $sDateFormat = $sTimeFormat = '';
+        $aDFields = $aTFields = [];
 
         // looking for date field
         foreach ($aDatePatterns as $sPattern => $sType) {
@@ -223,7 +225,7 @@ class UtilsDate extends \OxidEsales\Eshop\Core\Base
      * @param object $oObject       oxField type object that keeps db field info
      * @param bool   $blToTimeStamp if true - converts value to database compatible timestamp value
      *
-     * @return string
+     * @return string|null
      */
     public function convertDBTimestamp($oObject, $blToTimeStamp = false)
     {
@@ -269,6 +271,8 @@ class UtilsDate extends \OxidEsales\Eshop\Core\Base
                 return $oObject->value;
             }
         }
+
+        return null;
     }
 
     /**
@@ -302,6 +306,7 @@ class UtilsDate extends \OxidEsales\Eshop\Core\Base
         $aDFormats = $this->_defineDateFormattingRules();
         $aTFormats = $this->_defineTimeFormattingRules();
         $oStr = getStr();
+        $blDefTimeFound = false;
 
         foreach (array_keys($aDefTimePatterns) as $sDefTimePattern) {
             if ($oStr->preg_match($sDefTimePattern, $sDate)) {

@@ -33,7 +33,7 @@ namespace OxidEsales\EshopCommunity\Core;
 class PasswordHasher
 {
     /**
-     * @var \oxHasher
+     * @var \OxidEsales\Eshop\Core\Hasher
      */
     private $_ohasher = null;
 

@@ -691,6 +691,7 @@ class CategoryList extends ListModel
                 $rs3 = $database->select('select oxrootid, oxright from oxcategories where oxid = :oxid', [
                     ':oxid' => $parentId,
                 ]);
+                $parentOxRootId = $parentRight = null;
                 while (!$rs3->EOF) {
                     $parentOxRootId = $rs3->fields[0];
                     $parentRight = (int) $rs3->fields[1];

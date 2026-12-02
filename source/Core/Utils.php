@@ -439,7 +439,7 @@ class Utils extends \OxidEsales\Eshop\Core\Base
      *
      * @param string $sKey Cache key.
      *
-     * @return null;
+     * @return mixed
      */
     public function fromPhpFileCache($sKey)
     {
@@ -1393,6 +1393,7 @@ class Utils extends \OxidEsales\Eshop\Core\Base
     {
         $sFileName = strtolower($sFileName);
         $iLastDot = strrpos($sFileName, '.');
+        $sType = false;
 
         if ($iLastDot !== false) {
             $sType = substr($sFileName, $iLastDot + 1);

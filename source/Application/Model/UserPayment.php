@@ -46,7 +46,7 @@ class UserPayment extends BaseModel
      *
      * @deprecated since v6.5.1 (2020-02-07); Database encoding was completely removed and property is not used anymore.
      *
-     * @var string.
+     * @var string
      */
     protected $_sPaymentKey = 'fq45QS09_fqyx09239QQ';
 
@@ -178,6 +178,7 @@ class UserPayment extends BaseModel
      */
     protected function _update() // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
+        $sEncodedValue = null;
         //encode sensitive data
         if ($sValue = $this->oxuserpayments__oxvalue->value) {
             // Function is called from inside a transaction in Category::save (see ESDEV-3804 and ESDEV-3822).

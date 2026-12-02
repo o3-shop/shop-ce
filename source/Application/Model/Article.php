@@ -5662,6 +5662,7 @@ class Article extends MultiLanguageModel implements ArticleInterface, IUrl
     protected function _updateParentDependFields() // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
         $oDb = DatabaseProvider::getDb();
+        $sSqlSets = [];
 
         foreach ($this->_getCopyParentFields() as $sField) {
             $sValue = $this->$sField->value ?? 0;

@@ -193,7 +193,7 @@ JS;
      * @param string $widget        widget name.
      * @param bool   $isAjaxRequest is ajax request
      *
-     * @return string
+     * @return string|null
      */
     protected function enclose($scriptsOutput, $widget, $isAjaxRequest)
     {
@@ -204,5 +204,7 @@ JS;
 
             return "<script type='text/javascript'>$scriptsOutput</script>";
         }
+
+        return null;
     }
 }

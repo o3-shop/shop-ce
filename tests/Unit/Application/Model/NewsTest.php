@@ -69,9 +69,19 @@ class NewsTest extends \OxidTestCase
         parent::tearDown();
     }
 
+    public function testSaveOfExistingNewsReturnsId()
+    {
+        $oTestNews = oxNew('oxnews');
+        $oTestNews->load($this->_oNews->getId());
+        $oTestNews->oxnews__oxshortdesc = new oxField('Test', oxField::T_RAW);
+
+        $this->assertSame($this->_oNews->getId(), $oTestNews->save());
+    }
+
     /**
      * Testing if update really updates and does not harm date field
      */
+
     public function testUpdate()
     {
         $oTestNews = oxNew('oxnews');

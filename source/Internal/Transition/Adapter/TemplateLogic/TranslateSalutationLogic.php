@@ -42,6 +42,7 @@ class TranslateSalutationLogic
             $iLang ??= 0;
         }
 
+        $sTranslation = '';
         try {
             $sTranslation = $oLang->translateString($sIdent, $iLang, $oLang->isAdmin());
         } catch (\OxidEsales\Eshop\Core\Exception\LanguageException $oEx) {

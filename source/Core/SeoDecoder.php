@@ -67,7 +67,7 @@ class SeoDecoder extends \OxidEsales\Eshop\Core\Base
      * @param string $seoUrl SEO url
      *
      * @access        public
-     * @return array || false
+     * @return array|false
      */
     public function decodeUrl($seoUrl)
     {
@@ -109,7 +109,7 @@ class SeoDecoder extends \OxidEsales\Eshop\Core\Base
      * @param string $seoUrl SEO url
      *
      * @access         public
-     * @return string || false
+     * @return string|false
      * @deprecated underscore prefix violates PSR12, will be renamed to "decodeOldUrl" in next major
      */
     protected function _decodeOldUrl($seoUrl) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
@@ -302,7 +302,7 @@ class SeoDecoder extends \OxidEsales\Eshop\Core\Base
      * @param int    $iLanguage current language identifier
      * @param string $sType     type of object to search in seo table
      *
-     * @return string
+     * @return string|null
      * @deprecated underscore prefix violates PSR12, will be renamed to "getObjectUrl" in next major
      */
     protected function _getObjectUrl($sSeoId, $sTable, $iLanguage, $sType) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
@@ -325,6 +325,8 @@ class SeoDecoder extends \OxidEsales\Eshop\Core\Base
                 ]);
             }
         }
+
+        return null;
     }
 
     /**

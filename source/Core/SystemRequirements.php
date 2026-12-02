@@ -173,7 +173,7 @@ class SystemRequirements
     /**
      * Class constructor. The constructor is defined in order to be possible to call parent::__construct() in modules.
      *
-     * @return null;
+     * @return void
      */
     public function __construct()
     {
@@ -1109,7 +1109,7 @@ class SystemRequirements
      *
      * @param string $sModule module name to check
      *
-     * @return integer $iModStat
+     * @return integer|null $iModStat
      */
     public function getModuleInfo($sModule = null)
     {
@@ -1120,6 +1120,8 @@ class SystemRequirements
 
             return $iModStat;
         }
+
+        return null;
     }
 
     /**

@@ -158,7 +158,7 @@ class ListModel extends \OxidEsales\Eshop\Core\Base implements \ArrayAccess, \It
     /**
      * current for SPL
      *
-     * @return null;
+     * @return mixed
      */
     #[\ReturnTypeWillChange]
     public function current()
@@ -484,7 +484,7 @@ class ListModel extends \OxidEsales\Eshop\Core\Base implements \ArrayAccess, \It
     /**
      * Generic function for loading the list
      *
-     * @return null;
+     * @return $this
      */
     public function getList()
     {

@@ -45,6 +45,9 @@ function smarty_modifier_oxmultilangassign($sIdent, $args = null)
         $blShowError = false;
     }
 
+    // a LanguageException leaves the ident untranslated
+    $sTranslation = '';
+    $blTranslationNotFound = true;
     try {
         $sTranslation = $oLang->translateString($sIdent, $iLang, $oLang->isAdmin());
         $blTranslationNotFound = !$oLang->isTranslated();

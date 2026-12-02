@@ -62,10 +62,10 @@ function smarty_function_oxvariantselect($params, &$smarty)
 /**
  * Recursiovely adds selection box of for subvariants
  *
- * @param array[string]OxMdVariant $oMdVariants    Variant list
+ * @param array<string, \OxidEsales\Eshop\Application\Model\MdVariant> $oMdVariants    Variant list
  * @param int                      $iLevel         Depth level
- * @param array[int][int]string    &$aSelectBoxes  Cummulative array of select boxes
- * @param array[string]string      &$aRealVariants Cummulative array or real variants
+ * @param array<int, array<int, string>>    &$aSelectBoxes  Cummulative array of select boxes
+ * @param array                      &$aRealVariants Cummulative array or real variants
  * @param string                   $sSeparator     Separator placed between select boxes
  * @param string                   $sCallMethod    Method to be called to display the variant
  * @param string                   $sArtId         Default selected article Id
@@ -79,6 +79,7 @@ function oxvariantselect_addSubvariants($oMdVariants, $iLevel, &$aSelectBoxes, &
     if (count($oMdVariants)) {
         $blVisible = false;
         $sSelectedVariant = null;
+        $sSelectBoxName = '';
         foreach ($oMdVariants as $sKey => $oVariant) {
             $sSelectBoxName = 'mdVariantSelect_' . $oVariant->getParentId();
             $aSelectBoxes[$iLevel][] = $sSelectBoxName;
@@ -114,7 +115,7 @@ function oxvariantselect_addSubvariants($oMdVariants, $iLevel, &$aSelectBoxes, &
  * Formats variant select box
  *
  * @param string              $sId       Select box id
- * @param array[string]string $aOptions  Select box options
+ * @param array<string, string> $aOptions  Select box options
  * @param int                 $iLevel    Level information (counted from 0)
  * @param bool                $blVisible Initial select list visibility
  * @param string              $sSelected Selected variant
@@ -137,7 +138,7 @@ function oxvariantselect_formatSelectBox($sId, $aOptions, $iLevel, $blVisible, $
 /**
  * Formats Select Box array in JavaScritp format
  *
- * @param array[int][int]string $aSelectBoxes Select box array
+ * @param array<int, array<int, string>> $aSelectBoxes Select box array
  *
  * @return string
  */
@@ -162,7 +163,7 @@ function oxvariantselect_formatJsSelecBoxesArray($aSelectBoxes)
 /**
  * Formats Real Variant array in JavaScritp format
  *
- * @param array[string]string $aRealVariants Select box array
+ * @param array $aRealVariants Select box array
  *
  * @return string
  */

@@ -291,6 +291,8 @@ class ArticleDetails extends \OxidEsales\Eshop\Application\Component\Widget\Widg
         if ($this->getListType() == 'search') {
             return $this->getDynUrlParams();
         }
+
+        return null;
     }
 
     /**

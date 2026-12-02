@@ -538,6 +538,7 @@ class PaymentController extends FrontendController
             if (!($sPaymentID = Registry::getRequest()->getRequestEscapedParameter('paymentid'))) {
                 $sPaymentID = Registry::getSession()->getVariable('paymentid');
             }
+            $sCheckedId = null;
             if ($sPaymentID) {
                 $sCheckedId = $sPaymentID;
             } elseif (($sSelectedPaymentID = Registry::getSession()->getVariable('_selected_paymentid'))) {

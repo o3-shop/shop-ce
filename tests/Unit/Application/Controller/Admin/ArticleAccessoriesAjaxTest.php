@@ -58,6 +58,15 @@ class ArticleAccessoriesAjaxTest extends \OxidTestCase
         return $this->getTestConfig()->getShopEdition() == 'EE' ? 'oxv_oxobject2category_1' : 'oxobject2category';
     }
 
+    public function testGetSortingOrdersAssignedAccessoriesBySortField()
+    {
+        $this->setRequestParameter('cmpid', 'container2');
+        $oView = oxNew('article_accessories_ajax');
+        $oView->UNITgetQuery();
+
+        $this->assertEquals(' order by _2,_0', $oView->UNITgetSorting());
+    }
+
     /**
      * ArticleAccessoriesAjax::_getQuery() test case
      *

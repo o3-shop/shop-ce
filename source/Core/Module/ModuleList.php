@@ -48,7 +48,7 @@ class ModuleList extends \OxidEsales\Eshop\Core\Base
      * Modules info array
      *
      *
-     * @var array(id => array)
+     * @var array
      */
     protected $_aModules = [];
 
@@ -528,7 +528,7 @@ class ModuleList extends \OxidEsales\Eshop\Core\Base
      * @param object $oModule1 module object
      * @param object $oModule2 module object
      *
-     * @return bool
+     * @return int
      * @deprecated underscore prefix violates PSR12, will be renamed to "sortModules" in next major
      */
     protected function _sortModules($oModule1, $oModule2) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore

@@ -43,6 +43,9 @@ class TranslateFunctionLogic
         if (!$isAdmin && $activeShop->isProductiveMode()) {
             $showError = false;
         }
+        // a LanguageException leaves the ident untranslated
+        $translation = $suffixTranslation = '';
+        $translationNotFound = true;
         try {
             $translation = $language->translateString($ident, $tplLang, $isAdmin);
             $translationNotFound = !$language->isTranslated();

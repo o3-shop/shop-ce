@@ -90,6 +90,7 @@ class ArticleMain extends AdminDetailsController
             }
 
             // variant handling
+            $oParentArticle = null;
             if ($oArticle->oxarticles__oxparentid->value) {
                 $oParentArticle = oxNew(Article::class);
                 $oParentArticle->load($oArticle->oxarticles__oxparentid->value);

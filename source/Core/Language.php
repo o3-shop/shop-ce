@@ -1157,13 +1157,15 @@ class Language extends \OxidEsales\Eshop\Core\Base
     /**
      * Returns form hidden language parameter
      *
-     * @return string
+     * @return string|null
      */
     public function getFormLang()
     {
         if (!$this->isAdmin()) {
             return '<input type="hidden" name="' . $this->getName() . '" value="' . $this->getBaseLanguage() . '" />';
         }
+
+        return null;
     }
 
     /**
@@ -1171,7 +1173,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
      *
      * @param int $iLang language id [optional]
      *
-     * @return string
+     * @return string|null
      */
     public function getUrlLang($iLang = null)
     {
@@ -1179,6 +1181,8 @@ class Language extends \OxidEsales\Eshop\Core\Base
             $iLang ??= $this->getBaseLanguage();
             return $this->getName() . '=' . $iLang;
         }
+
+        return null;
     }
 
     /**
@@ -1227,7 +1231,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
      * Detect language by user browser settings. Returns language ID if
      * detected, otherwise returns null.
      *
-     * @return int
+     * @return int|null
      */
     public function detectLanguageByBrowser()
     {
@@ -1241,6 +1245,8 @@ class Language extends \OxidEsales\Eshop\Core\Base
                 }
             }
         }
+
+        return null;
     }
 
     /**
@@ -1327,7 +1333,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
     /**
      * Gets browser language.
      *
-     * @return string
+     * @return string|null
      * @deprecated underscore prefix violates PSR12, will be renamed to "getBrowserLanguage" in next major
      */
     protected function _getBrowserLanguage() // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
@@ -1335,6 +1341,8 @@ class Language extends \OxidEsales\Eshop\Core\Base
         if (isset($_SERVER['HTTP_ACCEPT_LANGUAGE']) && $_SERVER['HTTP_ACCEPT_LANGUAGE']) {
             return strtolower(substr($_SERVER['HTTP_ACCEPT_LANGUAGE'], 0, 2));
         }
+
+        return null;
     }
 
     /**

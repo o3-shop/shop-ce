@@ -512,7 +512,7 @@ class SeoEncoder extends \OxidEsales\Eshop\Core\Base
      *
      * @access         protected
      *
-     * @return string || false
+     * @return string|false
      * @deprecated underscore prefix violates PSR12, will be renamed to "loadFromDb" in next major
      */
     protected function _loadFromDb($sType, $sId, $iLang, $iShopId = null, $sParams = null, $blStrictParamsCheck = true) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
@@ -1391,7 +1391,7 @@ class SeoEncoder extends \OxidEsales\Eshop\Core\Base
     /**
      * Assemble full paginated url.
      *
-     * @param \OxidEsales\Eshop\Application\Model\ $object     Object, atm category, vendor, manufacturer, recommendationList.
+     * @param \OxidEsales\Eshop\Core\Model\BaseModel  $object     Object, atm category, vendor, manufacturer, recommendationList.
      * @param string                               $type       Seo identifier, see oxseo.oxtype.
      * @param string                               $stdUrl     Standard url
      * @param string                               $seoUrl     Seo url

@@ -139,7 +139,7 @@ class UtilsObject
      *
      * @param string $className class name in the cache
      *
-     * @return null;
+     * @return void
      */
     public function resetInstanceCache($className = null)
     {

@@ -1740,6 +1740,8 @@ class Config extends \OxidEsales\Eshop\Core\Base
                 return $cur;
             }
         }
+
+        return null;
     }
 
     /**
@@ -1937,7 +1939,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
      * @param string $shopId  Shop ID
      * @param string $module  module identifier
      *
-     * @return object - raw configuration value in DB
+     * @return object|null - raw configuration value in DB
      */
     public function getShopConfVar($varName, $shopId = null, $module = '')
     {
@@ -1964,6 +1966,8 @@ class Config extends \OxidEsales\Eshop\Core\Base
         if ($rs != false && $rs->count() > 0) {
             return $this->decodeValue($rs->fields['oxvartype'], $rs->fields['oxvarvalue']);
         }
+
+        return null;
     }
 
     /**
@@ -2275,6 +2279,8 @@ class Config extends \OxidEsales\Eshop\Core\Base
             $languageURLs[$lang] = Registry::getUtils()->checkUrlEndingSlash($languageURLs[$lang]);
             return $languageURLs[$lang];
         }
+
+        return null;
     }
 
     /**
@@ -2291,6 +2297,8 @@ class Config extends \OxidEsales\Eshop\Core\Base
         if ($mallShopUrl) {
             return Registry::getUtils()->checkUrlEndingSlash($mallShopUrl);
         }
+
+        return null;
     }
 
     /**

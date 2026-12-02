@@ -53,6 +53,9 @@ function smarty_function_oxmultilang($params, &$smarty)
         $blShowError = false;
     }
 
+    // a LanguageException leaves the ident untranslated
+    $sTranslation = $sSuffixTranslation = '';
+    $blTranslationNotFound = true;
     try {
         $sTranslation = $oLang->translateString($sIdent, $iLang, $blAdmin);
         $blTranslationNotFound = !$oLang->isTranslated();

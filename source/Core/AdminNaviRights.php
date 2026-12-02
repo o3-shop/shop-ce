@@ -48,7 +48,7 @@ class AdminNaviRights extends Base
             $oNodeList = $xPath->query('//*');
             /** @var DOMNode $node */
             foreach ($oNodeList as $node) {
-                /** @var DOMElement $node */
+                /** @var \DOMElement $node */
                 $nodeId = strtolower($node->getAttribute('id'));
 
                 if ($nodeId && in_array($nodeId, array_keys($menuItemRights))) {

@@ -1485,6 +1485,7 @@ class Order extends BaseModel
 
         // setting basket currency order uses
         $aCurrencies = Registry::getConfig()->getCurrencyArray();
+        $oBasketCur = null;
         foreach ($aCurrencies as $oCur) {
             if ($oCur->name == $this->oxorder__oxcurrency->value) {
                 $oBasketCur = $oCur;

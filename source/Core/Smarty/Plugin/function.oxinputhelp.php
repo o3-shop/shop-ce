@@ -37,6 +37,7 @@ function smarty_function_oxinputhelp($params, &$smarty)
     $oLang = \OxidEsales\Eshop\Core\Registry::getLang();
     $iLang = $oLang->getTplLanguage();
     $blAdmin = null;
+    $sTranslation = '';
 
     try {
         $sTranslation = $oLang->translateString($sIdent, $iLang, $blAdmin);

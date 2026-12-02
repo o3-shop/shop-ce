@@ -468,7 +468,7 @@ class User extends BaseModel
     /**
      * Checks if product from wishlist is added
      *
-     * @return $sWishId
+     * @return string|null
      * @deprecated underscore prefix violates PSR12, will be renamed to "getWishListId" in next major
      */
     protected function _getWishListId() // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
@@ -1221,6 +1221,8 @@ class User extends BaseModel
 
         // user wants to get newsletter messages or no ?
         $oNewsSubscription = $this->getNewsSubscription();
+        // stays null when $blForceCheckOptIn short-circuits the status read, so the opt-in mail is sent
+        $iOptInStatus = null;
         if ($oNewsSubscription) {
             if ($blSubscribe && ($blForceCheckOptIn || ($iOptInStatus = $oNewsSubscription->getOptInStatus()) != 1)) {
                 if (!$blSendOptIn) {
@@ -1716,7 +1718,7 @@ class User extends BaseModel
      *
      * @deprecated v5.3 (2016-10-06); LDAP will be moved to own module.
      *
-     * @throws $oEx if user is wrong
+     * @throws UserException if user is wrong
      */
     protected function _ldapLogin($sUser, $sPassword, $sShopID, $sShopSelect) // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
