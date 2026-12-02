@@ -452,6 +452,46 @@ class BaseTest extends \OxidTestCase
     }
 
     /**
+     * o3-shop/shop-ce#275: isset() on a declared property that was unset() goes through __isset();
+     * that must answer false without an "Undefined property" warning.
+     */
+    public function testIssetOnUnsetDeclaredPropertyIsFalseWithoutWarning()
+    {
+        $model = new class () extends \OxidEsales\Eshop\Core\Model\BaseModel {
+            protected $cached = 'value';
+
+            public function reset()
+            {
+                unset($this->cached);
+            }
+
+            public function hasCached()
+            {
+                return isset($this->cached);
+            }
+        };
+        $model->reset();
+
+        $warnings = [];
+        $previous = error_reporting(E_ALL);
+        set_error_handler(static function (int $level, string $message) use (&$warnings) {
+            $warnings[] = $message;
+            return true;
+        }, E_WARNING);
+        try {
+            $isSet = $model->hasCached();
+            $isLoaded = $model->isPropertyLoaded('cached');
+        } finally {
+            restore_error_handler();
+            error_reporting($previous);
+        }
+
+        $this->assertSame([], $warnings);
+        $this->assertFalse($isSet);
+        $this->assertFalse($isLoaded);
+    }
+
+    /**
      * Testing blIsDerived magic getter.
      *
      * @return null

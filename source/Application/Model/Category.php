@@ -70,9 +70,9 @@ class Category extends MultiLanguageModel implements IUrl
     protected $_iNrOfArticles;
 
     /**
-     * visibility of a category
+     * visibility of a category, null until computed
      *
-     * @var bool
+     * @var bool|null
      */
     protected $_blIsVisible;
 
@@ -709,7 +709,8 @@ class Category extends MultiLanguageModel implements IUrl
     public function setHasVisibleSubCats($blHasVisibleSubcats)
     {
         if ($blHasVisibleSubcats && !$this->_blHasVisibleSubCats) {
-            unset($this->_blIsVisible);
+            // Reset, not unset: an unset declared property sends isset() through BaseModel::__isset().
+            $this->_blIsVisible = null;
             if ($this->_oParent instanceof Category) {
                 $this->_oParent->setHasVisibleSubCats(true);
             }
