@@ -158,6 +158,10 @@ class TwigEngine implements TemplateEngineInterface
     {
         /** @var EscaperExtension $escaperExtension */
         $escaperExtension = $this->engine->getExtension(EscaperExtension::class);
-        $escaperExtension->setEscaper($escaper->getStrategy(), $escaper->escape(...));
+        // Twig hands null and numbers to custom strategies as they are; like Smarty's escape, cast them to string.
+        $escaperExtension->setEscaper(
+            $escaper->getStrategy(),
+            static fn ($environment, $string, $charset) => $escaper->escape($environment, (string) $string, $charset)
+        );
     }
 }
