@@ -50,6 +50,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   scripts need to account for the new exit code.
 
 ### Fixed
+- the maintenance page of an offline shop and of an unreachable database now answers with `503 Service Unavailable` and a `Retry-After` header instead of `500 Internal Server Error` ([o3-shop/o3-shop#26](https://github.com/o3-shop/o3-shop/issues/26)). Unexpected errors keep `500`.
 - no more "Undefined property: Category::$_blIsVisible" warning on every page that renders the category
   tree: `Category::setHasVisibleSubCats()` resets the cached visibility instead of unsetting it, and
   `BaseModel::isPropertyLoaded()` no longer reads a declared property that was unset [shop-ce#275](https://github.com/o3-shop/shop-ce/issues/275)

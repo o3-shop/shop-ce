@@ -316,16 +316,45 @@ ini_set('session.use_cookies', 0);
 ini_set('session.use_trans_sid', 0);
 ini_set('url_rewriter.tags', '');
 
+define('OX_OFFLINE_RETRY_AFTER', 3600);
+
+if (!function_exists('oxGetOfflinePageHeaders')) {
+    /**
+     * Headers of the offline page: 503 (+ Retry-After) for maintenance or an unreachable database, 500 otherwise.
+     *
+     * @param int $statusCode 503 or 500
+     *
+     * @return string[]
+     */
+    function oxGetOfflinePageHeaders($statusCode = 500)
+    {
+        if (503 === $statusCode) {
+            return [
+                'HTTP/1.1 503 Service Unavailable',
+                'Retry-After: ' . OX_OFFLINE_RETRY_AFTER,
+                'Connection: close',
+            ];
+        }
+
+        return ['HTTP/1.1 500 Internal Server Error', 'Connection: close'];
+    }
+}
+
 if (!function_exists('oxTriggerOfflinePageDisplay')) {
     /**
      * Bulletproof offline page loader
+     *
+     * @param int $statusCode 503 for maintenance / unreachable database, 500 (default) for unexpected errors
      */
-    function oxTriggerOfflinePageDisplay()
+    function oxTriggerOfflinePageDisplay($statusCode = 500)
     {
         // Do not display the offline page, if this running in CLI mode
         if ('cli' !== strtolower(php_sapi_name())) {
-            header('HTTP/1.1 500 Internal Server Error');
-            header('Connection: close');
+            if (!headers_sent()) {
+                foreach (oxGetOfflinePageHeaders($statusCode) as $header) {
+                    header($header);
+                }
+            }
 
             /**
              * Render an error message.
