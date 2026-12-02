@@ -89,9 +89,32 @@ class ModuleCompatibilityChecker
             foreach ($this->analysers as $analyser) {
                 array_push($findings[$id], ...$analyser->analyse($source));
             }
+            $findings[$id] = $this->withoutRepeatedClasses($findings[$id]);
         }
 
         return $findings;
+    }
+
+    /**
+     * Drops a warning about a missing class when an error on the same line already names that class
+     * (e.g. an override PHP cannot check because of it).
+     *
+     * @param Finding[] $findings
+     *
+     * @return Finding[]
+     */
+    private function withoutRepeatedClasses(array $findings): array
+    {
+        $errors = array_filter($findings, static fn (Finding $finding): bool => $finding->isError());
+
+        return array_values(array_filter(
+            $findings,
+            static fn (Finding $warning): bool => $warning->className === null || array_filter(
+                $errors,
+                static fn (Finding $error): bool => $error->file === $warning->file && $error->line === $warning->line
+                    && str_contains($error->message, "'" . $warning->className . "'")
+            ) === []
+        ));
     }
 
     /**

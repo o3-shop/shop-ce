@@ -193,7 +193,13 @@ class IncompatibleOverrideAnalyser implements ModuleCompatibilityAnalyserInterfa
         } elseif ($returnType === null) {
             $problems[] = sprintf('the return type %s is missing', $parent->getReturnType());
         } elseif (
-            ($missing = $this->missingClasses($this->typeNames($returnType), $this->reflectionTypeNames($parent->getReturnType()), $module)) !== []
+            ($missing = $this->missingClasses(
+                $this->typeNames($returnType),
+                $this->reflectionTypeNames($parent->getReturnType()),
+                $parent->getDeclaringClass()->getName(),
+                false,
+                $module
+            )) !== []
         ) {
             array_push($problems, ...$missing);
         } elseif (!$this->isSubtype($this->typeNames($returnType), $this->reflectionTypeNames($parent->getReturnType()), $module)) {
@@ -223,6 +229,8 @@ class IncompatibleOverrideAnalyser implements ModuleCompatibilityAnalyserInterfa
             $missing = $parameter->type === null || !$parentParameter->hasType() ? [] : $this->missingClasses(
                 $this->typeNames($parameter->type),
                 $this->reflectionTypeNames($parentParameter->getType()),
+                $parent->getDeclaringClass()->getName(),
+                true,
                 $module
             );
             array_push($problems, ...$missing);
@@ -273,24 +281,55 @@ class IncompatibleOverrideAnalyser implements ModuleCompatibilityAnalyserInterfa
     }
 
     /**
-     * Classes in an override's type that do not exist. When the parent's type names a class, PHP loads
-     * the override's classes to compare them, and a missing one is a compile-time fatal error.
+     * Classes in an override's type that do not exist where PHP has to load them to check the override:
+     * a compile-time fatal error ("Could not check compatibility").
      *
-     * @param string[] $own    the override's type
-     * @param string[] $parent the parent's type
+     * A return type is checked class by class: a class not named in the parent's type is loaded unless
+     * the parent returns mixed. A parameter type only has to accept the parent's types: PHP loads the
+     * override's classes only when a parent class (or the Traversable of iterable) is not named in it.
+     *
+     * @param string[] $own            the override's type
+     * @param string[] $parent         the parent's type
+     * @param string   $declaringClass the class self/static in the parent's type stand for
      *
      * @return string[] problems
      */
-    private function missingClasses(array $own, array $parent, ModuleSource $module): array
-    {
-        $parentClasses = array_filter($parent, fn (string $type): bool => !$this->isBuiltin($type));
-        if ($parentClasses === [] || $this->containsUndecidable($own) || $this->containsUndecidable($parent)) {
+    private function missingClasses(
+        array $own,
+        array $parent,
+        string $declaringClass,
+        bool $isParameter,
+        ModuleSource $module
+    ): array {
+        if (in_array('&', $own, true) || in_array('&', $parent, true) || in_array('mixed', $parent, true)) {
             return [];
         }
+        $parent = array_map(
+            static fn (string $type): string => in_array($type, ['self', 'static'], true) ? $declaringClass : $type,
+            $parent
+        );
+        $named = static fn (string $class, array $types): bool => array_filter(
+            $types,
+            static fn (string $type): bool => strcasecmp(ltrim($type, '\\'), ltrim($class, '\\')) === 0
+        ) !== [];
+
+        if ($isParameter) {
+            $required = array_filter($parent, fn (string $type): bool => !$this->isBuiltin($type));
+            if (in_array('iterable', $parent, true) && !in_array('iterable', $own, true)) {
+                $required[] = \Traversable::class;
+            }
+            $unmatched = array_filter($required, static fn (string $class): bool => !$named($class, $own));
+            if ($unmatched === [] || array_intersect($own, ['mixed', 'object']) !== []) {
+                return [];
+            }
+        }
+
         $problems = [];
         foreach ($own as $type) {
-            $sameAsParent = array_filter($parentClasses, static fn (string $class): bool => strcasecmp(ltrim($class, '\\'), $type) === 0);
-            if ($this->isBuiltin($type) || $sameAsParent !== [] || $module->isModuleClass($type) || $this->classLocator->exists($type)) {
+            if (
+                $this->isBuiltin($type) || in_array($type, ['self', 'static', 'parent'], true) || $named($type, $parent)
+                || $module->isModuleClass($type) || $this->classLocator->exists($type)
+            ) {
                 continue;
             }
             $problems[] = sprintf("class '%s' does not exist, so PHP cannot check the compatibility (fatal)", $type);

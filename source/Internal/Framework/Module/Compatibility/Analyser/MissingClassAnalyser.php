@@ -51,7 +51,7 @@ class MissingClassAnalyser implements ModuleCompatibilityAnalyserInterface
         'phpunit\\',
     ];
 
-    private const TYPE_ERROR = 'passing or returning a value of this type fails with a TypeError';
+    private const TYPE_ERROR = 'values of this class can never be passed or returned here';
 
     public function __construct(private ClassLocator $classLocator)
     {
@@ -132,7 +132,8 @@ class MissingClassAnalyser implements ModuleCompatibilityAnalyserInterface
             $file,
             $line,
             sprintf("Class '%s' does not exist in O3-Shop 2.0%s.", $className, $fatal ? '' : '; ' . $consequence),
-            $hint
+            $hint,
+            $fatal ? null : $className
         );
     }
 

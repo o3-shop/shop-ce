@@ -111,16 +111,36 @@ final class ModuleCompatibilityCheckerTest extends TestCase
     {
         $missing = static fn (string $class, string $consequence = ''): string
             => "Class '$class' does not exist in O3-Shop 2.0" . ($consequence === '' ? '.' : "; $consequence.");
-        $typeError = 'passing or returning a value of this type fails with a TypeError';
+        $fatal = static fn (string $method, string $parent, string $class): string => sprintf(
+            "%s() is incompatible with %s(): class '%s' does not exist, so PHP cannot check the compatibility (fatal).",
+            $method,
+            $parent,
+            $class
+        );
         $this->assertSame([
-            // a missing class in an override's signature: PHP cannot check the override (compile-time fatal)
-            ['error', 'Command.php', 7, 'CompatFixture\Missing\Command::setApplication() is incompatible with '
-                . 'Symfony\Component\Console\Command\Command::setApplication(): class \'Some\Removed\Application\' '
-                . 'does not exist, so PHP cannot check the compatibility (fatal).'],
-            ['error', 'RolesList.php', 7, 'CompatFixture\Missing\RolesList::getQueryBuilder() is incompatible with '
-                . 'OxidEsales\EshopCommunity\Application\Model\RightsRolesElementsList::getQueryBuilder(): class '
-                . '\'Gone\QueryBuilder\' does not exist, so PHP cannot check the compatibility (fatal).'],
-            ['warning', 'Command.php', 7, $missing('Some\Removed\Application', $typeError)],
+            // a missing class in an override's signature: PHP cannot check the override (compile-time fatal);
+            // the missing-class warning for the same line is dropped
+            ['error', 'Command.php', 7, $fatal(
+                'CompatFixture\Missing\Command::setApplication',
+                'Symfony\Component\Console\Command\Command::setApplication',
+                'Some\Removed\Application'
+            )],
+            // return type against a parent's "object", parameter against a parent's "iterable"
+            ['error', 'Dispatcher.php', 7, $fatal(
+                'CompatFixture\Missing\Dispatcher::dispatch',
+                'OxidEsales\EshopCommunity\Internal\Framework\Event\ShopAwareEventDispatcher::dispatch',
+                'Gone\Event'
+            )],
+            ['error', 'Dispatcher.php', 11, $fatal(
+                'CompatFixture\Missing\Dispatcher::callListeners',
+                'OxidEsales\EshopCommunity\Internal\Framework\Event\ShopAwareEventDispatcher::callListeners',
+                'Gone\Listeners'
+            )],
+            ['error', 'RolesList.php', 7, $fatal(
+                'CompatFixture\Missing\RolesList::getQueryBuilder',
+                'OxidEsales\EshopCommunity\Application\Model\RightsRolesElementsList::getQueryBuilder',
+                'Gone\QueryBuilder'
+            )],
             // only test directories in the module root are skipped
             ['error', 'Controller/Test/Probe.php', 9, $missing('Symfony\Component\Debug\Debug')],
             // the fatal "new" wins over the return type on the same line
@@ -130,7 +150,8 @@ final class ModuleCompatibilityCheckerTest extends TestCase
                 . "O3-Shop 2.0 only keeps a deprecated alias of 'Symfony\Contracts\EventDispatcher\Event'."],
             ['warning', 'Listener.php', 13, $missing('Some\Removed\Event', 'this instanceof check never matches')],
             ['warning', 'Listener.php', 14, $missing('Some\Removed\Exception', 'this catch block never runs')],
-            ['warning', 'RolesList.php', 7, $missing('Gone\QueryBuilder', $typeError)],
+            // a parameter widened by a missing class compiles: the parent's class is named in the union
+            ['warning', 'Widened.php', 7, $missing('Gone\Application', 'values of this class can never be passed or returned here')],
         ], array_map(
             static fn (Finding $finding): array => [$finding->severity, $finding->file, $finding->line, $finding->message],
             $this->findings('missing-class')
@@ -149,6 +170,8 @@ final class ModuleCompatibilityCheckerTest extends TestCase
         file_put_contents("$vendor/Uses.php", "<?php\nnew \\Acme\\Big7();\n");
 
         try {
+            // warm up: php-parser and the analysers load their classes on the first check
+            self::checker()->check(['warm-up' => self::fixture('clean')]);
             memory_reset_peak_usage();
             $before = memory_get_usage();
             $findings = self::checker()->check(['vendor' => ['path' => $vendor, 'classExtensions' => []]])['vendor'];

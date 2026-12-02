@@ -31,14 +31,17 @@ final class Finding
     public const WARNING = 'warning';
 
     /**
-     * @param string $file path relative to the module directory
+     * @param string      $file      path relative to the module directory
+     * @param string|null $className the missing class a warning is about; dropped when an error on the
+     *                               same line already names it
      */
     public function __construct(
         public readonly string $severity,
         public readonly string $file,
         public readonly int $line,
         public readonly string $message,
-        public readonly string $hint
+        public readonly string $hint,
+        public readonly ?string $className = null
     ) {
     }
 
