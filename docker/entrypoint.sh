@@ -350,14 +350,19 @@ setup_db() {
 # dir, logs, generated pictures and exports, or the shop answers with HTTP 500
 # and the dynamic image generator cannot create its 404 placeholder.
 fix_writable_dirs() {
-    log "${YELLOW}Making the shop's writable directories owned by the web user...${NC}"
+    log "${YELLOW}Making the shop's writable directories writable for the web user...${NC}"
     local web_user
     web_user=$(. /etc/apache2/envvars && echo "${APACHE_RUN_USER}:${APACHE_RUN_GROUP}")
     local dir
-    for dir in source/tmp source/log source/out/pictures source/export var; do
+    for dir in source/tmp source/log source/export var; do
         mkdir -p "$dir" || handle_error "Failed to create $dir"
         chown -R "$web_user" "$dir" || handle_error "Failed to chown $dir to $web_user"
     done
+    # source/out/pictures holds git-tracked demo pictures in the bind-mounted checkout: a
+    # recursive chown would stop the developer's git from rewriting them. Only the directories
+    # need to be writable for the web user (directory modes are not tracked by git).
+    mkdir -p source/out/pictures/generated || handle_error "Failed to create source/out/pictures/generated"
+    find source/out/pictures -type d -exec chmod a+rwx {} + || handle_error "Failed to make source/out/pictures writable"
     log "${GREEN}Writable directories owned by ${web_user}${NC}"
 }
 
