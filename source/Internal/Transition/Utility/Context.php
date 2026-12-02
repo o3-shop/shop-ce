@@ -47,6 +47,11 @@ class Context extends BasicContext implements ContextInterface
         return $this->getConfigParameter('sLogLevel') ?? LogLevel::ERROR;
     }
 
+    public function getLogSyslogSettings(): array
+    {
+        return (array)$this->getConfigParameter('aLogSyslog');
+    }
+
     /**
      * @return string
      */

@@ -66,7 +66,9 @@ register_shutdown_function(
             $date = new \DateTime(date('Y-m-d H:i:s.' . $micro, $time));
             $timestamp = $date->format('d M H:i:s.u Y');
             $message = "[$timestamp] " . $logMessage . PHP_EOL;
-            file_put_contents(OX_LOG_FILE, $message, FILE_APPEND);
+            if (!\OxidEsales\EshopCommunity\Internal\Framework\Logger\PhpErrorSyslogRegistrar::isFileLogSwitchedOff()) {
+                file_put_contents(OX_LOG_FILE, $message, FILE_APPEND);
+            }
 
             $bootstrapConfigFileReader = new \BootstrapConfigFileReader();
             if (!$bootstrapConfigFileReader->isDebugMode()) {
@@ -290,6 +292,10 @@ set_exception_handler(
     ]
 );
 unset($debugMode);
+
+\OxidEsales\EshopCommunity\Internal\Framework\Logger\PhpErrorSyslogRegistrar::register(
+    (array) \OxidEsales\Eshop\Core\Registry::get(\OxidEsales\Eshop\Core\ConfigFile::class)->getVar('aLogSyslog')
+);
 
 /**
  * Generic utility method file.

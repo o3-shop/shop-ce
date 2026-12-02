@@ -59,12 +59,35 @@ class MonologLoggerFactory implements LoggerFactoryInterface
      */
     public function create()
     {
-        $handler = $this->getHandler();
-
         $logger = new Logger($this->configuration->getLoggerName());
-        $logger->pushHandler($handler);
+
+        $syslogHandler = $this->getSyslogHandler();
+        $syslogConfiguration = $this->configuration->getSyslogConfiguration();
+        // never end up without any destination: the file log is only switched off if syslog really works
+        if ($syslogHandler === null || $syslogConfiguration->isFileLogEnabled()) {
+            $logger->pushHandler($this->getHandler());
+        }
+        if ($syslogHandler !== null) {
+            $logger->pushHandler($syslogHandler);
+        }
 
         return $logger;
+    }
+
+    private function getSyslogHandler(): ?HandlerInterface
+    {
+        $syslogConfiguration = $this->configuration->getSyslogConfiguration();
+        if ($syslogConfiguration === null || !$syslogConfiguration->isEnabled()) {
+            return null;
+        }
+
+        try {
+            return (new SyslogHandlerFactory())->create($syslogConfiguration, $this->configuration->getLogLevel());
+        } catch (\Throwable $exception) {
+            error_log(__METHOD__ . " - Syslog logging is disabled: '{$exception->getMessage()}'.");
+
+            return null;
+        }
     }
 
     /**
