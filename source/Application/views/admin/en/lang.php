@@ -1006,7 +1006,7 @@ $aLang = [
     'OXDIAG_LIST_MENUSUBITEM' => 'Diagnostics tool',
     'OXDIAG_MAIN_TITLE' => 'Diagnostics of your O3-Shop',
     'OXDIAG_MODIFIED' => 'Modified',
-    'OXDIAG_MODIFIEDHINTS1' => 'O3-Shop has sophisticated possibility to extend it by modules without changing shipped files. It\'s not recommended and not needed to change shop files. See also our <a href="https://docs.o3-shop.com/en/latest/Extensions/Modules.html" target=_blank>tutorials</a>.',
+    'OXDIAG_MODIFIEDHINTS1' => 'O3-Shop has sophisticated possibility to extend it by modules without changing shipped files. It\'s not recommended and not needed to change shop files. See also our <a href="https://docs.o3-shop.com/en/latest/Extensions/Modules.html" target=_blank>documentation</a>.',
     'OXDIAG_MODIFIEDHINTS2' => 'It is possible to use your own templates without changing shipped ones.',
     'OXDIAG_MODULES' => 'Modules',
     'OXDIAG_MODULES_ID' => 'ID',

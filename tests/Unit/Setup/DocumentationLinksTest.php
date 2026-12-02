@@ -28,8 +28,9 @@ use PHPUnit\Framework\TestCase;
  * The setup wizard, the admin's System health page and source/README link to
  * docs.o3-shop.com. The docs moved twice (eshop/…, then user/installation/…),
  * and every move left released shops with 404s. Links must use the current
- * scheme, /en/latest/User/…, and never pages on www.o3-shop.com or on any
- * oxid-esales.com host (www., docs., …).
+ * scheme, /en/latest/User/… (admin hints, admin help and the credits page may
+ * also link /en/latest/Extensions/… and /en/latest/Developer/…), and never
+ * pages on www.o3-shop.com or on any oxid-esales.com host (www., docs., …).
  *
  * This guards the URL scheme only. It does not check that a page or anchor
  * exists (that needs the network); check new links by hand.
@@ -38,7 +39,11 @@ use PHPUnit\Framework\TestCase;
  */
 final class DocumentationLinksTest extends TestCase
 {
+    /** Setup, System health and source/README link to the user manual only. */
     private const CURRENT_DOCS_PREFIX = 'https://docs.o3-shop.com/en/latest/User/';
+
+    /** Pages on www.o3-shop.com or on any oxid-esales.com host. */
+    private const OLD_MANUAL_PAGES = '#https?://(www\.)?o3-shop\.com/[a-z]|https?://([a-z0-9-]+\.)*oxid-esales\.com/[a-z]#i';
 
     /**
      * @return array<string,array{string}>
@@ -74,7 +79,7 @@ final class DocumentationLinksTest extends TestCase
         $contents = $this->read($file);
 
         $this->assertDoesNotMatchRegularExpression(
-            '#https?://(www\.)?o3-shop\.com/[a-z]|https?://([a-z0-9-]+\.)*oxid-esales\.com/[a-z]#i',
+            self::OLD_MANUAL_PAGES,
             $contents,
             "'$file' links to a page on www.o3-shop.com or oxid-esales.com; their manual pages no longer exist."
         );
@@ -103,7 +108,7 @@ final class DocumentationLinksTest extends TestCase
     public function testTextsLinkNeitherToOxidNorToWwwPages(string $file): void
     {
         $this->assertDoesNotMatchRegularExpression(
-            '#https?://(www\.)?o3-shop\.com/[a-z]|https?://([a-z0-9-]+\.)*oxid-esales\.com/[a-z]#i',
+            self::OLD_MANUAL_PAGES,
             $this->read($file),
             "'$file' links to a page on www.o3-shop.com or oxid-esales.com; those pages no longer exist."
         );
