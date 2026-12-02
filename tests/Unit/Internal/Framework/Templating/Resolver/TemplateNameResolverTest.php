@@ -81,6 +81,10 @@ class TemplateNameResolverTest extends \PHPUnit\Framework\TestCase
                 'template',
             ],
             [
+                'some/path/template.html.twig',
+                'some/path/template.html.twig',
+            ],
+            [
                 'some/path/template_name.html.twig',
                 'some/path/template_name',
             ],

@@ -41,6 +41,7 @@ services:
     class: OxidEsales\EshopCommunity\Internal\Framework\Templating\Engine\DelegatingTemplateEngine
     arguments:
       - '@OxidEsales\EshopCommunity\Internal\Framework\Templating\Engine\TemplateEngineResolverInterface'
+      - !service_closure '@oxid_esales.templating.smarty_engine'
   OxidEsales\EshopCommunity\Internal\Framework\Templating\Engine\TemplateEngineResolverInterface:
     class: OxidEsales\EshopCommunity\Internal\Framework\Templating\Engine\TemplateEngineResolver
     public: true

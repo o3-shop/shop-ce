@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OxidEsales\EshopCommunity\Tests\Unit\Internal\Framework\Templating\Engine;
 
+use OxidEsales\EshopCommunity\Internal\Framework\Smarty\Bridge\SmartyEngineBridgeInterface;
+use OxidEsales\EshopCommunity\Internal\Framework\Smarty\Legacy\LegacySmartyEngine;
 use OxidEsales\EshopCommunity\Internal\Framework\Templating\Engine\DelegatingTemplateEngine;
 use OxidEsales\EshopCommunity\Internal\Framework\Templating\Engine\TemplateEngineResolverInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Templating\Resolver\LegacyTemplateNameResolver;
@@ -119,6 +121,23 @@ final class DelegatingTemplateEngineTest extends TestCase
         $this->active = $this->twig;
         $this->twig->expects($this->once())->method('addGlobal')->with('oView', 'second');
         $engine->render('a.html.twig');
+    }
+
+    public function testForwardsLegacySmartyAccessToSmartyEngineEvenWhenTwigIsActive(): void
+    {
+        $smarty = new \Smarty();
+        $legacy = new LegacySmartyEngine($smarty, $this->createMock(SmartyEngineBridgeInterface::class));
+        $engine = new DelegatingTemplateEngine($this->createMock(TemplateEngineResolverInterface::class), fn () => $legacy);
+
+        $this->assertSame($smarty, $engine->getSmarty());
+
+        $other = new \Smarty();
+        $engine->setSmarty($other);
+        $this->assertSame($other, $legacy->getSmarty());
+
+        $engine->compile_dir = '/tmp/compile';
+        $this->assertSame('/tmp/compile', $engine->compile_dir);
+        $this->assertSame('/tmp/compile', $other->compile_dir);
     }
 
     private function engine(): DelegatingTemplateEngine

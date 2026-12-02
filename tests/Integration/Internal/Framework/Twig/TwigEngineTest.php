@@ -26,7 +26,13 @@ declare(strict_types=1);
 namespace OxidEsales\EshopCommunity\Tests\Integration\Internal\Framework\Twig;
 
 use org\bovigo\vfs\vfsStream;
+use OxidEsales\EshopCommunity\Internal\Framework\Twig\Escaper\DecEntityEscaper;
+use OxidEsales\EshopCommunity\Internal\Framework\Twig\Escaper\HexEntityEscaper;
+use OxidEsales\EshopCommunity\Internal\Framework\Twig\Escaper\HexEscaper;
+use OxidEsales\EshopCommunity\Internal\Framework\Twig\Escaper\HtmlAllEscaper;
 use OxidEsales\EshopCommunity\Internal\Framework\Twig\Escaper\MailEscaper;
+use OxidEsales\EshopCommunity\Internal\Framework\Twig\Escaper\NonStdEscaper;
+use OxidEsales\EshopCommunity\Internal\Framework\Twig\Escaper\QuotesEscaper;
 use OxidEsales\EshopCommunity\Internal\Framework\Twig\TwigEngine;
 use OxidEsales\EshopCommunity\Internal\Framework\Twig\TwigEngineConfigurationInterface;
 use Twig\Environment;
@@ -85,6 +91,39 @@ class TwigEngineTest extends \PHPUnit\Framework\TestCase
             'user [AT] example [DOT] com',
             $engine->renderFragment("{{ 'user@example.com'|escape('mail') }}", 'ox:mailescaper')
         );
+    }
+
+    /**
+     * @dataProvider nonStringValueProvider
+     */
+    public function testCustomEscapersCastScalarsAndNullToStringLikeSmarty(string $strategy, string $expected)
+    {
+        $engine = $this->getEngine();
+        foreach (
+            [
+                new HtmlAllEscaper(), new QuotesEscaper(), new HexEscaper(),
+                new HexEntityEscaper(), new DecEntityEscaper(), new NonStdEscaper(),
+            ] as $escaper
+        ) {
+            $engine->addEscaper($escaper);
+        }
+
+        $this->assertSame(
+            $expected,
+            $engine->renderFragment("[{{ nothing|escape('$strategy')|raw }}|{{ number|escape('$strategy')|raw }}]", 'ox:nonstring', ['nothing' => null, 'number' => 5])
+        );
+    }
+
+    public function nonStringValueProvider(): array
+    {
+        return [
+            ['htmlall', '[|5]'],
+            ['quotes', '[|5]'],
+            ['hex', '[|%35]'],
+            ['hexentity', '[|&#x35;]'],
+            ['decentity', '[|&#53;]'],
+            ['nonstd', '[|5]'],
+        ];
     }
 
     public function testRenderFragment()

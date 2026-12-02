@@ -28,6 +28,7 @@ namespace OxidEsales\EshopCommunity\Tests\Integration\Internal\Framework\Twig;
 use OxidEsales\EshopCommunity\Internal\Container\ContainerBuilderFactory;
 use OxidEsales\EshopCommunity\Internal\Container\ContainerFactory;
 use OxidEsales\EshopCommunity\Internal\Framework\Templating\TemplateEngineInterface;
+use OxidEsales\EshopCommunity\Internal\Framework\Templating\TemplateRendererBridgeInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Twig\TwigEngine;
 use OxidEsales\EshopCommunity\Tests\Integration\Internal\Framework\Twig\Fixtures\FixtureExtension;
 use PHPUnit\Framework\TestCase;
@@ -41,6 +42,16 @@ class TwigEngineServiceTest extends TestCase
 
         $this->assertInstanceOf(TwigEngine::class, $engine);
         $this->assertSame('html.twig', $engine->getDefaultFileExtension());
+    }
+
+    public function testOneXModulesStillReachSmartyThroughTheTemplateEngine(): void
+    {
+        $engine = ContainerFactory::getInstance()->getContainer()
+            ->get(TemplateRendererBridgeInterface::class)
+            ->getTemplateRenderer()
+            ->getTemplateEngine();
+
+        $this->assertInstanceOf(\Smarty::class, $engine->getSmarty());
     }
 
     public function testTwigEngineIsNotTheDefaultTemplateEngine(): void
