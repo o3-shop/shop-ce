@@ -275,6 +275,37 @@ class MigrationsRunnerTest extends \OxidTestCase
         $this->assertFalse($this->makePhpRecordingRunner(1)->exposeIsShopLaunched());
     }
 
+    public function testCrashedLaunchCheckThrowsInsteadOfReportingNotLaunched(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->makePhpRecordingRunner(255)->exposeIsShopLaunched();
+    }
+
+    public function testProcessReportsAFailureWhenTheLaunchCheckCrashes(): void
+    {
+        $runner = new class () extends MigrationsRunner {
+            protected function configFileExists(): bool
+            {
+                return true;
+            }
+
+            protected function canConnectToDatabase(): bool
+            {
+                return true;
+            }
+
+            protected function runPhp(array $arguments): int
+            {
+                return 255;
+            }
+        };
+        $io = $this->createMock(IOInterface::class);
+        $io->expects($this->atLeastOnce())->method('writeError');
+
+        $this->expectException(\RuntimeException::class);
+        $runner->process($io);
+    }
+
     public function testDatabaseIsUnreachableWhenTheProbeSubprocessFails(): void
     {
         $this->assertFalse($this->makePhpRecordingRunner(1)->exposeCanConnectToDatabase());

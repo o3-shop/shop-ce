@@ -74,7 +74,13 @@ class MigrationsRunner
             return;
         }
 
-        if (!$this->isShopLaunched()) {
+        try {
+            $launched = $this->isShopLaunched();
+        } catch (\RuntimeException $exception) {
+            $this->writeFailure($io, $exception->getMessage());
+            throw $exception;
+        }
+        if (!$launched) {
             $this->writeSkip($io, 'the shop is not launched yet');
             return;
         }
@@ -113,7 +119,7 @@ class MigrationsRunner
      */
     protected function canConnectToDatabase(): bool
     {
-        return $this->runStaticCheckInSubprocess('isDatabaseReachable');
+        return $this->runStaticCheckInSubprocess('isDatabaseReachable') === 0;
     }
 
     /**
@@ -121,11 +127,11 @@ class MigrationsRunner
      * autoloader. Not in-process: after an update that moved packages, Composer's
      * autoloader still holds the old paths (seen: Doctrine\Common\EventManager not found).
      */
-    private function runStaticCheckInSubprocess(string $method): bool
+    private function runStaticCheckInSubprocess(string $method): int
     {
         $code = 'require $argv[1]; exit(\\' . self::class . '::' . $method . '() ? 0 : 1);';
 
-        return $this->runPhp(['-r', $code, (new Facts())->getVendorPath() . '/autoload.php']) === 0;
+        return $this->runPhp(['-r', $code, (new Facts())->getVendorPath() . '/autoload.php']);
     }
 
     /**
@@ -168,7 +174,13 @@ class MigrationsRunner
      */
     protected function isShopLaunched(): bool
     {
-        return $this->runStaticCheckInSubprocess('isShopLaunchedCheck');
+        $exitCode = $this->runStaticCheckInSubprocess('isShopLaunchedCheck');
+        // 0 = launched, 1 = not launched; anything else (e.g. 255 after a fatal error) is a crash, not an answer.
+        if ($exitCode > 1) {
+            throw new \RuntimeException("The shop launch check crashed with exit code $exitCode, see the output above.");
+        }
+
+        return $exitCode === 0;
     }
 
     /**
