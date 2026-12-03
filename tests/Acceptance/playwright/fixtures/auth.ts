@@ -15,8 +15,7 @@ export interface AuthFixtures {
 /**
  * OXID admin sessions bind security tokens to a single browser session and
  * a sequence of redirects after `checklogin` (the cookie alone is not
- * sufficient — see the existing Codeception suite which logs in fresh per
- * test). For that reason this fixture performs a real login per test.
+ * sufficient). For that reason this fixture performs a real login per test.
  *
  * Cost: ~1.5–2 s per admin test. Worth it for reliability; if the suite
  * grows past ~50 admin tests, revisit storageState + a session-anchoring
