@@ -59,6 +59,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   scripts need to account for the new exit code.
 
 ### Fixed
+- the maintenance page of an offline shop and the one shown after a database error now answer with
+  `503 Service Unavailable` and a `Retry-After` header instead of `500 Internal Server Error`
+  ([o3-shop/o3-shop#26](https://github.com/o3-shop/o3-shop/issues/26)). Unexpected errors keep `500`.
+  A custom `oxTriggerOfflinePageDisplay()` in `modules/functions.php` still sends its own status.
 - login: `User::_ldapLogin()` no longer fails with a class-not-found error for the `LDAP` class, which
   does not exist in O3-Shop. It logs a warning and rejects the login with the normal wrong-login message.
   The method stays (deprecated) for modules overriding it. [o3-shop/o3-shop#295](https://github.com/o3-shop/o3-shop/issues/295)
