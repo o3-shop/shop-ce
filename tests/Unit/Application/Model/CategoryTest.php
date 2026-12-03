@@ -637,7 +637,7 @@ class CategoryTest extends \OxidTestCase
     }
 
     /**
-     * o3-shop/shop-ce#275: resetting the cached visibility must not unset the declared property,
+     * o3-shop/o3-shop#298: resetting the cached visibility must not unset the declared property,
      * which made the next isset() go through BaseModel::__isset() and raise "Undefined property".
      */
     public function testSetHasVisibleSubCatsResetsVisibilityWithoutWarning()
@@ -652,9 +652,13 @@ class CategoryTest extends \OxidTestCase
         set_error_handler(static function (int $level, string $message) use (&$warnings) {
             $warnings[] = $message;
             return true;
-        }, E_WARNING);
+        }, E_WARNING | E_NOTICE);
         try {
             $category->setHasVisibleSubCats(true);
+            // checked before getIsVisible(), which would recreate an unset property through __get()/__set()
+            $property = new \ReflectionProperty(\OxidEsales\EshopCommunity\Application\Model\Category::class, '_blIsVisible');
+            $property->setAccessible(true);
+            $initialized = $property->isInitialized($category);
             $visible = $category->getIsVisible();
         } finally {
             restore_error_handler();
@@ -662,6 +666,7 @@ class CategoryTest extends \OxidTestCase
         }
 
         $this->assertSame([], $warnings);
+        $this->assertTrue($initialized, 'setHasVisibleSubCats() must reset $_blIsVisible, not unset it.');
         $this->assertTrue($visible);
     }
 

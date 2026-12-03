@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Fixed
 - no more "Undefined property: Category::$_blIsVisible" warning on every page that renders the category
   tree: `Category::setHasVisibleSubCats()` resets the cached visibility instead of unsetting it, and
-  `BaseModel::isPropertyLoaded()` no longer reads a declared property that was unset [shop-ce#275](https://github.com/o3-shop/shop-ce/issues/275)
+  `BaseModel::isPropertyLoaded()` no longer reads a declared property that was unset [o3-shop/o3-shop#298](https://github.com/o3-shop/o3-shop/issues/298)
 - installing a module configuration now refreshes the stored module settings of the shops
   where the module is already active. Previously the shop kept serving the settings derived
   from the previous configuration until the module was deactivated and activated again -
