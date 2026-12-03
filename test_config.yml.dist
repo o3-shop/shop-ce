@@ -65,23 +65,6 @@ optional_parameters:
     # If shop_tests_path and run_shop_tests are set, shop tests will be run with module tests.
     run_tests_for_modules: true
 
-    # Folder where to save selenium screen shots. If not specified, screenshots will not be taken.
-    screen_shots_path: null
-
-    # Url, where selenium screen shots should be available.
-    screen_shots_url: null
-
-    # Browser name which will be used for acceptance testing.
-    # Possible values: *iexplore, *iehta, *firefox, *chrome, *piiexplore, *pifirefox, *safari, *opera.
-    # Make sure that path to browser executable is known for the system.
-    browser_name: 'firefox'
-
-    # Selenium server IP address. Used to connect to selenium server when Mink selenium driver is used for acceptance tests.
-    selenium_server_ip: '127.0.0.1'
-
-    # Selenium server port. Used to connect to selenium server when Mink selenium driver is used for acceptance tests.
-    selenium_server_port: '4444'
-
     # For running additional tests, please specify paths separated by commas.
     additional_test_paths: 'vendor/oxid-esales/oxideshop-ee/Tests,vendor/oxid-esales/oxideshop-pe/Tests'
 

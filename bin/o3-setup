@@ -89,7 +89,7 @@ if ($result->num_rows == 0) {
     }
 
     // Apply Doctrine migrations on top of the baseline schema.sql, mirroring
-    // what the customer Setup wizard does (Setup/Controller.php:632/641).
+    // what the customer Setup wizard does (Setup/Controller.php:599/608).
     // database_schema.sql is a snapshot that lags current state — migrations
     // bring it forward (e.g. oxactions.OXNODELETE, the o3revocation table).
     //

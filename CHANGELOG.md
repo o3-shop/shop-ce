@@ -20,6 +20,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   the install or refresh fails, and deletes it only after a fully successful run. Deployment
   scripts need to account for the new exit code.
 
+### Removed
+- the unused Selenium (`tests/Acceptance/`) and Codeception (`tests/Codeception/`) browser
+  suites; browser tests are the Playwright suite in `tests/Acceptance/playwright`. The dev
+  dependency `o3-shop/testing-library` is now `^v2.0.1`, which no longer pulls in Mink,
+  Selenium or Codeception.
+
 ### Fixed
 - installing a module configuration now refreshes the stored module settings of the shops
   where the module is already active. Previously the shop kept serving the settings derived
