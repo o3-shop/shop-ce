@@ -20,7 +20,9 @@ $finder = (new PhpCsFixer\Finder())
     // (tinymce-editor, o3-theme, wave, testing-library, …): separate repos
     // with their own code style (o3-shop/o3-shop#242). New nested clones
     // MUST be added to .gitignore, or this run will rewrite them.
-    ->ignoreVCSIgnored(true);
+    ->ignoreVCSIgnored(true)
+    // 1.x-style module code on purpose (e.g. implicit nullable "Foo $x = null")
+    ->notPath('tests/Unit/Internal/Framework/Module/Compatibility/Fixtures');
 
 return (new PhpCsFixer\Config())
     ->setRiskyAllowed(true)

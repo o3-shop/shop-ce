@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [unreleased]
 
 ### Added
+- `oe:module:check-compat` console command: static check (nothing is loaded) of the installed modules for
+  overrides PHP rejects against the 2.0 core, removed classes, legacy `service:method` factories in
+  `services.yaml` and Smarty access via `getTemplateEngine()`. Table or `--format=json`, exit 1 on errors
+  (`--strict`: on warnings too).
 - Twig 3 engine core in `source/Internal/Framework/Twig/` (service `oxid_esales.templating.twig_engine`).
   Adopted OXID twig-component v1.1.0 (GPL-3.0) into the core, ported to Twig 3; adds the
   `twig/twig` dependency. The Twig cache lives in `<sCompileDir>/twig/` and is emptied by
@@ -30,6 +34,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   changing the module activation state. Module settings configured in the admin are kept.
   `--from-metadata` additionally merges the module's own metadata configuration into the
   project configuration first.
+- MariaDB 11 LTS (11.8) is supported next to MariaDB 10.11 (oldest supported) and MySQL 8.0; CI-tested via the
+  migration e2e matrix. MariaDB 11 images no longer ship `mysql`/`mysqladmin`, so the CI DB health checks use the image's
+  `healthcheck.sh`, and the worktree DB creation in `docker.sh` and the e2e script pick the client that exists; the code-quality jobs now use `mariadb:10.11`
+  instead of 10.10. The docker stack can start another image via `O3SHOP_DB_IMAGE` (default `mariadb:10.11`).
+  [o3-shop/o3-shop#81](https://github.com/o3-shop/o3-shop/issues/81)
 
 ### Changed
 - the v2 dev setup (`docker/entrypoint.sh`) and CI install O3-Theme 2.x (Twig, branch `b-2.0` of
@@ -55,6 +64,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   too. The core relevance ranking on page 1 of a fresh search is now opt-in via the new shop setting
   `blSearchRelevanceSort` (Master settings > Core settings > Settings > Search).
   [o3-shop/o3-shop#263](https://github.com/o3-shop/o3-shop/issues/263)
+- login: `User::_ldapLogin()` no longer fails with a class-not-found error for the `LDAP` class, which
+  does not exist in O3-Shop. It logs a warning and rejects the login with the normal wrong-login message.
+  The method stays (deprecated) for modules overriding it. [o3-shop/o3-shop#295](https://github.com/o3-shop/o3-shop/issues/295)
 - no more "Undefined property: Category::$_blIsVisible" warning on every page that renders the category
   tree: `Category::setHasVisibleSubCats()` resets the cached visibility instead of unsetting it, and
   `BaseModel::isPropertyLoaded()` no longer reads a declared property that was unset [shop-ce#275](https://github.com/o3-shop/shop-ce/issues/275)

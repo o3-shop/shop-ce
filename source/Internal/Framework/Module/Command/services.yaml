@@ -44,3 +44,8 @@ services:
     class: OxidEsales\EshopCommunity\Internal\Framework\Module\Command\RefreshModuleSettingsCommand
     tags:
       - { name: 'console.command', command: 'oe:module:refresh-settings' }
+
+  OxidEsales\EshopCommunity\Internal\Framework\Module\Command\CheckModuleCompatibilityCommand:
+    class: OxidEsales\EshopCommunity\Internal\Framework\Module\Command\CheckModuleCompatibilityCommand
+    tags:
+      - { name: 'console.command', command: 'oe:module:check-compat' }
