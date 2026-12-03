@@ -1,0 +1,3 @@
+services:
+  Café\Mailer:
+    factory: 'Café\MailerFactory:create'

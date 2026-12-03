@@ -20500,18 +20500,6 @@ parameters:
 			path: source/Application/Model/User.php
 
 		-
-			message: '#^Call to method login\(\) on an unknown class OxidEsales\\Eshop\\Core\\LDAP\.$#'
-			identifier: class.notFound
-			count: 1
-			path: source/Application/Model/User.php
-
-		-
-			message: '#^Call to method mapData\(\) on an unknown class OxidEsales\\Eshop\\Core\\LDAP\.$#'
-			identifier: class.notFound
-			count: 1
-			path: source/Application/Model/User.php
-
-		-
 			message: '''
 				#^Call to method quote\(\) of deprecated interface OxidEsales\\EshopCommunity\\Core\\Database\\Adapter\\DatabaseInterface\:
 				since v6\.5\.0 \(2019\-09\-24\); Use OxidEsales\\EshopCommunity\\Internal\\Framework\\Database\\QueryBuilderFactoryInterface$#
@@ -20568,12 +20556,6 @@ parameters:
 		-
 			message: '#^Cannot call method rewind\(\) on array\.$#'
 			identifier: method.nonObject
-			count: 1
-			path: source/Application/Model/User.php
-
-		-
-			message: '#^Class OxidEsales\\Eshop\\Core\\LDAP not found\.$#'
-			identifier: class.notFound
 			count: 1
 			path: source/Application/Model/User.php
 
@@ -20937,12 +20919,6 @@ parameters:
 		-
 			message: '#^Variable \$sId on left side of \?\?\= always exists and is always null\.$#'
 			identifier: nullCoalesce.variable
-			count: 1
-			path: source/Application/Model/User.php
-
-		-
-			message: '#^Variable \$sLDAPKey in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
 			count: 1
 			path: source/Application/Model/User.php
 
