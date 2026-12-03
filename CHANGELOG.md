@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [unreleased]
 
 ### Added
+- `oe:module:check-compat` console command: static check (nothing is loaded) of the installed modules for
+  overrides PHP rejects against the 2.0 core, removed classes, legacy `service:method` factories in
+  `services.yaml` and Smarty access via `getTemplateEngine()`. Table or `--format=json`, exit 1 on errors
+  (`--strict`: on warnings too).
 - Twig 3 engine core in `source/Internal/Framework/Twig/` (service `oxid_esales.templating.twig_engine`).
   Adopted OXID twig-component v1.1.0 (GPL-3.0) into the core, ported to Twig 3; adds the
   `twig/twig` dependency. The Twig cache lives in `<sCompileDir>/twig/` and is emptied by

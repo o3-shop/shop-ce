@@ -1,0 +1,7 @@
+services:
+  CompatFixture\Services\Mailer:
+    factory: 'CompatFixture\Services\MailerFactory:create'
+  CompatFixture\Services\Logger:
+    configurator: '@CompatFixture\Services\LoggerConfigurator:configure'
+  CompatFixture\Services\Cache:
+    factory: ['@CompatFixture\Services\CacheFactory', 'create']
