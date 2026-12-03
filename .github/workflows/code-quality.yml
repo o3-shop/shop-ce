@@ -365,9 +365,8 @@ jobs:
       - name: 🧩 Clone satellites (testing-library, demodata) + symlinks
         env:
           # PR base branch (pull_request) or pushed branch (push). testing-library
-          # tracks its own release lines and currently has none past b-1.6, so we
-          # probe for a matching branch and fall back to b-1.6 when it has none —
-          # this auto-tracks the shop's release line once testing-library advances.
+          # has a branch per shop line (b-1.7, b-2.0); we probe for the matching
+          # one and fall back to b-1.6 for lines without their own.
           TARGET_REF: ${{ github.base_ref || github.ref_name }}
         run: |
           TL_BRANCH="b-1.6"

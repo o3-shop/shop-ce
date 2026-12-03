@@ -18,7 +18,7 @@ optional_parameters:
     # Run tests with varnish on. Shop has to be configured to work with varnish
     enable_varnish: false
 
-    # Whether to run subshop tests. Currently only used when running selenium tests.
+    # Whether to run subshop tests (Enterprise Edition only).
     is_subshop: false
 
     # Whether to prepare shop database for testing. Shop config.ing.php file must be correct.
@@ -51,7 +51,7 @@ optional_parameters:
     # Currently exists DatabaseRestorer and LocalDatabaseRestorer.
     # DatabaseRestorer - used with external database.
     # DatabaseRestorerLocal - used with local database (faster).
-    # DatabaseRestorerToFile - used for selenium tests, but can also be used for units.
+    # DatabaseRestorerToFile - dumps the database to a file and restores it from there.
     database_restoration_class: 'DatabaseRestorer'
 
     # Whether to activate all modules defined in partial_module_paths when running tests.
