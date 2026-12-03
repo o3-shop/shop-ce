@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [unreleased]
 
 ### Added
+- Health endpoint `GET /health` (fallback `/health.php`) for monitoring and Docker/Kubernetes probes: JSON
+  `{"status":"ok|degraded|fail","checks":{"database":…,"filesystem":…,"shop":…,"mail":…}}`, HTTP 200 for
+  `ok`/`degraded`, 503 for `fail`, `Cache-Control: no-store`, no session. Checks: database (`SELECT 1`) and writable
+  `sCompileDir` are critical; SMTP reachability (only if `oxsmtp` is set, 2 s timeout, cached 60 s) only degrades.
+  A deactivated shop reports `"shop":"offline"` with status `ok`/HTTP 200 (the application is healthy). The response
+  holds statuses only; error details go to `oxideshop.log`, at most once per minute and check. An unreachable
+  database answers 503 within ~2 s (connect/read timeout for this request only). Modules add checks by tagging a
+  `HealthCheckInterface` service with `oxid.health.check`; a check that cannot be loaded or reuses a name is left out
+  and logged (a broken one degrades the status). The dev Docker stack uses it as shop healthcheck.
 - `oe:module:check-compat` console command: static check (nothing is loaded) of the installed modules for
   overrides PHP rejects against the 2.0 core, removed classes, legacy `service:method` factories in
   `services.yaml` and Smarty access via `getTemplateEngine()`. Table or `--format=json`, exit 1 on errors
