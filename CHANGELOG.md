@@ -59,6 +59,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   scripts need to account for the new exit code.
 
 ### Fixed
+- dead documentation links: the admin version-checker and module hints now point to
+  docs.o3-shop.com, the scale price help drops its dead OXID link, and the storefront credits
+  page links the GPL FAQ at gnu.org and points to `composer licenses --no-dev` for the
+  third-party licenses instead of missing www.o3-shop.com pages. A migration rewrites the
+  two dead links in the credits page of existing shops ([o3-shop/o3-shop#283](https://github.com/o3-shop/o3-shop/issues/283))
 - login: `User::_ldapLogin()` no longer fails with a class-not-found error for the `LDAP` class, which
   does not exist in O3-Shop. It logs a warning and rejects the login with the normal wrong-login message.
   The method stays (deprecated) for modules overriding it. [o3-shop/o3-shop#295](https://github.com/o3-shop/o3-shop/issues/295)
@@ -108,6 +113,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   permissions (0700), since the shop configuration can contain credentials.
 - A failed module configuration merge no longer leaves a partially updated class-extension
   chain behind: the chain is merged on a copy and only swapped in when every step succeeds.
+
+### Removed
+- unused language key `VERSION_UPDATE_LINK` ([o3-shop/o3-shop#283](https://github.com/o3-shop/o3-shop/issues/283))
 
 ## [v1.2.0] - 2023-04-25
 
