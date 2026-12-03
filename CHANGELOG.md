@@ -68,6 +68,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   scripts need to account for the new exit code.
 
 ### Fixed
+- search: the sorting is passed to `Search::getSearchArticles()` on every result page again (as before
+  v1.7.0), so modules that replace `Search` and bring their own sort (e.g. D³ extsearch) work on page 1
+  too. The core relevance ranking on page 1 of a fresh search is now opt-in via the new shop setting
+  `blSearchRelevanceSort` (Master settings > Core settings > Settings > Search).
+  [o3-shop/o3-shop#263](https://github.com/o3-shop/o3-shop/issues/263)
 - login: `User::_ldapLogin()` no longer fails with a class-not-found error for the `LDAP` class, which
   does not exist in O3-Shop. It logs a warning and rejects the login with the normal wrong-login message.
   The method stays (deprecated) for modules overriding it. [o3-shop/o3-shop#295](https://github.com/o3-shop/o3-shop/issues/295)
