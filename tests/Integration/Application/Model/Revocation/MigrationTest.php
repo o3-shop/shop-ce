@@ -188,7 +188,7 @@ SQL
     /**
      * o3-shop/o3-shop#237: on an update from 20250924111451 this migration runs first in its process, so no
      * earlier migration has registered the ENUM mapping that reading the shop's schema needs. A dry run
-     * still calls up() (and reads the schema) but writes nothing.
+     * still calls up() (and reads the schema) but runs none of the migration's SQL.
      */
     public function testMigrationRunsAloneInAFreshProcess(): void
     {
