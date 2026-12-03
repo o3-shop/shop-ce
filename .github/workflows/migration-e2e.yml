@@ -38,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        db: ['mariadb:10.11', 'mysql:8.0']
+        db: ['mariadb:10.11', 'mariadb:11.8', 'mysql:8.0']
         php: ['8.2', '8.3', '8.4', '8.5']
     env:
       DB_IMAGE: ${{ matrix.db }}

@@ -1,7 +1,10 @@
 services:
   db:
     profiles: [db]
-    image: mariadb:10.11
+    # Oldest supported: mariadb:10.11. Switch with O3SHOP_DB_IMAGE=mariadb:11.8 ./docker.sh start (kept in docker/.env).
+    # A datadir is never downgraded: remove the volume first (`cd docker && docker compose --profile db down -v`) when switching.
+    # Back to the default: O3SHOP_DB_IMAGE=mariadb:10.11, or delete the line from docker/.env.
+    image: ${O3SHOP_DB_IMAGE:-mariadb:10.11}
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: ${O3SHOP_CONF_DBROOT}
