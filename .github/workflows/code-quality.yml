@@ -109,7 +109,7 @@ jobs:
 
     services:
       mariadb:
-        image: mariadb:10.10
+        image: mariadb:10.11
         env:
           MYSQL_ROOT_PASSWORD: root
           MYSQL_DATABASE: o3shop_test
@@ -117,7 +117,7 @@ jobs:
           MYSQL_PASSWORD: o3shop
         ports:
           - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-timeout=5s --health-retries=10 --health-start-period=30s
 
     steps:
       - uses: actions/checkout@v7
@@ -353,7 +353,7 @@ jobs:
           MYSQL_PASSWORD: o3shop
         ports:
           - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-timeout=5s --health-retries=10 --health-start-period=30s
       mailpit:
         image: axllent/mailpit
         ports:
@@ -460,7 +460,7 @@ jobs:
           MYSQL_PASSWORD: o3shop
         ports:
           - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-timeout=5s --health-retries=10 --health-start-period=30s
       mailpit:
         image: axllent/mailpit
         ports:

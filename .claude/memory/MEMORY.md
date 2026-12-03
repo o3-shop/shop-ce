@@ -35,6 +35,7 @@ Shared memory for all Claude agents working in this repository. Read this first,
 - [!] [cs-fixer dirties nested clones](cs-fixer-pollutes-nested-clones.md) — ./docker.sh cs-fixer reformats testing-library/themes/demodata clones → aborts bin/release pre-flight; clean them before a cut
 - [!] [ExitHandler interface-guard bug](shop-ce-exithandler-interface-guard-bug.md) — bootstrap.php uses class_exists() on the ExitHandlerInterface (always false) → fresh-install Setup redirect dies in a DB-error loop; fix: interface_exists()
 - [tinymce-editor module](tinymce-editor-module.md) — admin WYSIWYG editor is a sibling repo; vendors TinyMCE in out/, no test suite; TinyMCE 7 upgrade notes (#194)
+- [Module compatibility check](module-compat-check.md) — oe:module:check-compat: never autoload module classes; fixtures under tests/, not named *Test.php
 - [!] [Xdebug step debugging](xdebug-step-debugging.md) — ./docker.sh xdebug on|off|status toggle; Colima needs extra_hosts host-gateway for host.docker.internal (the #82 blocker)
 - [!] [Console commands & the PHP 7.4 floor](console-commands-and-php-floor.md) — Docker runs PHP 8.2 but the b-1.7 CI floor is 7.4 (b-2.0: 8.2) (no readonly/promotion/trailing-comma in params — slips past local tests); Symfony Console is v3.4 (no Command::SUCCESS, no `:int` on execute()); how to register a command; oe:theme:activate/deactivate/list (#122)
 - [Core CAPTCHA provider layer (#213)](captcha-provider-layer.md) — pluggable captcha; DI/import conventions; $this->getContainer() pattern; testing-library env gotchas
