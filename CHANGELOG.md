@@ -123,6 +123,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - A failed module configuration merge no longer leaves a partially updated class-extension
   chain behind: the chain is merged on a copy and only swapped in when every step succeeds.
 
+### Security
+- `phpmailer/phpmailer`: shop-ce now requires `^v7.4.0` (was `^v7.2.0`), and `composer.lock` has
+  v7.4.1. It fixes the 8 advisories published on 2026-12-04 for versions below 7.4.0 (header and
+  address injection, STARTTLS buffer data, IDN addresses, attachment file names, ReDoS in
+  `html2text()`). [o3-shop/o3-shop#302](https://github.com/o3-shop/o3-shop/issues/302)
+
 ## [v1.2.0] - 2023-04-25
 
 ### Added
