@@ -317,9 +317,6 @@ class Utilities extends Core
     /**
      * Returns true if htaccess file can be updated by setup process.
      *
-     * Functionality is tested via:
-     *   `Acceptance/Frontend/ShopSetUpTest.php::testInstallShopCantContinueDueToHtaccessProblem`
-     *
      * @return bool
      */
     public function canHtaccessFileBeUpdated()

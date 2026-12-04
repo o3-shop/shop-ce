@@ -18,7 +18,7 @@ optional_parameters:
     # Run tests with varnish on. Shop has to be configured to work with varnish
     enable_varnish: false
 
-    # Whether to run subshop tests. Currently only used when running selenium tests.
+    # Whether to run subshop tests (Enterprise Edition only).
     is_subshop: false
 
     # Whether to prepare shop database for testing. Shop config.ing.php file must be correct.
@@ -51,7 +51,7 @@ optional_parameters:
     # Currently exists DatabaseRestorer and LocalDatabaseRestorer.
     # DatabaseRestorer - used with external database.
     # DatabaseRestorerLocal - used with local database (faster).
-    # DatabaseRestorerToFile - used for selenium tests, but can also be used for units.
+    # DatabaseRestorerToFile - dumps the database to a file and restores it from there.
     database_restoration_class: 'DatabaseRestorer'
 
     # Whether to activate all modules defined in partial_module_paths when running tests.
@@ -64,23 +64,6 @@ optional_parameters:
     # Whether to run modules unit tests. All modules provided in partial_module_paths will be tested.
     # If shop_tests_path and run_shop_tests are set, shop tests will be run with module tests.
     run_tests_for_modules: true
-
-    # Folder where to save selenium screen shots. If not specified, screenshots will not be taken.
-    screen_shots_path: null
-
-    # Url, where selenium screen shots should be available.
-    screen_shots_url: null
-
-    # Browser name which will be used for acceptance testing.
-    # Possible values: *iexplore, *iehta, *firefox, *chrome, *piiexplore, *pifirefox, *safari, *opera.
-    # Make sure that path to browser executable is known for the system.
-    browser_name: 'firefox'
-
-    # Selenium server IP address. Used to connect to selenium server when Mink selenium driver is used for acceptance tests.
-    selenium_server_ip: '127.0.0.1'
-
-    # Selenium server port. Used to connect to selenium server when Mink selenium driver is used for acceptance tests.
-    selenium_server_port: '4444'
 
     # For running additional tests, please specify paths separated by commas.
     additional_test_paths: 'vendor/oxid-esales/oxideshop-ee/Tests,vendor/oxid-esales/oxideshop-pe/Tests'
