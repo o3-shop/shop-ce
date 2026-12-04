@@ -96,6 +96,55 @@ class CandidateVersionResolverTest extends TestCase
         $this->assertSame('v1.1.0', $resolution->chosenVersion());
     }
 
+    /**
+     * o3-shop/o3-shop#301: the tags carry a `v`, the pin at --from doesn't.
+     *
+     * @dataProvider bareFromPinOlderThanLatestTagProvider
+     */
+    public function testCaseUsableTagWhenFromPinWithoutVPrefixIsOlderThanLatestTag(
+        string $fromPin,
+        string $latestTag
+    ): void {
+        $resolver = $this->resolverWith([$latestTag => 'sha-latest'], 'sha-latest');
+        $resolution = $resolver->resolve('o3-shop/shop-facts', $fromPin, 'v1.6.1-RC1', 'b-1.6');
+
+        $this->assertSame(VersionResolution::CASE_USABLE_TAG, $resolution->case());
+        $this->assertSame($latestTag, $resolution->chosenVersion());
+    }
+
+    public function bareFromPinOlderThanLatestTagProvider(): array
+    {
+        return [
+            'caret, new major' => ['^1.2.0', 'v2.0.1'],
+            'caret, new patch' => ['^1.0.0', 'v1.0.2'],
+            'two-part caret' => ['^1.0', 'v1.0.2'],
+            'tilde' => ['~2.6.34', 'v2.6.37'],
+            'exact' => ['1.0.4', 'v1.0.5'],
+        ];
+    }
+
+    /**
+     * @dataProvider fromPinEqualToLatestTagProvider
+     */
+    public function testCaseUnchangedWhenFromPinEqualsLatestTagWithOrWithoutVPrefix(string $fromPin): void
+    {
+        $resolver = $this->resolverWith(['v1.0.0' => 'sha'], 'sha');
+        $resolution = $resolver->resolve('o3-shop/shop-facts', $fromPin, 'v1.6.1-RC1', 'b-1.6');
+
+        $this->assertSame(VersionResolution::CASE_UNCHANGED, $resolution->case());
+        $this->assertSame($fromPin, $resolution->chosenVersion());
+    }
+
+    public function fromPinEqualToLatestTagProvider(): array
+    {
+        return [
+            'bare caret' => ['^1.0.0'],
+            'two-part caret' => ['^1.0'],
+            'v-prefixed caret' => ['^v1.0.0'],
+            'bare exact' => ['1.0.0'],
+        ];
+    }
+
     /* ---------- Case 3 — Changed-without-usable-tag ---------- */
 
     public function testCaseNeedsNewTagWhenCommitsExistBeyondLatestTag(): void
