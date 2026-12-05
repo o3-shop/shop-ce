@@ -52,6 +52,11 @@ $this->blAllowSelfSignedCertificates = filter_var($_ENV['O3SHOP_CONF_ALLOWSELFSI
 $this->sShopDir     = $_ENV['O3SHOP_CONF_SHOPDIR'];
 $this->sCompileDir  = $_ENV['O3SHOP_CONF_COMPILEDIR'];
 $this->sLogDir = $_ENV['O3SHOP_CONF_LOG_DIR'];
+// Admin child theme, optional: folder name in Application/views/ (and out/) whose files override the admin theme.
+// Set here it wins over a value stored in the DB; left empty, the DB value (if any) applies.
+if (!empty($_ENV['O3SHOP_CONF_ADMINCUSTOMTHEME'])) {
+    $this->sAdminCustomTheme = $_ENV['O3SHOP_CONF_ADMINCUSTOMTHEME'];
+}
 
 /**
  * Force shop edition. Shop edition can still be forced here.

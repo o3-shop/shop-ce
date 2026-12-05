@@ -43,6 +43,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   changing the module activation state. Module settings configured in the admin are kept.
   `--from-metadata` additionally merges the module's own metadata configuration into the
   project configuration first.
+- Admin child theme: the config param `sAdminCustomTheme` (`O3SHOP_CONF_ADMINCUSTOMTHEME`) names a folder in
+  `Application/views/` and `out/` whose templates, CSS/JS/images and language files override the admin theme
+  file by file; the stock admin templates now request their CSS/JS/images by file name
+  ([o3-shop/o3-shop#25](https://github.com/o3-shop/o3-shop/issues/25)). CSS `@import`/`url()` resolve relative to
+  the child folder: a child `main.css` must import the stock files (e.g. `../../admin/src/main_facelift.css`) or
+  bring its own rules. Existing installs need the `O3SHOP_CONF_ADMINCUSTOMTHEME` block from `config.inc.php.dist`
+  in their `config.inc.php` to use the env variable; the DB value works without it.
 - MariaDB 11 LTS (11.8) is supported next to MariaDB 10.11 (oldest supported) and MySQL 8.0; CI-tested via the
   migration e2e matrix. MariaDB 11 images no longer ship `mysql`/`mysqladmin`, so the CI DB health checks use the image's
   `healthcheck.sh`, and the worktree DB creation in `docker.sh` and the e2e script pick the client that exists; the code-quality jobs now use `mariadb:10.11`

@@ -2,11 +2,12 @@
 <html id="nav">
 <head>
     <title>[{oxmultilang ident="NAVIGATION_TITLE"}]</title>
-    <link rel="stylesheet" href="[{$oViewConf->getResourceUrl()}]nav.css">
-    <link rel="stylesheet" href="[{$oViewConf->getResourceUrl()}]colors_[{$oViewConf->getEdition()|lower}].css">
-    <link rel="stylesheet" href="[{$oViewConf->getResourceUrl()}]css/libs/fontawesome/fontawesome.css">
-    <link rel="stylesheet" href="[{$oViewConf->getResourceUrl()}]css/libs/fontawesome/solid.css">
-    <link rel="stylesheet" href="[{$oViewConf->getResourceUrl()}]css/libs/fontawesome/brands.css">
+    <link rel="stylesheet" href="[{$oViewConf->getResourceUrl('nav.css')}]">
+    [{assign var="sColorsCss" value=$oViewConf->getEdition()|lower|string_format:"colors_%s.css"}]
+    <link rel="stylesheet" href="[{$oViewConf->getResourceUrl($sColorsCss)}]">
+    <link rel="stylesheet" href="[{$oViewConf->getResourceUrl('css/libs/fontawesome/fontawesome.css')}]">
+    <link rel="stylesheet" href="[{$oViewConf->getResourceUrl('css/libs/fontawesome/solid.css')}]">
+    <link rel="stylesheet" href="[{$oViewConf->getResourceUrl('css/libs/fontawesome/brands.css')}]">
 
     [{* ADMIN LTE *}]
 [{*    <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>*}]
