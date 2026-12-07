@@ -25143,12 +25143,6 @@ parameters:
 			path: source/Core/Language.php
 
 		-
-			message: '#^Parameter \#1 \$language of method OxidEsales\\EshopCommunity\\Core\\Language\:\:getCustomFilePath\(\) expects int, string given\.$#'
-			identifier: argument.type
-			count: 3
-			path: source/Core/Language.php
-
-		-
 			message: '#^Parameter \#1 \$sVal of method OxidEsales\\EshopCommunity\\Core\\Utils\:\:fRound\(\) expects string, float given\.$#'
 			identifier: argument.type
 			count: 1
