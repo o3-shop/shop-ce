@@ -362,7 +362,6 @@ class Email extends PHPMailer
         $this->setMailWordWrap(100);
 
         $this->isHTML(true);
-        $this->setLanguage('en', $myConfig->getConfigParam('sShopDir') . '/Core/phpmailer/language/');
 
         $this->_getSmarty();
 

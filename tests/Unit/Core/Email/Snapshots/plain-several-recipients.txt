@@ -1,0 +1,25 @@
+# SMTP session
+MAIL FROM:<order@example.com>
+RCPT TO:<eins@example.com>
+RCPT TO:<zwei@example.com>
+DATA
+<message>
+.
+QUIT
+# message
+# line endings: CRLF
+Date: <date>
+To: eins@example.com, zwei@example.com
+From: =?UTF-8?Q?M=C3=BCller_=26_S=C3=B6hne_Shop?= <order@example.com>
+Reply-To: eins@example.com, zwei@example.com
+Subject: Lagerbestand niedrig
+Message-ID: <message-id>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: base64
+
+<base64-decoded, lines of 76>
+Artikel 4711 hat nur noch 2 Stück.<CR>
+Bitte nachbestellen.<CR>
+
+</base64-decoded>
