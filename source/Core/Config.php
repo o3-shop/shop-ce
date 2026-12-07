@@ -111,6 +111,22 @@ class Config extends \OxidEsales\Eshop\Core\Base
     protected $sAdminSSLURL = null;
 
     /**
+     * Admin child theme: folder in Application/views/ and out/ whose files override the admin theme.
+     * Set in the DB or in config.inc.php (O3SHOP_CONF_ADMINCUSTOMTHEME); config.inc.php wins.
+     * Read it through getAdminCustomTheme(), which validates it.
+     *
+     * @var string
+     */
+    protected $sAdminCustomTheme = '';
+
+    /**
+     * Validated admin child theme per configured value, see getAdminCustomTheme().
+     *
+     * @var array<string, string>
+     */
+    private array $adminCustomThemes = [];
+
+    /**
      * Shops install directory
      *
      * @var string
@@ -1322,6 +1338,11 @@ class Config extends \OxidEsales\Eshop\Core\Base
             $return = $this->getDir($file, $dir, $admin, $lang, $shop, $customTheme, $absolute);
         }
 
+        // Check for admin child theme (files only: folder lookups keep pointing to the admin theme)
+        if (!$return && $admin && !$ignoreCust && $file) {
+            $return = $this->getAdminCustomThemeFile($file, $dir, $langAbbr, $base, $absBase);
+        }
+
         //test lang level ..
         if (!$return && !$admin && is_readable($absBase . $path)) {
             $return = $base . $path;
@@ -1362,6 +1383,52 @@ class Config extends \OxidEsales\Eshop\Core\Base
         Registry::getUtils()->toStaticCache($cacheKey, $return);
 
         return $return;
+    }
+
+    /**
+     * Returns the admin child theme (config param sAdminCustomTheme), or '' when none is set or the value is invalid.
+     * Valid is a plain folder name (letters, digits, '_', '-') that is neither the admin theme nor a storefront theme.
+     */
+    public function getAdminCustomTheme(): string
+    {
+        $customTheme = (string) $this->getConfigParam('sAdminCustomTheme');
+        if ($customTheme === '') {
+            return '';
+        }
+
+        if (!isset($this->adminCustomThemes[$customTheme])) {
+            $isValid = preg_match('/^[A-Za-z0-9_-]+$/', $customTheme) === 1
+                && $customTheme !== $this->getContainer()->get(AdminThemeBridgeInterface::class)->getActiveTheme()
+                && !is_file($this->getViewsDir() . $customTheme . '/theme.php');
+            if (!$isValid) {
+                Registry::getLogger()->warning(
+                    __METHOD__ . " - Ignoring admin child theme '$customTheme'. It must be a folder name of letters, digits, '_' or '-' that is neither the admin theme nor a storefront theme."
+                );
+            }
+            $this->adminCustomThemes[$customTheme] = $isValid ? $customTheme : '';
+        }
+
+        return $this->adminCustomThemes[$customTheme];
+    }
+
+    /**
+     * Returns the file from the admin child theme (config param sAdminCustomTheme), or false.
+     */
+    private function getAdminCustomThemeFile(string $file, string $dir, string $langAbbr, string $base, string $absBase): string|false
+    {
+        $customTheme = $this->getAdminCustomTheme();
+        if ($customTheme === '') {
+            return false;
+        }
+
+        // language level first, as for the admin theme ($langAbbr is '-' when the language check is skipped)
+        foreach (["$customTheme/$langAbbr/$dir/$file", "$customTheme/$dir/$file"] as $path) {
+            if (is_readable($absBase . $path)) {
+                return $base . $path;
+            }
+        }
+
+        return false;
     }
 
     /**
