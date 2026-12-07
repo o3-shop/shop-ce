@@ -75,6 +75,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   scripts need to account for the new exit code.
 
 ### Fixed
+- the maintenance page of an offline shop and the one shown after a database error now answer with
+  `503 Service Unavailable` and a `Retry-After` header instead of `500 Internal Server Error`
+  ([o3-shop/o3-shop#26](https://github.com/o3-shop/o3-shop/issues/26)). Unexpected errors keep `500`.
+  A custom `oxTriggerOfflinePageDisplay()` in `modules/functions.php` still sends its own status.
 - search: the sorting is passed to `Search::getSearchArticles()` on every result page again (as before
   v1.7.0), so modules that replace `Search` and bring their own sort (e.g. D³ extsearch) work on page 1
   too. The core relevance ranking on page 1 of a fresh search is now opt-in via the new shop setting
