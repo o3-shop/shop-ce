@@ -75,6 +75,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   scripts need to account for the new exit code.
 
 ### Fixed
+- dead documentation links: the admin version-checker and module hints now point to
+  docs.o3-shop.com, the scale price help drops its dead OXID link, and the storefront credits
+  page links the GPL FAQ at gnu.org and points to `composer licenses --no-dev` for the
+  third-party licenses instead of missing www.o3-shop.com pages. A migration rewrites the
+  two dead links in the credits page of existing shops ([o3-shop/o3-shop#283](https://github.com/o3-shop/o3-shop/issues/283))
 - the maintenance page of an offline shop and the one shown after a database error now answer with
   `503 Service Unavailable` and a `Retry-After` header instead of `500 Internal Server Error`
   ([o3-shop/o3-shop#26](https://github.com/o3-shop/o3-shop/issues/26)). Unexpected errors keep `500`.
@@ -133,6 +138,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   permissions (0700), since the shop configuration can contain credentials.
 - A failed module configuration merge no longer leaves a partially updated class-extension
   chain behind: the chain is merged on a copy and only swapped in when every step succeeds.
+
+### Removed
+- unused language key `VERSION_UPDATE_LINK` ([o3-shop/o3-shop#283](https://github.com/o3-shop/o3-shop/issues/283))
 
 ### Security
 - `phpmailer/phpmailer`: shop-ce now requires `^v7.4.0` (was `^v7.2.0`), and `composer.lock` has

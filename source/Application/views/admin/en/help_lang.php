@@ -88,7 +88,7 @@ $aLang = [
     'HELP_ARTICLE_SEO_FIXED' => 'You can let the Shop recalculate the SEO URLs. A product page gets a new SEO URL if e. g. the title of the product has changed. The setting <span class="navipath_or_inputname">Fixed URL</span> prevents this: If it is active, the old SEO URL is kept and no new SEO URL is calculated.',
     'HELP_ARTICLE_SEO_KEYWORDS' => 'These keywords are integrated in the HTML sourcecode of the product page (META keywords). This information is used by search engines. Suitable keywords for the product can be entered here. If it\'s left blank, the keywords are generated automatically.',
     'HELP_ARTICLE_STOCK_AMOUNTPRICE_AMOUNTFROM' => 'In <span class="navipath_or_inputname">Quantity From/To/bis</span> you can set which quantity range the scale price is valid for.',
-    'HELP_ARTICLE_STOCK_AMOUNTPRICE_PRICE' => 'Here you can set the price for the quantity entered above. You can enter the price absolutely or as percental discount.<br> Further information about scale prices can be found in the <a href="http://www.oxid-esales.com/en/resources/help-faq/eshop-manual/setting-graduated-prices" target="_blank">scale price article in the manual.</a>.',
+    'HELP_ARTICLE_STOCK_AMOUNTPRICE_PRICE' => 'Here you can set the price for the quantity entered above. You can enter the price absolutely or as percental discount.',
     'HELP_ARTICLE_STOCK_DELIVERY' => 'Here you can enter the date when the product will be available again if it is sold out. The format is year-month-day, e. g. 2009-02-16.',
     'HELP_ARTICLE_STOCK_DELTIME' => 'The delivery time of the item. Please enter both values.',
     'HELP_ARTICLE_STOCK_NOSTOCKTEXT' => 'Here you can enter a message which is shown if the product is out of stock.',
