@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [unreleased]
 
 ### Added
+- Health endpoint `GET /health` (fallback `/health.php`) for monitoring and Docker/Kubernetes probes: JSON
+  `{"status":"ok|degraded|fail","checks":{"database":…,"filesystem":…,"shop":…,"mail":…}}`, HTTP 200 for
+  `ok`/`degraded`, 503 for `fail`, `Cache-Control: no-store`, no session. Checks: database (`SELECT 1`) and writable
+  `sCompileDir` are critical; SMTP reachability (only if `oxsmtp` is set, 2 s timeout, cached 60 s) only degrades.
+  A deactivated shop reports `"shop":"offline"` with status `ok`/HTTP 200 (the application is healthy). The response
+  holds statuses only; error details go to `oxideshop.log`, at most once per minute and check. An unreachable
+  database answers 503 within ~2 s (connect/read timeout for this request only). Modules add checks by tagging a
+  `HealthCheckInterface` service with `oxid.health.check`; a check that cannot be loaded or reuses a name is left out
+  and logged (a broken one degrades the status). The dev Docker stack uses it as shop healthcheck.
 - `oe:module:check-compat` console command: static check (nothing is loaded) of the installed modules for
   overrides PHP rejects against the 2.0 core, removed classes, legacy `service:method` factories in
   `services.yaml` and Smarty access via `getTemplateEngine()`. Table or `--format=json`, exit 1 on errors
@@ -34,6 +43,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   changing the module activation state. Module settings configured in the admin are kept.
   `--from-metadata` additionally merges the module's own metadata configuration into the
   project configuration first.
+- Admin child theme: the config param `sAdminCustomTheme` (`O3SHOP_CONF_ADMINCUSTOMTHEME`) names a folder in
+  `Application/views/` and `out/` whose templates, CSS/JS/images and language files override the admin theme
+  file by file; the stock admin templates now request their CSS/JS/images by file name
+  ([o3-shop/o3-shop#25](https://github.com/o3-shop/o3-shop/issues/25)). CSS `@import`/`url()` resolve relative to
+  the child folder: a child `main.css` must import the stock files (e.g. `../../admin/src/main_facelift.css`) or
+  bring its own rules. Existing installs need the `O3SHOP_CONF_ADMINCUSTOMTHEME` block from `config.inc.php.dist`
+  in their `config.inc.php` to use the env variable; the DB value works without it.
 - MariaDB 11 LTS (11.8) is supported next to MariaDB 10.11 (oldest supported) and MySQL 8.0; CI-tested via the
   migration e2e matrix. MariaDB 11 images no longer ship `mysql`/`mysqladmin`, so the CI DB health checks use the image's
   `healthcheck.sh`, and the worktree DB creation in `docker.sh` and the e2e script pick the client that exists; the code-quality jobs now use `mariadb:10.11`
@@ -63,6 +79,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   `503 Service Unavailable` and a `Retry-After` header instead of `500 Internal Server Error`
   ([o3-shop/o3-shop#26](https://github.com/o3-shop/o3-shop/issues/26)). Unexpected errors keep `500`.
   A custom `oxTriggerOfflinePageDisplay()` in `modules/functions.php` still sends its own status.
+- search: the sorting is passed to `Search::getSearchArticles()` on every result page again (as before
+  v1.7.0), so modules that replace `Search` and bring their own sort (e.g. D³ extsearch) work on page 1
+  too. The core relevance ranking on page 1 of a fresh search is now opt-in via the new shop setting
+  `blSearchRelevanceSort` (Master settings > Core settings > Settings > Search).
+  [o3-shop/o3-shop#263](https://github.com/o3-shop/o3-shop/issues/263)
 - login: `User::_ldapLogin()` no longer fails with a class-not-found error for the `LDAP` class, which
   does not exist in O3-Shop. It logs a warning and rejects the login with the normal wrong-login message.
   The method stays (deprecated) for modules overriding it. [o3-shop/o3-shop#295](https://github.com/o3-shop/o3-shop/issues/295)
@@ -112,6 +133,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   permissions (0700), since the shop configuration can contain credentials.
 - A failed module configuration merge no longer leaves a partially updated class-extension
   chain behind: the chain is merged on a copy and only swapped in when every step succeeds.
+
+### Security
+- `phpmailer/phpmailer`: shop-ce now requires `^v7.4.0` (was `^v7.2.0`), and `composer.lock` has
+  v7.4.1. It fixes the 8 advisories published on 2026-12-04 for versions below 7.4.0 (header and
+  address injection, STARTTLS buffer data, IDN addresses, attachment file names, ReDoS in
+  `html2text()`). [o3-shop/o3-shop#302](https://github.com/o3-shop/o3-shop/issues/302)
 
 ## [v1.2.0] - 2023-04-25
 
