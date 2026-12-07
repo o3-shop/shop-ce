@@ -76,13 +76,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   published on 2026-12-04 for versions below 7.4.0 (header and address injection, STARTTLS buffer
   data, IDN addresses, attachment file names, ReDoS in `html2text()`). There is no fixed 6.x release.
   [o3-shop/o3-shop#305](https://github.com/o3-shop/o3-shop/issues/305)
+
   **Module authors:** PHPMailer 7 made `setLanguage()`, `lang()` and the `$language` property
-  static. A module that extends `\OxidEsales\Eshop\Core\Email` now stops with a fatal error if it
-  overrides `setLanguage()` or `lang()` without `static`, or redeclares `$language`. An override
-  must match `public static function setLanguage($langcode = 'en', $lang_path = '')` and
-  `protected static function lang($key)`, and cannot use `$this`. Read the property as
-  `static::$language`, not `$this->language`. Calls such as `$this->setLanguage('de')` keep
-  working. The language now applies to every mailer in the request, not to one instance.
+  static, and calls them only through `self::`.
+  - A module that extends `\OxidEsales\Eshop\Core\Email` now stops with a fatal error if it
+    overrides `setLanguage()` or `lang()` without `static`, or redeclares `$language` without
+    `static`. An override must match `public static function setLanguage($langcode = 'en',
+    $lang_path = '')` or `protected static function lang($key)` and cannot use `$this`.
+  - PHPMailer no longer calls an overriding `lang()`, and a redeclared `static $language` is a
+    separate copy it never reads. Custom error texts belong in a language file loaded with
+    `setLanguage()`. Do not redeclare `$language`; read it as `self::$language`.
+  - Calls such as `$this->setLanguage('de')` keep working. The language now applies to every
+    mailer in the request, not to one instance.
 
 ## [v1.2.0] - 2023-04-25
 
