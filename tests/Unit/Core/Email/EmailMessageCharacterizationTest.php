@@ -47,8 +47,8 @@ use PHPMailer\PHPMailer\PHPMailer;
  * messages; compared with 6.6.3 they differ only in:
  * - multipart messages no longer start with "This is a multi-part message in MIME format.";
  * - the error texts are worded slightly differently;
- * - the language is static: a new Email sets it back to English for every mailer, so a
- *   language one mailer set does not last (testErrorMessageLanguageAfterAnotherMailerWasCreated);
+ * - the language is static: a language one mailer sets applies to every mailer in the request
+ *   (testErrorMessageLanguageAfterAnotherMailerWasCreated pins that it survives a new Email);
  * - with mail(), To and Reply-To lines longer than 998 characters are folded; 6.6.3 sent them
  *   as one line, over the limit of RFC 5322.
  * The SMTP commands, the other headers, the body encoding, the line endings and the -f argument
@@ -200,6 +200,15 @@ final class EmailMessageCharacterizationTest extends \OxidTestCase
         $this->assertDoesNotMatchRegularExpression('/^Bcc:/m', str_replace("\r\n", "\n", $this->smtp->wire));
     }
 
+    public function testErrorMessageIsEnglishByDefault(): void
+    {
+        $this->smtp->rejectSender = true;
+        $email = $this->createEmail();
+
+        $this->assertFalse($email->sendEmail('kunde@example.com', 'Betreff', 'Text'));
+        $this->assertStringStartsWith('The following From address failed: ', $email->getErrorInfo());
+    }
+
     /**
      * The error tests pin the text of the SMTP error only. In production Email::send() would
      * then retry with mail(); setMailer() is stubbed here, so the retry goes to SMTP again.
@@ -215,9 +224,9 @@ final class EmailMessageCharacterizationTest extends \OxidTestCase
     }
 
     /**
-     * Every Email sets the language to English in its constructor. In PHPMailer 6 the language
-     * belongs to one mailer and this text was German; in PHPMailer 7 it is static, so the new
-     * Email resets it for all mailers and the text is English.
+     * Creating another Email must not reset the language a mailer set. In PHPMailer 6 the
+     * language belonged to one mailer; in PHPMailer 7 it is static, and the Email constructor
+     * no longer sets it, so it stays as set (#305).
      */
     public function testErrorMessageLanguageAfterAnotherMailerWasCreated(): void
     {

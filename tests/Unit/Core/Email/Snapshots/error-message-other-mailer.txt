@@ -1,4 +1,4 @@
-The following From address failed: order@example.com : MAIL FROM command failed,rejected by test<CR>
-,550,5.7.1 SMTP server error: MAIL FROM command failed Detail: rejected by test<CR>
- SMTP code: 550 Additional SMTP info: 5.7.1 SMTP server error: MAIL FROM command failed Detail: rejected by test<CR>
- SMTP code: 550 Additional SMTP info: 5.7.1
+Die folgende Absenderadresse ist nicht korrekt: order@example.com : MAIL FROM command failed,rejected by test<CR>
+,550,5.7.1 Fehler vom SMTP-Server: MAIL FROM command failed Detail: rejected by test<CR>
+ SMTP-Code: 550 Zusätzliche SMTP-Informationen: 5.7.1 Fehler vom SMTP-Server: MAIL FROM command failed Detail: rejected by test<CR>
+ SMTP-Code: 550 Zusätzliche SMTP-Informationen: 5.7.1

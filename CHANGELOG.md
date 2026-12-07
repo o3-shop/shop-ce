@@ -87,7 +87,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
     separate copy it never reads. Custom error texts belong in a language file loaded with
     `setLanguage()`. Do not redeclare `$language`; read it as `self::$language`.
   - Calls such as `$this->setLanguage('de')` keep working. The language now applies to every
-    mailer in the request, not to one instance.
+    mailer for the rest of the request or CLI run, not to one instance. `Core\Email` no longer sets the language in its
+    constructor, so creating another `Email` does not reset it; the default stays English.
 
 ## [v1.2.0] - 2023-04-25
 
