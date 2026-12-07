@@ -17,8 +17,6 @@ MIME-Version: 1.0
 Content-Type: multipart/mixed;
  boundary="<boundary-1>"
 
-This is a multi-part message in MIME format.
-
 --<boundary-1>
 Content-Type: text/html; charset=UTF-8
 Content-Transfer-Encoding: base64
