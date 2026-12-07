@@ -1,0 +1,39 @@
+# SMTP session
+MAIL FROM:<order@example.com>
+RCPT TO:<info@example.com>
+DATA
+<message>
+.
+QUIT
+# message
+# line endings: CRLF
+Date: <date>
+To: info@example.com
+From: =?UTF-8?Q?M=C3=BCller_=26_S=C3=B6hne_Shop?= <owner@example.com>
+Reply-To: kunde@example.com
+Subject: Mit Bild
+Message-ID: <message-id>
+MIME-Version: 1.0
+Content-Type: multipart/related;
+ boundary="<boundary-1>"
+
+This is a multi-part message in MIME format.
+
+--<boundary-1>
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: base64
+
+<base64-decoded, lines of 76>
+<p>Unser Logo:</p><img src="cid:0123456789abcdef0123456789abcdef" alt="Logo"><CR>
+
+</base64-decoded>
+
+--<boundary-1>
+Content-Type: image/png; name=image
+Content-Transfer-Encoding: base64
+Content-ID: <0123456789abcdef0123456789abcdef>
+Content-Disposition: inline; filename=image
+
+<bytes of logo_email.png>
+
+--<boundary-1>--

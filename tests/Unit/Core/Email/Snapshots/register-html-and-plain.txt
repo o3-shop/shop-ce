@@ -1,0 +1,42 @@
+# SMTP session
+MAIL FROM:<order@example.com>
+RCPT TO:<kunde@example.com>
+DATA
+<message>
+.
+QUIT
+# message
+# line endings: CRLF
+Date: <date>
+To: =?UTF-8?Q?J=C3=BCrgen_O=27Brien-M=C3=BCller?= <kunde@example.com>
+From: =?UTF-8?Q?M=C3=BCller_=26_S=C3=B6hne_Shop?= <order@example.com>
+Reply-To: =?UTF-8?Q?M=C3=BCller_=26_S=C3=B6hne_Shop?= <order@example.com>
+Subject: =?UTF-8?Q?Willkommen_bei_M=C3=BCller_&_S=C3=B6hne?=
+Message-ID: <message-id>
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="<boundary-1>"
+
+This is a multi-part message in MIME format.
+
+--<boundary-1>
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: base64
+
+<base64-decoded, lines of 76>
+Willkommen, Jürgen!<CR>
+<CR>
+Ihr Konto bei Müller & Söhne ist bereit. Preise in €, Größen in cm.<CR>
+
+</base64-decoded>
+
+--<boundary-1>
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: base64
+
+<base64-decoded, lines of 76>
+<html><body><h1>Willkommen, Jürgen!</h1><p>Ihr Konto bei Müller &amp; Söhne ist bereit. Preise in €, Größen in cm.</p></body></html>
+</base64-decoded>
+
+
+--<boundary-1>--

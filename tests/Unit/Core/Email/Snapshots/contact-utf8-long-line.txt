@@ -1,0 +1,37 @@
+# SMTP session
+MAIL FROM:<order@example.com>
+RCPT TO:<info@example.com>
+DATA
+<message>
+.
+QUIT
+# message
+# line endings: CRLF
+Date: <date>
+To: info@example.com
+From: =?UTF-8?Q?M=C3=BCller_=26_S=C3=B6hne_Shop?= <owner@example.com>
+Reply-To: kunde@example.com
+Subject: =?UTF-8?Q?Anfrage_zu_Gr=C3=B6=C3=9Fe_&_Farbe_=E2=80=93_bitte_um_R=C3=BCckruf?=
+Message-ID: <message-id>
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: base64
+
+<base64-decoded, lines of 76>
+<p>Grüße aus Köln. Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr<CR>
+langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein<CR>
+sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch,<CR>
+Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne<CR>
+Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz<CR>
+ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr langer<CR>
+Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr<CR>
+langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein<CR>
+sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch,<CR>
+Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne<CR>
+Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz<CR>
+ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr langer<CR>
+Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr<CR>
+langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein sehr langer Satz ohne Umbruch, Ein<CR>
+sehr langer Satz ohne Umbruch, Ende.</p><CR>
+
+</base64-decoded>
