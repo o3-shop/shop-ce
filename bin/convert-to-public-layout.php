@@ -503,11 +503,17 @@ function main(array $argv): void
         info("Nothing to do: $root/public/index.php exists, the shop already uses the public layout.");
         exit(0);
     }
-    $required = ['composer.json', LEGACY_DIR . '/index.php', 'vendor/composer/installed.json', 'vendor/o3-shop/shop-ce/dist/public/index.php'];
-    foreach ($required as $file) {
+    foreach (['composer.json', LEGACY_DIR . '/index.php', 'vendor/composer/installed.json'] as $file) {
         if (!file_exists("$root/$file")) {
-            fail("Not found: $root/$file\nRun this in the root of a legacy O3-Shop install whose shop-ce supports the public layout.");
+            fail("Not found: $root/$file\nRun this in the root of a legacy O3-Shop install.");
         }
+    }
+    // the dry run only reads the install, so it also works before the shop is updated to a supporting release
+    if (!file_exists("$root/vendor/o3-shop/shop-ce/dist/public/index.php")) {
+        if (!$dryRun) {
+            fail("The installed o3-shop/shop-ce does not support the public layout yet. Update it first (--dry-run works without).");
+        }
+        info("Note: the installed o3-shop/shop-ce does not support the public layout yet; update it before converting.\n");
     }
     if (file_exists("$root/" . BACKUP_DIR)) {
         fail("$root/" . BACKUP_DIR . ' exists from an earlier run. Restore or remove it first.');
