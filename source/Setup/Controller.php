@@ -522,7 +522,7 @@ class Controller extends Core
                 'aPath' => $pathCollection,
                 'aSetupConfig' => $aSetupConfig,
                 'aDB' => $aDB,
-                'blWritableConfig' => is_writable($pathCollection['sShopDir'] . '/config.inc.php'),
+                'blWritableConfig' => is_writable(\OxidEsales\Eshop\Core\ConfigFile::getEnvFilePath()),
             ]
         );
     }

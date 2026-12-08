@@ -174,7 +174,7 @@ $aLang = [
 
 'ATTENTION'                                     => 'Bitte beachten Sie',
 'SETUP_DIR_DELETE_NOTICE'                       => 'WICHTIG: Bitte löschen Sie Ihr Setup-Verzeichnis falls dieses nicht bereits automatisch entfernt wurde!',
-'SETUP_CONFIG_PERMISSIONS'                      => 'WICHTIG: Aus Sicherheitsgründen setzen Sie Ihre config.inc.php Datei auf read-only-Modus!',
+'SETUP_CONFIG_PERMISSIONS'                      => 'WICHTIG: Aus Sicherheitsgründen setzen Sie Ihre .env-Datei für den Webserver auf read-only!',
 
 'SELECT_SETUP_LANG'                             => 'Sprache für Installation',
 'SELECT_PLEASE_CHOOSE'                          => 'Bitte auswählen',

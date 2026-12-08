@@ -300,6 +300,14 @@ class SystemRequirements
     }
 
     /**
+     * Path of the shop configuration file (.env in the project root).
+     */
+    protected function getEnvFilePath(): string
+    {
+        return \OxidEsales\Eshop\Core\ConfigFile::getEnvFilePath();
+    }
+
+    /**
      * Checks if permissions on servers are correctly setup
      *
      * @param string $sPath    check path [optional]
@@ -312,8 +320,8 @@ class SystemRequirements
         clearstatcache();
         $sPath = $sPath ?: getShopBasePath();
 
-        // special config file check
-        $sFullPath = $sPath . 'config.inc.php';
+        // the configuration (.env) must be read-only in the admin and writable for setup
+        $sFullPath = $this->getEnvFilePath();
         if (
             !is_readable($sFullPath) ||
             ($this->isAdmin() && is_writable($sFullPath)) ||
@@ -323,7 +331,7 @@ class SystemRequirements
         }
 
         $sTmp = "$sPath/tmp/";
-        $config = new \OxidEsales\Eshop\Core\ConfigFile(getShopBasePath() . '/config.inc.php');
+        $config = new \OxidEsales\Eshop\Core\ConfigFile();
         $sCfgTmp = $config->getVar('sCompileDir');
         if ($sCfgTmp && !str_contains($sCfgTmp, '<sCompileDir')) {
             $sTmp = $sCfgTmp;

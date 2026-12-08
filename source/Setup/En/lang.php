@@ -175,7 +175,7 @@ $aLang = [
 
 'ATTENTION'                                     => 'Attention, important',
 'SETUP_DIR_DELETE_NOTICE'                       => 'Due to security reasons remove setup directory if not yet done during installation.',
-'SETUP_CONFIG_PERMISSIONS'                      => 'Due to security reasons put your config.inc.php file to read-only mode!',
+'SETUP_CONFIG_PERMISSIONS'                      => 'Due to security reasons make your .env file read-only for the web server!',
 
 'SELECT_SETUP_LANG'                             => 'Installation language',
 'SELECT_PLEASE_CHOOSE'                          => 'Please choose',
