@@ -312,8 +312,8 @@ final class LiveExecutorTest extends TestCase
             'v1.6.0',
             'v1.6.1',
             [
-                // o3-theme releases straight from main: nothing to merge back.
-                $this->cuttingCandidate('o3-shop/o3-theme', 'v1.3.0', 'v1.3.1'),
+                // shop-db-views-generator releases straight from main: nothing to merge back.
+                $this->cuttingCandidate('o3-shop/shop-db-views-generator', 'v1.3.0', 'v1.3.1'),
             ],
             [],
             ''
@@ -325,7 +325,7 @@ final class LiveExecutorTest extends TestCase
             new DefaultBranchResolver()
         );
         $executor->execute($plan, [
-            'o3-shop/o3-theme' => $themePath,
+            'o3-shop/shop-db-views-generator' => $themePath,
             'o3-shop/o3-shop' => $o3ShopPath,
         ]);
 

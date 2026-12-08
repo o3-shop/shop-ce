@@ -111,8 +111,8 @@ final class RepoPathDiscoveryTest extends TestCase
             $branchIdx = array_search('--branch', $cmd, true);
             $cloneBranches[end($cmd)] = $cmd[$branchIdx + 1];
         }
-        $this->assertSame('b-1.7', $cloneBranches[$base . '/testing-library']);
-        $this->assertSame('main', $cloneBranches[$base . '/o3-Theme']);
+        $this->assertSame('b-2.0', $cloneBranches[$base . '/testing-library']);
+        $this->assertSame('b-2.0', $cloneBranches[$base . '/o3-Theme']);
 
         $this->assertSame($base . '/testing-library', $resolved['o3-shop/testing-library']);
         $this->assertSame($base . '/o3-Theme', $resolved['o3-shop/o3-theme']);
