@@ -22,20 +22,41 @@
 namespace OxidEsales\EshopCommunity\Core;
 
 /**
- * Wraps and provides getters for configuration constants stored in configuration file (usually config.inc.php).
+ * Wraps and provides getters for the shop configuration. The values come from
+ * `.env` through the core file Core/config.inc.php; there is no project-level
+ * config.inc.php any more.
  */
 class ConfigFile
 {
     use DynamicPropertiesTrait;
 
     /**
-     * Initializes the instance. Loads config variables from the file.
+     * Initializes the instance. Loads the configuration from the core file.
      *
-     * @param string $fileName Configuration file name
+     * @param string|null $fileName Ignored. Kept so that callers passing the former
+     *                              project config.inc.php keep working; use setFile()
+     *                              to load an additional file on top.
      */
-    public function __construct($fileName)
+    public function __construct($fileName = null)
     {
-        $this->_loadVars($fileName);
+        $this->_loadVars(self::getCoreConfigFilePath());
+    }
+
+    /**
+     * Path of the core configuration file, which reads every value from `.env`.
+     */
+    public static function getCoreConfigFilePath(): string
+    {
+        return __DIR__ . DIRECTORY_SEPARATOR . 'config.inc.php';
+    }
+
+    /**
+     * Path of the `.env` file in the project root (the directory of the root composer.json).
+     */
+    public static function getEnvFilePath(): string
+    {
+        return rtrim(\Composer\InstalledVersions::getRootPackage()['install_path'], '/\\')
+            . DIRECTORY_SEPARATOR . '.env';
     }
 
     /**
