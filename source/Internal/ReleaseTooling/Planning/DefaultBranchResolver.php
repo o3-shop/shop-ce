@@ -74,7 +74,7 @@ final class DefaultBranchResolver
         'o3-shop/shop-demodata-ce' => 'b-2.0',
         'o3-shop/tinymce-editor' => 'b-2.0',
         'o3-shop/shop-composer-plugin' => 'b-2.0',
-        'o3-shop/shop-db-views-generator' => 'main',
+        'o3-shop/shop-db-views-generator' => 'b-2.0',
         'o3-shop/smarty' => 'support/2.6',
         'o3-shop/mink-selenium-driver' => 'b-7.0.x',
         'o3-shop/developer-tools' => 'b-7.0.x',
