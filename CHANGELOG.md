@@ -61,6 +61,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   ([o3-shop/o3-shop#304](https://github.com/o3-shop/o3-shop/issues/304)). `source/config.inc.php` and
   `cust_config.inc.php` are no longer read: move custom values to `O3SHOP_CONF_*` variables in `.env` (all of
   them, with defaults, are listed in `.env.example`) and delete the files; the admin warns while they exist.
+  A setting without a documented variable (e.g. one a module reads) is set with `O3SHOP_CONF_<exact setting
+  name>`, e.g. `O3SHOP_CONF_toscaUrl`; the type follows the OXID prefix (`bl` bool, `i` int, `a` list/JSON).
   The values are loaded by the core file `Core/config.inc.php`, which only exists in
   `vendor/o3-shop/shop-ce`. `ConfigFile` ignores its path argument and always loads it; `setFile()` still adds
   a file on top. The admin and the system requirements check `.env`: readable and not writable by the web

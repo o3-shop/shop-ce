@@ -118,6 +118,43 @@ class OxConfigFileTest extends \OxidTestCase
         $this->assertNull($configFile->getVar('legacyOnly'));
     }
 
+    public function testGenericVariableSetsAnyOtherSettingByItsExactName()
+    {
+        $this->setEnv('O3SHOP_CONF_toscaUrl', 'https://tosca.example/script.js');
+        $this->setEnv('O3SHOP_CONF_blTroFeature', 'false');
+        $this->setEnv('O3SHOP_CONF_iTroLimit', '25');
+        $this->setEnv('O3SHOP_CONF_aTroHosts', 'a.example, b.example');
+        $this->setEnv('O3SHOP_CONF_aTroMap', '{"de": 1, "en": 2}');
+
+        $configFile = new ConfigFile();
+
+        $this->assertSame('https://tosca.example/script.js', $configFile->getVar('toscaUrl'));
+        $this->assertFalse($configFile->getVar('blTroFeature'));
+        $this->assertSame(25, $configFile->getVar('iTroLimit'));
+        $this->assertSame(['a.example', 'b.example'], $configFile->getVar('aTroHosts'));
+        $this->assertSame(['de' => 1, 'en' => 2], $configFile->getVar('aTroMap'));
+    }
+
+    public function testDocumentedVariableWinsOverTheGenericOne()
+    {
+        // blUseRightsRoles is a bitmask despite its bl prefix; its documented variable keeps the int type
+        $this->setEnv('O3SHOP_CONF_USERIGHTSROLES', '2');
+        $this->setEnv('O3SHOP_CONF_blUseRightsRoles', '0');
+
+        $configFile = new ConfigFile();
+
+        $this->assertSame(2, $configFile->getVar('blUseRightsRoles'));
+    }
+
+    public function testUppercaseVariablesAreNotGenericSettings()
+    {
+        $this->setEnv('O3SHOP_CONF_SOMETHINGUNKNOWN', 'x');
+
+        $configFile = new ConfigFile();
+
+        $this->assertNull($configFile->getVar('SOMETHINGUNKNOWN'));
+    }
+
     public function testMissingEnvVariableFallsBackToDefault()
     {
         $this->setEnv('O3SHOP_CONF_ROBOTS', null);

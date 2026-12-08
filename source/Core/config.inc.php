@@ -57,6 +57,23 @@ $o3Env = static function (string $name, $default, string $type = 'string') {
     }
 };
 
+// Any other setting: O3SHOP_CONF_<exact setting name>, e.g. O3SHOP_CONF_toscaUrl or O3SHOP_CONF_iTroLimit.
+// The name starts with a lowercase letter, so it never clashes with the documented UPPERCASE variables
+// below, which are applied afterwards and win. The type follows OXID's prefixes: bl = bool, i = int,
+// a = list (comma separated) or JSON ([…] / {…}); anything else is a string.
+foreach (array_merge(getenv() ?: [], $_SERVER, $_ENV) as $o3Variable => $o3Value) {
+    if (!is_string($o3Value) || !preg_match('/^O3SHOP_CONF_([a-z][A-Za-z0-9_]*)$/', (string) $o3Variable, $o3Match)) {
+        continue;
+    }
+    $o3Name = $o3Match[1];
+    $this->$o3Name = match (true) {
+        (bool) preg_match('/^bl[A-Z]/', $o3Name) => filter_var($o3Value, FILTER_VALIDATE_BOOLEAN),
+        (bool) preg_match('/^i[A-Z]/', $o3Name) => (int) $o3Value,
+        (bool) preg_match('/^a[A-Z]/', $o3Name) => $o3Env($o3Variable, [], str_starts_with(ltrim($o3Value), '[') || str_starts_with(ltrim($o3Value), '{') ? 'json' : 'list'),
+        default => $o3Value,
+    };
+}
+
 // Database (required; the placeholders send an unconfigured shop to setup)
 $this->dbType = $o3Env('O3SHOP_CONF_DBTYPE', 'pdo_mysql');
 $this->dbCharset = $o3Env('O3SHOP_CONF_DBCHARSET', 'utf8');
@@ -148,4 +165,4 @@ foreach ($o3Optional as $o3Name => $o3Variable) {
         $this->$o3Name = $o3Value;
     }
 }
-unset($o3Env, $o3Optional, $o3Name, $o3Variable, $o3Value);
+unset($o3Env, $o3Optional, $o3Name, $o3Variable, $o3Value, $o3Match);
