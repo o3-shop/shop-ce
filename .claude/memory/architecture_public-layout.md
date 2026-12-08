@@ -5,8 +5,11 @@ type: reference
 ---
 
 Opt-in via root composer.json `"extra": {"oxideshop": {"layout": "public"}}` (shop-composer-plugin).
-Runtime detection: shop-ce `PublicLayout::isUsedBy()` (dependency-free; paths.php requires it before the
-autoloader) and `Facts::isPublicLayout()` in shop-facts for the tools — same rule, one per package.
+Runtime detection: shop-ce `PublicLayout::isUsedBy()` (dependency-free; paths.php requires it only when running
+from vendor/) and `Facts::isPublicLayout()` in shop-facts for the tools — same rule, one per package:
+shop-ce in vendor/ AND (public/index.php exists OR composer.json extra.oxideshop.layout = public).
+Own code = Composer path packages in packages/*/* (in the shop repo); modules/, themes/, public/, var/ are
+generated and gitignored, so a shop repo is composer.json/.lock + packages/ + config/.
 
 Path roles: `OX_BASE_PATH`/`sShopDir`/`getShopBasePath()` = docroot (URLs are built by stripping sShopDir,
 so it must stay the docroot); `O3_SOURCE_PATH` = shop code; `getShopConfigDir()` = dir of bootstrap.custom.php (config/; settings come from
@@ -33,3 +36,8 @@ Traps:
 - The legacy generated_services.yaml imports `../../source/modules/...`; the shop prunes imports whose file is
   gone, so converting must rewrite them to `../../modules/` before renaming source/.
 - `pkill -f "<pattern>"` inside `docker exec sh -c '...'` kills its own shell if the pattern is in the script.
+- The legacy plugin copies source/ WITHOUT Core/ and Internal/ (blacklist): files in source/ root
+  (paths.php, bootstrap.php) must not require Internal/ classes unconditionally (PathsTest guards it).
+- public/ is gitignored, so layout detection must not depend on it alone: a fresh clone / just converted shop
+  bootstrapped as legacy and `composer install` died in generate-project-configuration.
+- PayPal writes .well-known/apple-developer-merchantid-domain-association into getShopBasePath() on activation.

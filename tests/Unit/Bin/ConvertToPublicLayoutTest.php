@@ -23,9 +23,6 @@ declare(strict_types=1);
 
 namespace OxidEsales\EshopCommunity\Tests\Unit\Bin;
 
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\Filesystem\Filesystem;
-
 use function O3\PublicLayoutConverter\composerTargets;
 use function O3\PublicLayoutConverter\extendGitignore;
 use function O3\PublicLayoutConverter\findShopPathUsages;
@@ -34,6 +31,9 @@ use function O3\PublicLayoutConverter\packageName;
 use function O3\PublicLayoutConverter\planConversion;
 use function O3\PublicLayoutConverter\rewriteServiceImports;
 use function O3\PublicLayoutConverter\setEnvValues;
+
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Filesystem;
 
 require_once __DIR__ . '/../../../bin/convert-to-public-layout.php';
 
