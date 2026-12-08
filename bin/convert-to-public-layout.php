@@ -17,6 +17,7 @@ declare(strict_types=1);
  *   - .htaccess, robots.txt, favicon.ico, offline.html            -> public/ (your edits are kept)
  *   - modules that were not installed by Composer                 -> modules/
  *   - themes that were not installed by Composer (+ their out/)   -> themes/ (+ public/out/)
+ *   - modules/.gitignore, themes/.gitignore: ignore the Composer links, un-ignore the moved own entries
  * sets "extra.oxideshop.layout": "public" in composer.json, points .env at public/ and var/tmp/,
  * rewrites the module service imports in var/generated/generated_services.yaml to modules/,
  * and renames source/ to source.pre-public-layout/ (nothing is deleted).
@@ -73,7 +74,8 @@ function rewriteServiceImports(string $yaml): string
 /**
  * Pure planning step: what moves where, which .env values change, what needs manual work.
  *
- * @return array{moves: array<array{0:string,1:string}>, env: array<string,string>, manual: string[]}
+ * @return array{moves: array<array{0:string,1:string}>, env: array<string,string>, manual: string[],
+ *                gitignore: array{modules: string[], themes: string[]}}
  */
 function planConversion(string $root, array $targets, string $env): array
 {
@@ -97,14 +99,17 @@ function planConversion(string $root, array $targets, string $env): array
         $add($file, "public/$file");
     }
 
-    foreach (customEntries("$source/modules", $targets['modules']) as $entry) {
+    $ownModules = customEntries("$source/modules", $targets['modules']);
+    foreach ($ownModules as $entry) {
         $add("modules/$entry", "modules/$entry");
     }
 
     $manual = [];
+    $ownThemes = [];
     foreach (entries("$source/Application/views") as $theme) {
         $composerOwned = $theme === 'admin' || in_array($theme, $targets['themes'], true);
         if (!$composerOwned) {
+            $ownThemes[] = $theme;
             $add("Application/views/$theme", "themes/$theme");
             $add("out/$theme", "public/out/$theme");
             continue;
@@ -125,7 +130,56 @@ function planConversion(string $root, array $targets, string $env): array
         $envChanges['O3SHOP_CONF_COMPILEDIR'] = "$root/var/tmp/";
     }
 
-    return ['moves' => $moves, 'env' => $envChanges, 'manual' => $manual];
+    return [
+        'moves' => $moves,
+        'env' => $envChanges,
+        'manual' => $manual,
+        'gitignore' => [
+            'modules' => unignoreLines(array_map(
+                fn (string $entry) => is_dir("$source/modules/$entry") ? "$entry/" : $entry,
+                $ownModules
+            )),
+            'themes' => unignoreLines(array_map(fn (string $theme) => "$theme/", $ownThemes)),
+        ],
+    ];
+}
+
+/**
+ * modules/.gitignore and themes/.gitignore ignore everything at the top level (/*): these lines let your own
+ * entries back in. An entry one level down (oe/mymodule next to Composer modules in oe/) needs its parent
+ * re-included and the rest of the parent ignored again.
+ *
+ * @param string[] $entries paths relative to modules/ or themes/, directories with a trailing slash,
+ *                          e.g. ["acme/", "oe/mymodule/", "functions.php"]
+ * @return string[]
+ */
+function unignoreLines(array $entries): array
+{
+    $lines = [];
+    foreach ($entries as $entry) {
+        $parts = explode('/', rtrim($entry, '/'), 2);
+        if (count($parts) === 2) {
+            array_push($lines, "!/{$parts[0]}/", "/{$parts[0]}/*");
+        }
+        $lines[] = '!/' . $entry;
+    }
+
+    return array_values(array_unique($lines));
+}
+
+/**
+ * Adds the lines missing from a .gitignore, creating it from shop-ce's template first.
+ */
+function extendGitignore(string $file, string $template, array $lines): string
+{
+    $content = is_file($file) ? (string) file_get_contents($file) : (string) @file_get_contents($template);
+    $present = array_map('trim', explode("\n", $content));
+    $missing = array_diff($lines, $present);
+    if ($missing === []) {
+        return $content;
+    }
+
+    return rtrim($content, "\n") . "\n# own entries (convert-to-public-layout.php)\n" . implode("\n", $missing) . "\n";
 }
 
 /**
@@ -237,6 +291,11 @@ function main(array $argv): void
         info('  - ' . GENERATED_SERVICES . ': module service imports -> ../../modules/');
     }
     info('  - rename ' . LEGACY_DIR . '/ -> ' . BACKUP_DIR . '/');
+    foreach ($plan['gitignore'] as $dir => $lines) {
+        if ($lines !== []) {
+            info("  - $dir/.gitignore: keep your own entries in git: " . implode(' ', $lines));
+        }
+    }
     foreach ($plan['manual'] as $item) {
         info("  ! manual: $item");
     }
@@ -261,6 +320,16 @@ function main(array $argv): void
         }
         if (!is_dir(dirname($to)) && !mkdir(dirname($to), 0755, true) || !rename($from, $to)) {
             fail("Could not move $from to $to");
+        }
+    }
+
+    foreach ($plan['gitignore'] as $dir => $lines) {
+        $template = "$root/vendor/o3-shop/shop-ce/dist/$dir/.gitignore";
+        if (!is_dir("$root/$dir")) {
+            mkdir("$root/$dir", 0755, true);
+        }
+        if (file_put_contents("$root/$dir/.gitignore", extendGitignore("$root/$dir/.gitignore", $template, $lines)) === false) {
+            fail("Could not write $root/$dir/.gitignore");
         }
     }
 

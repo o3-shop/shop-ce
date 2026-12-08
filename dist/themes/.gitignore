@@ -1,0 +1,6 @@
+# Public layout: Composer links its themes here (into vendor/) on every install; they are not committed.
+# Everything is ignored except the entries below. Un-ignore your own (child) themes, e.g.:
+#   !/my-child/
+/*
+!/.gitignore
+!/.gitkeep

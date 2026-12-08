@@ -1,0 +1,7 @@
+# Public layout: Composer links its modules here (into vendor/) on every install; they are not committed.
+# Everything is ignored except the entries below. Un-ignore your own modules, e.g.:
+#   !/acme/                    a vendor directory that holds only your modules
+#   !/oe/  then  /oe/*  then  !/oe/mymodule/   your module next to Composer modules of the same vendor
+/*
+!/.gitignore
+!/.gitkeep

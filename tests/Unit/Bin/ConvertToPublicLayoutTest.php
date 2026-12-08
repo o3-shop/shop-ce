@@ -24,9 +24,11 @@ declare(strict_types=1);
 namespace OxidEsales\EshopCommunity\Tests\Unit\Bin;
 
 use function O3\PublicLayoutConverter\composerTargets;
+use function O3\PublicLayoutConverter\extendGitignore;
 use function O3\PublicLayoutConverter\planConversion;
 use function O3\PublicLayoutConverter\rewriteServiceImports;
 use function O3\PublicLayoutConverter\setEnvValues;
+use function O3\PublicLayoutConverter\unignoreLines;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
@@ -106,6 +108,34 @@ final class ConvertToPublicLayoutTest extends TestCase
         ], $moves);
         $this->assertCount(1, $plan['manual']);
         $this->assertStringContainsString('source/Application/views/admin/de/cust_lang.php', $plan['manual'][0]);
+    }
+
+    public function testUnignoresOwnModulesAndThemes(): void
+    {
+        $plan = planConversion($this->root, ['modules' => ['oe/gdproptin', 'o3-shop/tinymce-editor'], 'themes' => ['wave']], '');
+
+        $this->assertSame(['!/acme/', '!/functions.php', '!/oe/', '/oe/*', '!/oe/mymodule/'], $plan['gitignore']['modules']);
+        $this->assertSame(['!/my-child/'], $plan['gitignore']['themes']);
+    }
+
+    public function testUnignoreLinesShareTheParentLines(): void
+    {
+        $this->assertSame(
+            ['!/oe/', '/oe/*', '!/oe/one/', '!/oe/two/'],
+            unignoreLines(['oe/one/', 'oe/two/'])
+        );
+    }
+
+    public function testExtendsTheGitignoreOnlyWithMissingLines(): void
+    {
+        $file = $this->root . '/modules.gitignore';
+        file_put_contents($file, "/*\n!/.gitignore\n!/acme/\n");
+
+        $this->assertSame(
+            "/*\n!/.gitignore\n!/acme/\n# own entries (convert-to-public-layout.php)\n!/tronet/\n",
+            extendGitignore($file, '/nonexistent', ['!/acme/', '!/tronet/'])
+        );
+        $this->assertSame("/*\n!/.gitignore\n!/acme/\n", extendGitignore($file, '/nonexistent', ['!/acme/']));
     }
 
     public function testPointsEnvAtPublicAndVarTmp(): void
