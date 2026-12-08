@@ -17,17 +17,17 @@
 # Parameters (env vars):
 #   DB_IMAGE          DB service image            (default: mariadb:10.11; also tested: mariadb:11.8, mysql:8.0)
 #   PHP_VERSION       PHP version for o3-shop      (default: 8.2)
-#   TARGET_VERSION    COMPOSER_ROOT_VERSION        (default: dev-b-1.7)
+#   TARGET_VERSION    COMPOSER_ROOT_VERSION        (default: dev-b-2.0)
 #   MIGRATION_E2E_RUN stable id for container names so separate phase invocations
 #                     (CI steps) share the same containers (default: o3mig-$$)
 #   KEEP=1            leave containers running after an all-phases run (debugging)
 #
 # TARGET_VERSION note: the intent (#206) is to migrate to the *development* line
-# so regressions surface. `dev-b-1.7` is the b-1.7 dev line and resolves via the
-# `branch-alias` in composer.json ("dev-b-1.7": "1.7-dev"), which makes the
-# shop-ce root satisfy o3-shop/shop-composer-plugin's `^1.2.0`. `1.7.x-dev` is an
-# equivalent numeric form. `dev-main` does NOT resolve — shop-ce has no `main`
-# branch (its development line is b-1.7), so there is deliberately no alias for it.
+# so regressions surface. `dev-b-2.0` is the b-2.0 dev line and resolves via the
+# `branch-alias` in composer.json ("dev-b-2.0": "2.0-dev"), which makes the
+# shop-ce root satisfy the 2.x sub-packages' `o3-shop/shop-ce ^v2.0.0-beta1`.
+# `dev-main` does NOT resolve — shop-ce has no `main` branch, so there is
+# deliberately no alias for it.
 #
 set -euo pipefail
 
@@ -36,7 +36,7 @@ REPO_ROOT="$(cd "$HERE/../../.." && pwd)"
 
 : "${DB_IMAGE:=mariadb:10.11}"
 : "${PHP_VERSION:=8.2}"
-: "${TARGET_VERSION:=dev-b-1.7}"
+: "${TARGET_VERSION:=dev-b-2.0}"
 : "${MIGRATION_E2E_RUN:=o3mig-$$}"
 
 FIXTURE="$HERE/fixtures/oxid-6.4.3-ce-demodata.sql.gz"
