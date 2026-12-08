@@ -27,16 +27,18 @@
  * health.php reads these constants before bootstrap.php.
  * Legacy layout: the shop is copied to <root>/source, which is docroot, code and config dir at once.
  */
-require_once __DIR__ . '/Internal/Transition/Utility/PublicLayout.php';
-
 $o3ProjectRoot = dirname(__DIR__, 4);
+// only the shop in vendor/ runs the public layout. A legacy source/ copy never does, and it has no
+// Internal/ directory (the composer plugin does not copy it), so PublicLayout is loaded only in vendor/.
+$o3RunsFromVendor = basename(dirname(__DIR__, 3)) === 'vendor' && basename(dirname(__DIR__)) === 'shop-ce';
+if ($o3RunsFromVendor) {
+    require_once __DIR__ . '/Internal/Transition/Utility/PublicLayout.php';
+}
 define(
     'O3_PUBLIC_LAYOUT',
-    // only the shop in vendor/ runs the public layout; a legacy source/ copy never does
-    basename(dirname(__DIR__, 3)) === 'vendor'
-    && basename(dirname(__DIR__)) === 'shop-ce'
-    && \OxidEsales\EshopCommunity\Internal\Transition\Utility\PublicLayout::isUsedBy($o3ProjectRoot)
+    $o3RunsFromVendor && \OxidEsales\EshopCommunity\Internal\Transition\Utility\PublicLayout::isUsedBy($o3ProjectRoot)
 );
+unset($o3RunsFromVendor);
 define('INSTALLATION_ROOT_PATH', O3_PUBLIC_LAYOUT ? $o3ProjectRoot : dirname(__DIR__));
 unset($o3ProjectRoot);
 define(
