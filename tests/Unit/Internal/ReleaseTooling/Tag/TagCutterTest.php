@@ -56,7 +56,7 @@ class TagCutterTest extends TestCase
     public function testDefaultPatchBumpsLatestPatchByOne(): void
     {
         $result = $this->cutter()->cut(
-            'o3-shop/shop-facts',
+            'o3-shop/usercentrics',
             'v1.0.4',
             'v1.6.1-RC1',
             [],
@@ -72,20 +72,20 @@ class TagCutterTest extends TestCase
     public function testFlagBumpHonoredAcrossKinds(): void
     {
         $minor = $this->cutter()->cut(
-            'o3-shop/testing-library',
+            'o3-shop/codeception-modules',
             'v1.2.5',
             'v1.6.1-RC1',
-            ['testing-library' => 'minor'],
+            ['codeception-modules' => 'minor'],
             'b-1.6'
         );
         $this->assertSame('v1.3.0', $minor->newTag());
         $this->assertSame(TagCutResult::SOURCE_FLAG, $minor->source());
 
         $major = $this->cutter()->cut(
-            'o3-shop/shop-facts',
+            'o3-shop/usercentrics',
             'v1.0.4',
             'v1.6.1-RC1',
-            ['shop-facts' => 'major'],
+            ['usercentrics' => 'major'],
             'b-1.6'
         );
         $this->assertSame('v2.0.0', $major->newTag());
@@ -94,10 +94,10 @@ class TagCutterTest extends TestCase
     public function testFlagAcceptsExactVersion(): void
     {
         $result = $this->cutter()->cut(
-            'o3-shop/shop-facts',
+            'o3-shop/usercentrics',
             'v1.0.4',
             'v1.6.1-RC1',
-            ['shop-facts' => 'v2.0.0'],
+            ['usercentrics' => 'v2.0.0'],
             'b-1.6'
         );
         $this->assertSame('v2.0.0', $result->newTag());
@@ -161,13 +161,13 @@ class TagCutterTest extends TestCase
     public function testFlagOverridesNextBumpFileAndLeavesFileUntouched(): void
     {
         $cutter = $this->cutter([
-            'o3-shop/shop-facts|b-1.6|.next-bump' => "minor\n",
+            'o3-shop/usercentrics|b-1.6|.next-bump' => "minor\n",
         ]);
         $result = $cutter->cut(
-            'o3-shop/shop-facts',
+            'o3-shop/usercentrics',
             'v1.0.4',
             'v1.6.1-RC1',
-            ['shop-facts' => 'major'],
+            ['usercentrics' => 'major'],
             'b-1.6'
         );
         $this->assertSame('v2.0.0', $result->newTag());
@@ -180,10 +180,10 @@ class TagCutterTest extends TestCase
     public function testFileConsumedOnUseSignalsDelete(): void
     {
         $cutter = $this->cutter([
-            'o3-shop/shop-facts|b-1.6|.next-bump' => 'patch',
+            'o3-shop/usercentrics|b-1.6|.next-bump' => 'patch',
         ]);
         $result = $cutter->cut(
-            'o3-shop/shop-facts',
+            'o3-shop/usercentrics',
             'v1.0.4',
             'v1.6.1-RC1',
             [],
@@ -197,10 +197,10 @@ class TagCutterTest extends TestCase
     public function testInvalidNextBumpValueIsIgnoredWithWarning(): void
     {
         $cutter = $this->cutter([
-            'o3-shop/shop-facts|b-1.6|.next-bump' => 'huge',
+            'o3-shop/usercentrics|b-1.6|.next-bump' => 'huge',
         ]);
         $result = $cutter->cut(
-            'o3-shop/shop-facts',
+            'o3-shop/usercentrics',
             'v1.0.4',
             'v1.6.1-RC1',
             [],
@@ -216,10 +216,10 @@ class TagCutterTest extends TestCase
     public function testEmptyNextBumpFileIsIgnoredWithWarning(): void
     {
         $cutter = $this->cutter([
-            'o3-shop/shop-facts|b-1.6|.next-bump' => "   \n",
+            'o3-shop/usercentrics|b-1.6|.next-bump' => "   \n",
         ]);
         $result = $cutter->cut(
-            'o3-shop/shop-facts',
+            'o3-shop/usercentrics',
             'v1.0.4',
             'v1.6.1-RC1',
             [],

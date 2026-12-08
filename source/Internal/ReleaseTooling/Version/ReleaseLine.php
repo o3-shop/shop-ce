@@ -40,8 +40,21 @@ use LogicException;
 final class ReleaseLine
 {
     /** @var list<string> composer package names */
+    // From 2.0 on every shop sub-package follows the shop line (v2.0.n on b-2.0).
     public const LINE_VERSIONED_PACKAGES = [
         'o3-shop/paypal-checkout',
+        'o3-shop/testing-library',
+        'o3-shop/shop-facts',
+        'o3-shop/shop-ide-helper',
+        'o3-shop/shop-unified-namespace-generator',
+        'o3-shop/shop-doctrine-migration-wrapper',
+        'o3-shop/shop-demodata-installer',
+        'o3-shop/shop-db-views-generator',
+        'o3-shop/shop-composer-plugin',
+        'o3-shop/o3-theme',
+        'o3-shop/wave-theme',
+        'o3-shop/shop-demodata-ce',
+        'o3-shop/tinymce-editor',
     ];
 
     private const LINE_BRANCH_PATTERN = '/^b-(\d+)\.(\d+)$/';
