@@ -27,6 +27,7 @@ use function O3\PublicLayoutConverter\composerTargets;
 use function O3\PublicLayoutConverter\extendGitignore;
 use function O3\PublicLayoutConverter\findShopPathUsages;
 use function O3\PublicLayoutConverter\moveAutoload;
+use function O3\PublicLayoutConverter\ownCodeOutsidePackages;
 use function O3\PublicLayoutConverter\packageName;
 use function O3\PublicLayoutConverter\planConversion;
 use function O3\PublicLayoutConverter\rewriteServiceImports;
@@ -74,7 +75,15 @@ final class ConvertToPublicLayoutTest extends TestCase
             'source/modules/functions.php' => 'x', 'source/modules/tronet/vendormetadata.php' => 'x',
             'source/modules/oe/gdproptin/metadata.php' => 'x', 'source/modules/oe/mymodule/metadata.php' => 'x',
             'source/modules/tronet/troseo/metadata.php' => 'x',
-            'source/modules/tronet/troseo/Core/Events.php' => "<?php\n\$path = OX_BASE_PATH . 'Application/views';\n",
+            'source/modules/tronet/troseo/Core/Events.php' => "<?php\n\$path = OX_BASE_PATH . 'Application/views';\n"
+                . "\$pic = getShopBasePath() . 'out/pictures/master/x.jpg';\n\$data = getShopBasePath() . '../data/';\n"
+                . "\$log = getShopBasePath() . 'log/import.log';\n",
+            'source/payment-webhook.php' => "<?php\nrequire __DIR__ . '/bootstrap.php';\n",
+            'source/config.inc.php.shop.dist' => 'x', 'source/config.inc.php' => 'x',
+            'source/out/datenschutz/policy.pdf' => 'x', 'source/out/admin/x.css' => 'x',
+            'vendor/o3-shop/shop-ce/source/out/admin/x.css' => 'x',
+            'source/modules/tronet/troseo/Core/Api.php' => "<?php\n\$url = \"/api/rest/v1/\$sResource/\$id\";\n",
+            'cronjobs/import.php' => "<?php\n\$log = getShopBasePath() . 'log/cron.log';\n",
             'source/modules/tronet/trotranslations/metadata.php' => 'x',
             'source/modules/tronet/trotranslations/composer.json' => '{"name": "tronet/trotranslations", "autoload": {"psr-4": {"Tronet\\\\Trotranslations\\\\": "./"}}}',
             'source/tronet/common/Helper.php' => 'x', 'source/legacy-script.php' => 'x',
@@ -122,12 +131,15 @@ final class ConvertToPublicLayoutTest extends TestCase
             'source/Application/views/my-child -> packages/local/my-child',
             'source/bootstrap.custom.php -> config/bootstrap.custom.php',
             'source/export -> public/export',
+            'source/legacy-script.php -> public/legacy-script.php',
             'source/log/oxideshop.log -> var/log/oxideshop.log',
             'source/modules/oe/mymodule -> packages/oe/mymodule',
             'source/modules/tronet/troseo -> packages/tronet/troseo',
             'source/modules/tronet/trotranslations -> packages/tronet/trotranslations',
+            'source/out/datenschutz -> public/out/datenschutz',
             'source/out/my-child -> packages/local/my-child/out',
             'source/out/pictures -> public/out/pictures',
+            'source/payment-webhook.php -> public/payment-webhook.php',
             'source/robots.txt -> public/robots.txt',
             'source/tronet -> packages/local/tronet',
         ], $this->relativeMoves($this->plan()));
@@ -192,7 +204,9 @@ final class ConvertToPublicLayoutTest extends TestCase
 
         $this->assertStringContainsString('source/modules/functions.php: not a module, stays in the backup (move its code into config/bootstrap.custom.php)', $manual);
         $this->assertStringContainsString('source/modules/tronet/vendormetadata.php', $manual);
-        $this->assertStringContainsString('source/legacy-script.php: not part of the shop', $manual);
+        $this->assertStringContainsString('source/config.inc.php.shop.dist: old configuration file', $manual);
+        $this->assertStringContainsString('source/config.inc.php: old configuration file', $manual);
+        $this->assertStringNotContainsString('legacy-script.php', $manual, 'own docroot files move to public/');
         $this->assertStringContainsString("'source/modules/dwa/gone' points into source/", $manual);
         $this->assertStringNotContainsString('functions.php.dist', $manual, 'ships with the shop');
         $this->assertStringNotContainsString('.well-known', $manual);
@@ -203,7 +217,7 @@ final class ConvertToPublicLayoutTest extends TestCase
         $gitignore = $this->file($this->plan(), '.gitignore');
 
         $this->assertStringStartsWith("/vendor\n\n# O3-Shop public layout", $gitignore);
-        foreach (['/public/*', '/modules/', '/themes/', '/var/', '/.env', '!/public/.htaccess'] as $line) {
+        foreach (['/public/*', '/modules/', '/themes/', '/var/', '/.env', '!/public/.htaccess', '!/public/payment-webhook.php', '!/public/out/datenschutz'] as $line) {
             $this->assertContains($line, explode("\n", $gitignore), $line);
         }
         $this->assertNotContains('!/public/robots.txt', explode("\n", $gitignore), 'unchanged shop default');
@@ -213,8 +227,21 @@ final class ConvertToPublicLayoutTest extends TestCase
     public function testFindsCodeThatBuildsPathsIntoTheShop(): void
     {
         $this->assertSame(
-            ["source/modules/tronet/troseo/Core/Events.php:2: \$path = OX_BASE_PATH . 'Application/views';"],
-            findShopPathUsages($this->root . '/source/modules/tronet', $this->root)
+            [
+                "source/modules/tronet/troseo/Core/Events.php:2: \$path = OX_BASE_PATH . 'Application/views';",
+                "source/modules/tronet/troseo/Core/Events.php:5: \$log = getShopBasePath() . 'log/import.log';",
+            ],
+            findShopPathUsages($this->root . '/source/modules/tronet', $this->root),
+            'out/ and ../ from the base path still work'
+        );
+        $this->assertSame(
+            ["source/payment-webhook.php:2: require __DIR__ . '/bootstrap.php';"],
+            findShopPathUsages($this->root . '/source/payment-webhook.php', $this->root)
+        );
+        $this->assertSame(
+            ["cronjobs/import.php:2: \$log = getShopBasePath() . 'log/cron.log';"],
+            ownCodeOutsidePackages($this->root),
+            'own code outside source/ is scanned too; vendor/ and source/ are not'
         );
     }
 
@@ -250,6 +277,18 @@ final class ConvertToPublicLayoutTest extends TestCase
         $this->assertSame(
             "O3SHOP_CONF_DBHOST=db\nO3SHOP_CONF_SHOPDIR=\"{$this->root}/public/\"\nO3SHOP_CONF_COMPILEDIR=\"{$this->root}/var/tmp/\"\n",
             setEnvValues($env, $plan['env'])
+        );
+    }
+
+    public function testKeepsContainerPathsInEnvAndOnlySwapsTheSourcePart(): void
+    {
+        $env = "O3SHOP_CONF_SHOPDIR=\"/var/www/html/source\"\nO3SHOP_CONF_COMPILEDIR=/var/www/html/source/tmp # cache\n";
+
+        $plan = planConversion($this->root, self::INSTALLED, self::COMPOSER, $env, '', []);
+
+        $this->assertSame(
+            ['O3SHOP_CONF_SHOPDIR' => '/var/www/html/public/', 'O3SHOP_CONF_COMPILEDIR' => '/var/www/html/var/tmp/'],
+            $plan['env']
         );
     }
 
