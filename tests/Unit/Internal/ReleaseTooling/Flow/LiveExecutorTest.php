@@ -124,6 +124,45 @@ final class LiveExecutorTest extends TestCase
         ], $executor->releaseUrls());
     }
 
+    public function testPackageWhoseTagIsAlreadyOnOriginIsSkippedSoAFailedRunCanBeResumed(): void
+    {
+        $donePath = $this->mkRepo('{"require":{"o3-shop/shop-ce":"^1.2"}}');
+        $shopCePath = $this->mkRepo('{"require":{}}');
+        $o3ShopPath = $this->mkRepo('{"require":{}}');
+        $exec = new FakeProcessExecutor(
+            ['git ls-remote --tags origin refs/tags/v1.2.3' => new ProcessOutcome(0, "abc123\trefs/tags/v1.2.3\n", '')],
+            new ProcessOutcome(0, 'https://example.invalid/url', '')
+        );
+
+        $plan = $this->buildPlan(
+            'v1.6.0',
+            'v1.6.1-RC1',
+            [
+                $this->cuttingCandidate('o3-shop/usercentrics', 'v1.2.2', 'v1.2.3'),
+                $this->cuttingCandidate('o3-shop/shop-ce', 'v1.6.0', 'v1.6.1-RC1'),
+            ],
+            [$this->edit('o3-shop/usercentrics', 'require', 'o3-shop/shop-ce', '^1.2', '^v1.6.1-RC1')],
+            'BODY'
+        );
+
+        $executor = new LiveExecutor(
+            new PerRepoActions($exec),
+            new ComposerJsonConstraintWriter(),
+            new DefaultBranchResolver()
+        );
+        $executor->execute($plan, [
+            'o3-shop/usercentrics' => $donePath,
+            'o3-shop/shop-ce' => $shopCePath,
+            'o3-shop/o3-shop' => $o3ShopPath,
+        ]);
+
+        $commands = $this->cmdStrings($exec);
+        $this->assertSame(-1, $this->indexOfFirst($commands, 'git tag -a v1.2.3'));
+        $this->assertSame(-1, $this->indexOfFirst($commands, 'gh release create v1.2.3'));
+        $this->assertStringContainsString('"o3-shop/shop-ce":"^1.2"', file_get_contents($donePath . '/composer.json'));
+        $this->assertSame(['o3-shop/shop-ce', 'o3-shop/o3-shop'], array_keys($executor->releaseUrls()));
+    }
+
     public function testRcShopToDoesNotOpenMergeBackPrs(): void
     {
         $shopCePath = $this->mkRepo('{"require":{}}');

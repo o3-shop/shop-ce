@@ -81,6 +81,16 @@ class PerRepoActions
     }
 
     /**
+     * True when origin already has $tag, i.e. an earlier run that failed
+     * further down already released this package.
+     */
+    public function tagExistsOnOrigin(string $repoPath, string $tag): bool
+    {
+        $out = $this->run(['git', 'ls-remote', '--tags', 'origin', 'refs/tags/' . $tag], $repoPath);
+        return str_contains($out, 'refs/tags/' . $tag);
+    }
+
+    /**
      * 10.9: cut a tag at the current HEAD and push it.
      */
     public function createTag(string $repoPath, string $tag, string $tagMessage = ''): void
