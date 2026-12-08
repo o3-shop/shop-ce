@@ -71,7 +71,7 @@ final class ConvertToPublicLayoutTest extends TestCase
     {
         $this->root = sys_get_temp_dir() . '/o3-convert-' . uniqid();
         $files = [
-            'source/index.php' => 'x', 'source/bootstrap.custom.php' => 'x', 'source/.htaccess' => 'custom rules',
+            'source/index.php' => 'x', '.env.dist' => 'template', 'vendor/o3-shop/shop-ce/source/Setup/.env.dist' => 'template', 'source/bootstrap.custom.php' => 'x', 'source/.htaccess' => 'custom rules',
             'source/robots.txt' => 'default robots', 'vendor/o3-shop/shop-ce/source/.htaccess' => 'default rules',
             'vendor/o3-shop/shop-ce/source/robots.txt' => 'default robots',
             'source/log/oxideshop.log' => 'x', 'source/out/pictures/master/a.jpg' => 'x', 'source/export/feed.csv' => 'x',
@@ -135,6 +135,7 @@ final class ConvertToPublicLayoutTest extends TestCase
     public function testOwnCodeBecomesPackagesAndComposerCopiesStayBehind(): void
     {
         $this->assertSame([
+            '.env.dist -> source/project-root.env.dist',
             'source/.htaccess -> public/.htaccess',
             'source/.well-known -> public/.well-known',
             'source/Application/views/my-child -> packages/local/my-child',
@@ -152,6 +153,13 @@ final class ConvertToPublicLayoutTest extends TestCase
             'source/robots.txt -> public/robots.txt',
             'source/tronet -> packages/local/tronet',
         ], $this->relativeMoves($this->plan()));
+    }
+
+    public function testAnAdaptedEnvTemplateStaysInTheProject(): void
+    {
+        file_put_contents("{$this->root}/.env.dist", 'adapted');
+
+        $this->assertNotContains('.env.dist -> source/project-root.env.dist', $this->relativeMoves($this->plan()));
     }
 
     public function testModulePackageGetsItsAutoloadFromTheRootComposerJson(): void

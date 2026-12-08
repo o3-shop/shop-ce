@@ -405,6 +405,13 @@ function planConversion(
         $keepInGitOut[] = "!/public/out/$entry";
     }
 
+    // the legacy installer copied the shop's .env template to the project root; an unchanged copy goes into
+    // the backup (the public layout has none), an adapted one is the project's and stays
+    $envTemplate = "$root/vendor/o3-shop/shop-ce/source/Setup/.env.dist";
+    if (is_file("$root/.env.dist") && is_file($envTemplate) && md5_file("$root/.env.dist") === md5_file($envTemplate)) {
+        $moves[] = ["$root/.env.dist", "$source/project-root.env.dist"];
+    }
+
     // project files
     $add('bootstrap.custom.php', 'config/bootstrap.custom.php');
     foreach (entries("$source/log") as $entry) {
