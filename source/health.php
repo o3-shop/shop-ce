@@ -38,8 +38,10 @@ const HEALTH_FAIL_RESPONSE = '{"status":"fail","checks":{}}';
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
-// without a readable .env the shop is unconfigured (the bootstrap would send it to setup)
-if (!is_readable(dirname(__DIR__) . '/.env')) {
+// without a readable .env the shop is unconfigured (the bootstrap would send it to setup);
+// paths.php knows the project root, which is not the parent directory when the shop runs from vendor/
+require_once __DIR__ . '/paths.php';
+if (!is_readable(INSTALLATION_ROOT_PATH . '/.env')) {
     http_response_code(503);
     error_log('health.php - The shop configuration file .env is not readable.');
     exit(HEALTH_FAIL_RESPONSE);

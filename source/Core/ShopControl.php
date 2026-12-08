@@ -132,7 +132,7 @@ class ShopControl extends \OxidEsales\Eshop\Core\Base
     {
         parent::__construct();
 
-        $this->offlineWarningTimestampFile = OX_BASE_PATH . 'log/last-offline-warning-timestamp.log';
+        $this->offlineWarningTimestampFile = dirname(OX_LOG_FILE) . '/last-offline-warning-timestamp.log';
     }
 
     /**

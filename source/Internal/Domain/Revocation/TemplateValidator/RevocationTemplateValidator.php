@@ -138,12 +138,6 @@ class RevocationTemplateValidator
         $this->language = $language;
     }
 
-    private function getShopDir(): string
-    {
-        $this->shopDir ??= (string) Registry::getConfig()->getConfigParam('sShopDir');
-        return $this->shopDir;
-    }
-
     private function getLanguage(): Language
     {
         $this->language ??= Registry::getLang();
@@ -226,8 +220,10 @@ class RevocationTemplateValidator
 
     private function resolveThemeRoot(string $themeId): string
     {
-        $base = rtrim($this->getShopDir(), '/');
-        return $base . '/Application/views/' . $themeId . '/';
+        $viewsDir = $this->shopDir !== null
+            ? rtrim($this->shopDir, '/') . '/Application/views/'
+            : Registry::getConfig()->getViewsDir();
+        return $viewsDir . $themeId . '/';
     }
 
     /**

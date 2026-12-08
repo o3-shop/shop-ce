@@ -30761,7 +30761,7 @@ parameters:
 				Will be removed in next major$#
 			'''
 			identifier: method.deprecated
-			count: 2
+			count: 3
 			path: source/Internal/Framework/Module/Install/Service/ModuleFilesInstaller.php
 
 		-

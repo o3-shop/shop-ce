@@ -71,7 +71,9 @@ class BasicContext implements BasicContextInterface
      */
     public function getSourcePath(): string
     {
-        return $this->getFacts()->getSourcePath();
+        return $this->isPublicLayout()
+            ? $this->getFacts()->getCommunityEditionSourcePath()
+            : $this->getFacts()->getSourcePath();
     }
 
     /**
@@ -79,7 +81,9 @@ class BasicContext implements BasicContextInterface
      */
     public function getModulesPath(): string
     {
-        return Path::join($this->getSourcePath(), 'modules');
+        return $this->isPublicLayout()
+            ? Path::join($this->getShopRootPath(), 'modules')
+            : Path::join($this->getSourcePath(), 'modules');
     }
 
     /**
@@ -171,6 +175,11 @@ class BasicContext implements BasicContextInterface
     public function getCacheDirectory(): string
     {
         return (new ConfigFile())->getVar('sCompileDir');
+    }
+
+    private function isPublicLayout(): bool
+    {
+        return PublicLayout::isUsedBy($this->getShopRootPath());
     }
 
     /**

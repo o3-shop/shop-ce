@@ -116,7 +116,7 @@ class Context extends BasicContext implements ContextInterface
      */
     public function getAdminLogFilePath(): string
     {
-        return Path::join($this->getSourcePath(), 'log', 'oxadmin.log');
+        return Path::join(dirname(OX_LOG_FILE), 'oxadmin.log');
     }
 
     /**

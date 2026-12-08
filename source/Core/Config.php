@@ -1203,7 +1203,9 @@ class Config extends \OxidEsales\Eshop\Core\Base
     public function getViewsDir($absolute = true)
     {
         if ($absolute) {
-            return $this->getConfigParam('sShopDir') . 'Application/views/';
+            return O3_PUBLIC_LAYOUT
+                ? INSTALLATION_ROOT_PATH . '/themes/'
+                : $this->getConfigParam('sShopDir') . 'Application/views/';
         } else {
             return 'Application/views/';
         }
@@ -1220,7 +1222,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
      */
     public function getTranslationsDir($file, $dir, $absolute = true)
     {
-        $path = $absolute ? $this->getConfigParam('sShopDir') : '';
+        $path = $absolute ? $this->getSourceDir() : '';
         $path .= 'Application/translations/';
         if (is_readable($path . $dir . '/' . $file)) {
             return $path . $dir . '/' . $file;
@@ -1239,7 +1241,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
     public function getAppDir($absolute = true)
     {
         if ($absolute) {
-            return $this->getConfigParam('sShopDir') . 'Application/';
+            return $this->getSourceDir() . 'Application/';
         } else {
             return 'Application/';
         }
@@ -2246,12 +2248,24 @@ class Config extends \OxidEsales\Eshop\Core\Base
     }
 
     /**
+     * Shop code directory: the shop package in vendor/ in the public layout, sShopDir in the legacy layout.
+     */
+    private function getSourceDir(): string
+    {
+        return O3_PUBLIC_LAYOUT ? O3_SOURCE_PATH : (string) $this->getConfigParam('sShopDir');
+    }
+
+    /**
      * Returns log files storage path, creating the directory if it does not exist.
      *
      * @return string
      */
     public function getLogsDir()
     {
+        if (O3_PUBLIC_LAYOUT) {
+            return dirname(OX_LOG_FILE) . '/';
+        }
+
         if ($this->sLogDir === null) {
             $shopDir = $this->getConfigParam('sShopDir');
             $this->sLogDir = 'log/';

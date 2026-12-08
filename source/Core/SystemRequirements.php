@@ -330,7 +330,7 @@ class SystemRequirements
             return 0;
         }
 
-        $sTmp = "$sPath/tmp/";
+        $sTmp = O3_PUBLIC_LAYOUT ? INSTALLATION_ROOT_PATH . '/var/tmp/' : "$sPath/tmp/";
         $config = new \OxidEsales\Eshop\Core\ConfigFile();
         $sCfgTmp = $config->getVar('sCompileDir');
         if ($sCfgTmp && !str_contains($sCfgTmp, '<sCompileDir')) {
@@ -343,7 +343,7 @@ class SystemRequirements
             $sPath . 'out/pictures/generated/',
             $sPath . 'out/pictures/media/', // @deprecated, use out/media instead
             $sPath . 'out/media/',
-            $sPath . 'log/',
+            O3_PUBLIC_LAYOUT ? dirname(OX_LOG_FILE) . '/' : $sPath . 'log/',
             $sPath . '../var/',
             $sTmp,
         ];

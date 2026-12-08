@@ -41,8 +41,8 @@ class HealthLoggerFactory
     public function create(): LoggerInterface
     {
         $configFile = Registry::get(ConfigFile::class);
-        // same location as Config::getLogsDir(): <sShopDir><sLogDir>, "log/" when sLogDir is not set
-        $logFile = Path::join(
+        // same location as Config::getLogsDir(): var/log in the public layout, else <sShopDir><sLogDir>
+        $logFile = O3_PUBLIC_LAYOUT ? OX_LOG_FILE : Path::join(
             (string) $configFile->getVar('sShopDir'),
             (string) ($configFile->getVar('sLogDir') ?? 'log/'),
             'oxideshop.log'
