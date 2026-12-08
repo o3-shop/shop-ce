@@ -2,7 +2,6 @@
     "name": "o3-shop/shop-ce",
     "description": "This package contains O3-Shop CE source code.",
     "type": "oxideshop",
-    "version": "dev-b-1.7",
     "keywords": ["o3-shop", "modules", "eShop"],
     "homepage": "https://www.o3-shop.com/",
     "license": "GPL-3.0-only",
@@ -119,7 +118,8 @@
         },
         "branch-alias": {
             "dev-b-1.6": "1.6-dev",
-            "dev-b-1.7": "1.7-dev"
+            "dev-b-1.7": "1.7-dev",
+            "dev-b-2.0": "2.0-dev"
         }
     },
     "archive": {
