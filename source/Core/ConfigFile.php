@@ -37,7 +37,7 @@ class ConfigFile
      *                              project config.inc.php keep working; use setFile()
      *                              to load an additional file on top.
      */
-    public function __construct($fileName = null)
+    public function __construct($fileName = null) // @phpstan-ignore constructor.unusedParameter
     {
         $this->_loadVars(self::getCoreConfigFilePath());
     }

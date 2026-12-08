@@ -35,7 +35,7 @@ use Webmozart\PathUtil\Path;
 class Context extends BasicContext implements ContextInterface
 {
     /**
-     * @var ConfigFile
+     * @var ConfigFile|null
      */
     private $configFile;
 
@@ -167,11 +167,7 @@ class Context extends BasicContext implements ContextInterface
      */
     private function getConfigFile(): ConfigFile
     {
-        if (!is_a($this->configFile, ConfigFile::class)) {
-            $this->configFile = new ConfigFile();
-        }
-
-        return $this->configFile;
+        return $this->configFile ??= new ConfigFile();
     }
 
     /**
