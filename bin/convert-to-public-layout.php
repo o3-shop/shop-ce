@@ -243,11 +243,12 @@ function updateRootComposer(array $root, array $packageNames): array
         fn ($repository) => is_array($repository) && ($repository['url'] ?? '') === PACKAGES_REPOSITORY
     );
     if ($packageNames !== [] && $known === []) {
+        // first: Composer prefers earlier repositories, and a registry may hold an older copy of an own module
         $repository = ['type' => 'path', 'url' => PACKAGES_REPOSITORY];
         if ($repositories !== [] && !array_is_list($repositories)) {
-            $repositories['packages'] = $repository;
+            $repositories = ['packages' => $repository] + $repositories;
         } else {
-            $repositories[] = $repository;
+            array_unshift($repositories, $repository);
         }
         $root['repositories'] = $repositories;
     }
@@ -353,9 +354,20 @@ function planConversion(
     };
 
     // own modules: the module path stays the target directory, so module ids and configuration do not change
+    // modules/ links are created right away (Composer recreates them): the module service imports point into
+    // modules/, and the shop drops imports whose file is missing when it builds its container
+    $links = [];
+    foreach ($installed['packages'] ?? $installed as $package) {
+        if (($package['type'] ?? '') === 'oxideshop-module') {
+            $settings = $package['extra']['oxideshop'] ?? [];
+            $target = trim($settings['target-directory'] ?? $package['name'], '/');
+            $links["$root/modules/$target"] = rtrim("$root/vendor/{$package['name']}/" . ($settings['source-directory'] ?? ''), '/');
+        }
+    }
     $own = findOwnModules("$source/modules", $targets['modules']);
     foreach ($own['modules'] as $module) {
-        $addPackage("modules/$module", packageName($module), 'oxideshop-module', ['target-directory' => $module]);
+        $packageDir = $addPackage("modules/$module", packageName($module), 'oxideshop-module', ['target-directory' => $module]);
+        $links["$root/modules/$module"] = "$root/$packageDir";
     }
     foreach ($own['leftovers'] as $leftover) {
         if (file_exists("$root/vendor/o3-shop/shop-ce/source/modules/$leftover")) {
@@ -475,6 +487,7 @@ function planConversion(
     return [
         'moves' => $moves,
         'files' => $files,
+        'links' => $links,
         'packages' => $packageNames,
         'env' => $envChanges,
         'manual' => $manual,
@@ -539,6 +552,40 @@ function findShopDirDeviations(string $source, string $shopSource, array $compos
     return $deviations;
 }
 
+/**
+ * Relative path from directory $from to $to (both absolute).
+ */
+function relativePath(string $from, string $to): string
+{
+    $fromParts = explode('/', trim($from, '/'));
+    $toParts = explode('/', trim($to, '/'));
+    while ($fromParts !== [] && $toParts !== [] && $fromParts[0] === $toParts[0]) {
+        array_shift($fromParts);
+        array_shift($toParts);
+    }
+
+    return implode('/', array_merge(array_fill(0, count($fromParts), '..'), $toParts));
+}
+
+/**
+ * Names of the own packages in packages/ (for the composer update after the conversion, also on a re-run).
+ *
+ * @return string[]
+ */
+function packagesOnDisk(string $root): array
+{
+    $names = [];
+    foreach (glob("$root/" . PACKAGES_DIR . '/*/*/composer.json') ?: [] as $file) {
+        $name = json_decode((string) file_get_contents($file), true)['name'] ?? null;
+        if (is_string($name)) {
+            $names[] = $name;
+        }
+    }
+    sort($names);
+
+    return $names;
+}
+
 /** @return string[] */
 function entries(string $dir): array
 {
@@ -594,13 +641,17 @@ function preflight(string $root, array $plan, string $envFile, string $servicesF
         if (!is_file($file)) {
             continue;
         }
-        if (!is_writable($file)) {
-            $mode = fileperms($file) & 0777;
-            if (!@chmod($file, $mode | 0200)) {
-                $problems[] = "$file is not writable and its mode cannot be changed (owner?)";
-                continue;
-            }
-            chmod($file, $mode);
+        // a real write test: on some mounts (Docker Desktop) chmod reports success but writing still fails
+        $mode = fileperms($file) & 0777;
+        $changed = !is_writable($file) && @chmod($file, $mode | 0200);
+        $handle = @fopen($file, 'a');
+        if ($handle === false) {
+            $problems[] = "$file cannot be written (make it writable for this user, e.g. chmod u+w, or run as its owner)";
+        } else {
+            fclose($handle);
+        }
+        if ($changed) {
+            @chmod($file, $mode);
         }
     }
     $directories = [$root, "$root/" . LEGACY_DIR];
@@ -608,9 +659,11 @@ function preflight(string $root, array $plan, string $envFile, string $servicesF
         $directories[] = dirname($from);
     }
     foreach (array_unique($directories) as $directory) {
-        if (is_dir($directory) && !is_writable($directory)) {
+        $probe = "$directory/.o3-convert-write-test";
+        if (is_dir($directory) && (!is_writable($directory) || @file_put_contents($probe, '') === false)) {
             $problems[] = "$directory is not writable (needed to move files out of it)";
         }
+        @unlink($probe);
     }
 
     return $problems;
@@ -746,7 +799,12 @@ function main(array $argv): void
     }
 
     foreach (['composer.json', '.env', '.gitignore'] as $file) {
-        if (is_file("$root/$file") && !copy("$root/$file", "$root/$file.pre-public-layout.bak")) {
+        $backup = "$root/$file.pre-public-layout.bak";
+        if (is_file($backup)) {
+            info("  kept the existing backup $file.pre-public-layout.bak (from an earlier run)");
+            continue;
+        }
+        if (is_file("$root/$file") && !copy("$root/$file", $backup)) {
             fail("Could not back up $file.");
         }
     }
@@ -758,6 +816,15 @@ function main(array $argv): void
         }
         if (!is_dir(dirname($to)) && !mkdir(dirname($to), 0755, true) || !rename($from, $to)) {
             fail("Could not move $from to $to");
+        }
+    }
+
+    foreach ($plan['links'] as $link => $target) {
+        if (file_exists($link) || is_link($link) || !is_dir($target)) {
+            continue;
+        }
+        if (!is_dir(dirname($link)) && !mkdir(dirname($link), 0755, true) || !symlink(relativePath(dirname($link), $target), $link)) {
+            fail("Could not link $link");
         }
     }
 
@@ -790,7 +857,8 @@ function main(array $argv): void
     reportPathUsages($usages);
 
     info("\nDone. Next steps:");
-    $update = $plan['packages'] === [] ? 'composer update --lock' : 'composer update ' . implode(' ', $plan['packages']);
+    $packages = packagesOnDisk($root);
+    $update = $packages === [] ? 'composer update --lock' : 'composer update ' . implode(' ', $packages);
     info("  1. $update");
     info('     (installs your packages, publishes public/, links themes and modules)');
     info('  2. set the document root to public/ (Apache: Options +FollowSymLinks)');

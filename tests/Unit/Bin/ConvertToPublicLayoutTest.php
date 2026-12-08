@@ -29,7 +29,9 @@ use function O3\PublicLayoutConverter\findShopPathUsages;
 use function O3\PublicLayoutConverter\moveAutoload;
 use function O3\PublicLayoutConverter\ownCodeOutsidePackages;
 use function O3\PublicLayoutConverter\packageName;
+use function O3\PublicLayoutConverter\packagesOnDisk;
 use function O3\PublicLayoutConverter\planConversion;
+use function O3\PublicLayoutConverter\relativePath;
 use function O3\PublicLayoutConverter\rewriteServiceImports;
 use function O3\PublicLayoutConverter\setEnvValues;
 use function O3\PublicLayoutConverter\writeKeepingMode;
@@ -197,12 +199,31 @@ final class ConvertToPublicLayoutTest extends TestCase
 
         $this->assertSame('public', $root['extra']['oxideshop']['layout']);
         $this->assertSame(['type' => 'path', 'url' => 'packages/*/*'], $root['repositories']['packages']);
+        $this->assertSame(['packages', 'tronet'], array_keys($root['repositories']), 'own packages win over registries');
         $this->assertSame('https://registry.example', $root['repositories']['tronet']['url']);
         foreach (['oe/mymodule', 'tronet/troseo', 'tronet/trotranslations', 'local/my-child', 'local/tronet'] as $name) {
             $this->assertSame('@dev', $root['require'][$name], $name);
         }
         $this->assertArrayNotHasKey('autoload-dev', $root);
         $this->assertSame(['Cronjobs\\' => 'cronjobs/', 'Dwa\\Gone\\' => 'source/modules/dwa/gone'], $root['autoload']['psr-4']);
+    }
+
+    public function testPlansModuleLinksSoServiceImportsStayValid(): void
+    {
+        $links = $this->plan()['links'];
+
+        $this->assertSame("{$this->root}/vendor/o3-shop/gdpr-optin-module", $links["{$this->root}/modules/oe/gdproptin"]);
+        $this->assertSame("{$this->root}/packages/tronet/troseo", $links["{$this->root}/modules/tronet/troseo"]);
+        $this->assertSame('../../packages/tronet/troseo', relativePath("{$this->root}/modules/tronet", "{$this->root}/packages/tronet/troseo"));
+        $this->assertSame('../../vendor/o3-shop/x', relativePath('/p/modules/oe', '/p/vendor/o3-shop/x'));
+    }
+
+    public function testNextStepListsThePackagesOnDisk(): void
+    {
+        (new Filesystem())->dumpFile("{$this->root}/packages/tronet/troseo/composer.json", '{"name": "tronet/troseo"}');
+        (new Filesystem())->dumpFile("{$this->root}/packages/local/tronet/composer.json", '{"name": "local/tronet"}');
+
+        $this->assertSame(['local/tronet', 'tronet/troseo'], packagesOnDisk($this->root));
     }
 
     public function testListsWhatItCannotPlace(): void
