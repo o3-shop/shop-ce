@@ -163,7 +163,7 @@ class DatabaseTest extends \OxidTestCase
                 [$this->equalTo(3)]
             );
 
-        $database->queryFile(getShopBasePath() . '/config.inc.php');
+        $database->queryFile(\OxidEsales\EshopCommunity\Core\ConfigFile::getCoreConfigFilePath());
     }
 
     /**

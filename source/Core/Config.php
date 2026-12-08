@@ -51,7 +51,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
      */
     public const DEFAULT_CONFIG_KEY = 'fq45QS09_fqyx09239QQ';
 
-    // this column of params are defined in config.inc.php file,
+    // this column of params are defined in .env,
     // so for backwards compatibility. names starts without underscore
 
     /**
@@ -112,7 +112,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
 
     /**
      * Admin child theme: folder in Application/views/ and out/ whose files override the admin theme.
-     * Set in the DB or in config.inc.php (O3SHOP_CONF_ADMINCUSTOMTHEME); config.inc.php wins.
+     * Set in the DB or in .env (O3SHOP_CONF_ADMINCUSTOMTHEME); .env wins.
      * Read it through getAdminCustomTheme(), which validates it.
      *
      * @var string
@@ -180,7 +180,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
     /**
      * Default image loading location.
      * If $blNativeImages is set to true the shop loads images from current domain,
-     * otherwise images are loaded from the domain specified in config.inc.php.
+     * otherwise images are loaded from the domain specified in .env.
      * This is applicable for different domains depending on language or mall
      * if mall mode is available.
      *
@@ -2232,7 +2232,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
      *
      * @deprecated since 6.0 (2016-12-07) As the shop installation is utf-8, this method will be removed.
      *
-     * CAUTION: if you use this deprecated feature, you have to be sure, that there is a iUtfMode in your config.inc.php,
+     * CAUTION: if you use this deprecated feature, you have to be sure, that there is a iUtfMode in your .env,
      *          otherwise the result of this method is always true.
      *
      * @return bool

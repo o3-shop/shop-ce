@@ -468,9 +468,6 @@ class Controller extends Core
 
             $utils->updateEnvFile($parameters);
 
-            // updating config file
-            $utils->updateConfigFile($parameters);
-
             // updating regular htaccess file
             $utils->updateHtaccessFile($parameters);
 

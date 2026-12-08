@@ -407,7 +407,7 @@ class SystemRequirements
 
     /**
      * returns host, port, base dir, ssl information as assotiative array, false on error
-     * takes this info from Shop config.inc.php (via oxConfig class)
+     * takes this info from .env (via oxConfig class)
      *
      * @return array
      * @deprecated underscore prefix violates PSR12, will be renamed to "getShopHostInfoFromConfig" in next major
@@ -437,7 +437,7 @@ class SystemRequirements
 
     /**
      * returns host, port, base dir, ssl information as assotiative array, false on error
-     * takes this info from Shop config.inc.php (via oxConfig class)
+     * takes this info from .env (via oxConfig class)
      *
      * @return array
      * @deprecated underscore prefix violates PSR12, will be renamed to "getShopSSLHostInfoFromConfig" in next major
@@ -622,11 +622,11 @@ class SystemRequirements
      * verification is relaxed so the loopback probe can complete against a self-signed
      * certificate. In every other case certificate verification stays on.
      *
-     * The flag is read from the DB-less ConfigFile (config.inc.php), never the DB-backed
+     * The flag is read from the DB-less ConfigFile (.env), never the DB-backed
      * Config: this probe runs during the Setup System Requirements step, before a database
      * is configured, so touching Config::getConfigParam() there would trigger a DB load and
      * break the requirements page on a fresh install. Same DB-less rationale as
-     * checkServerPermissions() (which reads config.inc.php via ConfigFile too); here we use
+     * checkServerPermissions() (which reads .env via ConfigFile too); here we use
      * the ConfigFile instance bootstrap.php already registered in the Registry.
      *
      * @param array $aHostInfo host info (host, port, dir, ssl)

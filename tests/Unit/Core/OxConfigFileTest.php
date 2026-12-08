@@ -162,6 +162,15 @@ class OxConfigFileTest extends \OxidTestCase
         $this->assertSame('<dbHost>', $configFile->getVar('dbHost'));
     }
 
+    public function testOptionalValueIsOnlySetWhenGiven()
+    {
+        $this->setEnv('O3SHOP_CONF_CONFIGKEY', null);
+        $this->assertFalse((new ConfigFile())->isVarSet('sConfigKey'));
+
+        $this->setEnv('O3SHOP_CONF_CONFIGKEY', 'myKey');
+        $this->assertSame('myKey', (new ConfigFile())->getVar('sConfigKey'));
+    }
+
     public function testCoreConfigFileLivesInCore()
     {
         $this->assertSame(

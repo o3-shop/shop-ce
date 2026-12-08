@@ -84,7 +84,6 @@ jobs:
         run: |
           export COMPOSER_ROOT_VERSION=$(php bin/composer-root-version.php)
           cp .env.ci .env
-          cp source/config.inc.php.dist source/config.inc.php
           composer install --prefer-dist --no-progress
 
       # Known advisories are ignored in composer.json (config.policy.advisories).
@@ -162,7 +161,6 @@ jobs:
       - name: 🔧 Copy CI Config Files
         run: |
           cp .env.ci .env
-          cp source/config.inc.php.dist source/config.inc.php
 
       - name: 📥 Install Dependencies
         env:

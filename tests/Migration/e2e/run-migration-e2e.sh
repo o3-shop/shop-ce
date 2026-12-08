@@ -187,7 +187,7 @@ phase_install() {
 }
 
 phase_configure() {
-    echo "Configuring o3-shop (.env + config.inc.php) -> $DBC/$DBNAME"
+    echo "Configuring o3-shop (.env) -> $DBC/$DBNAME"
     docker exec "$PHPC" bash -lc "
         set -e; cd /app
         cp .env.example .env
@@ -200,7 +200,6 @@ phase_configure() {
           -e 's|^O3SHOP_CONF_COMPILEDIR=.*|O3SHOP_CONF_COMPILEDIR=\"/app/source/tmp\"|' \
           -e 's|^O3SHOP_CONF_SHOPURL=.*|O3SHOP_CONF_SHOPURL=\"http://localhost/\"|' \
           .env
-        cp source/config.inc.php.dist source/config.inc.php
         mkdir -p source/tmp source/log && chmod -R 777 source/tmp source/log
     "
 }

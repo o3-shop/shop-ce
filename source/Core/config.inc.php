@@ -76,11 +76,6 @@ $this->sAdminSSLURL = $o3Env('O3SHOP_CONF_ADMINSSLURL', null);
 $this->sShopDir = $o3Env('O3SHOP_CONF_SHOPDIR', '<sShopDir>');
 $this->sCompileDir = $o3Env('O3SHOP_CONF_COMPILEDIR', '<sCompileDir>');
 $this->sLogDir = $o3Env('O3SHOP_CONF_LOG_DIR', 'log');
-$adminCustomTheme = $o3Env('O3SHOP_CONF_ADMINCUSTOMTHEME', '');
-if ($adminCustomTheme !== '') {
-    $this->sAdminCustomTheme = $adminCustomTheme;
-}
-unset($adminCustomTheme);
 
 // Setup
 $this->blAllowSelfSignedCertificates = $o3Env('O3SHOP_CONF_ALLOWSELFSIGNEDCERTIFICATES', false, 'bool');
@@ -135,4 +130,22 @@ $this->aRobots = $o3Env(
 );
 $this->aRobotsExcept = $o3Env('O3SHOP_CONF_ROBOTSEXCEPT', [], 'list');
 
-unset($o3Env);
+// Optional values without a default: only set when given, so the class defaults stay in effect
+$o3Optional = [
+    // key for encoding config values in the DB; keep the one a shop already uses
+    'sConfigKey' => 'O3SHOP_CONF_CONFIGKEY',
+    // alternative image server
+    'sAltImageUrl' => 'O3SHOP_CONF_ALTIMAGEURL',
+    'sSSLAltImageUrl' => 'O3SHOP_CONF_SSLALTIMAGEURL',
+    'sAltImageDir' => 'O3SHOP_CONF_ALTIMAGEDIR',
+    'sSSLAltImageDir' => 'O3SHOP_CONF_SSLALTIMAGEDIR',
+    // admin child theme folder in Application/views/ (and out/)
+    'sAdminCustomTheme' => 'O3SHOP_CONF_ADMINCUSTOMTHEME',
+];
+foreach ($o3Optional as $o3Name => $o3Variable) {
+    $o3Value = $o3Env($o3Variable, '');
+    if ($o3Value !== '') {
+        $this->$o3Name = $o3Value;
+    }
+}
+unset($o3Env, $o3Optional, $o3Name, $o3Variable, $o3Value);
