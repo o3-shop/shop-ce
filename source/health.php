@@ -38,10 +38,10 @@ const HEALTH_FAIL_RESPONSE = '{"status":"fail","checks":{}}';
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
-// the bootstrap answers a missing or unreadable config with the HTML offline page
-if (!is_readable(__DIR__ . '/config.inc.php')) {
+// without a readable .env the shop is unconfigured (the bootstrap would send it to setup)
+if (!is_readable(dirname(__DIR__) . '/.env')) {
     http_response_code(503);
-    error_log('health.php - The shop configuration file config.inc.php is not readable.');
+    error_log('health.php - The shop configuration file .env is not readable.');
     exit(HEALTH_FAIL_RESPONSE);
 }
 

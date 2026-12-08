@@ -25,7 +25,7 @@ namespace OxidEsales\EshopCommunity\Internal\Transition\Utility;
 
 use OxidEsales\EshopCommunity\Core\Autoload\BackwardsCompatibilityClassMapProvider;
 use OxidEsales\EshopCommunity\Core\ShopIdCalculator;
-use OxidEsales\Facts\Config\ConfigFile;
+use OxidEsales\EshopCommunity\Core\ConfigFile;
 use OxidEsales\Facts\Edition\EditionSelector;
 use OxidEsales\Facts\Facts;
 use Webmozart\PathUtil\Path;
@@ -154,7 +154,7 @@ class BasicContext implements BasicContextInterface
      */
     public function getConfigFilePath(): string
     {
-        return $this->getSourcePath() . '/config.inc.php';
+        return ConfigFile::getCoreConfigFilePath();
     }
 
     /**

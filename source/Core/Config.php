@@ -534,8 +534,8 @@ class Config extends \OxidEsales\Eshop\Core\Base
      */
     protected function _loadVarsFromFile() // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        //config variables from config.inc.php takes priority over the ones loaded from db
-        include getShopBasePath() . '/config.inc.php';
+        //config variables from .env (via the core config file) take priority over the ones loaded from db
+        include \OxidEsales\Eshop\Core\ConfigFile::getCoreConfigFilePath();
 
         //adding trailing slashes
         $fileUtils = Registry::getUtilsFile();
@@ -545,8 +545,6 @@ class Config extends \OxidEsales\Eshop\Core\Base
         $this->sShopURL = $fileUtils->normalizeDir($this->sShopURL);
         $this->sSSLShopURL = $fileUtils->normalizeDir($this->sSSLShopURL);
         $this->sAdminSSLURL = $fileUtils->normalizeDir($this->sAdminSSLURL);
-
-        $this->_loadCustomConfig();
     }
 
     /**
@@ -594,15 +592,12 @@ class Config extends \OxidEsales\Eshop\Core\Base
     }
 
     /**
-     * Loads vars from custom config file
-     * @deprecated underscore prefix violates PSR12, will be renamed to "loadCustomConfig" in next major
+     * cust_config.inc.php is no longer read; all configuration comes from .env.
+     * Kept as an empty hook so that module overrides of this method keep working.
+     * @deprecated underscore prefix violates PSR12; will be removed in the next major
      */
     protected function _loadCustomConfig() // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        $custConfig = getShopBasePath() . '/cust_config.inc.php';
-        if (is_readable($custConfig)) {
-            include $custConfig;
-        }
     }
 
     /**
