@@ -403,7 +403,11 @@ function planConversion(
     foreach (['out/pictures', 'out/media', 'out/downloads', 'export', '.well-known'] as $dir) {
         $add($dir, "public/$dir");
     }
-    $keepInGit = $keepInGitOut;
+    // /public/* ignores public/out as a whole: re-include it and ignore its other entries again
+    $keepInGit = $keepInGitOut === [] ? [] : ['!/public/out/', '/public/out/*', ...$keepInGitOut];
+    if (is_dir("$source/.well-known")) {
+        $keepInGit[] = '!/public/.well-known/'; // domain verification files (Apple Pay, ...)
+    }
     foreach (DOCROOT_FILES as $file) {
         $add($file, "public/$file");
         $shopDefault = "$root/vendor/o3-shop/shop-ce/source/$file";
@@ -428,6 +432,16 @@ function planConversion(
             $add($entry, "public/$entry");
             $keepInGit[] = "!/public/$entry";
         }
+    }
+
+    foreach (findShopDirDeviations($source, "$root/vendor/o3-shop/shop-ce/source", $targets['themes']) as $path => $kind) {
+        $hint = match (true) {
+            str_starts_with($path, 'Application/views/admin/'), str_starts_with($path, 'out/admin/')
+                => 'admin customisation: move it into an admin child theme package (O3SHOP_CONF_ADMINCUSTOMTHEME)',
+            $kind === 'changed' => 'a changed shop file (core patch): the shop in vendor/ replaces it',
+            default => 'your file inside a shop directory: move it into a package or your project',
+        };
+        $manual[] = LEGACY_DIR . "/$path: $hint; stays in the backup.";
     }
 
     // autoload entries that still point into source/ cannot work any more
@@ -472,6 +486,54 @@ function envValue(string $env, string $key): ?string
     return trim($value, '"\'');
 }
 
+/**
+ * Files in the shop's own directories of source/ that the shop does not ship ("own") or that differ from it
+ * ("changed"). The legacy copy is replaced by the shop in vendor/, so these would silently stay behind.
+ * Directories handled elsewhere (modules, logs, caches, uploads, themes) are skipped.
+ *
+ * @param string[] $composerThemes
+ * @return array<string, string> path relative to source/ => "own"|"changed"
+ */
+function findShopDirDeviations(string $source, string $shopSource, array $composerThemes): array
+{
+    if (!is_dir($shopSource)) {
+        return [];
+    }
+    $skip = ['modules', 'log', 'tmp', 'cache', 'export', 'Setup', '.well-known', 'out/pictures', 'out/media', 'out/downloads'];
+    foreach (entries("$source/Application/views") as $theme) {
+        if ($theme !== 'admin') {
+            $skip[] = "Application/views/$theme";
+            $skip[] = "out/$theme";
+        }
+    }
+    foreach ($composerThemes as $theme) {
+        $skip[] = "out/$theme";
+    }
+    $deviations = [];
+    foreach (array_intersect(entries($source), entries($shopSource)) as $entry) {
+        if (!is_dir("$source/$entry") || in_array($entry, $skip, true)) {
+            continue;
+        }
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator("$source/$entry", \FilesystemIterator::SKIP_DOTS));
+        foreach ($files as $file) {
+            $path = substr($file->getPathname(), strlen($source) + 1);
+            foreach ($skip as $skipped) {
+                if (str_starts_with($path, "$skipped/")) {
+                    continue 2;
+                }
+            }
+            if (!is_file("$shopSource/$path")) {
+                $deviations[$path] = 'own';
+            } elseif (md5_file($file->getPathname()) !== md5_file("$shopSource/$path")) {
+                $deviations[$path] = 'changed';
+            }
+        }
+    }
+    ksort($deviations);
+
+    return $deviations;
+}
+
 /** @return string[] */
 function entries(string $dir): array
 {
@@ -490,6 +552,63 @@ function setEnvValues(string $env, array $values): string
     }
 
     return $env;
+}
+
+/**
+ * Writes a file; a read-only file you own (e.g. .env, kept read-only on purpose) is made writable for the
+ * write and gets its mode back afterwards.
+ */
+function writeKeepingMode(string $file, string $content): bool
+{
+    $mode = is_file($file) ? fileperms($file) & 0777 : null;
+    if ($mode !== null && !is_writable($file) && !@chmod($file, $mode | 0200)) {
+        return false;
+    }
+    $written = file_put_contents($file, $content) !== false;
+    if ($mode !== null) {
+        @chmod($file, $mode);
+    }
+
+    return $written;
+}
+
+/**
+ * Everything the conversion needs to change must be changeable, checked before the first change.
+ *
+ * @return string[] problems
+ */
+function preflight(string $root, array $plan, string $envFile, string $servicesFile): array
+{
+    $problems = [];
+    $files = array_keys($plan['files']);
+    if ($plan['env'] !== []) {
+        $files[] = $envFile;
+    }
+    $files[] = $servicesFile;
+    foreach ($files as $file) {
+        if (!is_file($file)) {
+            continue;
+        }
+        if (!is_writable($file)) {
+            $mode = fileperms($file) & 0777;
+            if (!@chmod($file, $mode | 0200)) {
+                $problems[] = "$file is not writable and its mode cannot be changed (owner?)";
+                continue;
+            }
+            chmod($file, $mode);
+        }
+    }
+    $directories = [$root, "$root/" . LEGACY_DIR];
+    foreach ($plan['moves'] as [$from]) {
+        $directories[] = dirname($from);
+    }
+    foreach (array_unique($directories) as $directory) {
+        if (is_dir($directory) && !is_writable($directory)) {
+            $problems[] = "$directory is not writable (needed to move files out of it)";
+        }
+    }
+
+    return $problems;
 }
 
 function fail(string $message): void
@@ -529,11 +648,8 @@ function reportPathUsages(array $usages): void
         return;
     }
     info("\n  ! Your code builds paths into the shop, which now lives in vendor/ (check these):");
-    foreach (array_slice($usages, 0, 50) as $usage) {
+    foreach ($usages as $usage) {
         info("    $usage");
-    }
-    if (count($usages) > 50) {
-        info('    ... and ' . (count($usages) - 50) . ' more');
     }
 }
 
@@ -567,7 +683,7 @@ function main(array $argv): void
     // the dry run only reads the install, so it also works before the shop is updated to a supporting release
     if (!file_exists("$root/vendor/o3-shop/shop-ce/dist/public/index.php")) {
         if (!$dryRun) {
-            fail("The installed o3-shop/shop-ce does not support the public layout yet. Update it first (--dry-run works without).");
+            fail('The installed o3-shop/shop-ce does not support the public layout yet. Update it first (--dry-run works without).');
         }
         info("Note: the installed o3-shop/shop-ce does not support the public layout yet; update it before converting.\n");
     }
@@ -609,13 +725,19 @@ function main(array $argv): void
     if ($dryRun) {
         $usages = ownCodeOutsidePackages($root);
         foreach ($plan['moves'] as [$from, $to]) {
-            if (str_starts_with($relative($to), PACKAGES_DIR . '/') || preg_match('#^public/[^/]+\.php$#', $relative($to))) {
+            if (preg_match('#^(' . PACKAGES_DIR . '/|config/|public/[^/]+\.php$)#', $relative($to))) {
                 array_push($usages, ...findShopPathUsages($from, $root));
             }
         }
         reportPathUsages($usages);
         info("\n--dry-run: nothing changed.");
         exit(0);
+    }
+
+    // check everything before the first change: a half-converted shop is worse than none
+    $problems = preflight($root, $plan, $envFile, $servicesFile);
+    if ($problems !== []) {
+        fail("Nothing was changed. Fix these first:\n  - " . implode("\n  - ", $problems));
     }
 
     foreach (['composer.json', '.env', '.gitignore'] as $file) {
@@ -635,18 +757,16 @@ function main(array $argv): void
     }
 
     foreach ($plan['files'] as $file => $content) {
-        if (!is_dir(dirname($file)) && !mkdir(dirname($file), 0755, true) || file_put_contents($file, $content) === false) {
+        if (!is_dir(dirname($file)) && !mkdir(dirname($file), 0755, true) || !writeKeepingMode($file, $content)) {
             fail("Could not write $file");
         }
     }
 
-    if ($plan['env'] !== [] && file_put_contents($envFile, setEnvValues($env, $plan['env'])) === false) {
+    if ($plan['env'] !== [] && !writeKeepingMode($envFile, setEnvValues($env, $plan['env']))) {
         fail("Could not write $envFile");
     }
 
-    if (rewriteServiceImports($services) !== $services
-        && file_put_contents($servicesFile, rewriteServiceImports($services)) === false
-    ) {
+    if (rewriteServiceImports($services) !== $services && !writeKeepingMode($servicesFile, rewriteServiceImports($services))) {
         fail("Could not write $servicesFile");
     }
 
@@ -654,7 +774,11 @@ function main(array $argv): void
         fail('Could not rename ' . LEGACY_DIR . '/.');
     }
 
-    $usages = array_merge(findShopPathUsages("$root/" . PACKAGES_DIR, $root), ownCodeOutsidePackages($root));
+    $usages = array_merge(
+        findShopPathUsages("$root/" . PACKAGES_DIR, $root),
+        findShopPathUsages("$root/config", $root),
+        ownCodeOutsidePackages($root)
+    );
     foreach (glob("$root/public/*.php") ?: [] as $script) {
         array_push($usages, ...findShopPathUsages($script, $root));
     }

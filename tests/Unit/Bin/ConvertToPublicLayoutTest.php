@@ -32,6 +32,7 @@ use function O3\PublicLayoutConverter\packageName;
 use function O3\PublicLayoutConverter\planConversion;
 use function O3\PublicLayoutConverter\rewriteServiceImports;
 use function O3\PublicLayoutConverter\setEnvValues;
+use function O3\PublicLayoutConverter\writeKeepingMode;
 
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
@@ -82,6 +83,12 @@ final class ConvertToPublicLayoutTest extends TestCase
             'source/config.inc.php.shop.dist' => 'x', 'source/config.inc.php' => 'x',
             'source/out/datenschutz/policy.pdf' => 'x', 'source/out/admin/x.css' => 'x',
             'vendor/o3-shop/shop-ce/source/out/admin/x.css' => 'x',
+            'source/out/admin/img/our-logo.png' => 'x',
+            'vendor/o3-shop/shop-ce/source/Application/views/admin/tpl/start.tpl' => 'shop',
+            'source/Application/views/admin/tpl/start.tpl' => 'patched',
+            'source/Application/views/admin/tpl/custom.tpl' => 'x',
+            'vendor/o3-shop/shop-ce/source/bin/cron.php' => 'x', 'source/bin/cron.php' => 'x', 'source/bin/trocron.php' => 'x',
+            'vendor/o3-shop/shop-ce/source/index.php' => 'x', 'source/tmp/smarty/x.php' => 'x',
             'source/modules/tronet/troseo/Core/Api.php' => "<?php\n\$url = \"/api/rest/v1/\$sResource/\$id\";\n",
             'cronjobs/import.php' => "<?php\n\$log = getShopBasePath() . 'log/cron.log';\n",
             'source/modules/tronet/trotranslations/metadata.php' => 'x',
@@ -104,7 +111,7 @@ final class ConvertToPublicLayoutTest extends TestCase
 
     private function plan(string $gitignore = "/vendor\n"): array
     {
-        return planConversion($this->root, self::INSTALLED, self::COMPOSER, '', $gitignore, ['index.php', 'Application', 'out', 'Core']);
+        return planConversion($this->root, self::INSTALLED, self::COMPOSER, '', $gitignore, ['index.php', 'Application', 'out', 'Core', 'bin', 'tmp']);
     }
 
     private function relativeMoves(array $plan): array
@@ -210,6 +217,12 @@ final class ConvertToPublicLayoutTest extends TestCase
         $this->assertStringContainsString("'source/modules/dwa/gone' points into source/", $manual);
         $this->assertStringNotContainsString('functions.php.dist', $manual, 'ships with the shop');
         $this->assertStringNotContainsString('.well-known', $manual);
+        $this->assertStringContainsString('source/bin/trocron.php: your file inside a shop directory', $manual);
+        $this->assertStringContainsString('source/Application/views/admin/tpl/custom.tpl: admin customisation', $manual);
+        $this->assertStringContainsString('source/Application/views/admin/tpl/start.tpl: admin customisation', $manual);
+        $this->assertStringContainsString('source/out/admin/img/our-logo.png: admin customisation', $manual);
+        $this->assertStringNotContainsString('source/bin/cron.php', $manual, 'unchanged shop file');
+        $this->assertStringNotContainsString('source/tmp/', $manual, 'caches are skipped');
     }
 
     public function testGitignoreKeepsGeneratedFilesOutAndChangedDocrootFilesIn(): void
@@ -222,6 +235,53 @@ final class ConvertToPublicLayoutTest extends TestCase
         }
         $this->assertNotContains('!/public/robots.txt', explode("\n", $gitignore), 'unchanged shop default');
         $this->assertSame($gitignore, extendGitignore($gitignore, ['!/public/.htaccess']), 'nothing added twice');
+    }
+
+    public function testGeneratedGitignoreWorksWithGit(): void
+    {
+        $repo = $this->root . '/repo';
+        $fileSystem = new Filesystem();
+        $fileSystem->dumpFile("$repo/.gitignore", $this->file($this->plan(), '.gitignore'));
+        foreach ([
+            'public/out/pictures/master/a.jpg', 'public/out/datenschutz/policy.pdf', 'public/payment-webhook.php',
+            'public/.well-known/apple-developer-merchantid-domain-association', 'public/.htaccess', 'public/robots.txt',
+            'public/index.php', 'modules/tronet/x/metadata.php', 'themes/wave/theme.php', 'var/log/oxideshop.log',
+            '.env', 'packages/tronet/troseo/metadata.php', 'config/bootstrap.custom.php',
+        ] as $file) {
+            $fileSystem->dumpFile("$repo/$file", 'x');
+        }
+        shell_exec('git -C ' . escapeshellarg($repo) . ' init -q 2>&1');
+
+        $ignored = fn (string $path) => trim((string) shell_exec(
+            'git -C ' . escapeshellarg($repo) . ' check-ignore -q ' . escapeshellarg($path) . ' && echo ignored || echo tracked'
+        ));
+
+        foreach ([
+            'public/out/datenschutz/policy.pdf', 'public/payment-webhook.php', 'public/.htaccess',
+            'public/.well-known/apple-developer-merchantid-domain-association',
+            'packages/tronet/troseo/metadata.php', 'config/bootstrap.custom.php',
+        ] as $path) {
+            $this->assertSame('tracked', $ignored($path), $path);
+        }
+        foreach ([
+            'public/out/pictures/master/a.jpg', 'public/robots.txt', 'public/index.php', 'modules/tronet/x/metadata.php',
+            'themes/wave/theme.php', 'var/log/oxideshop.log', '.env',
+        ] as $path) {
+            $this->assertSame('ignored', $ignored($path), $path);
+        }
+    }
+
+    public function testWritesReadOnlyFilesAndKeepsTheirMode(): void
+    {
+        $file = $this->root . '/readonly.env';
+        file_put_contents($file, 'old');
+        chmod($file, 0444);
+
+        $this->assertTrue(writeKeepingMode($file, 'new'));
+
+        $this->assertStringEqualsFile($file, 'new');
+        clearstatcache();
+        $this->assertSame(0444, fileperms($file) & 0777);
     }
 
     public function testFindsCodeThatBuildsPathsIntoTheShop(): void
