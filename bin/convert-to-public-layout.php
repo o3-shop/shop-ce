@@ -8,28 +8,28 @@ declare(strict_types=1);
  *
  * Legacy layout: Composer copies the shop, its themes and its modules into source/, which is
  * docroot, code, config and log directory at once. Public layout: shop, themes and modules stay
- * in vendor/; the project keeps only public/ (docroot), config/, var/, modules/ and themes/.
+ * in vendor/. Your own code becomes Composer path packages in packages/ (part of your repository);
+ * public/, modules/, themes/, var/ and vendor/ are generated and stay out of git.
  *
  * This script moves everything that belongs to the project out of source/:
- *   - bootstrap.custom.php                                        -> config/
- *   - log/                                                        -> var/log/
- *   - out/pictures, out/media, out/downloads, export/             -> public/
- *   - .htaccess, robots.txt, favicon.ico, offline.html            -> public/ (your edits are kept)
- *   - modules that were not installed by Composer                 -> modules/
- *   - themes that were not installed by Composer (+ their out/)   -> themes/ (+ public/out/)
- *   - modules/.gitignore, themes/.gitignore: ignore the Composer links, un-ignore the moved own entries
- * sets "extra.oxideshop.layout": "public" in composer.json, points .env at public/ and var/tmp/,
- * rewrites the module service imports in var/generated/generated_services.yaml to modules/,
- * and renames source/ to source.pre-public-layout/ (nothing is deleted).
- * Files you changed inside the Composer copies (e.g. cust_lang.php in a Composer theme) cannot
- * move into vendor/; they are listed so you can move them to a child theme or module.
+ *   - own modules (not installed by Composer)            -> packages/<vendor>/<module>/ + composer.json
+ *   - own themes (+ their out/ assets)                   -> packages/local/<theme>/ (+ out/) + composer.json
+ *   - own directories in source/ with an autoload entry  -> packages/local/<dir>/ (library) + composer.json
+ *   - autoload entries of the root composer.json that point into them move into their composer.json
+ *   - bootstrap.custom.php                               -> config/
+ *   - log/                                               -> var/log/
+ *   - out/pictures, out/media, out/downloads, export/    -> public/
+ *   - .htaccess, robots.txt, favicon.ico, offline.html   -> public/ (kept in git if you changed them)
+ * In composer.json it sets "extra.oxideshop.layout": "public", adds a path repository for packages/
+ * and requires every new package; it extends .gitignore, points .env at public/ and var/tmp/, rewrites
+ * the module service imports in var/generated/generated_services.yaml and renames source/ to
+ * source.pre-public-layout/ (nothing is deleted).
+ * It lists what needs your attention: files changed inside Composer copies, files it cannot place,
+ * and code in your packages that builds paths into the shop (OX_BASE_PATH, source/, ...).
  *
  * Usage (in the shop root, with a backup of files and database):
  *   php vendor/o3-shop/shop-ce/bin/convert-to-public-layout.php [--root=<dir>] [--dry-run]
- * then
- *   composer install           # publishes public/, links themes and modules
- *   point the web server's document root at public/ (FollowSymLinks)
- *   vendor/bin/oe-console oe:cache:clear
+ * then run the composer update it prints, point the document root at public/ and clear the cache.
  *
  * Exit codes: 0 = done or nothing to do; 1 = error.
  */
@@ -39,6 +39,25 @@ namespace O3\PublicLayoutConverter;
 const LEGACY_DIR = 'source';
 const BACKUP_DIR = 'source.pre-public-layout';
 const GENERATED_SERVICES = 'var/generated/generated_services.yaml';
+const PACKAGES_DIR = 'packages';
+const PACKAGES_REPOSITORY = 'packages/*/*';
+const DOCROOT_FILES = ['.htaccess', 'robots.txt', 'favicon.ico', 'offline.html'];
+
+/** Generated or local-only: never committed in the public layout. */
+const GITIGNORE_LINES = [
+    '/vendor/',
+    '/var/',
+    '/public/*',
+    '/modules/',
+    '/themes/',
+    '/.env',
+    '/.env.dist',
+    '/' . BACKUP_DIR . '/',
+    '/*.pre-public-layout.bak',
+];
+
+/** Patterns in own code that build paths into the shop, which now lives in vendor/. */
+const PATH_PATTERNS = ['OX_BASE_PATH', 'getShopBasePath(', 'INSTALLATION_ROOT_PATH', 'sShopDir', 'source/', '/../../../'];
 
 /**
  * Directories below modules/ and views/ that Composer packages were copied to.
@@ -63,7 +82,7 @@ function composerTargets(array $installed): array
 }
 
 /**
- * Module services are imported relative to var/generated/; the shop drops imports whose file is gone,
+ * Module service imports are relative to var/generated/; the shop drops imports whose file is gone,
  * so the legacy paths must point at modules/ before source/ is renamed.
  */
 function rewriteServiceImports(string $yaml): string
@@ -72,22 +91,282 @@ function rewriteServiceImports(string $yaml): string
 }
 
 /**
- * Pure planning step: what moves where, which .env values change, what needs manual work.
+ * Own modules below modules/: directories with a metadata.php that no Composer package was copied to.
+ * Anything else that is not Composer's (functions.php, vendormetadata.php, logos) is returned as leftover.
  *
- * @return array{moves: array<array{0:string,1:string}>, env: array<string,string>, manual: string[],
- *                gitignore: array{modules: string[], themes: string[]}}
+ * @param string[] $composerTargets e.g. ["oe/gdproptin", "o3-shop/tinymce-editor"]
+ * @return array{modules: string[], leftovers: string[]} paths relative to modules/
  */
-function planConversion(string $root, array $targets, string $env): array
+function findOwnModules(string $modulesDir, array $composerTargets): array
 {
+    $found = ['modules' => [], 'leftovers' => []];
+    foreach (entries($modulesDir) as $entry) {
+        if (in_array($entry, $composerTargets, true)) {
+            continue;
+        }
+        if (is_file("$modulesDir/$entry/metadata.php")) {
+            $found['modules'][] = $entry;
+            continue;
+        }
+        if (!is_dir("$modulesDir/$entry")) {
+            $found['leftovers'][] = $entry;
+            continue;
+        }
+        foreach (entries("$modulesDir/$entry") as $child) {
+            if (in_array("$entry/$child", $composerTargets, true)) {
+                continue;
+            }
+            $found[is_file("$modulesDir/$entry/$child/metadata.php") ? 'modules' : 'leftovers'][] = "$entry/$child";
+        }
+    }
+
+    return $found;
+}
+
+/**
+ * Composer package name for a path: "tronet/troseo" stays, a single directory gets the vendor "local".
+ */
+function packageName(string $path): string
+{
+    $parts = explode('/', strtolower(trim($path, '/')), 2);
+    if (count($parts) === 1) {
+        array_unshift($parts, 'local');
+    }
+
+    return implode('/', array_map(
+        fn (string $part) => trim((string) preg_replace('/[^a-z0-9_.-]+/', '-', $part), '-'),
+        $parts
+    ));
+}
+
+/**
+ * Takes the autoload entries of the root composer.json that point into $legacyPath (e.g.
+ * "source/modules/tronet/troseo") out of it and returns them relative to that directory.
+ *
+ * @return array{0: array, 1: array} [root composer.json without them, the package's autoload section]
+ */
+function moveAutoload(array $root, string $legacyPath): array
+{
+    $legacyPath = trim($legacyPath, '/');
+    $packageAutoload = [];
+    foreach (['autoload', 'autoload-dev'] as $section) {
+        foreach ($root[$section] ?? [] as $type => $entries) {
+            if (!is_array($entries)) {
+                continue;
+            }
+            foreach ($entries as $key => $paths) {
+                $remaining = [];
+                foreach ((array) $paths as $path) {
+                    $normalized = trim((string) preg_replace('#^\./#', '', (string) $path), '/');
+                    if ($normalized !== $legacyPath && !str_starts_with($normalized, "$legacyPath/")) {
+                        $remaining[] = $path;
+                        continue;
+                    }
+                    $relative = ltrim(substr($normalized, strlen($legacyPath)), '/');
+                    if ($relative !== '' && str_ends_with((string) $path, '/')) {
+                        $relative .= '/';
+                    }
+                    if (is_int($key)) {
+                        $packageAutoload[$type][] = $relative;
+                    } else {
+                        $packageAutoload[$type][$key] = $relative;
+                    }
+                }
+                if ($remaining === []) {
+                    unset($root[$section][$type][$key]);
+                } else {
+                    $root[$section][$type][$key] = is_array($paths) ? $remaining : $remaining[0];
+                }
+            }
+            if (($root[$section][$type] ?? null) === []) {
+                unset($root[$section][$type]);
+            } elseif (isset($root[$section][$type]) && array_is_list($entries)) {
+                $root[$section][$type] = array_values($root[$section][$type]);
+            }
+        }
+        if (($root[$section] ?? null) === []) {
+            unset($root[$section]);
+        }
+    }
+
+    return [$root, $packageAutoload];
+}
+
+/**
+ * composer.json of an own package: the existing one (if any) completed with type, target directory
+ * and the autoload entries taken from the root composer.json.
+ */
+function packageComposerJson(?array $existing, string $name, string $type, array $autoload, array $oxideshop): array
+{
+    $package = $existing ?? ['name' => $name];
+    $package['type'] ??= $type;
+    foreach ($autoload as $autoloadType => $entries) {
+        foreach ($entries as $key => $path) {
+            if (is_int($key)) {
+                $package['autoload'][$autoloadType][] = $path;
+            } else {
+                $package['autoload'][$autoloadType][$key] ??= $path;
+            }
+        }
+    }
+    foreach ($oxideshop as $key => $value) {
+        $package['extra']['oxideshop'][$key] ??= $value;
+    }
+
+    return $package;
+}
+
+/**
+ * Root composer.json: public layout, the packages/ path repository and a requirement per own package.
+ *
+ * @param string[] $packageNames
+ */
+function updateRootComposer(array $root, array $packageNames): array
+{
+    $root['extra']['oxideshop']['layout'] = 'public';
+
+    $repositories = $root['repositories'] ?? [];
+    $known = array_filter(
+        $repositories,
+        fn ($repository) => is_array($repository) && ($repository['url'] ?? '') === PACKAGES_REPOSITORY
+    );
+    if ($packageNames !== [] && $known === []) {
+        $repository = ['type' => 'path', 'url' => PACKAGES_REPOSITORY];
+        if ($repositories !== [] && !array_is_list($repositories)) {
+            $repositories['packages'] = $repository;
+        } else {
+            $repositories[] = $repository;
+        }
+        $root['repositories'] = $repositories;
+    }
+    foreach ($packageNames as $name) {
+        $root['require'][$name] ??= '@dev';
+    }
+
+    return $root;
+}
+
+/**
+ * Adds the missing lines to a .gitignore: everything Composer or the plugin generates stays out of git.
+ *
+ * @param string[] $extraLines e.g. "!/public/.htaccess" for docroot files you changed
+ */
+function extendGitignore(string $content, array $extraLines = []): string
+{
+    $present = array_map('trim', explode("\n", $content));
+    $missing = array_values(array_diff(array_merge(GITIGNORE_LINES, $extraLines), $present));
+    if ($missing === []) {
+        return $content;
+    }
+    $prefix = trim($content) === '' ? '' : rtrim($content, "\n") . "\n\n";
+
+    return $prefix . "# O3-Shop public layout: generated by Composer or local only\n" . implode("\n", $missing) . "\n";
+}
+
+/**
+ * Lines in own code that build paths into the shop; they break now that the shop lives in vendor/.
+ *
+ * @return string[] "path:line: code"
+ */
+function findShopPathUsages(string $dir, string $root): array
+{
+    $hits = [];
+    if (!is_dir($dir)) {
+        return $hits;
+    }
+    $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS));
+    foreach ($files as $file) {
+        if (!preg_match('/\.(php|tpl|twig)$/', $file->getFilename())) {
+            continue;
+        }
+        foreach (file($file->getPathname()) ?: [] as $number => $line) {
+            foreach (PATH_PATTERNS as $pattern) {
+                if (str_contains($line, $pattern)) {
+                    $hits[] = substr($file->getPathname(), strlen($root) + 1) . ':' . ($number + 1) . ': ' . trim($line);
+                    break;
+                }
+            }
+        }
+    }
+
+    return $hits;
+}
+
+/**
+ * Pure planning step: what moves where, which files are written, what needs manual work.
+ *
+ * @param array    $installed  decoded vendor/composer/installed.json
+ * @param array    $composer   decoded root composer.json
+ * @param string[] $shopSource entries of vendor/o3-shop/shop-ce/source (what the shop itself brings)
+ * @return array{moves: array<array{0:string,1:string}>, files: array<string,string>, packages: string[],
+ *               env: array<string,string>, manual: string[]}
+ */
+function planConversion(
+    string $root,
+    array $installed,
+    array $composer,
+    string $env,
+    string $gitignore,
+    array $shopSource
+): array {
     $source = "$root/" . LEGACY_DIR;
+    $targets = composerTargets($installed);
     $moves = [];
+    $files = [];
+    $manual = [];
+    $packageNames = [];
     $add = static function (string $from, string $to) use (&$moves, $source, $root): void {
         if (file_exists("$source/$from")) {
             $moves[] = ["$source/$from", "$root/$to"];
         }
     };
+    $addPackage = static function (
+        string $legacyPath,
+        string $name,
+        string $type,
+        array $oxideshop
+    ) use (&$composer, &$files, &$packageNames, &$moves, $root, $source): string {
+        $existingFile = "$source/$legacyPath/composer.json";
+        $existing = is_file($existingFile) ? json_decode((string) file_get_contents($existingFile), true) : null;
+        [$composer, $autoload] = moveAutoload($composer, LEGACY_DIR . "/$legacyPath");
+        $package = packageComposerJson(is_array($existing) ? $existing : null, $name, $type, $autoload, $oxideshop);
+        $packageDir = PACKAGES_DIR . '/' . $package['name'];
+        $moves[] = ["$source/$legacyPath", "$root/$packageDir"];
+        $files["$root/$packageDir/composer.json"] = encodeJson($package);
+        $packageNames[] = $package['name'];
 
-    // config.inc.php and cust_config.inc.php are no longer read (settings come from .env) and stay in the backup
+        return $packageDir;
+    };
+
+    // own modules: the module path stays the target directory, so module ids and configuration do not change
+    $own = findOwnModules("$source/modules", $targets['modules']);
+    foreach ($own['modules'] as $module) {
+        $addPackage("modules/$module", packageName($module), 'oxideshop-module', ['target-directory' => $module]);
+    }
+    foreach ($own['leftovers'] as $leftover) {
+        $manual[] = LEGACY_DIR . "/modules/$leftover: not a module, stays in the backup"
+            . ($leftover === 'functions.php' ? ' (move its code into config/bootstrap.custom.php)' : '') . '.';
+    }
+
+    // own themes become theme packages; their assets move into the package's out/
+    foreach (entries("$source/Application/views") as $theme) {
+        if ($theme === 'admin' || in_array($theme, $targets['themes'], true)) {
+            foreach (glob("$source/Application/views/$theme/*/cust_lang.php") ?: [] as $file) {
+                $manual[] = substr($file, strlen($root) + 1)
+                    . ': belongs to a Composer theme copy, move it into a child theme package.';
+            }
+            continue;
+        }
+        $packageDir = $addPackage(
+            "Application/views/$theme",
+            packageName($theme),
+            'oxideshop-theme',
+            ['target-directory' => $theme, 'assets-directory' => 'out']
+        );
+        $add("out/$theme", "$packageDir/out");
+    }
+
+    // project files
     $add('bootstrap.custom.php', 'config/bootstrap.custom.php');
     foreach (entries("$source/log") as $entry) {
         $add("log/$entry", "var/log/$entry");
@@ -95,30 +374,41 @@ function planConversion(string $root, array $targets, string $env): array
     foreach (['out/pictures', 'out/media', 'out/downloads', 'export'] as $dir) {
         $add($dir, "public/$dir");
     }
-    foreach (['.htaccess', 'robots.txt', 'favicon.ico', 'offline.html'] as $file) {
+    $keepInGit = [];
+    foreach (DOCROOT_FILES as $file) {
         $add($file, "public/$file");
-    }
-
-    $ownModules = customEntries("$source/modules", $targets['modules']);
-    foreach ($ownModules as $entry) {
-        $add("modules/$entry", "modules/$entry");
-    }
-
-    $manual = [];
-    $ownThemes = [];
-    foreach (entries("$source/Application/views") as $theme) {
-        $composerOwned = $theme === 'admin' || in_array($theme, $targets['themes'], true);
-        if (!$composerOwned) {
-            $ownThemes[] = $theme;
-            $add("Application/views/$theme", "themes/$theme");
-            $add("out/$theme", "public/out/$theme");
-            continue;
-        }
-        foreach (glob("$source/Application/views/$theme/*/cust_lang.php") ?: [] as $file) {
-            $manual[] = substr($file, strlen($root) + 1)
-                . ': belongs to a Composer theme copy, move it into a child theme (themes/<child>/<lang>/).';
+        $shopDefault = "$root/vendor/o3-shop/shop-ce/source/$file";
+        if (is_file("$source/$file") && (!is_file($shopDefault) || md5_file("$source/$file") !== md5_file($shopDefault))) {
+            $keepInGit[] = "!/public/$file";
         }
     }
+
+    // own directories directly in source/: a library package if the root composer.json autoloads from it
+    $handled = [
+        'modules', 'out', 'log', 'tmp', 'export', 'cache', 'Setup',
+        'bootstrap.custom.php', 'config.inc.php', 'cust_config.inc.php', ...DOCROOT_FILES,
+    ];
+    foreach (array_diff(entries($source), $shopSource, $handled) as $entry) {
+        [, $autoload] = moveAutoload($composer, LEGACY_DIR . "/$entry");
+        if ($autoload !== [] && is_dir("$source/$entry")) {
+            $addPackage($entry, packageName($entry), 'library', []);
+        } else {
+            $manual[] = LEGACY_DIR . "/$entry: not part of the shop and not autoloaded, stays in the backup.";
+        }
+    }
+
+    // autoload entries that still point into source/ cannot work any more
+    foreach (['autoload', 'autoload-dev'] as $section) {
+        $entries = $composer[$section] ?? [];
+        array_walk_recursive($entries, function ($path) use (&$manual, $section): void {
+            if (is_string($path) && preg_match('#^(\./)?' . LEGACY_DIR . '/#', $path)) {
+                $manual[] = "composer.json $section: '$path' points into " . LEGACY_DIR . '/, which is gone.';
+            }
+        });
+    }
+
+    $files["$root/composer.json"] = encodeJson(updateRootComposer($composer, $packageNames));
+    $files["$root/.gitignore"] = extendGitignore($gitignore, $keepInGit);
 
     $envChanges = [];
     if (preg_match('/^O3SHOP_CONF_SHOPDIR=.*$/m', $env)) {
@@ -132,89 +422,22 @@ function planConversion(string $root, array $targets, string $env): array
 
     return [
         'moves' => $moves,
+        'files' => $files,
+        'packages' => $packageNames,
         'env' => $envChanges,
         'manual' => $manual,
-        'gitignore' => [
-            'modules' => unignoreLines(array_map(
-                fn (string $entry) => is_dir("$source/modules/$entry") ? "$entry/" : $entry,
-                $ownModules
-            )),
-            'themes' => unignoreLines(array_map(fn (string $theme) => "$theme/", $ownThemes)),
-        ],
     ];
-}
-
-/**
- * modules/.gitignore and themes/.gitignore ignore everything at the top level (/*): these lines let your own
- * entries back in. An entry one level down (oe/mymodule next to Composer modules in oe/) needs its parent
- * re-included and the rest of the parent ignored again.
- *
- * @param string[] $entries paths relative to modules/ or themes/, directories with a trailing slash,
- *                          e.g. ["acme/", "oe/mymodule/", "functions.php"]
- * @return string[]
- */
-function unignoreLines(array $entries): array
-{
-    $lines = [];
-    foreach ($entries as $entry) {
-        $parts = explode('/', rtrim($entry, '/'), 2);
-        if (count($parts) === 2) {
-            array_push($lines, "!/{$parts[0]}/", "/{$parts[0]}/*");
-        }
-        $lines[] = '!/' . $entry;
-    }
-
-    return array_values(array_unique($lines));
-}
-
-/**
- * Adds the lines missing from a .gitignore, creating it from shop-ce's template first.
- */
-function extendGitignore(string $file, string $template, array $lines): string
-{
-    $content = is_file($file) ? (string) file_get_contents($file) : (string) @file_get_contents($template);
-    $present = array_map('trim', explode("\n", $content));
-    $missing = array_diff($lines, $present);
-    if ($missing === []) {
-        return $content;
-    }
-
-    return rtrim($content, "\n") . "\n# own entries (convert-to-public-layout.php)\n" . implode("\n", $missing) . "\n";
-}
-
-/**
- * Entries below modules/ that do not belong to a Composer module. A first-level directory that only
- * holds vendor subdirectories (e.g. modules/oe/) is split per module.
- *
- * @param string[] $composerTargets e.g. ["oe/gdproptin", "o3-shop/tinymce-editor"]
- * @return string[] paths relative to the modules directory
- */
-function customEntries(string $modulesDir, array $composerTargets): array
-{
-    $custom = [];
-    foreach (entries($modulesDir) as $entry) {
-        if (in_array($entry, $composerTargets, true)) {
-            continue;
-        }
-        $isVendorDir = (bool) array_filter($composerTargets, fn ($target) => str_starts_with($target, "$entry/"));
-        if (!$isVendorDir) {
-            $custom[] = $entry;
-            continue;
-        }
-        foreach (entries("$modulesDir/$entry") as $child) {
-            if (!in_array("$entry/$child", $composerTargets, true)) {
-                $custom[] = "$entry/$child";
-            }
-        }
-    }
-
-    return $custom;
 }
 
 /** @return string[] */
 function entries(string $dir): array
 {
     return is_dir($dir) ? array_values(array_diff(scandir($dir) ?: [], ['.', '..'])) : [];
+}
+
+function encodeJson(array $data): string
+{
+    return json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
 }
 
 function setEnvValues(string $env, array $values): string
@@ -237,6 +460,23 @@ function info(string $message): void
     fwrite(STDOUT, "$message\n");
 }
 
+/**
+ * @param string[] $usages
+ */
+function reportPathUsages(array $usages): void
+{
+    if ($usages === []) {
+        return;
+    }
+    info("\n  ! Your code builds paths into the shop, which now lives in vendor/ (check these):");
+    foreach (array_slice($usages, 0, 50) as $usage) {
+        info("    $usage");
+    }
+    if (count($usages) > 50) {
+        info('    ... and ' . (count($usages) - 50) . ' more');
+    }
+}
+
 // ---- CLI --------------------------------------------------------------------
 
 function main(array $argv): void
@@ -253,14 +493,16 @@ function main(array $argv): void
         }
     }
     $root = rtrim((string) realpath($root), '/');
+    $relative = fn (string $path) => substr($path, strlen($root) + 1);
 
     if (is_file("$root/public/index.php")) {
         info("Nothing to do: $root/public/index.php exists, the shop already uses the public layout.");
         exit(0);
     }
-    foreach (['composer.json', LEGACY_DIR . '/index.php', 'vendor/composer/installed.json', 'vendor/o3-shop/shop-ce/dist/public/index.php'] as $required) {
-        if (!file_exists("$root/$required")) {
-            fail("Not found: $root/$required\nRun this in the root of a legacy O3-Shop install whose shop-ce supports the public layout.");
+    $required = ['composer.json', LEGACY_DIR . '/index.php', 'vendor/composer/installed.json', 'vendor/o3-shop/shop-ce/dist/public/index.php'];
+    foreach ($required as $file) {
+        if (!file_exists("$root/$file")) {
+            fail("Not found: $root/$file\nRun this in the root of a legacy O3-Shop install whose shop-ce supports the public layout.");
         }
     }
     if (file_exists("$root/" . BACKUP_DIR)) {
@@ -274,13 +516,16 @@ function main(array $argv): void
     }
     $envFile = "$root/.env";
     $env = is_file($envFile) ? (string) file_get_contents($envFile) : '';
+    $gitignore = is_file("$root/.gitignore") ? (string) file_get_contents("$root/.gitignore") : '';
 
-    $plan = planConversion($root, composerTargets($installed), $env);
+    $plan = planConversion($root, $installed, $composer, $env, $gitignore, entries("$root/vendor/o3-shop/shop-ce/source"));
 
     info("Converting $root to the public layout:");
-    info('  - composer.json: set extra.oxideshop.layout = "public"');
     foreach ($plan['moves'] as [$from, $to]) {
-        info('  - move ' . substr($from, strlen($root) + 1) . ' -> ' . substr($to, strlen($root) + 1));
+        info('  - move ' . $relative($from) . ' -> ' . $relative($to));
+    }
+    foreach (array_keys($plan['files']) as $file) {
+        info('  - write ' . $relative($file));
     }
     foreach ($plan['env'] as $key => $value) {
         info("  - .env: $key=\"$value\"");
@@ -291,31 +536,31 @@ function main(array $argv): void
         info('  - ' . GENERATED_SERVICES . ': module service imports -> ../../modules/');
     }
     info('  - rename ' . LEGACY_DIR . '/ -> ' . BACKUP_DIR . '/');
-    foreach ($plan['gitignore'] as $dir => $lines) {
-        if ($lines !== []) {
-            info("  - $dir/.gitignore: keep your own entries in git: " . implode(' ', $lines));
-        }
-    }
     foreach ($plan['manual'] as $item) {
         info("  ! manual: $item");
     }
 
     if ($dryRun) {
+        $usages = [];
+        foreach ($plan['moves'] as [$from, $to]) {
+            if (str_starts_with($relative($to), PACKAGES_DIR . '/')) {
+                array_push($usages, ...findShopPathUsages($from, $root));
+            }
+        }
+        reportPathUsages($usages);
         info("\n--dry-run: nothing changed.");
         exit(0);
     }
 
-    $composer['extra']['oxideshop']['layout'] = 'public';
-    $json = json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
-    if (!copy("$root/composer.json", "$root/composer.json.pre-public-layout.bak")
-        || file_put_contents("$root/composer.json", $json) === false
-    ) {
-        fail('Could not update composer.json.');
+    foreach (['composer.json', '.env', '.gitignore'] as $file) {
+        if (is_file("$root/$file") && !copy("$root/$file", "$root/$file.pre-public-layout.bak")) {
+            fail("Could not back up $file.");
+        }
     }
 
     foreach ($plan['moves'] as [$from, $to]) {
         if (file_exists($to)) {
-            info('  skipped, target exists: ' . substr($to, strlen($root) + 1));
+            info('  skipped, target exists: ' . $relative($to));
             continue;
         }
         if (!is_dir(dirname($to)) && !mkdir(dirname($to), 0755, true) || !rename($from, $to)) {
@@ -323,21 +568,14 @@ function main(array $argv): void
         }
     }
 
-    foreach ($plan['gitignore'] as $dir => $lines) {
-        $template = "$root/vendor/o3-shop/shop-ce/dist/$dir/.gitignore";
-        if (!is_dir("$root/$dir")) {
-            mkdir("$root/$dir", 0755, true);
-        }
-        if (file_put_contents("$root/$dir/.gitignore", extendGitignore("$root/$dir/.gitignore", $template, $lines)) === false) {
-            fail("Could not write $root/$dir/.gitignore");
+    foreach ($plan['files'] as $file => $content) {
+        if (!is_dir(dirname($file)) && !mkdir(dirname($file), 0755, true) || file_put_contents($file, $content) === false) {
+            fail("Could not write $file");
         }
     }
 
-    if ($plan['env'] !== []) {
-        copy($envFile, "$envFile.pre-public-layout.bak");
-        if (file_put_contents($envFile, setEnvValues($env, $plan['env'])) === false) {
-            fail("Could not write $envFile");
-        }
+    if ($plan['env'] !== [] && file_put_contents($envFile, setEnvValues($env, $plan['env'])) === false) {
+        fail("Could not write $envFile");
     }
 
     if (rewriteServiceImports($services) !== $services
@@ -350,11 +588,16 @@ function main(array $argv): void
         fail('Could not rename ' . LEGACY_DIR . '/.');
     }
 
+    reportPathUsages(findShopPathUsages("$root/" . PACKAGES_DIR, $root));
+
     info("\nDone. Next steps:");
-    info('  1. composer install           (publishes public/, links themes and modules)');
+    $update = $plan['packages'] === [] ? 'composer update --lock' : 'composer update ' . implode(' ', $plan['packages']);
+    info("  1. $update");
+    info('     (installs your packages, publishes public/, links themes and modules)');
     info('  2. set the document root to public/ (Apache: Options +FollowSymLinks)');
     info('  3. vendor/bin/oe-console oe:cache:clear');
-    info('  4. check shop and admin, then delete ' . BACKUP_DIR . '/ and the *.pre-public-layout.bak files');
+    info('  4. check shop and admin; commit (source/ leaves the repository, packages/ comes in),');
+    info('     then delete ' . BACKUP_DIR . '/ and the *.pre-public-layout.bak files');
 }
 
 // Only run when executed directly (so the functions can be unit-tested via include).

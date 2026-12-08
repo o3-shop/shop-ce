@@ -23,41 +23,66 @@ declare(strict_types=1);
 
 namespace OxidEsales\EshopCommunity\Tests\Unit\Bin;
 
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Filesystem;
+
 use function O3\PublicLayoutConverter\composerTargets;
 use function O3\PublicLayoutConverter\extendGitignore;
+use function O3\PublicLayoutConverter\findShopPathUsages;
+use function O3\PublicLayoutConverter\moveAutoload;
+use function O3\PublicLayoutConverter\packageName;
 use function O3\PublicLayoutConverter\planConversion;
 use function O3\PublicLayoutConverter\rewriteServiceImports;
 use function O3\PublicLayoutConverter\setEnvValues;
-use function O3\PublicLayoutConverter\unignoreLines;
-
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\Filesystem\Filesystem;
 
 require_once __DIR__ . '/../../../bin/convert-to-public-layout.php';
 
 /**
- * bin/convert-to-public-layout.php moves what belongs to the project out of a legacy source/ install;
- * Composer copies of the shop, themes and modules stay behind (they come back as links into vendor/).
+ * bin/convert-to-public-layout.php turns a legacy source/ install into the public layout: own modules,
+ * themes and libraries become Composer path packages in packages/, everything generated leaves git.
+ * The fixture follows a real shop (own modules with root autoload-dev entries, a shared library in source/).
  */
 final class ConvertToPublicLayoutTest extends TestCase
 {
     private string $root;
 
+    private const INSTALLED = ['packages' => [
+        ['name' => 'o3-shop/gdpr-optin-module', 'type' => 'oxideshop-module', 'extra' => ['oxideshop' => ['target-directory' => 'oe/gdproptin']]],
+        ['name' => 'o3-shop/wave-theme', 'type' => 'oxideshop-theme', 'extra' => ['oxideshop' => ['target-directory' => 'wave']]],
+    ]];
+
+    private const COMPOSER = [
+        'name' => 'acme/shop',
+        'repositories' => ['tronet' => ['type' => 'composer', 'url' => 'https://registry.example']],
+        'require' => ['o3-shop/shop-ce' => '^2.0'],
+        'autoload' => ['psr-4' => ['Cronjobs\\' => 'cronjobs/', 'Dwa\\Gone\\' => 'source/modules/dwa/gone']],
+        'autoload-dev' => ['psr-4' => [
+            'Tronet\\Troseo\\' => './source/modules/tronet/troseo',
+            'Tronet\\Common\\' => './source/tronet/common/',
+            'Acme\\Mymodule\\' => 'source/modules/oe/mymodule/src/',
+        ]],
+    ];
+
     protected function setUp(): void
     {
         $this->root = sys_get_temp_dir() . '/o3-convert-' . uniqid();
-        $fileSystem = new Filesystem();
-        foreach ([
-            'source/index.php', 'source/config.inc.php', 'source/bootstrap.custom.php', 'source/.htaccess',
-            'source/log/oxideshop.log', 'source/out/pictures/master/a.jpg', 'source/out/media/m.pdf',
-            'source/export/feed.csv', 'source/out/wave/src/main.css', 'source/out/my-child/src/child.css',
-            'source/modules/functions.php',
-            'source/modules/oe/gdproptin/metadata.php', 'source/modules/oe/mymodule/metadata.php',
-            'source/modules/acme/shipping/metadata.php', 'source/modules/o3-shop/tinymce-editor/metadata.php',
-            'source/Application/views/admin/de/cust_lang.php', 'source/Application/views/wave/tpl/x.tpl',
-            'source/Application/views/my-child/tpl/x.tpl',
-        ] as $file) {
-            $fileSystem->dumpFile("{$this->root}/$file", 'x');
+        $files = [
+            'source/index.php' => 'x', 'source/bootstrap.custom.php' => 'x', 'source/.htaccess' => 'custom rules',
+            'source/robots.txt' => 'default robots', 'vendor/o3-shop/shop-ce/source/.htaccess' => 'default rules',
+            'vendor/o3-shop/shop-ce/source/robots.txt' => 'default robots',
+            'source/log/oxideshop.log' => 'x', 'source/out/pictures/master/a.jpg' => 'x', 'source/export/feed.csv' => 'x',
+            'source/modules/functions.php' => 'x', 'source/modules/tronet/vendormetadata.php' => 'x',
+            'source/modules/oe/gdproptin/metadata.php' => 'x', 'source/modules/oe/mymodule/metadata.php' => 'x',
+            'source/modules/tronet/troseo/metadata.php' => 'x',
+            'source/modules/tronet/troseo/Core/Events.php' => "<?php\n\$path = OX_BASE_PATH . 'Application/views';\n",
+            'source/modules/tronet/trotranslations/metadata.php' => 'x',
+            'source/modules/tronet/trotranslations/composer.json' => '{"name": "tronet/trotranslations", "autoload": {"psr-4": {"Tronet\\\\Trotranslations\\\\": "./"}}}',
+            'source/tronet/common/Helper.php' => 'x', 'source/legacy-script.php' => 'x',
+            'source/Application/views/wave/tpl/x.tpl' => 'x', 'source/Application/views/my-child/theme.php' => 'x',
+            'source/out/my-child/src/child.css' => 'x', 'source/out/wave/src/main.css' => 'x',
+        ];
+        foreach ($files as $file => $content) {
+            (new Filesystem())->dumpFile("{$this->root}/$file", $content);
         }
     }
 
@@ -66,83 +91,156 @@ final class ConvertToPublicLayoutTest extends TestCase
         (new Filesystem())->remove($this->root);
     }
 
-    public function testReadsComposerTargetsOfModulesAndThemes(): void
+    private function plan(string $gitignore = "/vendor\n"): array
     {
-        $installed = ['packages' => [
-            ['name' => 'o3-shop/gdpr-optin-module', 'type' => 'oxideshop-module', 'extra' => ['oxideshop' => ['target-directory' => 'oe/gdproptin']]],
-            ['name' => 'acme/no-target', 'type' => 'oxideshop-module'],
-            ['name' => 'o3-shop/wave-theme', 'type' => 'oxideshop-theme', 'extra' => ['oxideshop' => ['target-directory' => 'wave']]],
-            ['name' => 'o3-shop/o3-theme', 'type' => 'o3shop-theme'],
-            ['name' => 'symfony/yaml', 'type' => 'library'],
-        ]];
-
-        $this->assertSame(
-            ['modules' => ['oe/gdproptin', 'acme/no-target'], 'themes' => ['wave', 'o3-theme']],
-            composerTargets($installed)
-        );
+        return planConversion($this->root, self::INSTALLED, self::COMPOSER, '', $gitignore, ['index.php', 'Application', 'out', 'Core']);
     }
 
-    public function testMovesOnlyProjectFilesAndLeavesComposerCopiesBehind(): void
+    private function relativeMoves(array $plan): array
     {
-        $targets = ['modules' => ['oe/gdproptin', 'o3-shop/tinymce-editor'], 'themes' => ['wave']];
-
-        $plan = planConversion($this->root, $targets, '');
-
         $moves = array_map(
             fn (array $move) => substr($move[0], strlen($this->root) + 1) . ' -> ' . substr($move[1], strlen($this->root) + 1),
             $plan['moves']
         );
         sort($moves);
+
+        return $moves;
+    }
+
+    private function file(array $plan, string $path): string
+    {
+        return $plan['files']["{$this->root}/$path"] ?? '';
+    }
+
+    public function testOwnCodeBecomesPackagesAndComposerCopiesStayBehind(): void
+    {
         $this->assertSame([
             'source/.htaccess -> public/.htaccess',
-            'source/Application/views/my-child -> themes/my-child',
+            'source/Application/views/my-child -> packages/local/my-child',
             'source/bootstrap.custom.php -> config/bootstrap.custom.php',
             'source/export -> public/export',
             'source/log/oxideshop.log -> var/log/oxideshop.log',
-            'source/modules/acme -> modules/acme',
-            'source/modules/functions.php -> modules/functions.php',
-            'source/modules/oe/mymodule -> modules/oe/mymodule',
-            'source/out/media -> public/out/media',
-            'source/out/my-child -> public/out/my-child',
+            'source/modules/oe/mymodule -> packages/oe/mymodule',
+            'source/modules/tronet/troseo -> packages/tronet/troseo',
+            'source/modules/tronet/trotranslations -> packages/tronet/trotranslations',
+            'source/out/my-child -> packages/local/my-child/out',
             'source/out/pictures -> public/out/pictures',
-        ], $moves);
-        $this->assertCount(1, $plan['manual']);
-        $this->assertStringContainsString('source/Application/views/admin/de/cust_lang.php', $plan['manual'][0]);
+            'source/robots.txt -> public/robots.txt',
+            'source/tronet -> packages/local/tronet',
+        ], $this->relativeMoves($this->plan()));
     }
 
-    public function testUnignoresOwnModulesAndThemes(): void
+    public function testModulePackageGetsItsAutoloadFromTheRootComposerJson(): void
     {
-        $plan = planConversion($this->root, ['modules' => ['oe/gdproptin', 'o3-shop/tinymce-editor'], 'themes' => ['wave']], '');
+        $package = json_decode($this->file($this->plan(), 'packages/tronet/troseo/composer.json'), true);
 
-        $this->assertSame(['!/acme/', '!/functions.php', '!/oe/', '/oe/*', '!/oe/mymodule/'], $plan['gitignore']['modules']);
-        $this->assertSame(['!/my-child/'], $plan['gitignore']['themes']);
+        $this->assertSame([
+            'name' => 'tronet/troseo',
+            'type' => 'oxideshop-module',
+            'autoload' => ['psr-4' => ['Tronet\\Troseo\\' => '']],
+            'extra' => ['oxideshop' => ['target-directory' => 'tronet/troseo']],
+        ], $package);
+
+        $mymodule = json_decode($this->file($this->plan(), 'packages/oe/mymodule/composer.json'), true);
+        $this->assertSame(['psr-4' => ['Acme\\Mymodule\\' => 'src/']], $mymodule['autoload']);
+        $this->assertSame('oe/mymodule', $mymodule['extra']['oxideshop']['target-directory']);
     }
 
-    public function testUnignoreLinesShareTheParentLines(): void
+    public function testAnExistingModuleComposerJsonIsKeptAndCompleted(): void
+    {
+        $package = json_decode($this->file($this->plan(), 'packages/tronet/trotranslations/composer.json'), true);
+
+        $this->assertSame('tronet/trotranslations', $package['name']);
+        $this->assertSame(['psr-4' => ['Tronet\\Trotranslations\\' => './']], $package['autoload']);
+        $this->assertSame('oxideshop-module', $package['type']);
+        $this->assertSame('tronet/trotranslations', $package['extra']['oxideshop']['target-directory']);
+    }
+
+    public function testAutoloadedDirectoryInSourceBecomesALibraryAndThemesThemePackages(): void
+    {
+        $plan = $this->plan();
+
+        $library = json_decode($this->file($plan, 'packages/local/tronet/composer.json'), true);
+        $this->assertSame('library', $library['type']);
+        $this->assertSame(['psr-4' => ['Tronet\\Common\\' => 'common/']], $library['autoload']);
+
+        $theme = json_decode($this->file($plan, 'packages/local/my-child/composer.json'), true);
+        $this->assertSame('oxideshop-theme', $theme['type']);
+        $this->assertSame(['target-directory' => 'my-child', 'assets-directory' => 'out'], $theme['extra']['oxideshop']);
+    }
+
+    public function testRootComposerJsonRequiresThePackagesAndLosesTheirAutoload(): void
+    {
+        $root = json_decode($this->file($this->plan(), 'composer.json'), true);
+
+        $this->assertSame('public', $root['extra']['oxideshop']['layout']);
+        $this->assertSame(['type' => 'path', 'url' => 'packages/*/*'], $root['repositories']['packages']);
+        $this->assertSame('https://registry.example', $root['repositories']['tronet']['url']);
+        foreach (['oe/mymodule', 'tronet/troseo', 'tronet/trotranslations', 'local/my-child', 'local/tronet'] as $name) {
+            $this->assertSame('@dev', $root['require'][$name], $name);
+        }
+        $this->assertArrayNotHasKey('autoload-dev', $root);
+        $this->assertSame(['Cronjobs\\' => 'cronjobs/', 'Dwa\\Gone\\' => 'source/modules/dwa/gone'], $root['autoload']['psr-4']);
+    }
+
+    public function testListsWhatItCannotPlace(): void
+    {
+        $manual = implode("\n", $this->plan()['manual']);
+
+        $this->assertStringContainsString('source/modules/functions.php: not a module, stays in the backup (move its code into config/bootstrap.custom.php)', $manual);
+        $this->assertStringContainsString('source/modules/tronet/vendormetadata.php', $manual);
+        $this->assertStringContainsString('source/legacy-script.php: not part of the shop', $manual);
+        $this->assertStringContainsString("'source/modules/dwa/gone' points into source/", $manual);
+    }
+
+    public function testGitignoreKeepsGeneratedFilesOutAndChangedDocrootFilesIn(): void
+    {
+        $gitignore = $this->file($this->plan(), '.gitignore');
+
+        $this->assertStringStartsWith("/vendor\n\n# O3-Shop public layout", $gitignore);
+        foreach (['/public/*', '/modules/', '/themes/', '/var/', '/.env', '!/public/.htaccess'] as $line) {
+            $this->assertContains($line, explode("\n", $gitignore), $line);
+        }
+        $this->assertNotContains('!/public/robots.txt', explode("\n", $gitignore), 'unchanged shop default');
+        $this->assertSame($gitignore, extendGitignore($gitignore, ['!/public/.htaccess']), 'nothing added twice');
+    }
+
+    public function testFindsCodeThatBuildsPathsIntoTheShop(): void
     {
         $this->assertSame(
-            ['!/oe/', '/oe/*', '!/oe/one/', '!/oe/two/'],
-            unignoreLines(['oe/one/', 'oe/two/'])
+            ["source/modules/tronet/troseo/Core/Events.php:2: \$path = OX_BASE_PATH . 'Application/views';"],
+            findShopPathUsages($this->root . '/source/modules/tronet', $this->root)
         );
     }
 
-    public function testExtendsTheGitignoreOnlyWithMissingLines(): void
+    public function testReadsComposerTargets(): void
     {
-        $file = $this->root . '/modules.gitignore';
-        file_put_contents($file, "/*\n!/.gitignore\n!/acme/\n");
+        $this->assertSame(['modules' => ['oe/gdproptin'], 'themes' => ['wave']], composerTargets(self::INSTALLED));
+    }
 
-        $this->assertSame(
-            "/*\n!/.gitignore\n!/acme/\n# own entries (convert-to-public-layout.php)\n!/tronet/\n",
-            extendGitignore($file, '/nonexistent', ['!/acme/', '!/tronet/'])
+    public function testPackageNames(): void
+    {
+        $this->assertSame('tronet/troseo', packageName('tronet/troseo'));
+        $this->assertSame('local/my-child', packageName('My Child'));
+        $this->assertSame('local/tronet', packageName('tronet'));
+    }
+
+    public function testMovesClassmapListEntries(): void
+    {
+        [$root, $autoload] = moveAutoload(
+            ['autoload' => ['classmap' => ['source/modules/a/b/lib/', 'other/']]],
+            'source/modules/a/b'
         );
-        $this->assertSame("/*\n!/.gitignore\n!/acme/\n", extendGitignore($file, '/nonexistent', ['!/acme/']));
+
+        $this->assertSame(['classmap' => ['lib/']], $autoload);
+        $this->assertSame(['autoload' => ['classmap' => ['other/']]], $root);
     }
 
     public function testPointsEnvAtPublicAndVarTmp(): void
     {
         $env = "O3SHOP_CONF_DBHOST=db\nO3SHOP_CONF_SHOPDIR={$this->root}/source/\nO3SHOP_CONF_COMPILEDIR=\"{$this->root}/source/tmp/\"\n";
 
-        $plan = planConversion($this->root, ['modules' => [], 'themes' => []], $env);
+        $plan = planConversion($this->root, self::INSTALLED, self::COMPOSER, $env, '', []);
 
         $this->assertSame(
             "O3SHOP_CONF_DBHOST=db\nO3SHOP_CONF_SHOPDIR=\"{$this->root}/public/\"\nO3SHOP_CONF_COMPILEDIR=\"{$this->root}/var/tmp/\"\n",
@@ -152,18 +250,9 @@ final class ConvertToPublicLayoutTest extends TestCase
 
     public function testPointsModuleServiceImportsAtModules(): void
     {
-        $yaml = "imports:\n  -\n    resource: ../../source/modules/osc/paypal/services.yaml\n  -\n    resource: ../../config/own.yaml\n";
-
         $this->assertSame(
-            "imports:\n  -\n    resource: ../../modules/osc/paypal/services.yaml\n  -\n    resource: ../../config/own.yaml\n",
-            rewriteServiceImports($yaml)
+            "resource: ../../modules/osc/paypal/services.yaml\n",
+            rewriteServiceImports("resource: ../../source/modules/osc/paypal/services.yaml\n")
         );
-    }
-
-    public function testKeepsACompileDirOutsideTheShop(): void
-    {
-        $plan = planConversion($this->root, ['modules' => [], 'themes' => []], "O3SHOP_CONF_COMPILEDIR=/var/cache/o3/\n");
-
-        $this->assertArrayNotHasKey('O3SHOP_CONF_COMPILEDIR', $plan['env']);
     }
 }
