@@ -47,7 +47,7 @@ $o3Env = static function (string $name, $default, string $type = 'string') {
         case 'int':
             return (int) $value;
         case 'list':
-            $items = array_values(array_filter(array_map('trim', explode(',', (string) $value)), 'strlen'));
+            $items = array_values(array_filter(array_map(trim(...), explode(',', (string) $value)), strlen(...)));
             return $items === [] ? $default : $items;
         case 'json':
             $decoded = json_decode((string) $value, true);
