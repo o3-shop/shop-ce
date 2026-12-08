@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OxidEsales\EshopCommunity\Tests\Unit\Bin;
 
 use function O3\PublicLayoutConverter\composerTargets;
+use function O3\PublicLayoutConverter\configSettingsNotInEnv;
 use function O3\PublicLayoutConverter\extendGitignore;
 use function O3\PublicLayoutConverter\findShopPathUsages;
 use function O3\PublicLayoutConverter\moveAutoload;
@@ -93,6 +94,7 @@ final class ConvertToPublicLayoutTest extends TestCase
             'vendor/o3-shop/shop-ce/source/index.php' => 'x', 'source/tmp/smarty/x.php' => 'x',
             'source/modules/tronet/troseo/Core/Api.php' => "<?php\n\$url = \"/api/rest/v1/\$sResource/\$id\";\n",
             'cronjobs/import.php' => "<?php\n\$log = getShopBasePath() . 'log/cron.log';\n",
+            'config/bootstrap.custom.php' => "<?php\nrequire __DIR__ . '/tronet/installTroLogger.php';\n",
             'source/modules/tronet/trotranslations/metadata.php' => 'x',
             'source/modules/tronet/trotranslations/composer.json' => '{"name": "tronet/trotranslations", "autoload": {"psr-4": {"Tronet\\\\Trotranslations\\\\": "./"}}}',
             'source/tronet/common/Helper.php' => 'x', 'source/legacy-script.php' => 'x',
@@ -153,6 +155,31 @@ final class ConvertToPublicLayoutTest extends TestCase
             'source/robots.txt -> public/robots.txt',
             'source/tronet -> packages/local/tronet',
         ], $this->relativeMoves($this->plan()));
+    }
+
+    public function testNamesConfigSettingsThatAreNotReadAnyMoreWithoutTheirValues(): void
+    {
+        $fileSystem = new Filesystem();
+        $fileSystem->dumpFile("{$this->root}/core.php", "<?php\n\$this->dbType = \$o3Env('O3SHOP_CONF_DBTYPE', 'pdo_mysql');\n"
+            . "\$this->sLogLevel = \$o3Env('O3SHOP_CONF_LOG_LEVEL', 'error');\n"
+            . "\$this->blUseRightsRoles = \$o3Env('O3SHOP_CONF_USERIGHTSROLES', 3, 'int');\n"
+            . "\$this->dbPwd = \$o3Env('O3SHOP_CONF_DBPWD', '<dbPwd>');\n"
+            . "\$this->aRobots = \$o3Env(\n    'O3SHOP_CONF_ROBOTS',\n    ['googlebot', 'crawl'],\n    'list'\n);\n"
+            . "\$o3Optional = [\n    'sConfigKey' => 'O3SHOP_CONF_CONFIGKEY',\n];\n");
+        $fileSystem->dumpFile("{$this->root}/project.php", "<?php\n\$this->dbType = 'pdo_mysql';\n\$this->sLogLevel = 'debug';\n"
+            . "\$this->blUseRightsRoles = 0;\n\$this->dbPwd = \$_ENV['O3SHOP_CONF_DBPWD'];\n\$this->toscaUrl = 'https://secret.example/x';\n"
+            . "\$this->aRobots = ['mybot'];\n\$this->sConfigKey = 'k';\n");
+
+        $findings = configSettingsNotInEnv("{$this->root}/project.php", "{$this->root}/core.php");
+
+        $this->assertSame([
+            "setting 'sLogLevel' has a fixed value there: set it in .env as O3SHOP_CONF_LOG_LEVEL.",
+            "setting 'blUseRightsRoles' has a fixed value there: set it in .env as O3SHOP_CONF_USERIGHTSROLES.",
+            "setting 'toscaUrl' is not read any more and has no .env variable: move it into a module setting or config/bootstrap.custom.php.",
+            "setting 'aRobots' has a fixed value there: set it in .env as O3SHOP_CONF_ROBOTS.",
+            "setting 'sConfigKey' has a fixed value there: set it in .env as O3SHOP_CONF_CONFIGKEY.",
+        ], $findings);
+        $this->assertStringNotContainsString('secret.example', implode("\n", $findings), 'values are never printed');
     }
 
     public function testAnAdaptedEnvTemplateStaysInTheProject(): void
@@ -331,8 +358,14 @@ final class ConvertToPublicLayoutTest extends TestCase
         $this->assertSame(
             ["cronjobs/import.php:2: \$log = getShopBasePath() . 'log/cron.log';"],
             ownCodeOutsidePackages($this->root),
-            'own code outside source/ is scanned too; vendor/ and source/ are not'
+            'own code outside source/ is scanned too; vendor/, source/ and config/ (scanned on its own) are not'
         );
+        $this->assertSame(
+            ["config/bootstrap.custom.php:2: require __DIR__ . '/tronet/installTroLogger.php';"],
+            findShopPathUsages($this->root . '/config', $this->root, true),
+            'a moved file breaks paths built from its own location'
+        );
+        $this->assertSame([], findShopPathUsages($this->root . '/config', $this->root), 'not reported for code that stays');
     }
 
     public function testReadsComposerTargets(): void

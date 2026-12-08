@@ -61,7 +61,10 @@ const GITIGNORE_LINES = [
 const PATH_PATTERN = '#OX_BASE_PATH|getShopBasePath\\(|INSTALLATION_ROOT_PATH|sShopDir|(?<![A-Za-z0-9_])source/|/\.\./\.\./\.\./|bootstrap\.php#';
 
 /** Own code outside packages/ that may build shop paths too (cron scripts, tools). */
-const SCAN_SKIP_DIRS = ['vendor', 'var', 'public', 'node_modules', 'tests', LEGACY_DIR, BACKUP_DIR, PACKAGES_DIR];
+const SCAN_SKIP_DIRS = ['vendor', 'var', 'public', 'config', 'node_modules', 'tests', LEGACY_DIR, BACKUP_DIR, PACKAGES_DIR];
+
+/** A file that moves to another directory (config/, public/) breaks every path it builds from its own location. */
+const OWN_LOCATION_PATTERN = '#__DIR__|dirname\\(__FILE__\\)#';
 
 /**
  * The shop base path (getShopBasePath(), OX_BASE_PATH, sShopDir) is public/ in the new layout, so paths
@@ -279,7 +282,7 @@ function extendGitignore(string $content, array $extraLines = []): string
  *
  * @return string[] "path:line: code"
  */
-function findShopPathUsages(string $dir, string $root): array
+function findShopPathUsages(string $dir, string $root, bool $movesToAnotherDirectory = false): array
 {
     $hits = [];
     if (!file_exists($dir)) {
@@ -296,7 +299,7 @@ function findShopPathUsages(string $dir, string $root): array
             if (preg_match(STILL_VALID_FROM_BASE_PATH, $line)) {
                 continue;
             }
-            if (preg_match(PATH_PATTERN, $line)) {
+            if (preg_match(PATH_PATTERN, $line) || $movesToAnotherDirectory && preg_match(OWN_LOCATION_PATTERN, $line)) {
                 $hits[] = substr($file->getPathname(), strlen($root) + 1) . ':' . ($number + 1) . ': ' . trim($line);
             }
         }
@@ -445,6 +448,11 @@ function planConversion(
             $addPackage($entry, packageName($entry), 'library', []);
         } elseif (preg_match('/^(cust_)?config\.inc\.php/', $entry)) {
             $manual[] = LEGACY_DIR . "/$entry: old configuration file (settings come from .env), stays in the backup.";
+            if (in_array($entry, ['config.inc.php', 'cust_config.inc.php'], true)) {
+                foreach (configSettingsNotInEnv("$source/$entry", "$root/vendor/o3-shop/shop-ce/source/Core/config.inc.php") as $finding) {
+                    $manual[] = LEGACY_DIR . "/$entry: $finding";
+                }
+            }
         } else {
             $add($entry, "public/$entry");
             $keepInGit[] = "!/public/$entry";
@@ -558,6 +566,45 @@ function findShopDirDeviations(string $source, string $shopSource, array $compos
 }
 
 /**
+ * Settings a project's config.inc.php sets that the shop no longer reads from it (o3-shop/o3-shop#304: only
+ * .env counts): custom keys without an .env variable, and keys set to a fixed value other than the default.
+ * Only names are returned, never values (the file may hold passwords).
+ *
+ * @return string[]
+ */
+function configSettingsNotInEnv(string $projectConfig, string $coreConfig): array
+{
+    if (!is_file($projectConfig) || !is_file($coreConfig)) {
+        return [];
+    }
+    // core file: $this->key = $o3Env('O3SHOP_CONF_KEY', default[, type]); (may span lines), plus the optional
+    // ones only set when given: 'key' => 'O3SHOP_CONF_KEY'
+    $coreSource = (string) file_get_contents($coreConfig);
+    preg_match_all('/\$this->(\w+)\s*=\s*\$o3Env\(\s*\'(\w+)\'\s*,\s*(.*?)\s*(?:,\s*\'\w+\'\s*)?\);/s', $coreSource, $core, PREG_SET_ORDER);
+    $known = [];
+    foreach ($core as [, $key, $variable, $default]) {
+        $known[$key] = ['variable' => $variable, 'default' => $default];
+    }
+    preg_match_all('/\'(\w+)\'\s*=>\s*\'(O3SHOP_CONF_\w+)\'/', $coreSource, $optional, PREG_SET_ORDER);
+    foreach ($optional as [, $key, $variable]) {
+        $known[$key] ??= ['variable' => $variable, 'default' => 'null'];
+    }
+    preg_match_all('/^\s*\$this->(\w+)\s*=\s*(.*?);/m', (string) file_get_contents($projectConfig), $project, PREG_SET_ORDER);
+    $findings = [];
+    foreach ($project as [, $key, $value]) {
+        if (!isset($known[$key])) {
+            $findings[$key] = "setting '$key' is not read any more and has no .env variable: move it into a module setting or config/bootstrap.custom.php.";
+        } elseif (!preg_match('/\$_ENV|\$_SERVER|getenv\(/', $value)
+            && preg_replace('/\s+/', '', $value) !== preg_replace('/\s+/', '', $known[$key]['default'])
+        ) {
+            $findings[$key] = "setting '$key' has a fixed value there: set it in .env as {$known[$key]['variable']}.";
+        }
+    }
+
+    return array_values($findings);
+}
+
+/**
  * Relative path from directory $from to $to (both absolute).
  */
 function relativePath(string $from, string $to): string
@@ -617,14 +664,16 @@ function setEnvValues(string $env, array $values): string
  */
 function writeKeepingMode(string $file, string $content): bool
 {
+    if (@file_put_contents($file, $content) !== false) {
+        return true;
+    }
+    // is_writable() is not reliable (root in a container on a Docker Desktop mount): just try, then chmod and retry
     $mode = is_file($file) ? fileperms($file) & 0777 : null;
-    if ($mode !== null && !is_writable($file) && !@chmod($file, $mode | 0200)) {
+    if ($mode === null || !@chmod($file, $mode | 0200)) {
         return false;
     }
-    $written = file_put_contents($file, $content) !== false;
-    if ($mode !== null) {
-        @chmod($file, $mode);
-    }
+    $written = @file_put_contents($file, $content) !== false;
+    @chmod($file, $mode);
 
     return $written;
 }
@@ -646,17 +695,20 @@ function preflight(string $root, array $plan, string $envFile, string $servicesF
         if (!is_file($file)) {
             continue;
         }
-        // a real write test: on some mounts (Docker Desktop) chmod reports success but writing still fails
-        $mode = fileperms($file) & 0777;
-        $changed = !is_writable($file) && @chmod($file, $mode | 0200);
+        // a real write test (is_writable() lies for root on Docker Desktop mounts); read-only files get
+        // u+w for the test and their mode back, like writeKeepingMode() does for the real write
         $handle = @fopen($file, 'a');
+        if ($handle === false) {
+            $mode = fileperms($file) & 0777;
+            if (@chmod($file, $mode | 0200)) {
+                $handle = @fopen($file, 'a');
+                @chmod($file, $mode);
+            }
+        }
         if ($handle === false) {
             $problems[] = "$file cannot be written (make it writable for this user, e.g. chmod u+w, or run as its owner)";
         } else {
             fclose($handle);
-        }
-        if ($changed) {
-            @chmod($file, $mode);
         }
     }
     $directories = [$root, "$root/" . LEGACY_DIR];
@@ -788,8 +840,10 @@ function main(array $argv): void
     if ($dryRun) {
         $usages = ownCodeOutsidePackages($root);
         foreach ($plan['moves'] as [$from, $to]) {
-            if (preg_match('#^(' . PACKAGES_DIR . '/|config/|public/[^/]+\.php$)#', $relative($to))) {
+            if (str_starts_with($relative($to), PACKAGES_DIR . '/')) {
                 array_push($usages, ...findShopPathUsages($from, $root));
+            } elseif (preg_match('#^(config/|public/[^/]+\.php$)#', $relative($to))) {
+                array_push($usages, ...findShopPathUsages($from, $root, true));
             }
         }
         reportPathUsages($usages);
@@ -853,11 +907,13 @@ function main(array $argv): void
 
     $usages = array_merge(
         findShopPathUsages("$root/" . PACKAGES_DIR, $root),
-        findShopPathUsages("$root/config", $root),
+        findShopPathUsages("$root/config", $root, true),
         ownCodeOutsidePackages($root)
     );
     foreach (glob("$root/public/*.php") ?: [] as $script) {
-        array_push($usages, ...findShopPathUsages($script, $root));
+        if (!preg_match('#/(index|widget|getimg|oxseo|health)\.php$#', $script)) { // the shop's own entry points
+            array_push($usages, ...findShopPathUsages($script, $root, true));
+        }
     }
     reportPathUsages($usages);
 
