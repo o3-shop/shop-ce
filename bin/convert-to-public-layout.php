@@ -18,7 +18,8 @@ declare(strict_types=1);
  *   - autoload entries of the root composer.json that point into them move into their composer.json
  *   - bootstrap.custom.php                               -> config/
  *   - log/                                               -> var/log/
- *   - out/pictures, out/media, out/downloads, export/    -> public/
+ *   - out/pictures, out/media, out/downloads, export/,
+ *     .well-known/ (e.g. the Apple Pay domain file)     -> public/
  *   - .htaccess, robots.txt, favicon.ico, offline.html   -> public/ (kept in git if you changed them)
  * In composer.json it sets "extra.oxideshop.layout": "public", adds a path repository for packages/
  * and requires every new package; it extends .gitignore, points .env at public/ and var/tmp/, rewrites
@@ -344,6 +345,9 @@ function planConversion(
         $addPackage("modules/$module", packageName($module), 'oxideshop-module', ['target-directory' => $module]);
     }
     foreach ($own['leftovers'] as $leftover) {
+        if (file_exists("$root/vendor/o3-shop/shop-ce/source/modules/$leftover")) {
+            continue; // ships with the shop (functions.php.dist)
+        }
         $manual[] = LEGACY_DIR . "/modules/$leftover: not a module, stays in the backup"
             . ($leftover === 'functions.php' ? ' (move its code into config/bootstrap.custom.php)' : '') . '.';
     }
@@ -371,7 +375,7 @@ function planConversion(
     foreach (entries("$source/log") as $entry) {
         $add("log/$entry", "var/log/$entry");
     }
-    foreach (['out/pictures', 'out/media', 'out/downloads', 'export'] as $dir) {
+    foreach (['out/pictures', 'out/media', 'out/downloads', 'export', '.well-known'] as $dir) {
         $add($dir, "public/$dir");
     }
     $keepInGit = [];
@@ -385,7 +389,7 @@ function planConversion(
 
     // own directories directly in source/: a library package if the root composer.json autoloads from it
     $handled = [
-        'modules', 'out', 'log', 'tmp', 'export', 'cache', 'Setup',
+        'modules', 'out', 'log', 'tmp', 'export', 'cache', 'Setup', '.well-known',
         'bootstrap.custom.php', 'config.inc.php', 'cust_config.inc.php', ...DOCROOT_FILES,
     ];
     foreach (array_diff(entries($source), $shopSource, $handled) as $entry) {

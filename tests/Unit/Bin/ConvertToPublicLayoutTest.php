@@ -78,6 +78,8 @@ final class ConvertToPublicLayoutTest extends TestCase
             'source/modules/tronet/trotranslations/metadata.php' => 'x',
             'source/modules/tronet/trotranslations/composer.json' => '{"name": "tronet/trotranslations", "autoload": {"psr-4": {"Tronet\\\\Trotranslations\\\\": "./"}}}',
             'source/tronet/common/Helper.php' => 'x', 'source/legacy-script.php' => 'x',
+            'source/.well-known/apple-developer-merchantid-domain-association' => 'x',
+            'source/modules/functions.php.dist' => 'x', 'vendor/o3-shop/shop-ce/source/modules/functions.php.dist' => 'x',
             'source/Application/views/wave/tpl/x.tpl' => 'x', 'source/Application/views/my-child/theme.php' => 'x',
             'source/out/my-child/src/child.css' => 'x', 'source/out/wave/src/main.css' => 'x',
         ];
@@ -116,6 +118,7 @@ final class ConvertToPublicLayoutTest extends TestCase
     {
         $this->assertSame([
             'source/.htaccess -> public/.htaccess',
+            'source/.well-known -> public/.well-known',
             'source/Application/views/my-child -> packages/local/my-child',
             'source/bootstrap.custom.php -> config/bootstrap.custom.php',
             'source/export -> public/export',
@@ -191,6 +194,8 @@ final class ConvertToPublicLayoutTest extends TestCase
         $this->assertStringContainsString('source/modules/tronet/vendormetadata.php', $manual);
         $this->assertStringContainsString('source/legacy-script.php: not part of the shop', $manual);
         $this->assertStringContainsString("'source/modules/dwa/gone' points into source/", $manual);
+        $this->assertStringNotContainsString('functions.php.dist', $manual, 'ships with the shop');
+        $this->assertStringNotContainsString('.well-known', $manual);
     }
 
     public function testGitignoreKeepsGeneratedFilesOutAndChangedDocrootFilesIn(): void
