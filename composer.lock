@@ -1913,16 +1913,16 @@
         },
         {
             "name": "o3-shop/shop-facts",
-            "version": "v2.0.0-beta1",
+            "version": "v2.0.0-beta2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/o3-shop/shop-facts.git",
-                "reference": "cbf7150863fcb5548f0abdfe3533829f8ba994a6"
+                "reference": "d7ab5e4abbd77efdb442e6609d30105f03f1d42e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/o3-shop/shop-facts/zipball/cbf7150863fcb5548f0abdfe3533829f8ba994a6",
-                "reference": "cbf7150863fcb5548f0abdfe3533829f8ba994a6",
+                "url": "https://api.github.com/repos/o3-shop/shop-facts/zipball/d7ab5e4abbd77efdb442e6609d30105f03f1d42e",
+                "reference": "d7ab5e4abbd77efdb442e6609d30105f03f1d42e",
                 "shasum": ""
             },
             "require": {
@@ -1949,10 +1949,10 @@
             "description": "O3-Shop facts",
             "support": {
                 "issues": "https://github.com/o3-shop/shop-facts/issues",
-                "source": "https://github.com/o3-shop/shop-facts/tree/v2.0.0-beta1"
+                "source": "https://github.com/o3-shop/shop-facts/tree/v2.0.0-beta2"
             },
-            "time": "2026-06-25T07:59:05+00:00",
-            "published-time": "2026-12-08T08:06:35+00:00"
+            "time": "2026-12-08T12:31:29+00:00",
+            "published-time": "2026-12-08T12:36:43+00:00"
         },
         {
             "name": "o3-shop/shop-unified-namespace-generator",

@@ -1408,7 +1408,13 @@ abstract class DatabaseInterfaceImplementationTest extends DatabaseInterfaceImpl
      */
     protected function getBlankConfigFile()
     {
-        return new ConfigFile($this->createFile('config.inc.php', '<?php '));
+        // every value unset, as an unconfigured .env would leave it
+        $configFile = new ConfigFile();
+        foreach (array_keys($configFile->getVars()['dynamicProperties']) as $name) {
+            $configFile->setVar($name, null);
+        }
+
+        return $configFile;
     }
 
     public static function resetDbProperty($class)

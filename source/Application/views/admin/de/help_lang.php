@@ -36,7 +36,7 @@
  */
 $aLang = [
     'charset' => 'UTF-8',
-    'HELP_ALTERNATIVE_IMAGE_SERVER_NOTE' => 'In der Konfigurationsdatei config.inc.php kann mit den Parametern <i>sAltImageUrl</i> und <i>sSSLAltImageUrl</i> eine URL zu einem externen Bilder-Server gesetzt werden. Dadurch werden alle Artikelbilder von diesem alternativen Server geladen. Alle hochgeladenen Dateien werden jedoch lokal gespeichert, so dass sie manuell oder per Script mit dem externen Server synchronisiert werden müssen.',
+    'HELP_ALTERNATIVE_IMAGE_SERVER_NOTE' => 'In der .env kann mit den Variablen <i>O3SHOP_CONF_ALTIMAGEURL</i> und <i>O3SHOP_CONF_SSLALTIMAGEURL</i> eine URL zu einem externen Bilder-Server gesetzt werden. Dadurch werden alle Artikelbilder von diesem alternativen Server geladen. Alle hochgeladenen Dateien werden jedoch lokal gespeichert, so dass sie manuell oder per Script mit dem externen Server synchronisiert werden müssen.',
     'HELP_ARTICLE_EXTEND_BLFIXEDPRICE' => 'Der Wunschpreis kann für diesen Artikel ausgeschaltet werden.',
     'HELP_ARTICLE_EXTEND_BPRICE' => 'Geben Sie den UVP hier an.',
     'HELP_ARTICLE_EXTEND_EXTURL' => 'Bei <span class="navipath_or_inputname">Externe URL</span> können Sie einen Link eingeben, wo weitere Informationen zu dem Artikel erhältlich sind (z. B. auf der Hersteller-Website). Bei <span class="navipath_or_inputname">Text für ext. URL</span> können Sie den Text eingeben, der verlinkt wird (z. B. <span class="userinput_or_code">weitere Informationen vom Hersteller</span>).',

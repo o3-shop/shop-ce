@@ -103,7 +103,6 @@ runs:
       shell: bash
       run: |
         cp .env.ci .env
-        cp source/config.inc.php.dist source/config.inc.php
         for i in $(seq 1 30); do
           mysqladmin ping -h 127.0.0.1 -P 3306 -uroot -proot --silent && { echo "db ready"; break; }
           echo "waiting for db... ($i/30)"

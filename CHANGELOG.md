@@ -57,6 +57,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   [o3-shop/o3-shop#81](https://github.com/o3-shop/o3-shop/issues/81)
 
 ### Changed
+- **BC break:** the configuration comes from `.env` only
+  ([o3-shop/o3-shop#304](https://github.com/o3-shop/o3-shop/issues/304)). `source/config.inc.php` and
+  `cust_config.inc.php` are no longer read: move custom values to `O3SHOP_CONF_*` variables in `.env` (all of
+  them, with defaults, are listed in `.env.example`) and delete the files; the admin warns while they exist.
+  The values are loaded by the core file `Core/config.inc.php`, which only exists in
+  `vendor/o3-shop/shop-ce`. `ConfigFile` ignores its path argument and always loads it; `setFile()` still adds
+  a file on top. The admin and the system requirements check `.env`: readable and not writable by the web
+  server (setup needs it writable).
 - the v2 dev setup (`docker/entrypoint.sh`) and CI install O3-Theme 2.x (Twig, branch `b-2.0` of
   `o3-shop/o3-Theme`); `main` stays the Smarty 1.x line. An existing `source/Application/views/o3-theme`
   checkout is kept as is: switch it with `git -C source/Application/views/o3-theme switch b-2.0`.
@@ -140,6 +148,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   chain behind: the chain is merged on a copy and only swapped in when every step succeeds.
 
 ### Removed
+- `source/config.inc.php.dist` and `bin/import-env`, which rewrote `config.inc.php` from `.env`
+  ([o3-shop/o3-shop#304](https://github.com/o3-shop/o3-shop/issues/304))
 - unused language key `VERSION_UPDATE_LINK` ([o3-shop/o3-shop#283](https://github.com/o3-shop/o3-shop/issues/283))
 
 ### Security

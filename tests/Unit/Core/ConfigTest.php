@@ -2722,20 +2722,23 @@ class ConfigTest extends OxidTestCase
     }
 
     /**
-     * Tests that custom config is being set and variables from it are reachable
-     *
+     * cust_config.inc.php is no longer read: all configuration comes from .env (#304).
      */
-    public function testLoadCustomConfig()
+    public function testCustomConfigFileIsNotLoaded()
     {
-        $this->createFile('config.inc.php', '<?php $this->testVar = "testValue";');
-        $file = $this->createFile('cust_config.inc.php', '<?php $this->customVar = "customValue";');
-        $this->setConfigParam('sShopDir', dirname($file));
+        $file = getShopBasePath() . '/cust_config.inc.php';
+        file_put_contents($file, '<?php $this->customVar = "customValue";');
 
-        /** @var oxConfig $config */
-        $config = $this->getMock(Config::class, ['init']);
-        $config->_loadVarsFromFile();
+        try {
+            /** @var oxConfig $config */
+            $config = $this->getMock(Config::class, ['init']);
+            $config->_loadVarsFromFile();
 
-        $this->assertSame('customValue', $config->getConfigParam('customVar'));
+            $this->assertNull($config->getConfigParam('customVar'));
+            $this->assertNotNull($config->getConfigParam('dbHost'));
+        } finally {
+            unlink($file);
+        }
     }
 
     /**

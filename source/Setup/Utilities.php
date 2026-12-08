@@ -38,8 +38,6 @@ use Symfony\Component\Console\Output\ConsoleOutput;
  */
 class Utilities extends Core
 {
-    public const CONFIG_FILE_NAME = 'config.inc.php';
-
     public const DEMODATA_PACKAGE_NAME = 'shop-demodata-%s';
 
     public const DEMODATA_PACKAGE_SOURCE_DIRECTORY = 'src';
@@ -185,7 +183,8 @@ class Utilities extends Core
     }
 
     /**
-     * Updates config.inc.php file contents.
+     * Writes the submitted settings into .env (replaces the <placeholders> of .env.dist)
+     * and makes the file read-only.
      *
      * @param array $parameters Configuration parameters as submitted by the user
      *
@@ -224,24 +223,14 @@ class Utilities extends Core
     }
 
     /**
-     * Updates config.inc.php file contents.
+     * config.inc.php no longer exists; the configuration is written to .env by updateEnvFile().
      *
      * @param array $parameters Configuration parameters as submitted by the user
      *
-     * @throws Exception File can't be found, opened for reading or written.
+     * @deprecated since 2.0 (o3-shop/o3-shop#304), does nothing; kept for the v1.7.3 signature.
      */
     public function updateConfigFile($parameters)
     {
-        $configFile = '';
-        $language = $this->getInstance('Language');
-
-        if (isset($parameters['sShopDir'])) {
-            $configFile = $parameters['sShopDir'] . '/config.inc.php';
-        }
-        $this->handleMissingConfigFileException($configFile);
-
-        // Make config file read-only, this is our recommendation for config.inc.php
-        @chmod($configFile, getDefaultConfigFileMode());
     }
 
     /**

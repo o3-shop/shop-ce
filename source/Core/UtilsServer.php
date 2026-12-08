@@ -181,7 +181,7 @@ class UtilsServer extends \OxidEsales\Eshop\Core\Base
     /**
      * Returns cookie path. If user did not set path, or set it to null, according to php
      * documentation empty string will be returned, marking to skip argument. Additionally
-     * path can be defined in config.inc.php file as "sCookiePath" param. Please check cookie
+     * path can be defined in .env as "sCookiePath" param. Please check cookie
      * documentation for more details about current parameter
      *
      * @param string $sPath user defined cookie path
@@ -204,7 +204,7 @@ class UtilsServer extends \OxidEsales\Eshop\Core\Base
     /**
      * Returns domain that cookie available. If user did not set domain, or set it to null, according to php
      * documentation empty string will be returned, marking to skip argument. Additionally domain can be defined
-     * in config.inc.php file as "sCookieDomain" param. Please check cookie documentation for more details about
+     * in .env as "sCookieDomain" param. Please check cookie documentation for more details about
      * current parameter
      *
      * @param string $sDomain the domain that the cookie is available.

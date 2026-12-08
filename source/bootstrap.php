@@ -142,7 +142,7 @@ class BootstrapConfigFileReader
      */
     public function __construct()
     {
-        include OX_BASE_PATH . 'config.inc.php';
+        include \OxidEsales\EshopCommunity\Core\ConfigFile::getCoreConfigFilePath();
     }
 
     /**
@@ -158,23 +158,13 @@ class BootstrapConfigFileReader
 // phpcs:enable
 
 /**
- * Ensure shop config and autoload files are available.
+ * Ensure the autoload file is available. The configuration is read from .env
+ * by the core config file, which needs the composer autoloader.
  */
-$configMissing = !is_readable(OX_BASE_PATH . 'config.inc.php');
-if ($configMissing || !is_readable(VENDOR_PATH . 'autoload.php')) {
-    if ($configMissing) {
-        $message = sprintf(
-            "Error: Config file '%s' could not be found! Please use '%s.dist' to make a copy.",
-            OX_BASE_PATH . 'config.inc.php',
-            OX_BASE_PATH . 'config.inc.php'
-        );
-    } else {
-        $message = "Error: Autoload file missing. Make sure you have ran the 'composer install' command.";
-    }
-
-    trigger_error($message, E_USER_ERROR);
+if (!is_readable(VENDOR_PATH . 'autoload.php')) {
+    trigger_error("Error: Autoload file missing. Make sure you have ran the 'composer install' command.", E_USER_ERROR);
 }
-unset($configMissing);
+require_once VENDOR_PATH . 'autoload.php';
 
 /**
  * Turn on display errors for debug mode
@@ -231,7 +221,7 @@ spl_autoload_register([\OxidEsales\EshopCommunity\Core\Autoload\ModuleAutoload::
  * Store the shop configuration in the Registry prior including the custom bootstrap functionality.
  * Like this the shop configuration is available there.
  */
-$configFile = new \OxidEsales\Eshop\Core\ConfigFile(OX_BASE_PATH . 'config.inc.php');
+$configFile = new \OxidEsales\Eshop\Core\ConfigFile();
 \OxidEsales\Eshop\Core\Registry::set(\OxidEsales\Eshop\Core\ConfigFile::class, $configFile);
 
 /**

@@ -91,7 +91,8 @@ class EditionSelectorTest extends UnitTestCase
     public function testForcingEditionByConfigWhenNotRegistered()
     {
         $path = $this->createFile('config.inc.php', '<?php $this->edition = "EE";');
-        $fakeConfigFile = new ConfigFile($path);
+        $fakeConfigFile = new ConfigFile();
+        $fakeConfigFile->setFile($path);
 
         $configFile = oxRegistry::get(\OxidEsales\Eshop\Core\ConfigFile::class);
         \OxidEsales\Eshop\Core\Registry::set(\OxidEsales\Eshop\Core\ConfigFile::class, $fakeConfigFile);

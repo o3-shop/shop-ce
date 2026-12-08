@@ -29,13 +29,6 @@ setup_environment() {
     else
         log ".env file already exists"
     fi
-    
-    if [ ! -f source/config.inc.php ]; then
-        cp source/config.inc.php.dist source/config.inc.php || handle_error "Failed to copy config.inc.php.dist"
-        log "Created config.inc.php from distribution template"
-    else
-        log "config.inc.php already exists"
-    fi
 }
 
 # Clones a theme repo into source/Application/views/<theme> and symlinks

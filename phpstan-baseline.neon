@@ -31374,12 +31374,6 @@ parameters:
 			path: source/Internal/Transition/ShopEvents/BeforeModelUpdateEvent.php
 
 		-
-			message: '#^Call to function is_a\(\) with OxidEsales\\Facts\\Config\\ConfigFile and ''OxidEsales\\\\Facts\\\\Config\\\\ConfigFile'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: source/Internal/Transition/Utility/Context.php
-
-		-
 			message: '''
 				#^Call to method getDb\(\) of deprecated class OxidEsales\\EshopCommunity\\Core\\DatabaseProvider\:
 				since v6\.4\.0 \(2019\-09\-24\) use QueryBuilderFactoryInterface$#

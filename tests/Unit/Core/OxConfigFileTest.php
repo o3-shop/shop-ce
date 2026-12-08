@@ -21,95 +21,167 @@
 
 namespace OxidEsales\EshopCommunity\Tests\Unit\Core;
 
-use oxConfigFile;
+use OxidEsales\Eshop\Core\ConfigFile;
 
 class OxConfigFileTest extends \OxidTestCase
 {
-    /**
-     * Test for OxConfigFile::getVar() method
-     */
+    /** @var array<string, string|false> env values to restore */
+    private array $envBackup = [];
+
+    protected function tearDown(): void
+    {
+        foreach ($this->envBackup as $name => $value) {
+            $this->writeEnv($name, $value === false ? null : $value);
+        }
+        $this->envBackup = [];
+        parent::tearDown();
+    }
+
+    private function setEnv(string $name, ?string $value): void
+    {
+        if (!array_key_exists($name, $this->envBackup)) {
+            $this->envBackup[$name] = $_ENV[$name] ?? $_SERVER[$name] ?? getenv($name);
+        }
+        $this->writeEnv($name, $value);
+    }
+
+    private function writeEnv(string $name, ?string $value): void
+    {
+        if ($value === null) {
+            unset($_ENV[$name], $_SERVER[$name]);
+            putenv($name);
+        } else {
+            $_ENV[$name] = $_SERVER[$name] = $value;
+            putenv("$name=$value");
+        }
+    }
+
     public function testGetVar()
     {
-        $filePath = $this->createFile('config.inc.php', '<?php $this->testVar = "testValue";');
-        $oConfigFile = new oxConfigFile($filePath);
+        $configFile = new ConfigFile();
+        $configFile->setFile($this->createFile('config.inc.php', '<?php $this->testVar = "testValue";'));
 
-        $sVar = $oConfigFile->getVar('testVar');
-        $this->assertSame('testValue', $sVar);
+        $this->assertSame('testValue', $configFile->getVar('testVar'));
     }
 
-    /**
-     * Test for OxConfigFile::setVar() method
-     */
     public function testSetVar()
     {
-        $filePath = $this->createFile('config.inc.php', '<?php ');
-        $oConfigFile = new oxConfigFile($filePath);
+        $configFile = new ConfigFile();
+        $configFile->setVar('testVar', 'testValue');
 
-        $oConfigFile->setVar('testVar', 'testValue2');
-
-        $sVar = $oConfigFile->getVar('testVar');
-        $this->assertSame('testValue2', $sVar);
+        $this->assertSame('testValue', $configFile->getVar('testVar'));
     }
 
-    /**
-     * Tests OxConfigFile::isVarSet() method
-     */
     public function testIsVarSet()
     {
-        $filePath = $this->createFile('config.inc.php', '<?php $this->testVar = "testValue";');
-        $oConfigFile = new oxConfigFile($filePath);
+        $configFile = new ConfigFile();
+        $configFile->setFile($this->createFile('config.inc.php', '<?php $this->testVar = "testValue";'));
 
-        $this->assertTrue($oConfigFile->isVarSet('testVar'), 'Variable is supposed to be set');
-        $this->assertFalse($oConfigFile->isVarSet('nonExistingVar'), 'Variable is not supposed to be set');
+        $this->assertTrue($configFile->isVarSet('testVar'));
+        $this->assertFalse($configFile->isVarSet('nonExistingVar'));
     }
 
-    /**
-     * Test for OxConfigFile::getVars() method
-     */
-    public function testGetVars()
+    public function testGetVarsContainsCoreAndCustomValues()
     {
-        $filePath = $this->createFile('config.inc.php', '<?php $this->testVar = "testValue"; $this->testVar2 = "testValue2";');
-        $oConfigFile = new oxConfigFile($filePath);
+        $configFile = new ConfigFile();
+        $configFile->setFile($this->createFile('config.inc.php', '<?php $this->testVar = "testValue";'));
 
-        $aVars = $oConfigFile->getVars();
-        // getVars() wraps dynamic properties under 'dynamicProperties' key
-        $expectedArray = [
-            'dynamicProperties' => [
-                'testVar' => 'testValue',
-                'testVar2' => 'testValue2',
-            ],
-        ];
-
-        $this->assertSame($expectedArray, $aVars);
+        $vars = $configFile->getVars()['dynamicProperties'];
+        $this->assertSame('testValue', $vars['testVar']);
+        $this->assertArrayHasKey('dbHost', $vars);
     }
 
-    /**
-     * Tests that file is loaded only once
-     */
-    public function testFileIsLoadedOnlyOnce()
+    public function testSetVarOverridesLoadedValue()
     {
-        $filePath = $this->createFile('config.inc.php', '<?php $this->testVar = "testValue";');
-        $oConfigFile = new oxConfigFile($filePath);
+        $configFile = new ConfigFile();
+        $configFile->setVar('iDebug', 5);
 
-        $sVar = $oConfigFile->getVar('testVar');
-        $this->assertSame('testValue', $sVar);
-
-        $oConfigFile->setVar('testVar', 'testValue2');
-
-        $this->assertSame('testValue2', $oConfigFile->getVar('testVar'));
+        $this->assertSame(5, $configFile->getVar('iDebug'));
     }
 
-    /**
-     * Tests that custom config is being set and variables from it are reachable
-     */
-    public function testSetFile()
+    public function testLoadsCoreFileWhenPassedPathDoesNotExist()
     {
-        $filePath = $this->createFile('config.inc.php', '<?php $this->testVar = "testValue";');
-        $oConfigFile = new oxConfigFile($filePath);
+        $this->setEnv('O3SHOP_CONF_DBNAME', 'from_env');
 
-        $customConfigInc = $this->createFile('config.inc.php', '<?php $this->testVar2 = "testValue2";');
-        $oConfigFile->setFile($customConfigInc);
+        // OXID 6.4 modules still pass the old project path
+        $configFile = new ConfigFile('/does/not/exist/config.inc.php');
 
-        $this->assertSame('testValue2', $oConfigFile->getVar('testVar2'));
+        $this->assertSame('from_env', $configFile->getVar('dbName'));
+    }
+
+    public function testPassedLegacyFileIsNotLoaded()
+    {
+        $legacy = $this->createFile('config.inc.php', '<?php $this->legacyOnly = "x";');
+
+        $configFile = new ConfigFile($legacy);
+
+        $this->assertNull($configFile->getVar('legacyOnly'));
+    }
+
+    public function testMissingEnvVariableFallsBackToDefault()
+    {
+        $this->setEnv('O3SHOP_CONF_ROBOTS', null);
+        $this->setEnv('O3SHOP_CONF_BASKETRESERVATIONCLEANPERREQUEST', null);
+
+        $configFile = new ConfigFile();
+
+        $this->assertContains('googlebot', $configFile->getVar('aRobots'));
+        $this->assertSame(200, $configFile->getVar('iBasketReservationCleanPerRequest'));
+    }
+
+    public function testFalsyEnvValueIsKept()
+    {
+        $this->setEnv('O3SHOP_CONF_SHOWUPDATEVIEWS', '0');
+        $this->setEnv('O3SHOP_CONF_DEBUGSLOWQUERYTIME', '0');
+
+        $configFile = new ConfigFile();
+
+        $this->assertFalse($configFile->getVar('blShowUpdateViews'));
+        $this->assertSame(0, $configFile->getVar('iDebugSlowQueryTime'));
+    }
+
+    public function testCommaListIsSplitAndEmptyListIsDefault()
+    {
+        $this->setEnv('O3SHOP_CONF_ALLOWEDUPLOADTYPES', 'jpg, png');
+        $this->setEnv('O3SHOP_CONF_ROBOTSEXCEPT', '');
+        $this->setEnv('O3SHOP_CONF_USERCOMPONENTNAMES', '');
+
+        $configFile = new ConfigFile();
+
+        $this->assertSame(['jpg', 'png'], $configFile->getVar('aAllowedUploadTypes'));
+        $this->assertSame([], $configFile->getVar('aRobotsExcept'));
+        $this->assertNull($configFile->getVar('aUserComponentNames'));
+    }
+
+    public function testUnconfiguredDatabaseKeepsSetupPlaceholder()
+    {
+        $this->setEnv('O3SHOP_CONF_DBHOST', null);
+
+        $configFile = new ConfigFile();
+
+        $this->assertSame('<dbHost>', $configFile->getVar('dbHost'));
+    }
+
+    public function testOptionalValueIsOnlySetWhenGiven()
+    {
+        $this->setEnv('O3SHOP_CONF_CONFIGKEY', null);
+        $this->assertFalse((new ConfigFile())->isVarSet('sConfigKey'));
+
+        $this->setEnv('O3SHOP_CONF_CONFIGKEY', 'myKey');
+        $this->assertSame('myKey', (new ConfigFile())->getVar('sConfigKey'));
+    }
+
+    public function testCoreConfigFileLivesInCore()
+    {
+        $this->assertSame(
+            realpath(VENDOR_PATH . '/../source/Core/config.inc.php') ?: realpath(getShopBasePath() . '/Core/config.inc.php'),
+            realpath(ConfigFile::getCoreConfigFilePath())
+        );
+    }
+
+    public function testEnvFilePathIsInProjectRoot()
+    {
+        $this->assertSame('.env', basename(ConfigFile::getEnvFilePath()));
+        $this->assertDirectoryExists(dirname(ConfigFile::getEnvFilePath()) . '/vendor');
     }
 }
