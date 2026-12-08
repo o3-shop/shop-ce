@@ -39,9 +39,20 @@ final class PublicLayoutTest extends TestCase
         $this->assertTrue(PublicLayout::isUsedBy($root->url()));
     }
 
+    public function testTheOptInDecidesBeforePublicIsPublished(): void
+    {
+        $root = vfsStream::setup('root', null, [
+            'composer.json' => '{"extra": {"oxideshop": {"layout": "public"}}}',
+            'vendor' => ['o3-shop' => ['shop-ce' => ['source' => []]]],
+        ]);
+
+        $this->assertTrue(PublicLayout::isUsedBy($root->url()));
+    }
+
     public function testLegacySourceInstallIsNot(): void
     {
         $root = vfsStream::setup('root', null, [
+            'composer.json' => '{"extra": {"oxideshop": {"blacklist-filter": []}}}',
             'source' => ['index.php' => ''],
             'vendor' => ['o3-shop' => ['shop-ce' => ['source' => []]]],
         ]);

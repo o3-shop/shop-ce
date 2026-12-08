@@ -35,7 +35,18 @@ final class PublicLayout
 {
     public static function isUsedBy(string $shopRootPath): bool
     {
-        return is_file($shopRootPath . '/public/index.php')
-            && is_dir($shopRootPath . '/vendor/o3-shop/shop-ce/source');
+        if (!is_dir($shopRootPath . '/vendor/o3-shop/shop-ce/source')) {
+            return false;
+        }
+        // fast path for web requests; public/ is generated, so a fresh clone or a just converted shop
+        // has none yet: then the opt-in in the root composer.json decides
+        if (is_file($shopRootPath . '/public/index.php')) {
+            return true;
+        }
+        $composer = is_file($shopRootPath . '/composer.json')
+            ? json_decode((string) file_get_contents($shopRootPath . '/composer.json'), true)
+            : null;
+
+        return ($composer['extra']['oxideshop']['layout'] ?? null) === 'public';
     }
 }
