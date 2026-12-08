@@ -223,6 +223,7 @@ final class ConvertToPublicLayoutTest extends TestCase
         $this->assertStringContainsString('source/out/admin/img/our-logo.png: admin customisation', $manual);
         $this->assertStringNotContainsString('source/bin/cron.php', $manual, 'unchanged shop file');
         $this->assertStringNotContainsString('source/tmp/', $manual, 'caches are skipped');
+        $this->assertStringNotContainsString('datenschutz', $manual, 'moved to public/out/, not left behind');
     }
 
     public function testGitignoreKeepsGeneratedFilesOutAndChangedDocrootFilesIn(): void

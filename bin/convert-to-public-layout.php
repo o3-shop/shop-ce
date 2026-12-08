@@ -435,6 +435,11 @@ function planConversion(
     }
 
     foreach (findShopDirDeviations($source, "$root/vendor/o3-shop/shop-ce/source", $targets['themes']) as $path => $kind) {
+        foreach ($moves as [$from]) {
+            if ("$source/$path" === $from || str_starts_with("$source/$path", "$from/")) {
+                continue 2; // moved anyway (e.g. out/<own dir> -> public/out/)
+            }
+        }
         $hint = match (true) {
             str_starts_with($path, 'Application/views/admin/'), str_starts_with($path, 'out/admin/')
                 => 'admin customisation: move it into an admin child theme package (O3SHOP_CONF_ADMINCUSTOMTHEME)',
