@@ -212,9 +212,9 @@ final class ConvertToPublicLayoutTest extends TestCase
     {
         $links = $this->plan()['links'];
 
-        $this->assertSame("{$this->root}/vendor/o3-shop/gdpr-optin-module", $links["{$this->root}/modules/oe/gdproptin"]);
-        $this->assertSame("{$this->root}/packages/tronet/troseo", $links["{$this->root}/modules/tronet/troseo"]);
-        $this->assertSame('../../packages/tronet/troseo', relativePath("{$this->root}/modules/tronet", "{$this->root}/packages/tronet/troseo"));
+        $this->assertSame("{$this->root}/vendor/o3-shop/gdpr-optin-module", $links["{$this->root}/var/modules/oe/gdproptin"]);
+        $this->assertSame("{$this->root}/packages/tronet/troseo", $links["{$this->root}/var/modules/tronet/troseo"]);
+        $this->assertSame('../../../packages/tronet/troseo', relativePath("{$this->root}/var/modules/tronet", "{$this->root}/packages/tronet/troseo"));
         $this->assertSame('../../vendor/o3-shop/x', relativePath('/p/modules/oe', '/p/vendor/o3-shop/x'));
     }
 
@@ -252,7 +252,7 @@ final class ConvertToPublicLayoutTest extends TestCase
         $gitignore = $this->file($this->plan(), '.gitignore');
 
         $this->assertStringStartsWith("/vendor\n\n# O3-Shop public layout", $gitignore);
-        foreach (['/public/*', '/modules/', '/themes/', '/var/', '/.env', '!/public/.htaccess', '!/public/payment-webhook.php', '!/public/out/datenschutz'] as $line) {
+        foreach (['/public/*', '/var/', '/.env', '!/public/.htaccess', '!/public/payment-webhook.php', '!/public/out/datenschutz'] as $line) {
             $this->assertContains($line, explode("\n", $gitignore), $line);
         }
         $this->assertNotContains('!/public/robots.txt', explode("\n", $gitignore), 'unchanged shop default');
@@ -267,7 +267,7 @@ final class ConvertToPublicLayoutTest extends TestCase
         foreach ([
             'public/out/pictures/master/a.jpg', 'public/out/datenschutz/policy.pdf', 'public/payment-webhook.php',
             'public/.well-known/apple-developer-merchantid-domain-association', 'public/.htaccess', 'public/robots.txt',
-            'public/index.php', 'modules/tronet/x/metadata.php', 'themes/wave/theme.php', 'var/log/oxideshop.log',
+            'public/index.php', 'var/modules/tronet/x/metadata.php', 'var/themes/wave/theme.php', 'var/log/oxideshop.log',
             '.env', 'packages/tronet/troseo/metadata.php', 'config/bootstrap.custom.php',
         ] as $file) {
             $fileSystem->dumpFile("$repo/$file", 'x');
@@ -286,8 +286,8 @@ final class ConvertToPublicLayoutTest extends TestCase
             $this->assertSame('tracked', $ignored($path), $path);
         }
         foreach ([
-            'public/out/pictures/master/a.jpg', 'public/robots.txt', 'public/index.php', 'modules/tronet/x/metadata.php',
-            'themes/wave/theme.php', 'var/log/oxideshop.log', '.env',
+            'public/out/pictures/master/a.jpg', 'public/robots.txt', 'public/index.php', 'var/modules/tronet/x/metadata.php',
+            'var/themes/wave/theme.php', 'var/log/oxideshop.log', '.env',
         ] as $path) {
             $this->assertSame('ignored', $ignored($path), $path);
         }
@@ -377,7 +377,7 @@ final class ConvertToPublicLayoutTest extends TestCase
     public function testPointsModuleServiceImportsAtModules(): void
     {
         $this->assertSame(
-            "resource: ../../modules/osc/paypal/services.yaml\n",
+            "resource: ../modules/osc/paypal/services.yaml\n",
             rewriteServiceImports("resource: ../../source/modules/osc/paypal/services.yaml\n")
         );
     }

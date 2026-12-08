@@ -25,7 +25,7 @@ namespace OxidEsales\EshopCommunity\Internal\Transition\Utility;
 
 /**
  * Public layout: the shop stays in vendor/o3-shop/shop-ce and <root>/public is the docroot;
- * config/, var/, modules/ and themes/ sit in the project root.
+ * config/ and var/ (with the module and theme links in var/modules, var/themes) sit in the project root.
  * Legacy layout: the shop is copied to <root>/source, which is docroot, code and config dir at once.
  *
  * Deliberately free of dependencies: source/paths.php loads it before the autoloader. shop-facts

@@ -23,7 +23,7 @@
 
 /**
  * Public layout: this file stays in <root>/vendor/o3-shop/shop-ce/source and <root>/public is the docroot;
- * config/, var/, modules/ and themes/ sit in the project root (see PublicLayout).
+ * config/ and var/ (with the module and theme links in var/modules, var/themes) sit in the project root (see PublicLayout).
  * health.php reads these constants before bootstrap.php.
  * Legacy layout: the shop is copied to <root>/source, which is docroot, code and config dir at once.
  */

@@ -82,7 +82,7 @@ class BasicContext implements BasicContextInterface
     public function getModulesPath(): string
     {
         return $this->isPublicLayout()
-            ? Path::join($this->getShopRootPath(), 'modules')
+            ? Path::join($this->getShopRootPath(), 'var', 'modules')
             : Path::join($this->getSourcePath(), 'modules');
     }
 

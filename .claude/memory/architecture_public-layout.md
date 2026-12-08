@@ -8,7 +8,7 @@ Opt-in via root composer.json `"extra": {"oxideshop": {"layout": "public"}}` (sh
 Runtime detection: shop-ce `PublicLayout::isUsedBy()` (dependency-free; paths.php requires it only when running
 from vendor/) and `Facts::isPublicLayout()` in shop-facts for the tools — same rule, one per package:
 shop-ce in vendor/ AND (public/index.php exists OR composer.json extra.oxideshop.layout = public).
-Own code = Composer path packages in packages/*/* (in the shop repo); modules/, themes/, public/, var/ are
+Own code = Composer path packages in packages/*/* (in the shop repo); public/ and var/ (incl. the link farms var/modules, var/themes) are
 generated and gitignored, so a shop repo is composer.json/.lock + packages/ + config/.
 
 Path roles: `OX_BASE_PATH`/`sShopDir`/`getShopBasePath()` = docroot (URLs are built by stripping sShopDir,

@@ -9,7 +9,8 @@ declare(strict_types=1);
  * Legacy layout: Composer copies the shop, its themes and its modules into source/, which is
  * docroot, code, config and log directory at once. Public layout: shop, themes and modules stay
  * in vendor/. Your own code becomes Composer path packages in packages/ (part of your repository);
- * public/, modules/, themes/, var/ and vendor/ are generated and stay out of git.
+ * public/, var/ (incl. the module and theme links in var/modules, var/themes) and vendor/ are generated
+ * and stay out of git.
  *
  * This script moves everything that belongs to the project out of source/:
  *   - own modules (not installed by Composer)            -> packages/<vendor>/<module>/ + composer.json
@@ -51,10 +52,7 @@ const GITIGNORE_LINES = [
     '/vendor/',
     '/var/',
     '/public/*',
-    '/modules/',
-    '/themes/',
     '/.env',
-    '/.env.dist',
     '/' . BACKUP_DIR . '/',
     '/*.pre-public-layout.bak',
 ];
@@ -63,7 +61,7 @@ const GITIGNORE_LINES = [
 const PATH_PATTERN = '#OX_BASE_PATH|getShopBasePath\\(|INSTALLATION_ROOT_PATH|sShopDir|(?<![A-Za-z0-9_])source/|/\.\./\.\./\.\./|bootstrap\.php#';
 
 /** Own code outside packages/ that may build shop paths too (cron scripts, tools). */
-const SCAN_SKIP_DIRS = ['vendor', 'var', 'public', 'modules', 'themes', 'node_modules', 'tests', LEGACY_DIR, BACKUP_DIR, PACKAGES_DIR];
+const SCAN_SKIP_DIRS = ['vendor', 'var', 'public', 'node_modules', 'tests', LEGACY_DIR, BACKUP_DIR, PACKAGES_DIR];
 
 /**
  * The shop base path (getShopBasePath(), OX_BASE_PATH, sShopDir) is public/ in the new layout, so paths
@@ -95,11 +93,11 @@ function composerTargets(array $installed): array
 
 /**
  * Module service imports are relative to var/generated/; the shop drops imports whose file is gone,
- * so the legacy paths must point at modules/ before source/ is renamed.
+ * so the legacy paths must point at var/modules/ before source/ is renamed.
  */
 function rewriteServiceImports(string $yaml): string
 {
-    return str_replace('../../' . LEGACY_DIR . '/modules/', '../../modules/', $yaml);
+    return str_replace('../../' . LEGACY_DIR . '/modules/', '../modules/', $yaml);
 }
 
 /**
@@ -354,20 +352,20 @@ function planConversion(
     };
 
     // own modules: the module path stays the target directory, so module ids and configuration do not change
-    // modules/ links are created right away (Composer recreates them): the module service imports point into
-    // modules/, and the shop drops imports whose file is missing when it builds its container
+    // var/modules links are created right away (Composer recreates them): the module service imports point into
+    // var/modules, and the shop drops imports whose file is missing when it builds its container
     $links = [];
     foreach ($installed['packages'] ?? $installed as $package) {
         if (($package['type'] ?? '') === 'oxideshop-module') {
             $settings = $package['extra']['oxideshop'] ?? [];
             $target = trim($settings['target-directory'] ?? $package['name'], '/');
-            $links["$root/modules/$target"] = rtrim("$root/vendor/{$package['name']}/" . ($settings['source-directory'] ?? ''), '/');
+            $links["$root/var/modules/$target"] = rtrim("$root/vendor/{$package['name']}/" . ($settings['source-directory'] ?? ''), '/');
         }
     }
     $own = findOwnModules("$source/modules", $targets['modules']);
     foreach ($own['modules'] as $module) {
         $packageDir = $addPackage("modules/$module", packageName($module), 'oxideshop-module', ['target-directory' => $module]);
-        $links["$root/modules/$module"] = "$root/$packageDir";
+        $links["$root/var/modules/$module"] = "$root/$packageDir";
     }
     foreach ($own['leftovers'] as $leftover) {
         if (file_exists("$root/vendor/o3-shop/shop-ce/source/modules/$leftover")) {
@@ -773,7 +771,7 @@ function main(array $argv): void
     $servicesFile = "$root/" . GENERATED_SERVICES;
     $services = is_file($servicesFile) ? (string) file_get_contents($servicesFile) : '';
     if (rewriteServiceImports($services) !== $services) {
-        info('  - ' . GENERATED_SERVICES . ': module service imports -> ../../modules/');
+        info('  - ' . GENERATED_SERVICES . ': module service imports -> ../modules/ (var/modules)');
     }
     info('  - rename ' . LEGACY_DIR . '/ -> ' . BACKUP_DIR . '/');
     foreach ($plan['manual'] as $item) {

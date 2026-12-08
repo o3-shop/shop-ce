@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Added
 - Public layout (opt-in, `"extra": {"oxideshop": {"layout": "public"}}` with shop-composer-plugin): the shop, its
   themes and modules stay in `vendor/`; the project keeps `public/` (document root), `config/` (`config.inc.php`,
-  `bootstrap.custom.php`, `cust_config.inc.php`), `var/` (logs in `var/log`, compile dir `var/tmp`), `modules/` and
-  `themes/` (links into `vendor/` plus own modules and child themes). The setup wizard runs from `public/Setup`.
+  `bootstrap.custom.php`), `var/` (logs in `var/log`, compile dir `var/tmp`, module and theme links in `var/modules`
+  and `var/themes`) and `packages/` (own modules, themes and libraries as Composer path packages). The setup wizard runs from `public/Setup`.
   `bin/convert-to-public-layout.php [--dry-run]` converts an existing `source/` install. The legacy layout is unchanged.
 - Health endpoint `GET /health` (fallback `/health.php`) for monitoring and Docker/Kubernetes probes: JSON
   `{"status":"ok|degraded|fail","checks":{"database":…,"filesystem":…,"shop":…,"mail":…}}`, HTTP 200 for

@@ -1204,7 +1204,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
     {
         if ($absolute) {
             return O3_PUBLIC_LAYOUT
-                ? INSTALLATION_ROOT_PATH . '/themes/'
+                ? INSTALLATION_ROOT_PATH . '/var/themes/'
                 : $this->getConfigParam('sShopDir') . 'Application/views/';
         } else {
             return 'Application/views/';
