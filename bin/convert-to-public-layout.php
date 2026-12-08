@@ -593,7 +593,7 @@ function configSettingsNotInEnv(string $projectConfig, string $coreConfig): arra
     $findings = [];
     foreach ($project as [, $key, $value]) {
         if (!isset($known[$key])) {
-            $findings[$key] = "setting '$key' is not read any more and has no .env variable: move it into a module setting or config/bootstrap.custom.php.";
+            $findings[$key] = "setting '$key' is not read any more: set it in .env as O3SHOP_CONF_$key (exact name).";
         } elseif (!preg_match('/\$_ENV|\$_SERVER|getenv\(/', $value)
             && preg_replace('/\s+/', '', $value) !== preg_replace('/\s+/', '', $known[$key]['default'])
         ) {

@@ -175,7 +175,7 @@ final class ConvertToPublicLayoutTest extends TestCase
         $this->assertSame([
             "setting 'sLogLevel' has a fixed value there: set it in .env as O3SHOP_CONF_LOG_LEVEL.",
             "setting 'blUseRightsRoles' has a fixed value there: set it in .env as O3SHOP_CONF_USERIGHTSROLES.",
-            "setting 'toscaUrl' is not read any more and has no .env variable: move it into a module setting or config/bootstrap.custom.php.",
+            "setting 'toscaUrl' is not read any more: set it in .env as O3SHOP_CONF_toscaUrl (exact name).",
             "setting 'aRobots' has a fixed value there: set it in .env as O3SHOP_CONF_ROBOTS.",
             "setting 'sConfigKey' has a fixed value there: set it in .env as O3SHOP_CONF_CONFIGKEY.",
         ], $findings);
