@@ -309,6 +309,72 @@ function findShopPathUsages(string $dir, string $root, bool $movesToAnotherDirec
 }
 
 /**
+ * Relative paths (__DIR__ . '/...') in moved files that reach another target after the move, e.g. a file that
+ * moves one level deeper or away from a neighbour it requires. Only targets that exist today count.
+ *
+ * @param array<array{0:string,1:string}> $moves
+ * @return string[] "path:line: code (pointed to X, now to Y)", path as it is after the move
+ */
+function findBrokenRelativePaths(string $root, array $moves): array
+{
+    $source = "$root/" . LEGACY_DIR;
+    usort($moves, fn (array $a, array $b): int => strlen($b[0]) <=> strlen($a[0])); // nested moves win
+    $after = function (string $path) use ($moves, $source, $root): string {
+        foreach ($moves as [$from, $to]) {
+            if ($path === $from || str_starts_with($path, "$from/")) {
+                return $to . substr($path, strlen($from));
+            }
+        }
+
+        return str_starts_with("$path/", "$source/") ? "$root/" . BACKUP_DIR . substr($path, strlen($source)) : $path;
+    };
+    $relative = fn (string $path): string => $path === $root ? '.' : (str_starts_with($path, "$root/") ? substr($path, strlen($root) + 1) : $path);
+    $hits = [];
+    foreach ($moves as [$from]) {
+        $files = is_dir($from)
+            ? new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($from, \FilesystemIterator::SKIP_DOTS))
+            : (is_file($from) ? [new \SplFileInfo($from)] : []);
+        foreach ($files as $file) {
+            if (!str_ends_with($file->getFilename(), '.php')) {
+                continue;
+            }
+            $path = $file->getPathname();
+            $newDir = dirname($after($path));
+            foreach (file($path) ?: [] as $number => $line) {
+                preg_match_all('#__DIR__\s*\.\s*[\'"](/[^\'"]*)[\'"]#', $line, $matches);
+                foreach ($matches[1] as $linkPath) {
+                    $target = normalizePath(dirname($path) . $linkPath);
+                    $now = normalizePath($newDir . $linkPath);
+                    if (file_exists($target) && $now !== normalizePath($after($target))) {
+                        $hits[] = $relative($after($path)) . ':' . ($number + 1) . ': ' . trim($line)
+                            . ' (pointed to ' . $relative($target) . ', now to ' . $relative($now) . ')';
+                    }
+                }
+            }
+        }
+    }
+
+    return array_values(array_unique($hits));
+}
+
+/**
+ * Resolves . and .. in an absolute path without touching the filesystem.
+ */
+function normalizePath(string $path): string
+{
+    $parts = [];
+    foreach (explode('/', $path) as $part) {
+        if ($part === '..') {
+            array_pop($parts);
+        } elseif ($part !== '' && $part !== '.') {
+            $parts[] = $part;
+        }
+    }
+
+    return '/' . implode('/', $parts);
+}
+
+/**
  * Pure planning step: what moves where, which files are written, what needs manual work.
  *
  * @param array    $installed  decoded vendor/composer/installed.json
@@ -768,6 +834,20 @@ function reportPathUsages(array $usages): void
     }
 }
 
+/**
+ * @param string[] $brokenPaths
+ */
+function reportBrokenPaths(array $brokenPaths): void
+{
+    if ($brokenPaths === []) {
+        return;
+    }
+    info("\n  ! Moved files whose relative paths now reach another target (fix these):");
+    foreach ($brokenPaths as $line) {
+        info("    $line");
+    }
+}
+
 // ---- CLI --------------------------------------------------------------------
 
 function main(array $argv): void
@@ -837,7 +917,14 @@ function main(array $argv): void
         info("  ! manual: $item");
     }
 
+    // own code that moves one level deeper into packages/ (source/tronet -> packages/local/tronet)
+    $brokenPaths = findBrokenRelativePaths($root, array_values(array_filter(
+        $plan['moves'],
+        fn (array $move): bool => str_starts_with($relative($move[1]), PACKAGES_DIR . '/')
+    )));
+
     if ($dryRun) {
+        reportBrokenPaths($brokenPaths);
         $usages = ownCodeOutsidePackages($root);
         foreach ($plan['moves'] as [$from, $to]) {
             if (str_starts_with($relative($to), PACKAGES_DIR . '/')) {
@@ -915,6 +1002,7 @@ function main(array $argv): void
             array_push($usages, ...findShopPathUsages($script, $root, true));
         }
     }
+    reportBrokenPaths($brokenPaths);
     reportPathUsages($usages);
 
     info("\nDone. Next steps:");

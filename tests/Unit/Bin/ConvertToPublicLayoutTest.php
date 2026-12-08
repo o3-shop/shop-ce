@@ -26,6 +26,7 @@ namespace OxidEsales\EshopCommunity\Tests\Unit\Bin;
 use function O3\PublicLayoutConverter\composerTargets;
 use function O3\PublicLayoutConverter\configSettingsNotInEnv;
 use function O3\PublicLayoutConverter\extendGitignore;
+use function O3\PublicLayoutConverter\findBrokenRelativePaths;
 use function O3\PublicLayoutConverter\findShopPathUsages;
 use function O3\PublicLayoutConverter\moveAutoload;
 use function O3\PublicLayoutConverter\ownCodeOutsidePackages;
@@ -339,6 +340,31 @@ final class ConvertToPublicLayoutTest extends TestCase
         $this->assertStringEqualsFile($file, 'new');
         clearstatcache();
         $this->assertSame(0444, fileperms($file) & 0777);
+    }
+
+    public function testFindsRelativePathsThatMovedFilesNoLongerReach(): void
+    {
+        $files = [
+            '.environment' => 'DEV',
+            'source/bootstrap.custom.php' => "<?php\nrequire_once (__DIR__ . '/tronet/install.php');\n",
+            'source/tronet/install.php' => "<?php\nrequire __DIR__ . '/src/Logger.php';\n",
+            'source/tronet/src/Logger.php' => "<?php\n\$env = __DIR__ . '/../../../.environment';\n\$gone = __DIR__ . '/../../../nothing-here';\n",
+        ];
+        foreach ($files as $path => $content) {
+            (new Filesystem())->dumpFile("$this->root/$path", $content);
+        }
+
+        $this->assertSame(
+            [
+                "config/bootstrap.custom.php:2: require_once (__DIR__ . '/tronet/install.php'); (pointed to source/tronet/install.php, now to config/tronet/install.php)",
+                "packages/local/tronet/src/Logger.php:2: \$env = __DIR__ . '/../../../.environment'; (pointed to .environment, now to packages/.environment)",
+            ],
+            findBrokenRelativePaths($this->root, [
+                ["$this->root/source/bootstrap.custom.php", "$this->root/config/bootstrap.custom.php"],
+                ["$this->root/source/tronet", "$this->root/packages/local/tronet"],
+            ]),
+            'paths inside the moved package still work; missing targets are not reported'
+        );
     }
 
     public function testFindsCodeThatBuildsPathsIntoTheShop(): void
