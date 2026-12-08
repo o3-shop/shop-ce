@@ -14,7 +14,7 @@ Phase 3 of o3-shop/o3-shop#152 (issue #206). Runs the same way locally and in CI
      `oxuserpayments.OXVALUE`) are first decoded on a **MariaDB sidecar** — MySQL
      8.0 removed `ENCODE()/DECODE()`, which is why the shop migrations
      `skipIf(MySQL80)`.
-2. Install o3-shop at `TARGET_VERSION` (default `dev-b-1.7`) against that DB.
+2. Install o3-shop at `TARGET_VERSION` (default `dev-b-2.0`) against that DB.
 3. `vendor/bin/oe-eshop-db_migrate migrations:migrate` + `oe-eshop-db_views_generate`.
 4. `bin/oe-console oe:migrate:verify` — **gate** (non-zero fails the run).
 5. App-level smoke asserts (storefront + admin reachable).
@@ -24,7 +24,7 @@ Phase 3 of o3-shop/o3-shop#152 (issue #206). Runs the same way locally and in CI
 Requires Docker.
 
 ```bash
-# defaults: MariaDB 10.11, PHP 8.2, TARGET_VERSION=dev-b-1.7
+# defaults: MariaDB 10.11, PHP 8.2, TARGET_VERSION=dev-b-2.0
 tests/Migration/e2e/run-migration-e2e.sh
 
 # a specific cell
@@ -47,19 +47,20 @@ Parameters (env vars): `DB_IMAGE`, `PHP_VERSION`, `TARGET_VERSION`, `KEEP`.
 
 `.github/workflows/migration-e2e.yml` runs the full 12-cell matrix
 (`fail-fast: false`) on:
-- `workflow_dispatch` — with an optional `target_version` input (default `dev-b-1.7`).
+- `workflow_dispatch` — with an optional `target_version` input (default `dev-b-2.0`).
 - `pull_request` — only when migration-relevant paths change (it's heavy).
+- every tag push.
 
 ## TARGET_VERSION and `dev-main`
 
 The intent (#206) is to migrate to the **development** line so regressions
-surface — hence a dev version, not a stable tag. Use **`dev-b-1.7`** (the b-1.7
-dev line; `1.7.x-dev` is the equivalent numeric form).
+surface — hence a dev version, not a stable tag. Use **`dev-b-2.0`** (the b-2.0
+dev line; `2.0.x-dev` is the equivalent numeric form).
 
 The literal `dev-main` does **not** resolve: `o3-shop/shop-ce` is the root
-package and `o3-shop/shop-composer-plugin` requires shop-ce `^1.2.0 || dev-*`; a
-branch-style root self-version only satisfies that via a `branch-alias`. This
-repo's `composer.json` now aliases `dev-b-1.7 → 1.7-dev` (added for #206). There
+package and the 2.x sub-packages (e.g. `o3-shop/shop-composer-plugin`) require
+shop-ce `^v2.0.0-beta1`; a branch-style root self-version only satisfies that via
+a `branch-alias`. This repo's `composer.json` aliases `dev-b-2.0 → 2.0-dev`. There
 is no `main` branch on shop-ce, so `dev-main` is intentionally unsupported.
 
 ## Regenerating the fixture
