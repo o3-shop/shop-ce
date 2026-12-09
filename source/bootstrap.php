@@ -22,11 +22,7 @@
 error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE);
 ini_set('display_errors', '0');
 
-define('INSTALLATION_ROOT_PATH', dirname(__DIR__));
-define('OX_BASE_PATH', INSTALLATION_ROOT_PATH . DIRECTORY_SEPARATOR . 'source' . DIRECTORY_SEPARATOR);
-define('OX_LOG_FILE', OX_BASE_PATH . 'log' . DIRECTORY_SEPARATOR . 'oxideshop.log');
-define('OX_OFFLINE_FILE', OX_BASE_PATH . 'offline.html');
-define('VENDOR_PATH', INSTALLATION_ROOT_PATH . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR);
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'paths.php';
 
 /**
  * Provide a handler for catchable fatal errors, like failed requirement of files.
@@ -285,7 +281,7 @@ unset($debugMode);
  * Generic utility method file.
  * The global object factory function oxNew is defined here.
  */
-require_once OX_BASE_PATH . 'oxfunctions.php';
+require_once O3_SOURCE_PATH . 'oxfunctions.php';
 
 /**
  * Custom bootstrap functionality.
@@ -298,7 +294,7 @@ if (@is_readable(OX_BASE_PATH . 'modules/functions.php')) {
  * The functions defined conditionally in this file may have been overwritten in 'modules/functions.php',
  * so their functionality may have changed completely.
  */
-require_once OX_BASE_PATH . 'overridablefunctions.php';
+require_once O3_SOURCE_PATH . 'overridablefunctions.php';
 
 //sets default PHP ini params
 ini_set('session.name', 'sid');
@@ -390,6 +386,6 @@ function writeToLog($message)
  * The is_readable() guard means no error or warning is raised when the file
  * is absent (the default state of the repository).
  */
-if (is_readable(OX_BASE_PATH . 'bootstrap.custom.php')) {
-    require OX_BASE_PATH . 'bootstrap.custom.php';
+if (is_readable(getShopConfigDir() . 'bootstrap.custom.php')) {
+    require getShopConfigDir() . 'bootstrap.custom.php';
 }

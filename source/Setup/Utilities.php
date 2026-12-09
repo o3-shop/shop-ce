@@ -170,7 +170,9 @@ class Utilities extends Core
         }
 
         $aParams['sShopDir'] = str_replace('\\', '/', $this->_extractPath(preg_split("/\\\|\//", $sFilepath)));
-        $aParams['sCompileDir'] = $aParams['sShopDir'] . 'tmp/';
+        $aParams['sCompileDir'] = O3_PUBLIC_LAYOUT
+            ? str_replace('\\', '/', INSTALLATION_ROOT_PATH) . '/var/tmp/'
+            : $aParams['sShopDir'] . 'tmp/';
 
         // try referer
         $sFilepath = @$_SERVER['HTTP_REFERER'];

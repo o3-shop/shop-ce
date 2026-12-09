@@ -998,7 +998,7 @@ class NavigationTree extends Base
     {
         if (!$loadDynContents) {
             // getting dyn info from oxid server is off, so getting local menu path
-            $fullAdminDir = getShopBasePath() . 'Application/views/admin';
+            $fullAdminDir = O3_SOURCE_PATH . 'Application/views/admin';
 
             return $fullAdminDir . '/dynscreen_local.xml';
         }

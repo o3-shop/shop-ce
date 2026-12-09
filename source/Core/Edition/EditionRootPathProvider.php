@@ -51,7 +51,7 @@ class EditionRootPathProvider
     public function getDirectoryPath()
     {
         $editionsPath = VENDOR_PATH . static::EDITIONS_DIRECTORY;
-        $path = getShopBasePath();
+        $path = O3_SOURCE_PATH;
 
         return realpath($path) . DIRECTORY_SEPARATOR;
     }

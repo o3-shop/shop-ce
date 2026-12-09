@@ -373,10 +373,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
             $adminThemeName = $this->getContainer()
                 ->get(AdminThemeBridgeInterface::class)
                 ->getActiveTheme();
-            $sourceDirectory =
-                $config->getAppDir() .
-                'views' . DIRECTORY_SEPARATOR .
-                $adminThemeName . DIRECTORY_SEPARATOR;
+            $sourceDirectory = $config->getViewsDir() . $adminThemeName . DIRECTORY_SEPARATOR;
 
             foreach ($langArray as $langKey => $language) {
                 $filePath = $sourceDirectory . $language->abbr . DIRECTORY_SEPARATOR . 'lang.php';
@@ -753,7 +750,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
 
         //get theme lang files
         if ($sTheme) {
-            $sThemePath = $sAppDir . 'views/' . $sTheme . '/' . $sLang;
+            $sThemePath = $oConfig->getViewsDir() . $sTheme . '/' . $sLang;
             $aLangFiles[] = $sThemePath . '/lang.php';
             $aLangFiles = $this->_appendLangFile($aLangFiles, $sThemePath);
         }
@@ -780,12 +777,11 @@ class Language extends \OxidEsales\Eshop\Core\Base
     {
         $oConfig = $this->getConfig();
         $sCustomTheme = $oConfig->getConfigParam('sCustomTheme');
-        $sAppDir = $oConfig->getAppDir();
         $sLang = \OxidEsales\Eshop\Core\Registry::getLang()->getLanguageAbbr($language);
         $aLangFiles = [];
 
         if ($sCustomTheme) {
-            $sCustPath = $sAppDir . 'views/' . $sCustomTheme . '/' . $sLang;
+            $sCustPath = $oConfig->getViewsDir() . $sCustomTheme . '/' . $sLang;
             $aLangFiles[] = $sCustPath . '/lang.php';
             $aLangFiles = $this->_appendLangFile($aLangFiles, $sCustPath);
         }
@@ -815,10 +811,8 @@ class Language extends \OxidEsales\Eshop\Core\Base
 
         // admin lang files
         $adminThemeName = $this->getContainer()->get(AdminThemeBridgeInterface::class)->getActiveTheme();
-        $adminPath = $appDirectory .
-            'views' . DIRECTORY_SEPARATOR .
-            $adminThemeName . DIRECTORY_SEPARATOR .
-            $language;
+        $viewsDirectory = $config->getViewsDir();
+        $adminPath = $viewsDirectory . $adminThemeName . DIRECTORY_SEPARATOR . $language;
 
         $langFiles[] = $adminPath . DIRECTORY_SEPARATOR . 'lang.php';
         $langFiles[] = $appDirectory .
@@ -831,13 +825,13 @@ class Language extends \OxidEsales\Eshop\Core\Base
         // the child cust_lang.php is added last and wins over everything)
         $customAdminThemeName = $config->getAdminCustomTheme();
         if ($customAdminThemeName !== '') {
-            $customAdminPath = $appDirectory . 'views' . DIRECTORY_SEPARATOR . $customAdminThemeName . DIRECTORY_SEPARATOR . $language;
+            $customAdminPath = $viewsDirectory . $customAdminThemeName . DIRECTORY_SEPARATOR . $language;
             $langFiles[] = $customAdminPath . DIRECTORY_SEPARATOR . 'lang.php';
             $langFiles = $this->_appendLangFile($langFiles, $customAdminPath);
         }
 
         // themes options lang files
-        $themePath = $appDirectory . 'views/*/' . $language;
+        $themePath = $viewsDirectory . '*/' . $language;
         $langFiles = $this->_appendLangFile($langFiles, $themePath, 'options');
 
         // module language files
@@ -914,8 +908,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
     private function getCustomFilePath($language, $themeName)
     {
         $config = $this->getConfig();
-        return $config->getAppDir() .
-            'views' . DIRECTORY_SEPARATOR .
+        return $config->getViewsDir() .
             $themeName . DIRECTORY_SEPARATOR .
             $language . DIRECTORY_SEPARATOR .
             'cust_lang.php';
@@ -1085,8 +1078,7 @@ class Language extends \OxidEsales\Eshop\Core\Base
     private function getLanguageMappingFilePath($language, $themeName)
     {
         $config = $this->getConfig();
-        return $config->getAppDir() . DIRECTORY_SEPARATOR .
-            'views' . DIRECTORY_SEPARATOR .
+        return $config->getViewsDir() .
             $themeName . DIRECTORY_SEPARATOR .
             Registry::getLang()->getLanguageAbbr($language) . DIRECTORY_SEPARATOR .
             'map.php';

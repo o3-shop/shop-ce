@@ -44,4 +44,4 @@ function isSearchEngineUrl()
 }
 
 // executing regular routines ...
-require 'index.php';
+require __DIR__ . '/index.php';

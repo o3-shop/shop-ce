@@ -19,6 +19,7 @@ parameters:
     scanFiles:
         - source/oxfunctions.php
         - source/overridablefunctions.php
+        - source/paths.php
     reportUnmatchedIgnoredErrors: false
 
 services:
