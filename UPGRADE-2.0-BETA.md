@@ -159,6 +159,10 @@ are in `.env`, then:
 
 3. Point the web server's document root at `public/`. It must follow symlinks
    (Apache: `Options +FollowSymLinks`, `AllowOverride All` for `.htaccess`).
+   With the `php:*-apache` Docker image, the document root comes from
+   `ENV APACHE_DOCUMENT_ROOT` in your Dockerfile: set it to
+   `/var/www/html/public` and rebuild the image. Until then Apache answers
+   every request with 404, because `source/` is gone.
    Make `var/`, `public/out/pictures`, `public/out/media`,
    `public/out/downloads` and `public/export` writable for the web server.
 
