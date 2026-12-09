@@ -17,7 +17,7 @@ Run everything in the shop root (the directory with `composer.json` and `vendor/
    the old Symfony/Doctrine pins, which block 2.0.
 
    ```bash
-   curl -fsSLo pre-update.php https://raw.githubusercontent.com/o3-shop/shop-ce/v2.0.0-beta2/bin/pre-update.php
+   curl -fsSLo pre-update.php https://raw.githubusercontent.com/o3-shop/shop-ce/v2.0.0-beta3/bin/pre-update.php
    php pre-update.php --dry-run   # shows the changes
    php pre-update.php
    rm pre-update.php
@@ -28,8 +28,8 @@ Run everything in the shop root (the directory with `composer.json` and `vendor/
 
    ```json
    "require": {
-       "o3-shop/shop-ce": "v2.0.0-beta2",
-       "o3-shop/shop-facts": "v2.0.0-beta1",
+       "o3-shop/shop-ce": "v2.0.0-beta3",
+       "o3-shop/shop-facts": "v2.0.0-beta3",
        "o3-shop/o3-theme": "^v2.0.0-beta1",
        "o3-shop/wave-theme": "^v2.0.0-beta1",
        "o3-shop/shop-demodata-ce": "^v2.0.0-beta1",
@@ -53,9 +53,9 @@ Run everything in the shop root (the directory with `composer.json` and `vendor/
    vendor/bin/oe-console oe:cache:clear
    ```
 
-4. From the beta after `v2.0.0-beta2` on, `source/config.inc.php` and
+4. From `v2.0.0-beta3` on, `source/config.inc.php` and
    `cust_config.inc.php` are no longer read: move every value you changed
-   there to an `O3SHOP_CONF_*` variable in `.env` (`.env.example` lists them
+   there to an `O3SHOP_CONF_*` variable in `.env` (`vendor/o3-shop/shop-ce/.env.example` lists them
    all with their defaults), then delete both files. A setting without a
    listed variable (e.g. one a module reads, such as `toscaUrl`) is set with
    its exact name after the prefix: `O3SHOP_CONF_toscaUrl="…"`. The type
@@ -66,7 +66,7 @@ Run everything in the shop root (the directory with `composer.json` and `vendor/
 
 ## Optional: move to the public layout
 
-From the beta after `v2.0.0-beta2` on, a shop can keep the shop itself, its
+From `v2.0.0-beta3` on, a shop can keep the shop itself, its
 themes and its Composer modules in `vendor/`. Composer then no longer copies
 them to `source/`. Your own modules, themes and libraries become Composer
 packages in `packages/`, inside your repository. Everything else outside
@@ -204,11 +204,14 @@ package itself does not change.
 ## New installation
 
 ```bash
-composer create-project o3-shop/o3-shop my-shop v2.0.0-beta2
+composer create-project o3-shop/o3-shop my-shop v2.0.0-beta3
 ```
 
-From the beta after `v2.0.0-beta2` on, new projects use the public layout
+From `v2.0.0-beta3` on, new projects use the public layout
 (see above): point the web server's document root at `my-shop/public/`
 (following symlinks) and open `/Setup` in the browser to install. The
-project's `.gitignore` already keeps everything generated out of git: a new
-shop repository starts with `.gitignore`, `composer.json` and `composer.lock`.
+project's `.gitignore` keeps `vendor/`, `var/`, `public/` and `.env` out of
+git: commit `.gitignore`, `composer.json`, `composer.lock` and `packages/`.
+The template also brings its own `.github/`, `docker/demo/` and `LICENSE`, and
+the install generates `.ide-helper.php`, `.phpstorm.meta.php` and
+`test_config.yml`; delete or ignore what you don't need.
