@@ -44,6 +44,17 @@ Run everything in the shop root (the directory with `composer.json` and `vendor/
 
    Keep your own non-`o3-shop` requires and the `replace` block the script added.
 
+   If `require-dev` lists `o3-shop/testing-library` or `o3-shop/shop-ide-helper`,
+   raise them too: their 1.x versions only accept `o3-shop/shop-facts` 1.x, and
+   `composer update` fails with "requires o3-shop/shop-facts ^1.0".
+
+   ```json
+   "require-dev": {
+       "o3-shop/testing-library": "^v2.0.2",
+       "o3-shop/shop-ide-helper": "^v2.0.0-beta1"
+   }
+   ```
+
 3. Update the packages, run the migrations, regenerate the views, and clear the cache:
 
    ```bash
