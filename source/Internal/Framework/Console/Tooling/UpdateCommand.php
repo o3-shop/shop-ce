@@ -41,7 +41,7 @@ final class UpdateCommand extends Command
 
     protected function configure(): void
     {
-        $this->setDescription('Updates the shop: doctor, composer update, migrations, views, cache clear.')
+        $this->setDescription('Updates the shop in maintenance mode: doctor, composer update, migrations, views, cache clear.')
             ->addOption('dry-run', null, InputOption::VALUE_NONE, 'Run the doctor and print the steps only')
             ->addOption('no-composer', null, InputOption::VALUE_NONE, 'Skip composer update');
     }
@@ -65,19 +65,38 @@ final class UpdateCommand extends Command
             $steps = ['composer update' => [...($this->composer)(), 'update', '--no-interaction']] + $steps;
         }
 
-        foreach ($steps as $label => $command) {
-            if ($input->getOption('dry-run')) {
+        if ($input->getOption('dry-run')) {
+            foreach ($steps as $label => $command) {
                 $output->writeln("would run $label: " . implode(' ', $command));
-                continue;
             }
+            return self::SUCCESS;
+        }
+
+        // an owner who switched maintenance on before the update keeps it on afterwards
+        $switchMaintenance = !is_file($this->paths->maintenanceFlag());
+        if ($switchMaintenance && $this->maintenance('on', $output) !== 0) {
+            return self::FAILURE;
+        }
+
+        foreach ($steps as $label => $command) {
             $output->writeln("<comment>$label</comment>");
             if ($this->runner->run($command, $root, $output) !== 0) {
                 $output->writeln("<error>✖ $label failed. Later steps were not run.</error>");
+                $output->writeln(sprintf(
+                    '<comment>The storefront stays in maintenance. Fix the error, then run "%s shop:update" again'
+                    . ' or "%1$s shop:maintenance off".</comment>',
+                    $this->paths->consoleCommand()
+                ));
                 return self::FAILURE;
             }
             $output->writeln("<info>✔ $label</info>");
         }
 
-        return self::SUCCESS;
+        return $switchMaintenance ? $this->maintenance('off', $output) : self::SUCCESS;
+    }
+
+    private function maintenance(string $state, OutputInterface $output): int
+    {
+        return $this->getApplication()->find('shop:maintenance')->run(new ArrayInput(['state' => $state]), $output);
     }
 }

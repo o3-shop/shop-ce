@@ -26,6 +26,9 @@ use Composer\InstalledVersions;
 use OxidEsales\EshopCommunity\Internal\Container\ContainerFactory;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Composer;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Doctor\DoctorCommand;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\IdeHelperCommand;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Install\InstallCommand;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\MaintenanceCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeLangCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeModuleCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeThemeCommand;
@@ -98,7 +101,10 @@ final class O3Application extends Application
             new MakeThemeCommand($paths, $scaffolder),
             new MakeLangCommand($paths, $scaffolder),
             new DoctorCommand(DoctorCommand::defaultChecks($paths)),
+            new MaintenanceCommand($paths),
+            new IdeHelperCommand($paths, $runner),
             new UpdateCommand($paths, $runner, $composer),
+            new InstallCommand($paths, $runner),
         ], $console);
     }
 

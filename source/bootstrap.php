@@ -25,6 +25,21 @@ ini_set('display_errors', '0');
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'paths.php';
 
 /**
+ * Maintenance mode ("php o3 shop:maintenance on"): the storefront answers 503 before any shop code loads,
+ * because vendor/ may be mid-update. The admin and the CLI keep working.
+ */
+if (PHP_SAPI !== 'cli' && !defined('OX_IS_ADMIN') && is_file(INSTALLATION_ROOT_PATH . '/var/maintenance')) {
+    if (!headers_sent()) {
+        header('HTTP/1.1 503 Service Unavailable');
+        header('Retry-After: 3600');
+    }
+    if (is_readable(OX_OFFLINE_FILE)) {
+        readfile(OX_OFFLINE_FILE);
+    }
+    exit;
+}
+
+/**
  * Provide a handler for catchable fatal errors, like failed requirement of files.
  * No information about paths or file names must be disclosed to the frontend,
  * as this would be a security problem on productive systems.
