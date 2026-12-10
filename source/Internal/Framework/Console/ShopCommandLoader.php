@@ -86,8 +86,14 @@ final class ShopCommandLoader implements CommandLoaderInterface
                     $command->getAliases(),
                     $command->getDescription(),
                     $command->isHidden(),
-                    fn () => $this->prepare($command->getCommand())
-                        ?? throw new CommandNotFoundException(sprintf('Command "%s" is not active in this shop.', $name))
+                    function () use ($command, $name): Command {
+                        try {
+                            return $this->prepare($command->getCommand())
+                                ?? throw new CommandNotFoundException(sprintf('Command "%s" is not active in this shop.', $name));
+                        } catch (\Throwable $e) {
+                            return new UnavailableCommand($name, $e->getMessage());
+                        }
+                    }
                 )
                 : $this->prepare($command);
         } catch (\Throwable $e) {

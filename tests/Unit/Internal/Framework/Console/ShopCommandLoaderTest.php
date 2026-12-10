@@ -25,12 +25,15 @@ namespace OxidEsales\EshopCommunity\Tests\Unit\Internal\Framework\Console;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\ShopCommandLoader;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\UnavailableCommand;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Command\LazyCommand;
 use Symfony\Component\Console\CommandLoader\FactoryCommandLoader;
 use Symfony\Component\Console\Exception\CommandNotFoundException;
 use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\Console\Output\OutputInterface;
 
 final class ShopCommandLoaderTest extends TestCase
 {
@@ -111,5 +114,50 @@ final class ShopCommandLoaderTest extends TestCase
 
         $this->expectException(CommandNotFoundException::class);
         $loader->get('nope');
+    }
+
+    private function application(Command $lazyTarget, string $name, bool $hidden = false, ?\Closure $factory = null): Application
+    {
+        $loader = new ShopCommandLoader(fn () => new FactoryCommandLoader([
+            $name => fn () => new LazyCommand($name, [], 'desc', $hidden, $factory ?? fn () => $lazyTarget),
+        ]));
+        $app = new Application();
+        $app->setAutoExit(false);
+        $app->setCatchExceptions(false);
+        $app->setCommandLoader($loader);
+
+        return $app;
+    }
+
+    public function testLazyCommandFailingToConstructBecomesUnavailable(): void
+    {
+        $app = $this->application(new Command('x'), 'needs:db', false, fn () => throw new \RuntimeException('DB down'));
+
+        $out = new BufferedOutput();
+        $this->assertSame(0, $app->run(new ArrayInput(['command' => 'list', '--format' => 'json']), $out));
+        $this->assertStringContainsString('needs:db', $out->fetch());
+
+        $out = new BufferedOutput();
+        $this->assertSame(1, $app->run(new ArrayInput(['command' => 'needs:db']), $out));
+        $this->assertStringContainsString('DB down', $out->fetch());
+    }
+
+    public function testLazyCommandWithoutIntReturnExitsZero(): void
+    {
+        $legacy = new class ('legacy:cmd') extends Command {
+            protected function execute(InputInterface $input, OutputInterface $output)
+            {
+            }
+        };
+        $app = $this->application($legacy, 'legacy:cmd');
+
+        $this->assertSame(0, $app->run(new ArrayInput(['command' => 'legacy:cmd']), new BufferedOutput()));
+    }
+
+    public function testHiddenFlagIsPreserved(): void
+    {
+        $app = $this->application(new Command('h:c'), 'h:c', true);
+
+        $this->assertTrue($app->get('h:c')->isHidden());
     }
 }
