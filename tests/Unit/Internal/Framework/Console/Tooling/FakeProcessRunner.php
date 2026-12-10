@@ -30,6 +30,9 @@ final class FakeProcessRunner implements ProcessRunner
     /** @var list<list<string>> */
     public array $calls = [];
 
+    /** called on every run, e.g. to assert state while a step runs */
+    public ?\Closure $onRun = null;
+
     /** @param array<string, int> $exitCodes keyed by the argv joined with spaces; default 0 */
     public function __construct(private readonly array $exitCodes = [])
     {
@@ -38,6 +41,9 @@ final class FakeProcessRunner implements ProcessRunner
     public function run(array $command, string $cwd, OutputInterface $output): int
     {
         $this->calls[] = $command;
+        if ($this->onRun !== null) {
+            ($this->onRun)($command);
+        }
 
         return $this->exitCodes[implode(' ', $command)] ?? 0;
     }

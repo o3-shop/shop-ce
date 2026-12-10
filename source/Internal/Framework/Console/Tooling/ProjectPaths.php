@@ -79,6 +79,12 @@ final class ProjectPaths
         return $this->root . '/packages';
     }
 
+    /** read by bootstrap.php: while it exists the storefront answers 503 */
+    public function maintenanceFlag(): string
+    {
+        return $this->root . '/var/maintenance';
+    }
+
     public function envFile(): string
     {
         return $this->root . '/.env';

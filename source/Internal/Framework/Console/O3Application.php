@@ -32,6 +32,7 @@ use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeThemeC
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\PackageScaffolder;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\ProjectPaths;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\SymfonyProcessRunner;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\MaintenanceCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\UpdateCommand;
 use OxidEsales\EshopCommunity\Internal\Transition\Utility\BasicContext;
 use Symfony\Component\Console\Application;
@@ -98,6 +99,7 @@ final class O3Application extends Application
             new MakeThemeCommand($paths, $scaffolder),
             new MakeLangCommand($paths, $scaffolder),
             new DoctorCommand(DoctorCommand::defaultChecks($paths)),
+            new MaintenanceCommand($paths),
             new UpdateCommand($paths, $runner, $composer),
         ], $console);
     }
