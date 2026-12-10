@@ -38,28 +38,38 @@ Out of scope (follow-up issues): `shop:install` (replaces `bin/o3-setup`),
 `make:*`, `shop:doctor`, `shop:update`. They live in
 `source/Internal/Framework/Console/Tooling/` and are registered directly on the
 application (not via the DI container). They receive a `ProjectPaths` value object
-(project root, shop source path, layout, `.env` path) and must not use `Registry`,
+(project root, shop source path, themes path, layout, `.env` path) and must not use `Registry`,
 `oxNew`, the container or the database. Exception: `shop:doctor`'s database check,
 which opens one PDO connection from the `.env` credentials.
 
 ### Shop commands
 
-Every `console.command` service: the core ones and those of modules. They are provided
-by `ShopCommandLoader` (Symfony `CommandLoaderInterface`):
+Every `console.command` service: the core ones and those of modules.
 
-- `has()` / `getNames()` answer from the command cache `var/console-commands.php`
-  (`[name => ['description' => …, 'aliases' => […], 'hidden' => bool]]`). It is written
-  in `ContainerFactory::initializeContainer()` right after `$this->cache->put()`, and
-  deleted in `resetContainer()` / cache invalidation, so it never drifts from the
-  compiled container (module activation already resets the container).
-- `get($name)` boots the shop: `--shop-id` handling as today, `bootstrap.php`, container,
-  and returns the real service.
-- No cache yet (first run, cleared `var/`): `getNames()` tries to boot the shop once to
-  build it. If booting fails, `list` shows the light commands and one line
+Measured on b-2.0 (2026-12-10): `bootstrap.php` and building the DI container need no
+database. `oe-console list` fails because `ServicesCommandsProvider::getCommands()`
+instantiates every command, and several command constructors open the Doctrine
+connection. So no command cache file is needed; it is enough never to instantiate a
+command just to list it.
+
+`ShopCommandLoader` (Symfony `CommandLoaderInterface`) wraps the container's
+`console.command_loader`:
+
+- The shop (`bootstrap.php` + container) is booted on the first `has()` / `getNames()` /
+  `get()` call, never before. `--shop-id` is handled before that, as today.
+- `has()` / `getNames()` answer from the container's command map: no instantiation.
+- Every core command gets a `description` on its `console.command` tag, so Symfony's
+  `AddConsoleCommandPass` wraps it in a `LazyCommand`; `list` and `help` read name and
+  description from it and never construct the command.
+- A module command without a tag description is constructed for `list`, as before. If its
+  constructor throws (e.g. no database), the loader returns a placeholder with the
+  description `⚠ unavailable: <message>`; running it prints the message, exit 1.
+- Shop-aware commands (`AbstractShopAwareCommand`) inactive in the current shop are
+  reported as not found when constructed.
+- If the boot itself fails (broken `.env`, missing `vendor/`), `list` shows the light
+  commands and one line
   `⚠ Shop commands unavailable: <exception message>. Run "php o3 shop:doctor".`
   No stack trace. Running a shop command in that state prints the same line, exit 1.
-- Symfony `LazyCommand` wrappers carry name/description/aliases so `list` and `help`
-  never instantiate a shop command.
 
 ## 3. Names
 
@@ -106,8 +116,8 @@ packages/acme/hello/
   src/
   Application/translations/de/acme_hello_lang.php
   Application/translations/en/acme_hello_lang.php
-  views/admin/de/acme_hello_admin_lang.php
-  views/admin/en/acme_hello_admin_lang.php
+  Application/views/admin/de/acme_hello_admin_lang.php
+  Application/views/admin/en/acme_hello_admin_lang.php
   README.md
 ```
 
@@ -123,14 +133,26 @@ Child theme package (type `oxideshop-theme`): `theme.php` with `parentTheme`, `t
 
 ### `make:lang <code>`
 
-Options: `--from` (default `en`), `--no-require`.
+Options: `--from` (default `en`), `--theme` (theme id whose translations are copied too,
+optional), `--no-require`.
 
 A language pack is a module package `packages/local/lang-<code>/` (id `lang_<code>`).
-It contains copies of the `--from` language's shop translations
-(`Application/translations/<code>/`), admin translations (`views/admin/<code>/`) and
-active-theme translations, with the `charset` entry kept as UTF-8. Next steps printed:
-activate the module, then add the language in Admin → Master Settings → Languages.
-The command does not write the language list itself (that needs the database).
+Module translations are loaded from `Application/translations/<lang>/*_lang.php` and
+`Application/views/admin/<lang>/*_lang.php` of every active module, after the shop's and
+the theme's, so the pack provides a complete language:
+
+| Copied from | To |
+|---|---|
+| `<shop source>/Application/translations/<from>/lang.php` | `Application/translations/<code>/shop_lang.php` |
+| `<shop source>/Application/translations/<from>/translit_lang.php` | `Application/translations/<code>/translit_lang.php` |
+| `<shop source>/Application/views/admin/<from>/lang.php` | `Application/views/admin/<code>/admin_lang.php` |
+| `<shop source>/Application/views/admin/<from>/help_lang.php` | `Application/views/admin/<code>/help_lang.php` |
+| `<themes>/<theme>/<from>/lang.php` (with `--theme`) | `Application/translations/<code>/theme_<theme>_lang.php` |
+
+`$sLangName` is set to `<code>` in each copy (the translator renames it). Next steps
+printed: translate the files, activate the module, add the language in Admin → Master
+Settings → Languages. The command does not write the language list itself (that needs
+the database).
 
 ## 5. `shop:update`
 
@@ -141,12 +163,10 @@ Steps, each printed with ✔ / ✖; stops at the first failure and shows that st
 1. `shop:doctor` (in process; aborts on any ✖).
 2. `composer update --no-interaction` (the `composer` on `PATH`, else `composer.phar` in
    the project root; skipped with `--no-composer`).
-3. `php o3 migrate`, `php o3 views:generate`, `php o3 cache:clear`, each as a
+3. `vendor/bin/oe-eshop-db_migrate migrations:migrate`,
+   `vendor/bin/oe-eshop-db_views_generate` and `php o3 cache:clear`, each as a
    subprocess (`symfony/process`) so they run on the freshly updated code, not the
    classes already loaded before step 2.
-
-`migrate` and `views:generate` are thin wrappers registered as shop commands around
-`oe-eshop-db_migrate migrations:migrate` and `oe-eshop-db_views_generate`.
 
 `--dry-run` prints the steps and runs only step 1.
 
@@ -163,8 +183,8 @@ with status ok/warn/fail and one message). Exit 1 on any fail.
 | Directories | `var/`, compile dir, `out/pictures`, `out/media`, `export/` not writable | |
 | Layout | | legacy `source/` layout: hint to `convert-to-public-layout.php` |
 
-The `.env` and permission logic reuses `NavigationController::getConfigurationWarnings()`
-where it already exists, moved to a shared helper both call.
+The `.env` checks mirror `NavigationController::getConfigurationWarnings()` (five lines;
+not worth a shared helper across the admin controller and the CLI).
 
 ## 7. Testing
 
