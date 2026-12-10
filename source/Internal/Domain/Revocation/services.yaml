@@ -22,4 +22,4 @@ services:
     # in without renaming the published entry-point.
     OxidEsales\EshopCommunity\Internal\Domain\Revocation\TemplateValidator\CheckTemplatesCommand:
         tags:
-            - { name: 'console.command', command: 'o3:check-templates' }
+            - { name: 'console.command', command: 'template:check|o3:check-templates', description: 'Verify that every asset (templates + translations) the §356a electronic revocation feature needs is in place for the active shop, theme, and active languages. Future features may register additional checks under the same command name.' }

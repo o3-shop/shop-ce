@@ -25,13 +25,22 @@ use OxidEsales\Eshop\Core\ConfigFile;
 
 class OxConfigFileTest extends \OxidTestCase
 {
-    /** @var array<string, string|false> env values to restore */
+    /** @var array<string, array{env: ?string, server: ?string, process: string|false}> each source restored on its own */
     private array $envBackup = [];
 
     protected function tearDown(): void
     {
-        foreach ($this->envBackup as $name => $value) {
-            $this->writeEnv($name, $value === false ? null : $value);
+        foreach ($this->envBackup as $name => $backup) {
+            $this->writeEnv($name, null);
+            if ($backup['env'] !== null) {
+                $_ENV[$name] = $backup['env'];
+            }
+            if ($backup['server'] !== null) {
+                $_SERVER[$name] = $backup['server'];
+            }
+            if ($backup['process'] !== false) {
+                putenv("$name={$backup['process']}");
+            }
         }
         $this->envBackup = [];
         parent::tearDown();
@@ -40,7 +49,7 @@ class OxConfigFileTest extends \OxidTestCase
     private function setEnv(string $name, ?string $value): void
     {
         if (!array_key_exists($name, $this->envBackup)) {
-            $this->envBackup[$name] = $_ENV[$name] ?? $_SERVER[$name] ?? getenv($name);
+            $this->envBackup[$name] = ['env' => $_ENV[$name] ?? null, 'server' => $_SERVER[$name] ?? null, 'process' => getenv($name)];
         }
         $this->writeEnv($name, $value);
     }

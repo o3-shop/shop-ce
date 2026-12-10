@@ -79,7 +79,7 @@
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
-    "bin": ["bin/oe-console", "bin/release"],
+    "bin": ["bin/oe-console", "bin/release", "o3"],
     "scripts": {
         "post-install-cmd": [
             "OxidEsales\\EshopCommunity\\Core\\ShopVersionGenerator::generate",

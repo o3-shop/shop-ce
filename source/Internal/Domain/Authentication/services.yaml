@@ -31,9 +31,9 @@ services:
   OxidEsales\EshopCommunity\Internal\Domain\Authentication\Command\UserChangePasswordCommand:
     class: OxidEsales\EshopCommunity\Internal\Domain\Authentication\Command\UserChangePasswordCommand
     tags:
-      - { name: 'console.command', command: 'oe:user:change-password' }
+      - { name: 'console.command', command: 'user:change-password|oe:user:change-password', description: 'Change or reset the password of an existing oxuser.' }
 
   OxidEsales\EshopCommunity\Internal\Domain\Authentication\Command\UserCreateCommand:
     class: OxidEsales\EshopCommunity\Internal\Domain\Authentication\Command\UserCreateCommand
     tags:
-      - { name: 'console.command', command: 'oe:user:create' }
+      - { name: 'console.command', command: 'user:create|oe:user:create', description: 'Create a new oxuser (admin or storefront customer).' }

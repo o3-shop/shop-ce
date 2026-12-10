@@ -24,10 +24,14 @@ declare(strict_types=1);
 namespace OxidEsales\EshopCommunity\Internal\Framework\Console\CommandsProvider;
 
 use OxidEsales\EshopCommunity\Internal\Framework\Console\AbstractShopAwareCommand;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\CommandExitCodeShim;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Command\LazyCommand;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
+/**
+ * @deprecated since v2.0.0; bin/oe-console and php o3 use O3Application
+ */
 class ServicesCommandsProvider implements CommandsProviderInterface
 {
     /**
@@ -79,30 +83,7 @@ class ServicesCommandsProvider implements CommandsProviderInterface
             }
         }
 
-        return array_map($this->allowMissingExitCode(...), $this->commands);
-    }
-
-    /**
-     * Symfony 5 throws a TypeError when Command::execute() returns no int, while
-     * Symfony 3.4 treated a missing return value as exit code 0. OXID 6.4-era module
-     * commands often end execute() without a return, so such commands run through
-     * setCode(), which Symfony 5.4 still allows to return null (and maps to 0).
-     *
-     * @param Command $command
-     * @return Command
-     */
-    private function allowMissingExitCode(Command $command): Command
-    {
-        $execute = new \ReflectionMethod($command, 'execute');
-        $returnType = $execute->getReturnType();
-        $isOverridden = $execute->getDeclaringClass()->getName() !== Command::class;
-        $declaresInt = $returnType instanceof \ReflectionNamedType && $returnType->getName() === 'int';
-
-        if ($isOverridden && !$declaresInt) {
-            $command->setCode($execute->getClosure($command));
-        }
-
-        return $command;
+        return array_map(CommandExitCodeShim::wrap(...), $this->commands);
     }
 
     /**

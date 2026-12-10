@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [unreleased]
 
 ### Added
+- `php o3` console: lists and runs tooling without a database; `make:module`, `make:theme`, `make:lang`,
+  `shop:doctor`, `shop:update`; short command names (`module:activate`, `cache:clear`, …) with the `oe:*` names
+  kept as aliases. `convert-to-public-layout.php` adds `./o3` to the project.
 - Public layout (opt-in, `"extra": {"oxideshop": {"layout": "public"}}` with shop-composer-plugin): the shop, its
   themes and modules stay in `vendor/`; the project keeps `public/` (document root), `config/`
   (`bootstrap.custom.php`), `var/` (logs in `var/log`, compile dir `var/tmp`, module and theme links in `var/modules`

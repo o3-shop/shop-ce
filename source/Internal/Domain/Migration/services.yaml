@@ -18,9 +18,9 @@ services:
   OxidEsales\EshopCommunity\Internal\Domain\Migration\Command\MigrationStatusCommand:
     class: OxidEsales\EshopCommunity\Internal\Domain\Migration\Command\MigrationStatusCommand
     tags:
-      - { name: 'console.command', command: 'oe:migrate:status' }
+      - { name: 'console.command', command: 'migrate:status|oe:migrate:status', description: 'Show the database migration state (current, latest and pending versions).' }
 
   OxidEsales\EshopCommunity\Internal\Domain\Migration\Command\MigrationVerifyCommand:
     class: OxidEsales\EshopCommunity\Internal\Domain\Migration\Command\MigrationVerifyCommand
     tags:
-      - { name: 'console.command', command: 'oe:migrate:verify' }
+      - { name: 'console.command', command: 'migrate:verify|oe:migrate:verify', description: 'Verify the database migration finished cleanly; exits non-zero on any failure.' }
