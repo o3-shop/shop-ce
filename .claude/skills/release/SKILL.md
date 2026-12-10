@@ -386,8 +386,10 @@ commit the changes below), and on a yes:
    published (drafts don't appear), run
    `GH_TOKEN=$(gh auth token) python3 tools/fetch_releases.py` and commit
    `source/WhatsChanged.md`.
-3. Version constraints in `source/User/Installation/NewInstallation.md` on a
-   new minor or major.
+3. `source/User/Installation/NewInstallation.md`: the `~X.Y.Z` constraint in
+   the `composer create-project` command and its note, on **every** final
+   release (`~1.7.4` for v1.7.4), so the page names the current release. Other
+   install constraints only on a new minor or major.
 4. Every example version (Step 13, item 4). Then grep for the examples the
    previous docs update used: the old `--to` (= `FROM`), the old `--from` (the
    final before `FROM`) and the old RC example (the `-RC1` after `FROM`), e.g.
