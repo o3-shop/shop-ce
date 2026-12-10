@@ -97,3 +97,20 @@ to cut `v1.0.1` from that stale `main`. Whenever a package joins the tree, add i
 to the map in the same PR, and in the dry-run check every new package's branch
 against its repo's default branch and its latest tag. Both PayPal entries were
 fixed in o3-shop/o3-shop#275; see [[module-versioning-convention]].
+
+## A final on an older line re-plans the leaves from the newer line's tags (2026-12-10)
+
+Between v1.7.4-RC4 and the final, the 2.0 betas were tagged in the shared leaf
+repos (shop-facts, testing-library, themes, …). `CandidateVersionResolver` takes
+the repo-wide highest tag (only `ReleaseLine::LINE_VERSIONED_PACKAGES` are
+filtered), so the v1.7.4 dry-run planned `v2.0.1` cuts in 13 leaves from `b-1.7`
+/ `main` and pinned them into shop-ce and the metapackage. v1.7.4 was promoted
+from RC4 by hand instead: shop-ce tagged on the RC4 commit, one pin commit
+(`-RC4` → final) plus tag in shop-metapackage-ce and o3-shop, drafts with
+`gh release create --draft --verify-tag`, merge-backs pushed at the tag. Issue:
+o3-shop/o3-shop#308. Until it is fixed, stop on any plan row whose note names
+another line's tag or whose cut changes the major.
+
+Also: docs.o3-shop.com versions come from tags in `o3-documentation`; v1.7.1 to
+v1.7.3 were never tagged (so `stable` stayed on v1.7.0) and were tagged
+afterwards. The `/release` skill now has gate H for that tag.
