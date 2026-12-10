@@ -29,6 +29,9 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Command\LazyCommand;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
+/**
+ * @deprecated since v2.0.0; bin/oe-console and php o3 use O3Application
+ */
 class ServicesCommandsProvider implements CommandsProviderInterface
 {
     /**

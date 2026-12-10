@@ -1052,7 +1052,7 @@ function main(array $argv): void
     info("  1. $update");
     info('     (installs your packages, publishes public/, links themes and modules)');
     info('  2. set the document root to public/ (Apache: Options +FollowSymLinks)');
-    info('  3. vendor/bin/oe-console oe:cache:clear');
+    info('  3. vendor/bin/o3 cache:clear');
     info('  4. check shop and admin; commit (source/ leaves the repository, packages/ comes in),');
     info('     then delete ' . BACKUP_DIR . '/ and the *.pre-public-layout.bak files');
 }

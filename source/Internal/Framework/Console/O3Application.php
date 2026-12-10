@@ -51,7 +51,7 @@ final class O3Application extends Application
     /**
      * @param Command[] $lightCommands
      */
-    public function __construct(private readonly ShopCommandLoader $shopCommands, array $lightCommands)
+    public function __construct(private readonly ShopCommandLoader $shopCommands, array $lightCommands, private readonly string $console = 'php o3')
     {
         parent::__construct('O3-Shop', (string) InstalledVersions::getPrettyVersion('o3-shop/shop-ce'));
         $this->setCommandLoader($shopCommands);
@@ -61,7 +61,7 @@ final class O3Application extends Application
     public static function create(): self
     {
         $boot = static function (): CommandLoaderInterface {
-            $shopId = (int) (new ArgvInput())->getParameterOption('--' . Executor::SHOP_ID_PARAMETER_OPTION_NAME, 0);
+            $shopId = (int) (new ArgvInput())->getParameterOption('--shop-id', 0);
             if ($shopId !== 0) {
                 $_POST['shp'] = $shopId;
             }
@@ -91,13 +91,15 @@ final class O3Application extends Application
         $composer = fn () => Composer::command($paths->root());
         $scaffolder = new PackageScaffolder($paths, $runner, $composer);
 
-        return new self(new ShopCommandLoader($boot), [
+        $console = $paths->consoleCommand();
+
+        return new self(new ShopCommandLoader($boot, $console), [
             new MakeModuleCommand($scaffolder),
             new MakeThemeCommand($paths, $scaffolder),
             new MakeLangCommand($paths, $scaffolder),
             new DoctorCommand(DoctorCommand::defaultChecks($paths)),
             new UpdateCommand($paths, $runner, $composer),
-        ]);
+        ], $console);
     }
 
     public function getHelp(): string
@@ -124,6 +126,6 @@ final class O3Application extends Application
 
     private function unavailableMessage(\Throwable $error): string
     {
-        return sprintf('⚠ Shop commands unavailable: %s. Run "php o3 shop:doctor".', rtrim($error->getMessage(), '.'));
+        return sprintf('⚠ Shop commands unavailable: %s. Run "%s shop:doctor".', rtrim($error->getMessage(), '.'), $this->console);
     }
 }

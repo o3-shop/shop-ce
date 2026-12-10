@@ -42,6 +42,17 @@ final class PackageScaffolder
     ) {
     }
 
+    public function consoleCommand(): string
+    {
+        return $this->paths->consoleCommand();
+    }
+
+    /** Start of a "Next:" line: with --no-require the package still has to be required. */
+    public function requireStep(string $package, bool $require): string
+    {
+        return $require ? '' : "run <info>composer require $package:@dev</info>, then ";
+    }
+
     public static function assertPackageName(string $name): void
     {
         // Composer's own name rule

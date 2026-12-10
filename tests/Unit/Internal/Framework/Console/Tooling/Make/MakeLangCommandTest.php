@@ -41,7 +41,7 @@ final class MakeLangCommandTest extends TestCase
         $lang = "<?php\n\$sLangName = 'English';\n\$aLang = ['charset' => 'UTF-8', 'HELLO' => 'Hello'];\n";
         foreach (['translations/en/lang.php', 'translations/en/translit_lang.php', 'views/admin/en/lang.php',
                      'views/admin/en/help_lang.php', 'views/o3-theme/en/lang.php'] as $file) {
-            mkdir(dirname("$app/$file"), 0777, true);
+            is_dir($d = dirname("$app/$file")) || mkdir($d, 0777, true);
             file_put_contents("$app/$file", $lang);
         }
     }
@@ -77,7 +77,7 @@ final class MakeLangCommandTest extends TestCase
             return $aModule;
         })("$dir/metadata.php");
         $this->assertSame('lang_fr', $aModule['id']);
-        $this->assertStringContainsString('php o3 module:activate lang_fr', $tester->getDisplay());
+        $this->assertStringContainsString('vendor/bin/o3 module:activate lang_fr', $tester->getDisplay());
         $this->assertStringContainsString('Master Settings', $tester->getDisplay());
     }
 

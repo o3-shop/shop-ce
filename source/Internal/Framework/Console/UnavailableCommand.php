@@ -31,7 +31,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 final class UnavailableCommand extends Command
 {
-    public function __construct(string $name, private readonly string $reason)
+    public function __construct(string $name, private readonly string $reason, private readonly string $console = 'php o3')
     {
         parent::__construct($name);
         $this->setDescription('⚠ unavailable: ' . $reason);
@@ -40,7 +40,8 @@ final class UnavailableCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $output->writeln('<error>' . $this->reason . '</error>');
+        $output->writeln('<error>' . rtrim($this->reason, '.') . '.</error>');
+        $output->writeln(sprintf('Run "%s shop:doctor" to check the setup.', $this->console));
 
         return self::FAILURE;
     }

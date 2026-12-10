@@ -95,7 +95,7 @@ final class MakeLangCommand extends Command
                 . "    'author'      => 'local',\n"
                 . "];\n",
             'README.md' => "# Language pack $code\n\nCopied from '$from'. Translate the files in Application/, then"
-                . " activate with `php o3 module:activate $id` and add '$code' in Admin → Master Settings → Languages.\n",
+                . " activate with `{$this->scaffolder->consoleCommand()} module:activate $id` and add '$code' in Admin → Master Settings → Languages.\n",
         ];
         foreach ($copies as $source => $target) {
             if (is_file($source)) {
@@ -108,9 +108,11 @@ final class MakeLangCommand extends Command
             }
         }
 
-        $result = $this->scaffolder->create("local/lang-$code", $files, !$input->getOption('no-require'), $output);
+        $require = !$input->getOption('no-require');
+        $result = $this->scaffolder->create("local/lang-$code", $files, $require, $output);
         if ($result === 0) {
-            $output->writeln("Next: translate the files, run <info>php o3 module:activate $id</info>, then add '$code' in Admin → Master Settings → Languages.");
+            $step = $this->scaffolder->requireStep("local/lang-$code", $require);
+            $output->writeln("Next: translate the files, {$step}run <info>{$this->scaffolder->consoleCommand()} module:activate $id</info>, then add '$code' in Admin → Master Settings → Languages.");
         }
 
         return $result;

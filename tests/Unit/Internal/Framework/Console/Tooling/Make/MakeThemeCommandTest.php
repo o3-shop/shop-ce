@@ -78,7 +78,7 @@ final class MakeThemeCommandTest extends TestCase
         $this->assertFileExists("$dir/en/lang.php");
         $this->assertFileExists("$dir/tpl/.gitkeep");
         $this->assertFileExists("$dir/out/.gitkeep");
-        $this->assertStringContainsString('php o3 theme:activate mytheme', $tester->getDisplay());
+        $this->assertStringContainsString('vendor/bin/o3 theme:activate mytheme', $tester->getDisplay());
     }
 
     public function testUnknownParentFails(): void

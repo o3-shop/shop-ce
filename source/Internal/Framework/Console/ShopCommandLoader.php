@@ -42,7 +42,7 @@ final class ShopCommandLoader implements CommandLoaderInterface
     /**
      * @param \Closure(): CommandLoaderInterface $boot
      */
-    public function __construct(private readonly \Closure $boot)
+    public function __construct(private readonly \Closure $boot, private readonly string $console = 'php o3')
     {
     }
 
@@ -91,13 +91,13 @@ final class ShopCommandLoader implements CommandLoaderInterface
                             return $this->prepare($command->getCommand())
                                 ?? throw new CommandNotFoundException(sprintf('Command "%s" is not active in this shop.', $name));
                         } catch (\Throwable $e) {
-                            return new UnavailableCommand($name, $e->getMessage());
+                            return new UnavailableCommand($name, $e->getMessage(), $this->console);
                         }
                     }
                 )
                 : $this->prepare($command);
         } catch (\Throwable $e) {
-            $command = new UnavailableCommand($name, $e->getMessage());
+            $command = new UnavailableCommand($name, $e->getMessage(), $this->console);
         }
 
         return $this->resolved[$name] = $command;

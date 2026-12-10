@@ -21,7 +21,7 @@
  */
 
 $autoloadFiles = [
-    __DIR__ . '/vendor/autoload.php',   // project root (copied by shop-composer-plugin) or shop-ce repo
+    __DIR__ . '/vendor/autoload.php',   // project root (copied by shop-composer-plugin, from the release that includes it) or shop-ce repo
     __DIR__ . '/../../autoload.php',    // vendor/o3-shop/shop-ce/o3 via vendor/bin/o3
 ];
 foreach ($autoloadFiles as $autoloadFile) {

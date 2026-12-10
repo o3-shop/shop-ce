@@ -53,6 +53,15 @@ final class ProjectPathsTest extends TestCase
         $this->assertSame($this->root . '/.env', $paths->envFile());
     }
 
+    public function testConsoleCommandFollowsTheO3File(): void
+    {
+        $paths = new ProjectPaths($this->root);
+        $this->assertSame('vendor/bin/o3', $paths->consoleCommand());
+
+        touch($this->root . '/o3');
+        $this->assertSame('php o3', $paths->consoleCommand());
+    }
+
     public function testPublicLayoutProject(): void
     {
         mkdir($this->root . '/vendor/o3-shop/shop-ce/source', 0777, true);

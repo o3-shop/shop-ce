@@ -82,7 +82,9 @@ final class ShopCommandLoaderTest extends TestCase
         $this->assertInstanceOf(UnavailableCommand::class, $command);
         $this->assertStringContainsString('SQLSTATE[HY000] [2002]', $command->getDescription());
         $this->assertSame(1, $command->run(new ArrayInput([]), $output));
-        $this->assertStringContainsString('SQLSTATE[HY000] [2002]', $output->fetch());
+        $text = $output->fetch();
+        $this->assertStringContainsString('SQLSTATE[HY000] [2002]', $text);
+        $this->assertStringContainsString('Run "php o3 shop:doctor" to check the setup.', $text);
     }
 
     public function testLazyCommandStaysLazy(): void

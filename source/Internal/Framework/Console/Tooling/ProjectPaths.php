@@ -68,6 +68,12 @@ final class ProjectPaths
         return $this->isPublicLayout() ? $this->root . '/var/themes' : $this->sourcePath() . '/Application/views';
     }
 
+    /** `php o3` once the project has the ./o3 file, else the vendor/bin/o3 that Composer always links. */
+    public function consoleCommand(): string
+    {
+        return is_file($this->root . '/o3') ? 'php o3' : 'vendor/bin/o3';
+    }
+
     public function packagesPath(): string
     {
         return $this->root . '/packages';

@@ -93,15 +93,17 @@ final class MakeThemeCommand extends Command
             'theme.php' => "<?php\n\n\$aTheme = " . var_export($theme, true) . ";\n",
             'tpl/.gitkeep' => '',
             'out/.gitkeep' => '',
-            'README.md' => "# $title\n\nChild theme of $parentId. Activate: `php o3 theme:activate $id`\n",
+            'README.md' => "# $title\n\nChild theme of $parentId. Activate: `{$this->scaffolder->consoleCommand()} theme:activate $id`\n",
         ];
         foreach (['de' => 'Deutsch', 'en' => 'English'] as $lang => $langName) {
             $files["$lang/lang.php"] = "<?php\n\n\$sLangName = '$langName';\n\n\$aLang = [\n    'charset' => 'UTF-8',\n];\n";
         }
 
-        $code = $this->scaffolder->create($package, $files, !$input->getOption('no-require'), $output);
+        $require = !$input->getOption('no-require');
+        $code = $this->scaffolder->create($package, $files, $require, $output);
         if ($code === 0) {
-            $output->writeln("Next: <info>php o3 theme:activate $id</info>");
+            $output->writeln('Next: ' . $this->scaffolder->requireStep($package, $require)
+                . "<info>{$this->scaffolder->consoleCommand()} theme:activate $id</info>");
         }
 
         return $code;

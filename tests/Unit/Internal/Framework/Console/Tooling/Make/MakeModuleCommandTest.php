@@ -44,6 +44,16 @@ final class MakeModuleCommandTest extends TestCase
         $this->project->remove();
     }
 
+    public function testNoRequireNextStepSaysToRequireFirst(): void
+    {
+        $tester = new CommandTester(new MakeModuleCommand(
+            new PackageScaffolder($this->project->paths(), new FakeProcessRunner(), fn () => ['composer'])
+        ));
+        $tester->execute(['name' => 'acme/hello', '--no-require' => true]);
+
+        $this->assertStringContainsString('Next: run composer require acme/hello:@dev, then vendor/bin/o3 module:activate acme_hello', $tester->getDisplay());
+    }
+
     public function testScaffoldsModule(): void
     {
         $tester = new CommandTester(new MakeModuleCommand(
@@ -71,7 +81,7 @@ final class MakeModuleCommandTest extends TestCase
         }
         $this->assertFileExists("$dir/services.yaml");
         $this->assertFileExists("$dir/src/.gitkeep");
-        $this->assertStringContainsString('php o3 module:activate acme_hello_world', $tester->getDisplay());
+        $this->assertStringContainsString('vendor/bin/o3 module:activate acme_hello_world', $tester->getDisplay());
 
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS)) as $file) {
             if (str_ends_with((string) $file, '.php')) {

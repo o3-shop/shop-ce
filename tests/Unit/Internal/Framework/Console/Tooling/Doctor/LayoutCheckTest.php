@@ -36,6 +36,7 @@ final class LayoutCheckTest extends TestCase
 
         $this->assertSame(CheckResult::WARN, $result->status);
         $this->assertStringContainsString('convert-to-public-layout.php', $result->message);
+        $this->assertStringContainsString('Legacy source/ layout. bin/convert-to-public-layout.php converts', $result->message);
         $project->remove();
     }
 }

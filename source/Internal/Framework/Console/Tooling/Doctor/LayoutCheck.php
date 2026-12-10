@@ -37,8 +37,13 @@ final class LayoutCheck implements DoctorCheck
 
     public function run(): CheckResult
     {
-        return $this->paths->isPublicLayout()
-            ? CheckResult::ok('Public layout.')
-            : CheckResult::warn('Legacy source/ layout. vendor/o3-shop/shop-ce/bin/convert-to-public-layout.php converts it (see UPGRADE-2.0-BETA.md).');
+        if ($this->paths->isPublicLayout()) {
+            return CheckResult::ok('Public layout.');
+        }
+        $script = $this->paths->shopPackagePath() . '/bin/convert-to-public-layout.php';
+        $root = $this->paths->root() . '/';
+        $script = str_starts_with($script, $root) ? substr($script, strlen($root)) : $script;
+
+        return CheckResult::warn("Legacy source/ layout. $script converts it (see UPGRADE-2.0-BETA.md).");
     }
 }

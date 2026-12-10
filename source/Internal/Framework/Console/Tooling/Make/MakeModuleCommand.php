@@ -81,7 +81,7 @@ final class MakeModuleCommand extends Command
                 . "];\n",
             'services.yaml' => "services:\n  _defaults:\n    autowire: true\n    public: false\n",
             'src/.gitkeep' => '',
-            'README.md' => "# $title\n\nActivate: `php o3 module:activate $id`\n",
+            'README.md' => "# $title\n\nActivate: `{$this->scaffolder->consoleCommand()} module:activate $id`\n",
         ];
         foreach (['de' => 'Deutsch', 'en' => 'English'] as $lang => $langName) {
             $langFile = "<?php\n\n\$sLangName = '$langName';\n\n\$aLang = [\n    'charset' => 'UTF-8',\n];\n";
@@ -89,9 +89,11 @@ final class MakeModuleCommand extends Command
             $files["Application/views/admin/$lang/{$id}_admin_lang.php"] = $langFile;
         }
 
-        $code = $this->scaffolder->create($package, $files, !$input->getOption('no-require'), $output);
+        $require = !$input->getOption('no-require');
+        $code = $this->scaffolder->create($package, $files, $require, $output);
         if ($code === 0) {
-            $output->writeln("Next: <info>php o3 module:activate $id</info>");
+            $output->writeln('Next: ' . $this->scaffolder->requireStep($package, $require)
+                . "<info>{$this->scaffolder->consoleCommand()} module:activate $id</info>");
         }
 
         return $code;
