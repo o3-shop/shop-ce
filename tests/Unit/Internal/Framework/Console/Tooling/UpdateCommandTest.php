@@ -60,8 +60,8 @@ final class UpdateCommandTest extends TestCase
         $root = $this->project->root;
         $this->assertSame([
             ['composer', 'update', '--no-interaction'],
-            [$root . '/vendor/bin/oe-eshop-db_migrate', 'migrations:migrate'],
-            [$root . '/vendor/bin/oe-eshop-db_views_generate'],
+            [PHP_BINARY, $root . '/vendor/bin/oe-eshop-db_migrate', 'migrations:migrate'],
+            [PHP_BINARY, $root . '/vendor/bin/oe-eshop-db_views_generate'],
             [PHP_BINARY, $root . '/bin/oe-console', 'cache:clear'],
         ], $runner->calls);
     }

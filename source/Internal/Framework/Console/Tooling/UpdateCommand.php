@@ -57,8 +57,8 @@ final class UpdateCommand extends Command
         $root = $this->paths->root();
         // later steps run as subprocesses so they load the code composer just installed
         $steps = [
-            'migrations' => [$root . '/vendor/bin/oe-eshop-db_migrate', 'migrations:migrate'],
-            'views' => [$root . '/vendor/bin/oe-eshop-db_views_generate'],
+            'migrations' => [PHP_BINARY, $root . '/vendor/bin/oe-eshop-db_migrate', 'migrations:migrate'],
+            'views' => [PHP_BINARY, $root . '/vendor/bin/oe-eshop-db_views_generate'],
             'cache clear' => [PHP_BINARY, $this->paths->shopPackagePath() . '/bin/oe-console', 'cache:clear'],
         ];
         if (!$input->getOption('no-composer')) {

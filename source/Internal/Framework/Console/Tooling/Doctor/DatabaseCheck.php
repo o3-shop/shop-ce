@@ -47,6 +47,7 @@ final class DatabaseCheck implements DoctorCheck
                 "mysql:host=$host;port=$port;dbname=$name",
                 $this->env['O3SHOP_CONF_DBUSER'] ?? '',
                 $this->env['O3SHOP_CONF_DBPWD'] ?? '',
+                // ATTR_TIMEOUT covers the TCP connect, not a hanging DNS resolver
                 [\PDO::ATTR_TIMEOUT => 3, \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION]
             );
         } catch (\PDOException $e) {
