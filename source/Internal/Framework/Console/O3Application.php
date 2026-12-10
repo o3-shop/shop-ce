@@ -25,7 +25,9 @@ namespace OxidEsales\EshopCommunity\Internal\Framework\Console;
 use Composer\InstalledVersions;
 use OxidEsales\EshopCommunity\Internal\Container\ContainerFactory;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Composer;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeLangCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeModuleCommand;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeThemeCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\PackageScaffolder;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\ProjectPaths;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\SymfonyProcessRunner;
@@ -87,6 +89,8 @@ final class O3Application extends Application
 
         return new self(new ShopCommandLoader($boot), [
             new MakeModuleCommand($scaffolder),
+            new MakeThemeCommand($paths, $scaffolder),
+            new MakeLangCommand($paths, $scaffolder),
         ]);
     }
 
