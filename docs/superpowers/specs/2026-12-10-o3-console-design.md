@@ -128,7 +128,7 @@ Next step printed: `php o3 module:activate acme_hello`.
 Options: `--parent` (default `o3-theme`), `--title`, `--no-require`.
 
 Child theme package (type `oxideshop-theme`): `theme.php` with `parentTheme`, `tpl/`,
-`out/`, `de/cust_lang.php`, `en/cust_lang.php`, `README.md`. Next step:
+`out/`, `de/lang.php`, `en/lang.php` (a child theme is the shop's `sCustomTheme`; its `<lang>/lang.php` loads after the parent's), `README.md`. Next step:
 `php o3 theme:activate <id>`.
 
 ### `make:lang <code>`
