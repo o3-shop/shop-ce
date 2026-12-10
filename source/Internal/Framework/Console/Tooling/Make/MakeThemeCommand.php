@@ -57,7 +57,9 @@ final class MakeThemeCommand extends Command
             $output->writeln("<error>Parent theme '$parentId' not found in {$this->paths->themesPath()}.</error>");
             return self::FAILURE;
         }
+        /** @var array<string, mixed> $parent */
         $parent = (static function (string $file): array {
+            /** @var array<string, mixed> $aTheme */
             $aTheme = [];
             include $file;
             return $aTheme;
