@@ -24,6 +24,11 @@ namespace OxidEsales\EshopCommunity\Internal\Framework\Console;
 
 use Composer\InstalledVersions;
 use OxidEsales\EshopCommunity\Internal\Container\ContainerFactory;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Composer;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeModuleCommand;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\PackageScaffolder;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\ProjectPaths;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\SymfonyProcessRunner;
 use OxidEsales\EshopCommunity\Internal\Transition\Utility\BasicContext;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
@@ -77,7 +82,12 @@ final class O3Application extends Application
             return $unnamed === [] ? $loader : new ChainCommandLoader($loader, new FactoryCommandLoader($unnamed));
         };
 
-        return new self(new ShopCommandLoader($boot), []);
+        $paths = ProjectPaths::detect();
+        $scaffolder = new PackageScaffolder($paths, new SymfonyProcessRunner(), fn () => Composer::command($paths->root()));
+
+        return new self(new ShopCommandLoader($boot), [
+            new MakeModuleCommand($scaffolder),
+        ]);
     }
 
     public function getHelp(): string
