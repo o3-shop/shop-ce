@@ -25,6 +25,7 @@ namespace OxidEsales\EshopCommunity\Internal\Framework\Console;
 use Composer\InstalledVersions;
 use OxidEsales\EshopCommunity\Internal\Container\ContainerFactory;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Composer;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Doctor\DoctorCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeLangCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeModuleCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeThemeCommand;
@@ -85,12 +86,15 @@ final class O3Application extends Application
         };
 
         $paths = ProjectPaths::detect();
-        $scaffolder = new PackageScaffolder($paths, new SymfonyProcessRunner(), fn () => Composer::command($paths->root()));
+        $runner = new SymfonyProcessRunner();
+        $composer = fn () => Composer::command($paths->root());
+        $scaffolder = new PackageScaffolder($paths, $runner, $composer);
 
         return new self(new ShopCommandLoader($boot), [
             new MakeModuleCommand($scaffolder),
             new MakeThemeCommand($paths, $scaffolder),
             new MakeLangCommand($paths, $scaffolder),
+            new DoctorCommand(DoctorCommand::defaultChecks($paths)),
         ]);
     }
 
