@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - `php o3` console: lists and runs tooling without a database; `make:module`, `make:theme`, `make:lang`,
   `shop:doctor`, `shop:update`; short command names (`module:activate`, `cache:clear`, …) with the `oe:*` names
   kept as aliases. `convert-to-public-layout.php` adds `./o3` to the project.
+- `php o3 shop:install --admin-email=… [--demodata] [--lang=de] [--country=DE]`: installs the shop from the command
+  line with the database settings from `.env`, in the order of the web wizard; creates the database if missing and
+  never touches one that already holds a shop (o3-shop/o3-shop#310).
+- `php o3 shop:maintenance on|off|status`: the storefront answers 503 while the flag `var/maintenance` exists, checked
+  in `bootstrap.php` before any shop code loads; the admin keeps working. `shop:update` runs in maintenance mode and
+  leaves it on when a step fails (o3-shop/o3-shop#309).
 - Public layout (opt-in, `"extra": {"oxideshop": {"layout": "public"}}` with shop-composer-plugin): the shop, its
   themes and modules stay in `vendor/`; the project keeps `public/` (document root), `config/`
   (`bootstrap.custom.php`), `var/` (logs in `var/log`, compile dir `var/tmp`, module and theme links in `var/modules`
@@ -94,6 +100,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   scripts need to account for the new exit code.
 
 ### Fixed
+- `composer install` on native Windows: the `oe:ide-helper:generate` script ran POSIX shell; it now runs
+  `@php o3 ide-helper` (o3-shop/o3-shop#249).
 - dead documentation links: the admin version-checker and module hints now point to
   docs.o3-shop.com, the scale price help drops its dead OXID link, and the storefront credits
   page links the GPL FAQ at gnu.org and points to `composer licenses --no-dev` for the
