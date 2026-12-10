@@ -18,14 +18,14 @@ services:
   oxid_esales.command.theme_activate_command:
     class: OxidEsales\EshopCommunity\Internal\Framework\Theme\Command\ThemeActivateCommand
     tags:
-      - { name: 'console.command', command: 'oe:theme:activate' }
+      - { name: 'console.command', command: 'theme:activate|oe:theme:activate', description: 'Activates a theme.' }
 
   oxid_esales.command.theme_deactivate_command:
     class: OxidEsales\EshopCommunity\Internal\Framework\Theme\Command\ThemeDeactivateCommand
     tags:
-      - { name: 'console.command', command: 'oe:theme:deactivate' }
+      - { name: 'console.command', command: 'theme:deactivate|oe:theme:deactivate', description: 'Deactivates a theme.' }
 
   oxid_esales.command.theme_list_command:
     class: OxidEsales\EshopCommunity\Internal\Framework\Theme\Command\ThemeListCommand
     tags:
-      - { name: 'console.command', command: 'oe:theme:list' }
+      - { name: 'console.command', command: 'theme:list|oe:theme:list', description: 'Lists installed themes.' }

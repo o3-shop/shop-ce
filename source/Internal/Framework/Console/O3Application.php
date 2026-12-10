@@ -1,0 +1,92 @@
+<?php
+
+/**
+ * This file is part of O3-Shop.
+ *
+ * O3-Shop is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, version 3.
+ *
+ * O3-Shop is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ * General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with O3-Shop.  If not, see <http://www.gnu.org/licenses/>
+ *
+ * @copyright  Copyright (c) 2022 OXID eSales AG (https://www.oxid-esales.com)
+ * @copyright  Copyright (c) 2022 O3-Shop (https://www.o3-shop.com)
+ * @license    https://www.gnu.org/licenses/gpl-3.0  GNU General Public License 3 (GPLv3)
+ */
+declare(strict_types=1);
+
+namespace OxidEsales\EshopCommunity\Internal\Framework\Console;
+
+use Composer\InstalledVersions;
+use OxidEsales\EshopCommunity\Internal\Container\ContainerFactory;
+use OxidEsales\EshopCommunity\Internal\Transition\Utility\BasicContext;
+use Symfony\Component\Console\Application;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\CommandLoader\CommandLoaderInterface;
+use Symfony\Component\Console\Exception\CommandNotFoundException;
+use Symfony\Component\Console\Formatter\OutputFormatter;
+use Symfony\Component\Console\Input\ArgvInput;
+use Webmozart\PathUtil\Path;
+
+/**
+ * `php o3`: tooling commands run without a shop; shop commands boot it on first use.
+ */
+final class O3Application extends Application
+{
+    /**
+     * @param Command[] $lightCommands
+     */
+    public function __construct(private readonly ShopCommandLoader $shopCommands, array $lightCommands)
+    {
+        parent::__construct('O3-Shop', (string) InstalledVersions::getPrettyVersion('o3-shop/shop-ce'));
+        $this->setCommandLoader($shopCommands);
+        $this->addCommands($lightCommands);
+    }
+
+    public static function create(): self
+    {
+        $boot = static function (): CommandLoaderInterface {
+            $shopId = (int) (new ArgvInput())->getParameterOption('--' . Executor::SHOP_ID_PARAMETER_OPTION_NAME, 0);
+            if ($shopId !== 0) {
+                $_POST['shp'] = $shopId;
+            }
+            require_once Path::join((new BasicContext())->getSourcePath(), 'bootstrap.php');
+
+            return ContainerFactory::getInstance()->getContainer()->get('console.command_loader');
+        };
+
+        return new self(new ShopCommandLoader($boot), []);
+    }
+
+    public function getHelp(): string
+    {
+        $error = $this->shopCommands->bootError();
+
+        return $error === null
+            ? parent::getHelp()
+            : parent::getHelp() . "\n\n<comment>" . OutputFormatter::escape($this->unavailableMessage($error)) . '</comment>';
+    }
+
+    public function find(string $name): Command
+    {
+        try {
+            return parent::find($name);
+        } catch (CommandNotFoundException $e) {
+            $error = $this->shopCommands->bootError();
+            if ($error === null) {
+                throw $e;
+            }
+            throw new CommandNotFoundException($this->unavailableMessage($error), [], 1, $e);
+        }
+    }
+
+    private function unavailableMessage(\Throwable $error): string
+    {
+        return sprintf('⚠ Shop commands unavailable: %s. Run "php o3 shop:doctor".', rtrim($error->getMessage(), '.'));
+    }
+}
