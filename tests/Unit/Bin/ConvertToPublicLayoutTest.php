@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OxidEsales\EshopCommunity\Tests\Unit\Bin;
 
+use function O3\PublicLayoutConverter\addConsoleEntryPoint;
 use function O3\PublicLayoutConverter\composerTargets;
 use function O3\PublicLayoutConverter\configSettingsNotInEnv;
 use function O3\PublicLayoutConverter\extendGitignore;
@@ -133,6 +134,16 @@ final class ConvertToPublicLayoutTest extends TestCase
     private function file(array $plan, string $path): string
     {
         return $plan['files']["{$this->root}/$path"] ?? '';
+    }
+
+    public function testConsoleEntryPointIsCopiedOnceAndExecutable(): void
+    {
+        (new Filesystem())->dumpFile("{$this->root}/shop/o3", '#!/usr/bin/env php');
+
+        $this->assertTrue(addConsoleEntryPoint($this->root, "{$this->root}/shop"));
+        $this->assertFileExists("{$this->root}/o3");
+        $this->assertTrue(is_executable("{$this->root}/o3"));
+        $this->assertFalse(addConsoleEntryPoint($this->root, "{$this->root}/shop"));
     }
 
     public function testEmptyJsonObjectsSurviveInRootComposerJson(): void

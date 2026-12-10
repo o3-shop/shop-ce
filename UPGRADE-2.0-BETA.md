@@ -61,7 +61,7 @@ Run everything in the shop root (the directory with `composer.json` and `vendor/
    composer update --no-interaction
    vendor/bin/oe-eshop-db_migrate migrations:migrate
    vendor/bin/oe-eshop-db_views_generate
-   vendor/bin/oe-console oe:cache:clear
+   vendor/bin/o3 cache:clear
    ```
 
 4. From `v2.0.0-beta3` on, `source/config.inc.php` and
@@ -74,6 +74,11 @@ Run everything in the shop root (the directory with `composer.json` and `vendor/
    Make `.env` readable but not writable for the web server.
 
 5. Check the storefront, the admin, and that your modules are still active.
+
+`vendor/bin/o3` (or `php o3` where the project has the file) is the new console. It works
+without a database: `php o3 shop:doctor` checks the setup, `php o3 shop:update` runs step 3
+in one go, `php o3 make:module acme/hello` creates a module package. The old
+`oe-console` and `oe:*` command names keep working.
 
 ## Optional: move to the public layout
 
@@ -154,7 +159,7 @@ are in `.env`, then:
    ```bash
    php vendor/o3-shop/shop-ce/bin/convert-to-public-layout.php
    composer update acme/hello local/acmelib      # your packages, as printed
-   vendor/bin/oe-console oe:cache:clear
+   vendor/bin/o3 cache:clear
    ```
 
 3. Point the web server's document root at `public/`. It must follow symlinks

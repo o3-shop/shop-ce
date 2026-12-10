@@ -721,6 +721,17 @@ function encodeJson(array $data): string
     return json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
 }
 
+/** Copies the shop's `o3` console into the project root unless it is there. */
+function addConsoleEntryPoint(string $root, string $shopRoot): bool
+{
+    $target = "$root/o3";
+    if (file_exists($target) || !is_file("$shopRoot/o3")) {
+        return false;
+    }
+
+    return copy("$shopRoot/o3", $target) && chmod($target, 0755);
+}
+
 function setEnvValues(string $env, array $values): string
 {
     foreach ($values as $key => $value) {
@@ -940,6 +951,9 @@ function main(array $argv): void
             }
         }
         reportPathUsages($usages);
+        if (!file_exists("$root/o3")) {
+            info('  would add ./o3 (run "php o3 list")');
+        }
         info("\n--dry-run: nothing changed.");
         exit(0);
     }
@@ -992,6 +1006,10 @@ function main(array $argv): void
 
     if (rewriteServiceImports($services) !== $services && !writeKeepingMode($servicesFile, rewriteServiceImports($services))) {
         fail("Could not write $servicesFile");
+    }
+
+    if (addConsoleEntryPoint($root, dirname(__DIR__))) {
+        info('Added ./o3: run "php o3 list".');
     }
 
     if (!rename("$root/" . LEGACY_DIR, "$root/" . BACKUP_DIR)) {
