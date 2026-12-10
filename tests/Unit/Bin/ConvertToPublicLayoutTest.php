@@ -148,12 +148,19 @@ final class ConvertToPublicLayoutTest extends TestCase
 
     public function testEmptyJsonObjectsSurviveInRootComposerJson(): void
     {
-        $composer = json_decode('{"name":"acme/shop","require":{"o3-shop/shop-ce":"^2.0"},"require-dev":{},"config":{}}', true);
-        $plan = planConversion($this->root, self::INSTALLED, $composer, '', "/vendor\n", ['index.php', 'Application', 'out', 'Core', 'bin', 'tmp']);
+        $json = '{"name":"acme/shop","require":{"o3-shop/shop-ce":"^2.0"},"require-dev":{},"config":{"platform":{},"allow-plugins":{}},'
+            . '"autoload":{"psr-4":{}},"extra":{"foo":{},"list":[]},"support":{}}';
+        $plan = planConversion($this->root, self::INSTALLED, json_decode($json, true), '', "/vendor\n", ['index.php', 'Application', 'out', 'Core', 'bin', 'tmp'], json_decode($json));
 
         $written = json_decode($this->file($plan, 'composer.json'));
         $this->assertInstanceOf(\stdClass::class, $written->{'require-dev'});
-        $this->assertInstanceOf(\stdClass::class, $written->config);
+        $this->assertInstanceOf(\stdClass::class, $written->config->platform);
+        $this->assertInstanceOf(\stdClass::class, $written->config->{'allow-plugins'});
+        // moveAutoload drops an empty autoload section; what stays must not become a list
+        $this->assertIsNotArray($written->autoload->{'psr-4'} ?? null);
+        $this->assertInstanceOf(\stdClass::class, $written->extra->foo);
+        $this->assertSame([], $written->extra->list);
+        $this->assertInstanceOf(\stdClass::class, $written->support);
     }
 
     public function testOwnCodeBecomesPackagesAndComposerCopiesStayBehind(): void

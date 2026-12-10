@@ -380,6 +380,7 @@ function normalizePath(string $path): string
  * @param array    $installed  decoded vendor/composer/installed.json
  * @param array    $composer   decoded root composer.json
  * @param string[] $shopSource entries of vendor/o3-shop/shop-ce/source (what the shop itself brings)
+ * @param object|null $originalComposer root composer.json decoded without assoc, to keep its empty objects
  * @return array{moves: array<array{0:string,1:string}>, files: array<string,string>, packages: string[],
  *               env: array<string,string>, manual: string[]}
  */
@@ -389,7 +390,8 @@ function planConversion(
     array $composer,
     string $env,
     string $gitignore,
-    array $shopSource
+    array $shopSource,
+    ?object $originalComposer = null
 ): array {
     $source = "$root/" . LEGACY_DIR;
     $targets = composerTargets($installed);
@@ -409,12 +411,14 @@ function planConversion(
         array $oxideshop
     ) use (&$composer, &$files, &$packageNames, &$moves, $root, $source): string {
         $existingFile = "$source/$legacyPath/composer.json";
-        $existing = is_file($existingFile) ? json_decode((string) file_get_contents($existingFile), true) : null;
+        $existingJson = is_file($existingFile) ? (string) file_get_contents($existingFile) : '';
+        $existing = $existingJson !== '' ? json_decode($existingJson, true) : null;
+        $existingObjects = $existingJson !== '' ? json_decode($existingJson) : null;
         [$composer, $autoload] = moveAutoload($composer, LEGACY_DIR . "/$legacyPath");
         $package = packageComposerJson(is_array($existing) ? $existing : null, $name, $type, $autoload, $oxideshop);
         $packageDir = PACKAGES_DIR . '/' . $package['name'];
         $moves[] = ["$source/$legacyPath", "$root/$packageDir"];
-        $files["$root/$packageDir/composer.json"] = encodeJson($package);
+        $files["$root/$packageDir/composer.json"] = encodeJson($package, is_object($existingObjects) ? $existingObjects : null);
         $packageNames[] = $package['name'];
 
         return $packageDir;
@@ -550,7 +554,7 @@ function planConversion(
         });
     }
 
-    $files["$root/composer.json"] = encodeJson(updateRootComposer($composer, $packageNames));
+    $files["$root/composer.json"] = encodeJson(updateRootComposer($composer, $packageNames), $originalComposer);
     $files["$root/.gitignore"] = extendGitignore($gitignore, $keepInGit);
 
     // only the source/ part changes, so container paths (/var/www/html/source) stay container paths
@@ -710,14 +714,26 @@ function entries(string $dir): array
     return is_dir($dir) ? array_values(array_diff(scandir($dir) ?: [], ['.', '..'])) : [];
 }
 
-function encodeJson(array $data): string
+/**
+ * Decoding as array turned every {} into []: gives back an object wherever $original (decoded without assoc) had one.
+ */
+function restoreObjects(mixed $data, mixed $original): mixed
 {
-    // decoding as array turned {} into []; Composer rejects an empty list where it expects an object
-    foreach (['require', 'require-dev', 'config', 'extra', 'scripts', 'suggest', 'conflict', 'replace', 'provide', 'autoload', 'autoload-dev'] as $key) {
-        if (($data[$key] ?? null) === []) {
-            $data[$key] = new \stdClass();
-        }
+    if (!is_array($data) || !($original instanceof \stdClass || is_array($original))) {
+        return $data;
     }
+    foreach ($data as $key => $value) {
+        $originalValue = is_array($original) ? ($original[$key] ?? null) : ($original->$key ?? null);
+        $data[$key] = restoreObjects($value, $originalValue);
+    }
+
+    return $original instanceof \stdClass ? (object) $data : $data;
+}
+
+function encodeJson(array $data, ?object $original = null): string
+{
+    $data = restoreObjects($data, $original);
+
     return json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
 }
 
@@ -904,7 +920,8 @@ function main(array $argv): void
     }
 
     $installed = json_decode((string) file_get_contents("$root/vendor/composer/installed.json"), true);
-    $composer = json_decode((string) file_get_contents("$root/composer.json"), true);
+    $composerJson = (string) file_get_contents("$root/composer.json");
+    $composer = json_decode($composerJson, true);
     if (!is_array($installed) || !is_array($composer)) {
         fail('Could not read composer.json or vendor/composer/installed.json.');
     }
@@ -912,7 +929,7 @@ function main(array $argv): void
     $env = is_file($envFile) ? (string) file_get_contents($envFile) : '';
     $gitignore = is_file("$root/.gitignore") ? (string) file_get_contents("$root/.gitignore") : '';
 
-    $plan = planConversion($root, $installed, $composer, $env, $gitignore, entries("$root/vendor/o3-shop/shop-ce/source"));
+    $plan = planConversion($root, $installed, $composer, $env, $gitignore, entries("$root/vendor/o3-shop/shop-ce/source"), json_decode($composerJson));
 
     info("Converting $root to the public layout:");
     foreach ($plan['moves'] as [$from, $to]) {
