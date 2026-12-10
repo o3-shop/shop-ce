@@ -26,14 +26,15 @@ use Composer\InstalledVersions;
 use OxidEsales\EshopCommunity\Internal\Container\ContainerFactory;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Composer;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Doctor\DoctorCommand;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\IdeHelperCommand;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Install\InstallCommand;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\MaintenanceCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeLangCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeModuleCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeThemeCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\PackageScaffolder;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\ProjectPaths;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\SymfonyProcessRunner;
-use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\IdeHelperCommand;
-use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\MaintenanceCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\UpdateCommand;
 use OxidEsales\EshopCommunity\Internal\Transition\Utility\BasicContext;
 use Symfony\Component\Console\Application;
@@ -103,6 +104,7 @@ final class O3Application extends Application
             new MaintenanceCommand($paths),
             new IdeHelperCommand($paths, $runner),
             new UpdateCommand($paths, $runner, $composer),
+            new InstallCommand($paths, $runner),
         ], $console);
     }
 
