@@ -30,14 +30,24 @@ use PHPUnit\Framework\TestCase;
 final class EnvFileCheckTest extends TestCase
 {
     private TempProject $project;
+    /** @var array<string, string|false> */
+    private array $envBackup = [];
 
     protected function setUp(): void
     {
         $this->project = new TempProject();
+        // other tests may leave O3SHOP_CONF_* in the process env, which EnvValues lets win over the file
+        foreach (EnvFileCheck::REQUIRED as $key) {
+            $this->envBackup[$key] = getenv($key);
+            putenv($key);
+        }
     }
 
     protected function tearDown(): void
     {
+        foreach ($this->envBackup as $key => $value) {
+            putenv($value === false ? $key : "$key=$value");
+        }
         $this->project->remove();
     }
 
