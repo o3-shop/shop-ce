@@ -712,6 +712,12 @@ function entries(string $dir): array
 
 function encodeJson(array $data): string
 {
+    // decoding as array turned {} into []; Composer rejects an empty list where it expects an object
+    foreach (['require', 'require-dev', 'config', 'extra', 'scripts', 'suggest', 'conflict', 'replace', 'provide', 'autoload', 'autoload-dev'] as $key) {
+        if (($data[$key] ?? null) === []) {
+            $data[$key] = new \stdClass();
+        }
+    }
     return json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
 }
 

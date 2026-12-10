@@ -135,6 +135,16 @@ final class ConvertToPublicLayoutTest extends TestCase
         return $plan['files']["{$this->root}/$path"] ?? '';
     }
 
+    public function testEmptyJsonObjectsSurviveInRootComposerJson(): void
+    {
+        $composer = json_decode('{"name":"acme/shop","require":{"o3-shop/shop-ce":"^2.0"},"require-dev":{},"config":{}}', true);
+        $plan = planConversion($this->root, self::INSTALLED, $composer, '', "/vendor\n", ['index.php', 'Application', 'out', 'Core', 'bin', 'tmp']);
+
+        $written = json_decode($this->file($plan, 'composer.json'));
+        $this->assertInstanceOf(\stdClass::class, $written->{'require-dev'});
+        $this->assertInstanceOf(\stdClass::class, $written->config);
+    }
+
     public function testOwnCodeBecomesPackagesAndComposerCopiesStayBehind(): void
     {
         $this->assertSame([
