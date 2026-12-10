@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OxidEsales\EshopCommunity\Tests\Unit\Internal\Framework\Console\Tooling;
 
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\MaintenanceCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\UpdateCommand;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Application;
@@ -46,6 +47,7 @@ final class UpdateCommandTest extends TestCase
     {
         $application = new Application();
         $application->add((new Command('shop:doctor'))->setCode(fn () => $doctorExit));
+        $application->add(new MaintenanceCommand($this->project->paths()));
         $application->add(new UpdateCommand($this->project->paths(), $runner, fn () => ['composer']));
 
         return new CommandTester($application->find('shop:update'));
@@ -92,6 +94,37 @@ final class UpdateCommandTest extends TestCase
         $this->assertSame(0, $tester->execute(['--dry-run' => true]));
         $this->assertSame([], $runner->calls);
         $this->assertStringContainsString('migrations:migrate', $tester->getDisplay());
+    }
+
+    public function testRunsInMaintenanceAndSwitchesItOffAfterwards(): void
+    {
+        $flag = $this->project->paths()->maintenanceFlag();
+        $runner = new FakeProcessRunner();
+        $runner->onRun = function () use ($flag): void {
+            $this->assertFileExists($flag);
+        };
+
+        $this->assertSame(0, $this->tester($runner)->execute([]));
+        $this->assertFileDoesNotExist($flag);
+    }
+
+    public function testFailureLeavesMaintenanceOn(): void
+    {
+        $tester = $this->tester(new FakeProcessRunner(['composer update --no-interaction' => 2]));
+
+        $this->assertSame(1, $tester->execute([]));
+        $this->assertFileExists($this->project->paths()->maintenanceFlag());
+        $this->assertStringContainsString('stays in maintenance', $tester->getDisplay());
+    }
+
+    public function testMaintenanceSwitchedOnBeforeStaysOn(): void
+    {
+        $flag = $this->project->paths()->maintenanceFlag();
+        mkdir(dirname($flag));
+        touch($flag);
+
+        $this->assertSame(0, $this->tester(new FakeProcessRunner())->execute([]));
+        $this->assertFileExists($flag);
     }
 
     public function testNoComposerSkipsUpdate(): void
