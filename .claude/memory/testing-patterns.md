@@ -13,7 +13,7 @@ type: reference
 ## Test Structure
 - Unit tests: `tests/Unit/` — mirror `source/` directory structure
 - Integration tests: `tests/Integration/`
-- Acceptance tests: `tests/Acceptance/` — Selenium-based, requires full stack
+- Browser tests: `tests/Acceptance/playwright/` — Playwright + TypeScript, requires full stack (the Selenium/Codeception suites were removed in 1.7.4)
 - Test class naming: `{ClassName}Test` in same sub-namespace as class under test
 
 ## Mocking

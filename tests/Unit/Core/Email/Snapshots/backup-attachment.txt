@@ -1,0 +1,40 @@
+# SMTP session
+MAIL FROM:<order@example.com>
+RCPT TO:<info@example.com>
+DATA
+<message>
+.
+QUIT
+# message
+# line endings: CRLF
+Date: <date>
+To: info@example.com
+From: admin@example.com
+Reply-To: admin@example.com
+Subject: Datensicherung
+Message-ID: <message-id>
+MIME-Version: 1.0
+Content-Type: multipart/mixed;
+ boundary="<boundary-1>"
+
+--<boundary-1>
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: base64
+
+<base64-decoded, lines of 44>
+Die Sicherung liegt im Anhang.<CR>
+
+</base64-decoded>
+
+--<boundary-1>
+Content-Type: application/octet-stream; name="=?UTF-8?Q?Sicherung_J=C3=A4nner.sql?="
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="=?UTF-8?Q?Sicherung_J=C3=A4nner.sql?="
+
+<base64-decoded, lines of 40>
+-- O3-Shop backup
+SELECT 1;
+
+</base64-decoded>
+
+--<boundary-1>--

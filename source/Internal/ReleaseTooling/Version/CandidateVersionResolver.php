@@ -214,15 +214,22 @@ class CandidateVersionResolver
      * common case (exact pins) compares exactly; constraint cases over-
      * report "newer" rather than under-report, which only affects the
      * case-1-vs-case-2 split, never correctness of what gets shipped.
+     *
+     * Both sides are normalized first: Comparator compares the raw strings,
+     * and a `v`-prefixed tag is never greater than a bare version
+     * (`v2.0.1` vs `1.2.0`, o3-shop/o3-shop#301).
      */
     private function isStrictlyNewer(string $latestTag, string $fromPin): bool
     {
-        $floor = ltrim($fromPin, '^~');
+        $floor = ltrim(trim($fromPin), '^~');
         // Bail out if floor isn't parseable; treat as "newer" so the
         // resolver errs on Case 2/3 rather than silently sticking with
         // an unparseable from_pin.
         try {
-            return Comparator::greaterThan($latestTag, $floor);
+            return Comparator::greaterThan(
+                $this->parser->normalize($latestTag),
+                $this->parser->normalize($floor)
+            );
         } catch (\Throwable $e) {
             return true;
         }

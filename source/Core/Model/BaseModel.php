@@ -1645,7 +1645,8 @@ class BaseModel extends \OxidEsales\Eshop\Core\Base
      */
     public function isPropertyLoaded($name)
     {
-        return property_exists($this, $name) && $this->$name !== null;
+        // isset(): a declared property that was unset() would raise "Undefined property" on read.
+        return property_exists($this, $name) && isset($this->$name);
     }
 
     /**

@@ -20,7 +20,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   the install or refresh fails, and deletes it only after a fully successful run. Deployment
   scripts need to account for the new exit code.
 
+### Removed
+- the unused Selenium (`tests/Acceptance/`) and Codeception (`tests/Codeception/`) browser
+  suites; browser tests are the Playwright suite in `tests/Acceptance/playwright`. The dev
+  dependency `o3-shop/testing-library` is now `^v2.0.1`, which no longer pulls in Mink,
+  Selenium or Codeception.
+
 ### Fixed
+- updating a shop from migration `20250924111451` no longer aborts at migration `20260427090000`
+  (§356a revocation) with "Unknown database type enum requested" [o3-shop/o3-shop#237](https://github.com/o3-shop/o3-shop/issues/237)
+- no more "Undefined property: Category::$_blIsVisible" warning on every page that renders the category
+  tree: `Category::setHasVisibleSubCats()` resets the cached visibility instead of unsetting it, and
+  `BaseModel::isPropertyLoaded()` no longer reads a declared property that was unset [o3-shop/o3-shop#298](https://github.com/o3-shop/o3-shop/issues/298)
 - installing a module configuration now refreshes the stored module settings of the shops
   where the module is already active. Previously the shop kept serving the settings derived
   from the previous configuration until the module was deactivated and activated again -
@@ -59,6 +70,25 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   permissions (0700), since the shop configuration can contain credentials.
 - A failed module configuration merge no longer leaves a partially updated class-extension
   chain behind: the chain is merged on a copy and only swapped in when every step succeeds.
+
+### Security
+- `phpmailer/phpmailer`: shop-ce now requires `^v7.4.0` (was `^v6.5.0`). It fixes the 8 advisories
+  published on 2026-12-04 for versions below 7.4.0 (header and address injection, STARTTLS buffer
+  data, IDN addresses, attachment file names, ReDoS in `html2text()`). There is no fixed 6.x release.
+  [o3-shop/o3-shop#305](https://github.com/o3-shop/o3-shop/issues/305)
+
+  **Module authors:** PHPMailer 7 made `setLanguage()`, `lang()` and the `$language` property
+  static, and calls them only through `self::`.
+  - A module that extends `\OxidEsales\Eshop\Core\Email` now stops with a fatal error if it
+    overrides `setLanguage()` or `lang()` without `static`, or redeclares `$language` without
+    `static`. An override must match `public static function setLanguage($langcode = 'en',
+    $lang_path = '')` or `protected static function lang($key)` and cannot use `$this`.
+  - PHPMailer no longer calls an overriding `lang()`, and a redeclared `static $language` is a
+    separate copy it never reads. Custom error texts belong in a language file loaded with
+    `setLanguage()`. Do not redeclare `$language`; read it as `self::$language`.
+  - Calls such as `$this->setLanguage('de')` keep working. The language now applies to every
+    mailer for the rest of the request or CLI run, not to one instance. `Core\Email` no longer sets the language in its
+    constructor, so creating another `Email` does not reset it; the default stays English.
 
 ## [v1.2.0] - 2023-04-25
 

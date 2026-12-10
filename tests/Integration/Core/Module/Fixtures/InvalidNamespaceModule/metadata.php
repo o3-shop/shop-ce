@@ -36,10 +36,10 @@ $aModule = [
          * In this test case the file with the proper name is present, but it contains the wrong class.
          * This means the class cannot be loaded properly
          */
-        \OxidEsales\Eshop\Application\Controller\ContentController::class => \OxidEsales\EshopCommunity\Tests\Acceptance\Admin\testData\modules\oxid\InvalidNamespaceModule1\Controller\NonExistentClass::class,
+        \OxidEsales\Eshop\Application\Controller\ContentController::class => \OxidEsales\EshopCommunity\Tests\Integration\Core\Module\Fixtures\InvalidNamespaceModule\Controller\NonExistentClass::class,
         /**
          * In this test case the class file does not exist at all and thus the class cannot be loaded
          */
-        \OxidEsales\Eshop\Application\Model\Article::class                => \OxidEsales\EshopCommunity\Tests\Acceptance\Admin\testData\modules\oxid\InvalidNamespaceModule1\Model\NonExistentFile::class,
+        \OxidEsales\Eshop\Application\Model\Article::class                => \OxidEsales\EshopCommunity\Tests\Integration\Core\Module\Fixtures\InvalidNamespaceModule\Model\NonExistentFile::class,
     ],
 ];

@@ -1,0 +1,23 @@
+# SMTP session
+MAIL FROM:<order@example.com>
+RCPT TO:<info@example.com>
+DATA
+<message>
+.
+QUIT
+# message
+# line endings: CRLF
+Date: <date>
+To: info@example.com
+From: "ShopBcc: from-name@example.com" <owner@example.com>
+Reply-To: kunde@example.com
+Subject: HalloBcc: subject@example.com
+Message-ID: <message-id>
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: base64
+
+<base64-decoded, lines of 20>
+<p>Text</p><CR>
+
+</base64-decoded>
