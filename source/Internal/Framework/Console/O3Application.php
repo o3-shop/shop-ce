@@ -28,6 +28,7 @@ use OxidEsales\EshopCommunity\Internal\Transition\Utility\BasicContext;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\CommandLoader\CommandLoaderInterface;
+use Symfony\Component\Console\CommandLoader\FactoryCommandLoader;
 use Symfony\Component\Console\Exception\CommandNotFoundException;
 use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Console\Input\ArgvInput;
@@ -57,7 +58,23 @@ final class O3Application extends Application
             }
             require_once Path::join((new BasicContext())->getSourcePath(), 'bootstrap.php');
 
-            return ContainerFactory::getInstance()->getContainer()->get('console.command_loader');
+            /** @var \Symfony\Component\DependencyInjection\ContainerInterface $container */
+            $container = ContainerFactory::getInstance()->getContainer();
+            $loader = $container->get('console.command_loader');
+
+            // Commands tagged without a name (legacy modules calling setName() in configure()) are not in the loader.
+            $unnamed = [];
+            $ids = $container->hasParameter('console.command.ids') ? $container->getParameter('console.command.ids') : [];
+            foreach ($ids as $id) {
+                try {
+                    $command = $container->get($id);
+                    $unnamed[(string) $command->getName()] = static fn (): Command => $command;
+                } catch (\Throwable) {
+                    // no name to show, so nothing to mark unavailable
+                }
+            }
+
+            return $unnamed === [] ? $loader : new ChainCommandLoader($loader, new FactoryCommandLoader($unnamed));
         };
 
         return new self(new ShopCommandLoader($boot), []);
