@@ -101,4 +101,34 @@ final class MakeLangCommandTest extends TestCase
         $this->assertSame(1, $tester->execute(['code' => 'fr', '--from' => 'it', '--no-require' => true]));
         $this->assertStringContainsString("Language 'it' not found", $tester->getDisplay());
     }
+
+    private function langTester(): CommandTester
+    {
+        return new CommandTester(new MakeLangCommand(
+            $this->project->paths(),
+            new PackageScaffolder($this->project->paths(), new FakeProcessRunner(), fn () => ['composer'])
+        ));
+    }
+
+    public function testInvalidThemeIdFails(): void
+    {
+        $tester = $this->langTester();
+
+        $this->assertSame(1, $tester->execute(['code' => 'fr', '--theme' => '../x', '--no-require' => true]));
+        $this->assertDirectoryDoesNotExist($this->project->root . '/packages/local/lang-fr');
+    }
+
+    public function testThemeWithoutSourceLanguageFails(): void
+    {
+        $tester = $this->langTester();
+
+        $this->assertSame(1, $tester->execute(['code' => 'fr', '--theme' => 'nope', '--no-require' => true]));
+        $this->assertStringContainsString("Theme 'nope' has no 'en' translations", $tester->getDisplay());
+    }
+
+    public function testUppercaseCodeIsLowercased(): void
+    {
+        $this->assertSame(0, $this->langTester()->execute(['code' => 'FR', '--no-require' => true]));
+        $this->assertDirectoryExists($this->project->root . '/packages/local/lang-fr');
+    }
 }

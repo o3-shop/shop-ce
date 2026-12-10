@@ -89,4 +89,12 @@ final class MakeThemeCommandTest extends TestCase
         $this->assertStringContainsString("Parent theme 'nope' not found", $tester->getDisplay());
         $this->assertDirectoryDoesNotExist($this->project->root . '/packages/acme/mytheme');
     }
+
+    public function testInvalidParentIdFails(): void
+    {
+        $tester = $this->tester();
+
+        $this->assertSame(1, $tester->execute(['name' => 'acme/mytheme', '--parent' => '../x', '--no-require' => true]));
+        $this->assertDirectoryDoesNotExist($this->project->root . '/packages/acme/mytheme');
+    }
 }

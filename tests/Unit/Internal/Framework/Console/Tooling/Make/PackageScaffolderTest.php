@@ -101,4 +101,29 @@ final class PackageScaffolderTest extends TestCase
 
         $this->assertStringContainsString('convert-to-public-layout.php', $output->fetch());
     }
+
+    public function testEmptyObjectsInRootComposerJsonStayObjects(): void
+    {
+        $this->project->remove();
+        $this->project = new TempProject(['name' => 'acme/shop', 'require-dev' => new \stdClass()]);
+
+        $this->scaffolder()->create('acme/hello', ['x' => ''], false, new BufferedOutput());
+
+        $this->assertStringContainsString('"require-dev": {}', (string) file_get_contents($this->project->root . '/composer.json'));
+    }
+
+    public function testKeyedRepositoryNamedPackagesIsKept(): void
+    {
+        $this->project->remove();
+        $this->project = new TempProject(['name' => 'acme/shop', 'repositories' => ['packages' => ['type' => 'vcs', 'url' => 'https://x']]]);
+
+        $this->scaffolder()->create('acme/hello', ['x' => ''], false, new BufferedOutput());
+
+        $urls = array_map(
+            static fn ($repository) => is_array($repository) ? ($repository['url'] ?? null) : null,
+            $this->project->composerJson()['repositories']
+        );
+        $this->assertSame('packages/*/*', reset($urls));
+        $this->assertContains('https://x', $urls);
+    }
 }

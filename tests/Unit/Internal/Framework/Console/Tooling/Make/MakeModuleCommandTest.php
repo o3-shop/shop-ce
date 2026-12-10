@@ -91,4 +91,14 @@ final class MakeModuleCommandTest extends TestCase
         $composer = json_decode((string) file_get_contents($this->project->root . '/packages/acme/hello/composer.json'), true);
         $this->assertSame(['Acme\\Shop\\Hello\\' => 'src/'], $composer['autoload']['psr-4']);
     }
+
+    public function testInvalidNamespaceFails(): void
+    {
+        $tester = new CommandTester(new MakeModuleCommand(
+            new PackageScaffolder($this->project->paths(), new FakeProcessRunner(), fn () => ['composer'])
+        ));
+
+        $this->assertSame(1, $tester->execute(['name' => 'acme/hello', '--namespace' => 'Acme\\1x', '--no-require' => true]));
+        $this->assertDirectoryDoesNotExist($this->project->root . '/packages/acme/hello');
+    }
 }

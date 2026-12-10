@@ -52,8 +52,8 @@ final class MakeLangCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $code = (string) $input->getArgument('code');
-        $from = (string) $input->getOption('from');
+        $code = strtolower((string) $input->getArgument('code'));
+        $from = strtolower((string) $input->getOption('from'));
         if (!preg_match('/^[a-z]{2,3}(_[a-z]{2})?$/i', $code) || !preg_match('/^[a-z]{2,3}(_[a-z]{2})?$/i', $from)) {
             $output->writeln('<error>Language codes look like "fr" or "pt_br".</error>');
             return self::FAILURE;
@@ -67,7 +67,12 @@ final class MakeLangCommand extends Command
         ];
         $theme = $input->getOption('theme');
         if ($theme !== null) {
-            $copies[$this->paths->themesPath() . "/$theme/$from/lang.php"] = "Application/translations/$code/theme_{$theme}_lang.php";
+            $themeLang = $this->paths->themesPath() . "/$theme/$from/lang.php";
+            if (!preg_match('/^[A-Za-z0-9_-]+$/', (string) $theme) || !is_file($themeLang)) {
+                $output->writeln("<error>Theme '$theme' has no '$from' translations ($themeLang).</error>");
+                return self::FAILURE;
+            }
+            $copies[$themeLang] = "Application/translations/$code/theme_{$theme}_lang.php";
         }
         if (!is_file("$app/translations/$from/lang.php")) {
             $output->writeln("<error>Language '$from' not found in $app/translations.</error>");

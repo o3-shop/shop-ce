@@ -51,6 +51,10 @@ final class MakeModuleCommand extends Command
         PackageScaffolder::assertPackageName($package);
         [$vendor, $name] = explode('/', $package);
         $namespace = trim((string) ($input->getOption('namespace') ?? self::studly($vendor) . '\\' . self::studly($name)), '\\');
+        if (!preg_match('/^[A-Za-z_]\w*(\\\\[A-Za-z_]\w*)*$/', $namespace)) {
+            $output->writeln("<error>'$namespace' is not a valid PHP namespace.</error>");
+            return self::FAILURE;
+        }
         $title = (string) ($input->getOption('title') ?? ucwords(str_replace(['-', '_', '.'], ' ', $name)));
         $id = preg_replace('/[^a-z0-9]+/', '_', "{$vendor}_{$name}");
 

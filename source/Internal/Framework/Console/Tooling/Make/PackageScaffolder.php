@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make;
 
+use Composer\Json\JsonManipulator;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\ProcessRunner;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\ProjectPaths;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -92,14 +93,12 @@ final class PackageScaffolder
                 return;
             }
         }
-        // first: Composer prefers earlier repositories (same rule as convert-to-public-layout.php)
-        $repository = ['type' => 'path', 'url' => self::PACKAGES_REPOSITORY];
-        $root['repositories'] = $repositories !== [] && !array_is_list($repositories)
-            ? ['packages' => $repository] + $repositories
-            : [$repository, ...$repositories];
-        file_put_contents(
-            $file,
-            json_encode($root, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n"
-        );
+        // JsonManipulator edits the text in place: formatting and empty objects ("require-dev": {}) survive.
+        // Prepended, because Composer prefers earlier repositories (same rule as convert-to-public-layout.php).
+        $manipulator = new JsonManipulator((string) file_get_contents($file));
+        if (!$manipulator->addRepository('', ['type' => 'path', 'url' => self::PACKAGES_REPOSITORY], false)) {
+            throw new \RuntimeException("Could not add the packages repository to '$file'. Add {\"type\": \"path\", \"url\": \"" . self::PACKAGES_REPOSITORY . '"} to its repositories by hand.');
+        }
+        file_put_contents($file, $manipulator->getContents());
     }
 }

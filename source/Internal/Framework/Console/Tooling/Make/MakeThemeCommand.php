@@ -52,6 +52,10 @@ final class MakeThemeCommand extends Command
         PackageScaffolder::assertPackageName($package);
         [$vendor, $id] = explode('/', $package);
         $parentId = (string) $input->getOption('parent');
+        if (!preg_match('/^[A-Za-z0-9_-]+$/', $parentId)) {
+            $output->writeln("<error>Parent theme id '$parentId' may only contain letters, digits, '_' and '-'.</error>");
+            return self::FAILURE;
+        }
         $parentFile = $this->paths->themesPath() . "/$parentId/theme.php";
         if (!is_file($parentFile)) {
             $output->writeln("<error>Parent theme '$parentId' not found in {$this->paths->themesPath()}.</error>");
