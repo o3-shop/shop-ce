@@ -29,7 +29,9 @@ use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Doctor\DoctorCo
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\IdeHelperCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Install\InstallCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\MaintenanceCommand;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeBlockCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeLangCommand;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeMigrationCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeModuleCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeThemeCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\PackageScaffolder;
@@ -100,6 +102,8 @@ final class O3Application extends Application
             new MakeModuleCommand($scaffolder),
             new MakeThemeCommand($paths, $scaffolder),
             new MakeLangCommand($paths, $scaffolder),
+            new MakeBlockCommand($paths),
+            new MakeMigrationCommand($paths),
             new DoctorCommand(DoctorCommand::defaultChecks($paths)),
             new MaintenanceCommand($paths),
             new IdeHelperCommand($paths, $runner),
