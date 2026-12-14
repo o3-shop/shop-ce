@@ -268,6 +268,7 @@ class ReleaseCommand extends Command
         }
         $this->printPartialState($executor, $output);
         $output->writeln('<info>Live execution complete. Publish the draft GitHub releases manually.</info>');
+        $output->writeln('Drafts of pre-release tags are already marked pre-release and not latest: publish them as they are.');
         return self::EXIT_OK;
     }
 
