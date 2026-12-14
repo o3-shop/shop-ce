@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OxidEsales\EshopCommunity\Tests\Unit\Bin;
 
+use function O3\PublicLayoutConverter\addConsoleEntryPoint;
 use function O3\PublicLayoutConverter\composerTargets;
 use function O3\PublicLayoutConverter\configSettingsNotInEnv;
 use function O3\PublicLayoutConverter\extendGitignore;
@@ -133,6 +134,33 @@ final class ConvertToPublicLayoutTest extends TestCase
     private function file(array $plan, string $path): string
     {
         return $plan['files']["{$this->root}/$path"] ?? '';
+    }
+
+    public function testConsoleEntryPointIsCopiedOnceAndExecutable(): void
+    {
+        (new Filesystem())->dumpFile("{$this->root}/shop/o3", '#!/usr/bin/env php');
+
+        $this->assertTrue(addConsoleEntryPoint($this->root, "{$this->root}/shop"));
+        $this->assertFileExists("{$this->root}/o3");
+        $this->assertTrue(is_executable("{$this->root}/o3"));
+        $this->assertFalse(addConsoleEntryPoint($this->root, "{$this->root}/shop"));
+    }
+
+    public function testEmptyJsonObjectsSurviveInRootComposerJson(): void
+    {
+        $json = '{"name":"acme/shop","require":{"o3-shop/shop-ce":"^2.0"},"require-dev":{},"config":{"platform":{},"allow-plugins":{}},'
+            . '"autoload":{"psr-4":{}},"extra":{"foo":{},"list":[]},"support":{}}';
+        $plan = planConversion($this->root, self::INSTALLED, json_decode($json, true), '', "/vendor\n", ['index.php', 'Application', 'out', 'Core', 'bin', 'tmp'], json_decode($json));
+
+        $written = json_decode($this->file($plan, 'composer.json'));
+        $this->assertInstanceOf(\stdClass::class, $written->{'require-dev'});
+        $this->assertInstanceOf(\stdClass::class, $written->config->platform);
+        $this->assertInstanceOf(\stdClass::class, $written->config->{'allow-plugins'});
+        // moveAutoload drops an empty autoload section; what stays must not become a list
+        $this->assertIsNotArray($written->autoload->{'psr-4'} ?? null);
+        $this->assertInstanceOf(\stdClass::class, $written->extra->foo);
+        $this->assertSame([], $written->extra->list);
+        $this->assertInstanceOf(\stdClass::class, $written->support);
     }
 
     public function testOwnCodeBecomesPackagesAndComposerCopiesStayBehind(): void
