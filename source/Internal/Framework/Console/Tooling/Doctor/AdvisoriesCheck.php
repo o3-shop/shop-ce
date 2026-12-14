@@ -88,7 +88,7 @@ final class AdvisoriesCheck implements NetworkCheck
      */
     public static function reason(?int $exitCode, string $stderr): string
     {
-        $lines = array_map('rtrim', explode("\n", $stderr));
+        $lines = array_map(rtrim(...), explode("\n", $stderr));
         $text = '';
         foreach ($lines as $i => $line) {
             if (preg_match('/^In .+ line \d+:$/', $line)) {
