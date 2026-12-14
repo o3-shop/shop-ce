@@ -77,10 +77,15 @@ runs:
         TARGET_REF: ${{ github.base_ref || github.ref_name }}
       shell: bash
       run: |
+        # A PR stacked on a feature branch has no matching branch: then use the shop's own line
+        # (COMPOSER_ROOT_VERSION dev-b-2.0 -> b-2.0) before the b-1.6 fallback.
         TL_BRANCH="b-1.6"
-        if git ls-remote --exit-code --heads https://github.com/o3-shop/testing-library.git "$TARGET_REF" >/dev/null 2>&1; then
-          TL_BRANCH="$TARGET_REF"
-        fi
+        for ref in "$TARGET_REF" "${COMPOSER_ROOT_VERSION#dev-}"; do
+          if git ls-remote --exit-code --heads https://github.com/o3-shop/testing-library.git "$ref" >/dev/null 2>&1; then
+            TL_BRANCH="$ref"
+            break
+          fi
+        done
         echo "Cloning testing-library branch '$TL_BRANCH'."
         git clone --branch "$TL_BRANCH" --depth 1 https://github.com/o3-shop/testing-library.git testing-library
         rm -rf vendor/o3-shop/testing-library
