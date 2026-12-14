@@ -47,7 +47,7 @@
         "o3-shop/shop-composer-plugin": "^v2.0.0-beta1",
         "o3-shop/shop-unified-namespace-generator": "^v2.0.0-beta1",
         "o3-shop/shop-facts": "^v2.0.0-beta1",
-        "composer/composer": "^2.11",
+        "composer/composer": "^2.11.4",
         "symfony/process": "^5.4",
         "twig/twig": "^3.31.1",
         "nikic/php-parser": "^5.0"
@@ -79,7 +79,7 @@
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
-    "bin": ["bin/oe-console", "bin/release"],
+    "bin": ["bin/oe-console", "bin/release", "o3"],
     "scripts": {
         "post-install-cmd": [
             "OxidEsales\\EshopCommunity\\Core\\ShopVersionGenerator::generate",
@@ -93,7 +93,7 @@
             "OxidEsales\\EshopCommunity\\Core\\MigrationsRunner::run"
         ],
         "oe:ide-helper:generate": [
-            "if [ -f ./vendor/bin/oe-eshop-ide_helper ]; then oe-eshop-ide_helper; fi"
+            "@php o3 ide-helper"
         ]
     },
     "extra": {

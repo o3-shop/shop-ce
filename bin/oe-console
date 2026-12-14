@@ -19,11 +19,6 @@
  * @license    https://www.gnu.org/licenses/gpl-3.0  GNU General Public License 3 (GPLv3)
  */
 
-use OxidEsales\EshopCommunity\Internal\Framework\Console\Executor;
-use OxidEsales\EshopCommunity\Internal\Transition\Utility\BasicContext;
-use Symfony\Component\Console\Input\ArgvInput;
-use Webmozart\PathUtil\Path;
-
 $autoloadFileExist = false;
 $autoloadFiles = [
     __DIR__ . '/../vendor/autoload.php',
@@ -43,15 +38,4 @@ if (!$autoloadFileExist) {
     exit("autoload.php file was not found!");
 }
 
-$shopId = (int) (new ArgvInput())->getParameterOption(
-    '--' . Executor::SHOP_ID_PARAMETER_OPTION_NAME,
-    0
-);
-if ($shopId !== 0) {
-    $_POST['shp'] = $shopId;
-}
-$bootstrapFilePath = Path::join((new BasicContext())->getSourcePath(), 'bootstrap.php');
-require_once $bootstrapFilePath;
-
-$factory = \OxidEsales\EshopCommunity\Internal\Container\ContainerFactory::getInstance();
-$factory->getContainer()->get(OxidEsales\EshopCommunity\Internal\Framework\Console\ExecutorInterface::class)->execute();
+exit(\OxidEsales\EshopCommunity\Internal\Framework\Console\O3Application::create()->run());

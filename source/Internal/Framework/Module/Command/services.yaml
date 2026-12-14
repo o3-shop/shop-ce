@@ -6,36 +6,36 @@ services:
   oxid_esales.command.module_activate_command:
     class: OxidEsales\EshopCommunity\Internal\Framework\Module\Command\ModuleActivateCommand
     tags:
-    - { name: 'console.command', command: 'oe:module:activate' }
+    - { name: 'console.command', command: 'module:activate|oe:module:activate', description: 'Activates a module.' }
   oxid_esales.command.module_deactivate_command:
     class: OxidEsales\EshopCommunity\Internal\Framework\Module\Command\ModuleDeactivateCommand
     tags:
-    - { name: 'console.command', command: 'oe:module:deactivate' }
+    - { name: 'console.command', command: 'module:deactivate|oe:module:deactivate', description: 'Deactivates a module.' }
 
   OxidEsales\EshopCommunity\Internal\Framework\Module\Command\InstallModuleConfigurationCommand:
     class: OxidEsales\EshopCommunity\Internal\Framework\Module\Command\InstallModuleConfigurationCommand
     tags:
-    - { name: 'console.command', command: 'oe:module:install-configuration' }
+    - { name: 'console.command', command: 'module:install-configuration|oe:module:install-configuration', description: 'Install module configuration into project configuration file.Module configuration already present in the project configuration file will be overwritten.' }
   
   OxidEsales\EshopCommunity\Internal\Framework\Module\Command\UninstallModuleConfigurationCommand:
     class: OxidEsales\EshopCommunity\Internal\Framework\Module\Command\UninstallModuleConfigurationCommand
     tags:
-    - { name: 'console.command', command: 'oe:module:uninstall-configuration' }
+    - { name: 'console.command', command: 'module:uninstall-configuration|oe:module:uninstall-configuration', description: 'Uninstall module configuration from project configuration file.' }
 
   oxid_esales.command.apply_modules_configuration_command:
     class: OxidEsales\EshopCommunity\Internal\Framework\Module\Command\ApplyModulesConfigurationCommand
     tags:
-      - { name: 'console.command', command: 'oe:module:apply-configuration' }
+      - { name: 'console.command', command: 'module:apply-configuration|oe:module:apply-configuration', description: 'Applies configuration for installed modules.' }
 
   oxid_esales.command.clear_cache_command:
     class: OxidEsales\EshopCommunity\Internal\Framework\Module\Command\ClearCacheCommand
     tags:
-      - { name: 'console.command', command: 'oe:cache:clear' }
+      - { name: 'console.command', command: 'cache:clear|oe:cache:clear', description: 'Clears the application cache' }
 
   OxidEsales\EshopCommunity\Internal\Framework\Module\Command\RebuildModuleConfigurationCommand:
     class: OxidEsales\EshopCommunity\Internal\Framework\Module\Command\RebuildModuleConfigurationCommand
     tags:
-      - { name: 'console.command', command: 'oe:module:rebuild-configuration' }
+      - { name: 'console.command', command: 'module:rebuild-configuration|oe:module:rebuild-configuration', description: 'Rebuilds the project configuration YAML from on-disk modules. Takes the filesystem as source of truth: prunes YAML entries whose metadata.php no longer exists, keeps settings for surviving modules.' }
 
   OxidEsales\EshopCommunity\Internal\Framework\Module\Command\ShopConfigurationBackupService:
     class: OxidEsales\EshopCommunity\Internal\Framework\Module\Command\ShopConfigurationBackupService
@@ -43,9 +43,9 @@ services:
   OxidEsales\EshopCommunity\Internal\Framework\Module\Command\RefreshModuleSettingsCommand:
     class: OxidEsales\EshopCommunity\Internal\Framework\Module\Command\RefreshModuleSettingsCommand
     tags:
-      - { name: 'console.command', command: 'oe:module:refresh-settings' }
+      - { name: 'console.command', command: 'module:refresh-settings|oe:module:refresh-settings', description: 'Re-applies the installed module configuration to the shop without changing module activation state. Settings configured in the admin are kept.' }
 
   OxidEsales\EshopCommunity\Internal\Framework\Module\Command\CheckModuleCompatibilityCommand:
     class: OxidEsales\EshopCommunity\Internal\Framework\Module\Command\CheckModuleCompatibilityCommand
     tags:
-      - { name: 'console.command', command: 'oe:module:check-compat' }
+      - { name: 'console.command', command: 'module:check-compat|oe:module:check-compat', description: 'Checks installed modules for code that breaks or is deprecated in this shop version, without loading the modules.' }
