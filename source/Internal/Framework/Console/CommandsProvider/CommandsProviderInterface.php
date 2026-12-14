@@ -23,6 +23,9 @@ declare(strict_types=1);
 
 namespace OxidEsales\EshopCommunity\Internal\Framework\Console\CommandsProvider;
 
+/**
+ * @deprecated since v2.0.0; bin/oe-console and php o3 use O3Application
+ */
 interface CommandsProviderInterface
 {
     /**
