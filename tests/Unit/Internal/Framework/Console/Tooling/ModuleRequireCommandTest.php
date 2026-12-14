@@ -40,14 +40,16 @@ final class ModuleRequireCommandTest extends TestCase
         $this->project->remove();
     }
 
-    private function install(string $package, string $id, ?string $target = null): string
+    private function install(string $package, string $id, ?string $target = null, string $modules = 'source/modules'): string
     {
         $vendor = $this->project->root . '/vendor/' . $package;
         mkdir($vendor, 0777, true);
-        file_put_contents($vendor . '/composer.json', json_encode(
-            $target === null ? ['name' => $package] : ['name' => $package, 'extra' => ['oxideshop' => ['target-directory' => $target]]]
-        ));
-        $path = $this->project->root . '/source/modules/' . ($target ?? $package);
+        $composer = ['name' => $package, 'type' => 'oxideshop-module'];
+        if ($target !== null) {
+            $composer['extra'] = ['oxideshop' => ['target-directory' => $target]];
+        }
+        file_put_contents($vendor . '/composer.json', json_encode($composer));
+        $path = $this->project->root . '/' . $modules . '/' . ($target ?? $package);
         mkdir($path, 0777, true);
         file_put_contents($path . '/metadata.php', "<?php\n\$aModule = ['id' => '$id'];\n");
 
@@ -97,6 +99,7 @@ final class ModuleRequireCommandTest extends TestCase
         $this->assertSame(1, $tester->execute(['package' => 'acme/mod']));
         $this->assertCount(2, $runner->calls);
         $this->assertStringContainsString('✖ module:install-configuration failed. Later steps were not run.', $tester->getDisplay());
+        $this->assertStringContainsString('composer remove acme/mod', $tester->getDisplay());
     }
 
     public function testComposerFailureRunsNothingElse(): void
@@ -117,5 +120,80 @@ final class ModuleRequireCommandTest extends TestCase
         $this->assertSame(1, $tester->execute(['package' => 'acme/library']));
         $this->assertCount(1, $runner->calls);
         $this->assertStringContainsString('not an O3/OXID module', $tester->getDisplay());
+        $this->assertStringContainsString('composer remove acme/library', $tester->getDisplay());
+    }
+
+    public function testNonModuleTypeStopsAfterComposer(): void
+    {
+        $this->install('acme/lib', 'x');
+        file_put_contents($this->project->root . '/vendor/acme/lib/composer.json', '{"type":"library"}');
+        $tester = $this->tester(new FakeProcessRunner());
+
+        $this->assertSame(1, $tester->execute(['package' => 'acme/lib']));
+        $this->assertStringContainsString('not an O3/OXID module', $tester->getDisplay());
+    }
+
+    public function testUnreadableIdStopsWithUndoHint(): void
+    {
+        $path = $this->install('acme/mod', 'acmemod');
+        file_put_contents($path . '/metadata.php', "<?php\n\$aModule = [];\n");
+        $runner = new FakeProcessRunner();
+        $tester = $this->tester($runner);
+
+        $this->assertSame(1, $tester->execute(['package' => 'acme/mod']));
+        $this->assertCount(1, $runner->calls);
+        $this->assertStringContainsString('Could not read the module id', $tester->getDisplay());
+        $this->assertStringContainsString('composer remove acme/mod', $tester->getDisplay());
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function constraintForms(): iterable
+    {
+        yield 'colon' => ['acme/mod:^1.2', 'acme/mod:^1.2'];
+        yield 'equals' => ['acme/mod=^1.2', 'acme/mod:^1.2'];
+        yield 'space' => ['acme/mod ^1.2', 'acme/mod:^1.2'];
+        yield 'mixed case' => ['Acme/Mod:^1.2', 'acme/mod:^1.2'];
+        yield 'none' => ['Acme/Mod', 'acme/mod'];
+    }
+
+    /** @dataProvider constraintForms */
+    public function testAcceptsComposerConstraintForms(string $argument, string $expected): void
+    {
+        $this->install('acme/mod', 'acmemod');
+        $runner = new FakeProcessRunner();
+
+        $this->assertSame(0, $this->tester($runner)->execute(['package' => $argument]));
+        $this->assertSame(['composer', 'require', '--no-interaction', $expected], $runner->calls[0]);
+    }
+
+    public function testInvalidPackageNameRunsNothing(): void
+    {
+        $runner = new FakeProcessRunner();
+        $tester = $this->tester($runner);
+
+        $this->assertSame(2, $tester->execute(['package' => 'not-a-package']));
+        $this->assertSame([], $runner->calls);
+        $this->assertStringContainsString('not a valid package name', $tester->getDisplay());
+    }
+
+    public function testPublicLayoutAndRootConsoleFile(): void
+    {
+        file_put_contents($this->project->root . '/composer.json', '{"extra":{"oxideshop":{"layout":"public"}}}');
+        file_put_contents($this->project->root . '/o3', '');
+        mkdir($this->project->root . '/vendor/o3-shop/shop-ce/source', 0777, true);
+        $path = $this->install('acme/mod', 'acmemod', 'acme/target', 'var/modules');
+        $runner = new FakeProcessRunner();
+
+        $this->assertSame(0, $this->tester($runner)->execute(['package' => 'acme/mod']));
+        $this->assertSame([PHP_BINARY, $this->project->root . '/o3', 'module:install-configuration', $path], $runner->calls[1]);
+    }
+
+    public function testAlreadyInstalledWarns(): void
+    {
+        $this->install('acme/mod', 'acmemod');
+        $tester = $this->tester(new FakeProcessRunner());
+        $tester->execute(['package' => 'acme/mod']);
+
+        $this->assertStringContainsString('existing module files are kept', $tester->getDisplay());
     }
 }

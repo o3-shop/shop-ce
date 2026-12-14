@@ -42,27 +42,35 @@ final class ModuleRequireCommand extends Command
     protected function configure(): void
     {
         $this->setDescription('Installs a module with composer require, installs its configuration, activates it and clears the cache.')
-            ->addArgument('package', InputArgument::REQUIRED, 'Composer package, with an optional version constraint: vendor/package or vendor/package:^1.2')
-            ->addOption('no-activate', null, InputOption::VALUE_NONE, 'Install the module but do not activate it');
+            ->addArgument('package', InputArgument::REQUIRED, 'Composer package with an optional constraint: vendor/package, vendor/package:^1.2, vendor/package=^1.2 or "vendor/package ^1.2"')
+            ->addOption('no-activate', null, InputOption::VALUE_NONE, 'Install the module but do not activate it')
+            ->setHelp('Activation and cache clear apply to the default shop; the console has no --shop-id option, so for other shops use --no-activate and run module:activate per shop.');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $requirement = (string) $input->getArgument('package');
-        $package = explode(':', $requirement, 2)[0];
+        [$package, $constraint] = [...preg_split('/[:= ]/', trim((string) $input->getArgument('package')), 2), null];
+        $package = strtolower((string) $package); // composer lowercases the vendor directory
+        if (!preg_match('~^[a-z0-9_.-]+/[a-z0-9_.-]+$~', $package)) {
+            $output->writeln("<error>✖ '$package' is not a valid package name (expected vendor/package). Nothing was run.</error>");
+            return self::INVALID;
+        }
         $root = $this->paths->root();
+        $alreadyInstalled = is_dir($root . '/vendor/' . $package);
 
-        if (!$this->step('composer require', [...($this->composer)(), 'require', '--no-interaction', $requirement], $output)) {
+        if (!$this->step('composer require', [...($this->composer)(), 'require', '--no-interaction', $constraint === null ? $package : "$package:$constraint"], $output)) {
             return self::FAILURE;
+        }
+        if ($alreadyInstalled) {
+            $output->writeln("<comment>'$package' was already installed; existing module files are kept.</comment>");
         }
 
         // later steps run as subprocesses so they load the code composer just installed
         $console = [PHP_BINARY, is_file($root . '/o3') ? $root . '/o3' : $root . '/vendor/bin/o3'];
         $modulePath = $this->modulePath($package);
-        $moduleId = $this->moduleId($modulePath);
+        $moduleId = $this->moduleId($package, $modulePath, $output);
         if ($moduleId === null) {
-            $output->writeln("<error>✖ '$package' is installed but is not an O3/OXID module (no metadata.php with an id in '$modulePath'). Later steps were not run.</error>");
-            return self::FAILURE;
+            return $this->fail($package, $output);
         }
 
         $steps = ['module:install-configuration' => [...$console, 'module:install-configuration', $modulePath]];
@@ -73,11 +81,18 @@ final class ModuleRequireCommand extends Command
 
         foreach ($steps as $label => $command) {
             if (!$this->step($label, $command, $output)) {
-                return self::FAILURE;
+                return $this->fail($package, $output);
             }
         }
 
         return self::SUCCESS;
+    }
+
+    private function fail(string $package, OutputInterface $output): int
+    {
+        $output->writeln("<comment>'$package' stays required. To undo, run: composer remove $package</comment>");
+
+        return self::FAILURE;
     }
 
     /** @param list<string> $command */
@@ -104,21 +119,21 @@ final class ModuleRequireCommand extends Command
         return $modules . '/' . $target;
     }
 
-    private function moduleId(string $modulePath): ?string
+    private function moduleId(string $package, string $modulePath, OutputInterface $output): ?string
     {
-        $metadata = $modulePath . '/metadata.php';
-        if (!is_file($metadata)) {
+        $composerJson = $this->paths->root() . '/vendor/' . $package . '/composer.json';
+        $json = is_file($composerJson) ? json_decode((string) file_get_contents($composerJson), true) : null;
+        if (($json['type'] ?? null) !== 'oxideshop-module') {
+            $output->writeln("<error>✖ '$package' is installed but is not an O3/OXID module (composer type is not 'oxideshop-module'). Later steps were not run.</error>");
             return null;
         }
-        /** @var array<string, mixed> $aModule */
-        $aModule = (static function (string $file): array {
-            /** @var array<string, mixed> $aModule */
-            $aModule = [];
-            include $file;
+        // read, not included: metadata.php is not executed
+        $metadata = is_file($modulePath . '/metadata.php') ? (string) file_get_contents($modulePath . '/metadata.php') : '';
+        if (!preg_match('~[\'"]id[\'"]\s*=>\s*[\'"]([^\'"]+)[\'"]~', $metadata, $match)) {
+            $output->writeln("<error>✖ Could not read the module id from '$modulePath/metadata.php'. Later steps were not run.</error>");
+            return null;
+        }
 
-            return $aModule;
-        })($metadata);
-
-        return isset($aModule['id']) ? (string) $aModule['id'] : null;
+        return $match[1];
     }
 }
