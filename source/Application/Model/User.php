@@ -1276,6 +1276,8 @@ class User extends BaseModel
         $this->checkValues($sUser, $sPassword, $sPassword2, $aInvAddress, $aDelAddress);
         // input data is fine - lets save updated user info
 
+        $this->deleteGuestHoldingUserName((string) ($aInvAddress['oxuser__oxusername'] ?? ''));
+
         $this->assign($aInvAddress);
 
         $this->onChangeUserData($aInvAddress);
@@ -1288,6 +1290,23 @@ class User extends BaseModel
             // assigning automatically to specific groups
             $sCountryId = $aInvAddress['oxuser__oxcountryid'] ?? '';
             $this->_setAutoGroups($sCountryId);
+        }
+    }
+
+    /**
+     * checkValues() lets a user take over the address of a guest (a row without
+     * a password); that row must go before save(), as in createUser().
+     * o3-shop/o3-shop#96
+     */
+    private function deleteGuestHoldingUserName(string $userName): void
+    {
+        if ($userName === '' || $userName === $this->oxuser__oxusername->value) {
+            return;
+        }
+        $guest = oxNew(\OxidEsales\Eshop\Application\Model\User::class);
+        if ($guest->load($guest->getIdByUserName($userName)) && !$guest->hasAccount() && $guest->getId() !== $this->getId()) {
+            // delete() on the guest object itself: its helpers clean up by $this->getId()
+            $guest->delete();
         }
     }
 
