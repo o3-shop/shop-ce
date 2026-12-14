@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Doctor;
 
+use OxidEsales\EshopCommunity\Core\ShopVersion;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\EnvValues;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\ProjectPaths;
 use Symfony\Component\Console\Command\Command;
@@ -50,13 +51,15 @@ final class DoctorCommand extends Command
                 new DatabaseCheck($env),
                 new DirectoriesCheck($paths, $env['O3SHOP_CONF_COMPILEDIR'] ?? null),
                 new LayoutCheck($paths),
+                new AdvisoriesCheck($paths),
+                new ReleaseCheck(ShopVersion::getVersion(), $env),
             ];
         };
     }
 
     protected function configure(): void
     {
-        $this->setDescription('Checks PHP, .env, database, directories and layout. Needs no running shop.');
+        $this->setDescription('Checks PHP, .env, database, directories, layout, security advisories and new releases. Needs no running shop.');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
