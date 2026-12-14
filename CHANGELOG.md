@@ -177,6 +177,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - unused language key `VERSION_UPDATE_LINK` ([o3-shop/o3-shop#283](https://github.com/o3-shop/o3-shop/issues/283))
 
 ### Security
+- `o3-shop/smarty` `~2.6.38`: escapes the remaining raw attributes of `{html_options}`, `{html_select_date}`, `{html_select_time}` and `{html_image}` (GHSA-966m-5mq6-5q48), and `{html_image}` checks the secure dirs before it reads a file or URL in security mode. [o3-shop/o3-shop#289](https://github.com/o3-shop/o3-shop/issues/289)
 - `phpmailer/phpmailer`: shop-ce now requires `^v7.4.0` (was `^v7.2.0`), and `composer.lock` has
   v7.4.1. It fixes the 8 advisories published on 2026-12-04 for versions below 7.4.0 (header and
   address injection, STARTTLS buffer data, IDN addresses, attachment file names, ReDoS in

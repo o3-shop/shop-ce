@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "dff08b0b12c03167b64d3e5d533d8a50",
+    "content-hash": "61104212845c39ce963db7bf9befbae0",
     "packages": [
         {
             "name": "composer/ca-bundle",
@@ -2011,16 +2011,16 @@
         },
         {
             "name": "o3-shop/smarty",
-            "version": "v2.6.37",
+            "version": "v2.6.38",
             "source": {
                 "type": "git",
                 "url": "https://github.com/o3-shop/smarty.git",
-                "reference": "a157d22a67de3e83d1ed72ffcb16de839df431f1"
+                "reference": "16271c9f0c36c1f32b3c4a91a94f5be5fc631ddc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/o3-shop/smarty/zipball/a157d22a67de3e83d1ed72ffcb16de839df431f1",
-                "reference": "a157d22a67de3e83d1ed72ffcb16de839df431f1",
+                "url": "https://api.github.com/repos/o3-shop/smarty/zipball/16271c9f0c36c1f32b3c4a91a94f5be5fc631ddc",
+                "reference": "16271c9f0c36c1f32b3c4a91a94f5be5fc631ddc",
                 "shasum": ""
             },
             "require": {
@@ -2064,9 +2064,10 @@
                 "forum": "http://www.smarty.net/forums/",
                 "irc": "irc://irc.freenode.org/smarty",
                 "issues": "http://code.google.com/p/smarty-php/issues/list",
-                "source": "https://github.com/o3-shop/smarty/tree/v2.6.37"
+                "source": "https://github.com/o3-shop/smarty/tree/v2.6.38"
             },
-            "time": "2026-12-01T09:16:01+00:00"
+            "time": "2026-12-14T13:57:54+00:00",
+            "published-time": "2026-12-14T13:59:22+00:00"
         },
         {
             "name": "phpmailer/phpmailer",
