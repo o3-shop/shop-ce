@@ -190,7 +190,7 @@ class LiveExecutor
 
         $themePaths = $this->themeWriter->apply($repoPath, $chosenVersion);
         if ($themePaths !== []) {
-            $this->log(sprintf('[%s] bumped theme.php version to %s', $package, $chosenVersion));
+            $this->log(sprintf('[%s] bumped %s version to %s', $package, implode(', ', $themePaths), $chosenVersion));
             $stagePaths = array_merge($stagePaths, $themePaths);
         }
 

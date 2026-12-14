@@ -192,12 +192,21 @@ PHP);
 
     public function testAFinalVersionAheadOfItsOwnBetaIsNotADowngrade(): void
     {
-        $repo = $this->mkRepoWithoutTheme();
-        file_put_contents($repo . '/metadata.php', "<?php\n\$aModule = ['version' => '2.0.0'];");
+        $repo = $this->mkRepoWithTheme("<?php\n\$aTheme = ['version' => '2.0.0'];");
 
         (new ThemeFileVersionWriter())->apply($repo, 'v2.0.0-beta5');
 
-        $this->assertStringContainsString("'version' => '2.0.0-beta5'", file_get_contents($repo . '/metadata.php'));
+        $this->assertStringContainsString("'version' => '2.0.0-beta5'", file_get_contents($repo . '/theme.php'));
+    }
+
+    public function testAModuleVersionAheadOfTheTagIsCorrectedNotRefused(): void
+    {
+        // tinymce-editor main declares 2.0.0 while 1.7 releases cut v1.0.x from it.
+        $repo = $this->mkRepoWithoutTheme();
+        file_put_contents($repo . '/metadata.php', "<?php\n\$aModule = ['version' => '2.0.0'];");
+
+        $this->assertSame(['metadata.php'], (new ThemeFileVersionWriter())->apply($repo, 'v1.0.4'));
+        $this->assertStringContainsString("'version' => '1.0.4'", file_get_contents($repo . '/metadata.php'));
     }
 
     private function mkRepoWithTheme(string $themeFileContents): string

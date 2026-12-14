@@ -99,7 +99,9 @@ final class ThemeFileVersionWriter
         if ($m[4] === $bareVersion) {
             return [];
         }
-        if ($this->isDowngrade($m[4], $bareVersion)) {
+        // Guard themes only: module metadata.php versions were never kept in sync (tinymce main
+        // says 2.0.0 next to its v1.0.x tags), so for a module the tag being cut is the truth.
+        if ($file === 'theme.php' && $this->isDowngrade($m[4], $bareVersion)) {
             throw new RuntimeException(sprintf(
                 "%s already declares version '%s', which is newer than the '%s' tag about to be cut. "
                 . 'This usually means a --bump flag or .next-bump file was forgotten. '
@@ -141,7 +143,7 @@ final class ThemeFileVersionWriter
      */
     private function isDowngrade(string $currentVersion, string $newVersion): bool
     {
-        // '2.0.0' while cutting v2.0.0-beta5 names the final the betas lead to (paypal-module b-2.0).
+        // '2.0.0' while cutting v2.0.0-beta5 names the final the betas lead to, not a forgotten bump.
         if ($currentVersion === explode('-', $newVersion, 2)[0]) {
             return false;
         }
