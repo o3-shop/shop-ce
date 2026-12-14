@@ -10,6 +10,9 @@ runs:
     - name: 🐘 Install PHP 8.2 + Apache (mod_php) + msmtp
       shell: bash
       run: |
+        # packages.microsoft.com (preinstalled on the runner, unused here) answers 403 at times,
+        # which fails every apt-get update in the job, also playwright install --with-deps.
+        sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
         sudo add-apt-repository -y ppa:ondrej/php
         # The Ubuntu mirrors answer 503 now and then: retry each download, and the
         # whole install after a pause.
