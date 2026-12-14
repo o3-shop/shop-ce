@@ -103,11 +103,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Fixed
 - `bin/convert-to-public-layout.php` resolves the `__DIR__`-relative paths of every moved file, not only of those
   moving to `packages/`: a `require __DIR__ . '/tronet/…'` in `bootstrap.custom.php` (moved to `config/`) was only a
-  line among 64 to check, then `composer update` died on it. Findings are now `BLOCKER` (runs during bootstrap),
-  `WRONG TARGET` (with the corrected expression) and grouped `REVIEW` (comments skipped, no duplicates), blockers
-  last with a summary line; `--dry-run` exits with 3 on blockers and the conversion refuses them unless `--fix`
-  (rewrites the literals) or `--force` is given. `--check` scans a converted shop for dangling paths and boots it
-  in a subprocess; the conversion runs that boot check at its end.
+  line among 64 to check, then `composer update` died on it. Own scripts that stay (`cron/`) are resolved too.
+  Findings are now `BLOCKER` (an unguarded top-level require during bootstrap), `WRONG TARGET` (with the corrected
+  expression) and grouped `REVIEW` (comments skipped, no duplicates), one entry per line, blockers last with a
+  summary line; `--dry-run` exits with 3 on blockers and the conversion refuses them unless `--fix` (rewrites the
+  literals) or `--force` is given. `--check` scans a converted shop for dangling paths and boots it in a subprocess
+  (30 s timeout); the conversion runs that boot check at its end.
 - `bin/release` also writes the tag into a module's `metadata.php` `version` (like `theme.php` for themes), so the admin module list shows the released version; gdpr-optin-module v2.3.5 still showed 1.0.1. [o3-shop/o3-shop#236](https://github.com/o3-shop/o3-shop/issues/236)
 - `bin/release` marks the draft of a pre-release tag as pre-release and not latest, so a published RC or beta can no longer become "Latest"; pre-release detection follows Composer's stability rules (`-p1` is stable). [o3-shop/o3-shop#256](https://github.com/o3-shop/o3-shop/issues/256)
 - admin login: no more `Undefined array key 2` warning per screen-size profile on every login page view; only the previously chosen profile carries the selected flag.

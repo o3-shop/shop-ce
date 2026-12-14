@@ -123,14 +123,22 @@ are in `.env`, then:
 
    At the end it lists what the moves break, most severe last, with a summary
    line such as `2 blockers, 7 wrong targets, 41 to review`:
-   - `BLOCKER`: code that runs during bootstrap (`config/bootstrap.custom.php`
-     and every file it requires through `__DIR__ . '/…'` paths) and points
-     elsewhere after the move. `composer update` boots the shop and fails on
-     it. `--dry-run` exits with code 3 when there are any, and the conversion
-     refuses to start unless you fix them, add `--fix`, or add `--force`.
+   - `BLOCKER`: a top-level `require`/`require_once` in
+     `config/bootstrap.custom.php` (or in a file it requires that way) whose
+     `__DIR__ . '/…'` path points elsewhere after the move. It breaks the
+     bootstrap, so `composer update` fails. `--dry-run` exits with code 3
+     when there are any (with `--dry-run --fix`: only when one cannot be
+     rewritten), and the conversion refuses to start unless you fix them, add
+     `--fix`, or add `--force`. If `--fix` cannot rewrite one after all (e.g.
+     a move was skipped because its target existed), the run ends with code 3.
    - `WRONG TARGET`: a path built from the file's own location
-     (`__DIR__ . '/…'`, `dirname(__DIR__, n) . '/…'`) that reaches another
-     file after the move. Each finding shows what it pointed to, where it
+     (`__DIR__ . '/…'`, `dirname(__DIR__, n) . '/…'`,
+     `__DIR__ . DIRECTORY_SEPARATOR . '…'`) that reaches another file after
+     the move. This covers moved files and your own scripts that stay
+     (`cron/`, `tools/`, …), and in bootstrap code an `include`, a path
+     guarded by `file_exists()`/`is_file()`/`is_readable()`, a path that is
+     only built (`define('LOG', __DIR__ . '/log/x.log')`) or code inside a
+     function. A line with several paths is one entry. Each finding shows what it pointed to, where it
      points now and the corrected expression, e.g.
      `fix: __DIR__ . '/../packages/local/tronet/installTroLogger.php'`.
      `--fix` rewrites these literals in the moved files (with `--dry-run` it
@@ -167,10 +175,11 @@ are in `.env`, then:
 
    The conversion ends with a boot check: it loads the shop bootstrap with
    `config/bootstrap.custom.php` in a separate PHP process and prints the
-   first fatal error. Run the same check (plus a scan of `config/`,
-   `packages/` and your `public/*.php` for paths that point nowhere) on a
-   converted shop at any time; it exits with code 3 on a blocker or a failed
-   boot:
+   first fatal error (it gives up after 30 seconds). Run the same check (plus
+   a scan of `config/`, `packages/`, your `public/*.php` and own scripts for
+   paths that point nowhere; an optional file behind `file_exists()` may be
+   missing) on a converted shop at any time; it exits with code 3 on a
+   blocker or a failed boot. Symlinked files and directories are skipped:
 
    ```bash
    php vendor/o3-shop/shop-ce/bin/convert-to-public-layout.php --check

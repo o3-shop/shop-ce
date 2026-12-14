@@ -31,10 +31,12 @@ declare(strict_types=1);
  * It lists what needs your attention: files changed inside Composer copies and files it cannot place, then
  * what the moves break, most severe last, with a summary line ("2 blockers, 7 wrong targets, 41 to review"):
  *   REVIEW        heuristic matches (getShopBasePath().'log/', source/, bootstrap.php, ...), grouped by kind
- *   WRONG TARGET  a __DIR__ / dirname(__DIR__, n) . '/literal' path that reaches another file after the move,
- *                 with the corrected expression
- *   BLOCKER       the same in code that runs during bootstrap (config/bootstrap.custom.php and what it requires):
- *                 composer update fails on it. The conversion refuses to start unless --fix or --force is given.
+ *   WRONG TARGET  a __DIR__ / dirname(__DIR__, n) . '/literal' path (in moved files and own scripts such as cron/)
+ *                 that reaches another file after the move, with the corrected expression
+ *   BLOCKER       an unguarded top-level require of such a path in config/bootstrap.custom.php or a file it requires:
+ *                 it breaks the bootstrap, so composer update fails. The conversion refuses to start unless --fix or
+ *                 --force is given. include, file_exists()-guarded paths and code in function bodies are WRONG TARGET.
+ * One entry per line; symlinked files and directories are neither resolved nor rewritten.
  * At the end it boots the shop bootstrap in a subprocess and prints the first fatal error.
  *
  * Usage (in the shop root, with a backup of files and database):
@@ -42,9 +44,11 @@ declare(strict_types=1);
  * then run the composer update it prints, point the document root at public/ and clear the cache.
  *   --fix    rewrites the literal of every WRONG TARGET / BLOCKER in the moved files (--dry-run: shows the diff)
  *   --force  converts although blockers are left
- *   --check  on a converted shop: dangling __DIR__ paths in config/, packages/, public/*.php, then the boot check
+ *   --check  on a converted shop: dangling __DIR__ paths in config/, packages/, public/*.php and own scripts, then
+ *            the boot check (a subprocess in the shop root, killed after 30 s); not combinable with the other flags
  *
- * Exit codes: 0 = done or nothing to do; 1 = error; 3 = blockers (--dry-run, --check) or a failed boot (--check).
+ * Exit codes: 0 = done or nothing to do; 1 = error; 3 = blockers left (--dry-run, and with --fix only those it cannot
+ * rewrite; a real --fix run whose rewrite was skipped; --check) or a failed boot (--check).
  */
 
 namespace O3\PublicLayoutConverter;
@@ -83,11 +87,14 @@ const OWN_LOCATION_PATTERN = '#__DIR__|dirname\\(__FILE__\\)#';
 
 /**
  * A path built from the file's own location with a literal: __DIR__ . '/x', dirname(__DIR__[, n]) . '/x',
- * dirname(__FILE__) . '/x', optionally right after require/include. Only the literal is ever rewritten.
+ * dirname(dirname(__FILE__)) . '/x', __DIR__ . DIRECTORY_SEPARATOR . 'x'; optionally right after require/include
+ * or inside file_exists()/is_file()/is_readable() (a guard). Only the literal is ever rewritten. Not resolved:
+ * paths built with variables, constants other than DIRECTORY_SEPARATOR, or more than one literal.
  */
-const RELATIVE_EXPRESSION = '#(?<require>\b(?:require|include)(?:_once)?\b\s*\(?\s*)?'
-    . '(?:dirname\(\s*(?<base>__DIR__|__FILE__)\s*(?:,\s*(?<levels>\d+)\s*)?\)|__DIR__)'
-    . '\s*\.\s*(?<quote>[\'"])(?<literal>/[^\'"$\\\\]*)\k<quote>#';
+const RELATIVE_EXPRESSION = '#(?:(?<require>\b(?:require|include)(?:_once)?\b)\s*\(?\s*'
+    . '|(?<guard>\b(?:file_exists|is_file|is_readable)\s*\(\s*))?'
+    . '(?<base>(?:dirname\(\s*)+(?:__DIR__|__FILE__)(?:\s*(?:,\s*\d+\s*)?\))+|__DIR__)'
+    . '\s*\.\s*(?<separator>DIRECTORY_SEPARATOR\s*\.\s*)?(?<quote>[\'"])(?<literal>[^\'"$\\\\]*)\k<quote>#';
 
 /**
  * The shop base path (getShopBasePath(), OX_BASE_PATH, sShopDir) is public/ in the new layout, so paths
@@ -319,6 +326,9 @@ function extendGitignore(string $content, array $extraLines = []): string
  */
 function projectFiles(string $path, string $pattern = '/\.php$/'): array
 {
+    if (is_link($path)) {
+        return []; // shortcut: symlinks are neither resolved nor rewritten, follow them once projects link own code
+    }
     if (is_file($path)) {
         return preg_match($pattern, basename($path)) ? [$path] : [];
     }
@@ -327,7 +337,8 @@ function projectFiles(string $path, string $pattern = '/\.php$/'): array
     }
     $directories = new \RecursiveCallbackFilterIterator(
         new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS),
-        fn (\SplFileInfo $file): bool => !$file->isDir() || !in_array($file->getFilename(), ['vendor', 'node_modules'], true)
+        fn (\SplFileInfo $file): bool => !$file->isLink()
+            && (!$file->isDir() || !in_array($file->getFilename(), ['vendor', 'node_modules'], true))
     );
     $files = [];
     foreach (new \RecursiveIteratorIterator($directories) as $file) {
@@ -357,10 +368,50 @@ function codeWithoutComments(string $php): string
 }
 
 /**
+ * Offset ranges of function and class bodies: code there does not run when the file is required.
+ *
+ * @return list<array{0: int, 1: int}>
+ */
+function bodyRanges(string $php): array
+{
+    $ranges = [];
+    $stack = [];
+    $pending = false;
+    $previous = null;
+    $offset = 0;
+    foreach (token_get_all($php) as $token) {
+        [$id, $text] = is_array($token) ? [$token[0], $token[1]] : [$token, $token];
+        if (in_array($id, [T_FUNCTION, T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM], true) && $previous !== T_DOUBLE_COLON) {
+            $pending = true;
+        } elseif ($id === ';') {
+            $pending = false;
+        } elseif ($id === '{' || $id === T_CURLY_OPEN || $id === T_DOLLAR_OPEN_CURLY_BRACES) {
+            $stack[] = [$id === '{' && $pending, $offset];
+            $pending = false;
+        } elseif ($id === '}' && $stack !== []) {
+            [$isBody, $start] = array_pop($stack);
+            if ($isBody) {
+                $ranges[] = [$start, $offset];
+            }
+        }
+        if (!in_array($id, [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
+            $previous = $id;
+        }
+        $offset += strlen($text);
+    }
+
+    return $ranges;
+}
+
+/**
  * Paths a PHP file builds from its own location with a literal (RELATIVE_EXPRESSION), comments skipped.
  *
- * @return list<array{line: int, offset: int, literal: string, expression: string, up: int, require: bool}>
- *         offset: of the literal in the file; up: directory levels above the file's directory
+ * @return list<array{line: int, offset: int, literal: string, suffix: string, separator: bool, expression: string,
+ *               up: int, require: ?string, guarded: bool, topLevel: bool}>
+ *         offset: of the literal in the file; suffix: what is appended to the directory ('/' + literal with
+ *         DIRECTORY_SEPARATOR); up: directory levels above the file's directory; require: 'require', 'include' or
+ *         null; guarded: the same path is checked with file_exists()/is_file()/is_readable() in the file;
+ *         topLevel: not inside a function or class body
  */
 function relativeExpressions(string $content): array
 {
@@ -370,22 +421,41 @@ function relativeExpressions(string $content): array
         $matches,
         PREG_SET_ORDER | PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL
     );
+    $bodies = bodyRanges($content);
     $expressions = [];
+    $guards = [];
     foreach ($matches as $match) {
-        $levels = (int) ($match['levels'][0] ?? 1);
-        $start = $match[0][1] + strlen((string) $match['require'][0]);
+        $base = (string) $match['base'][0];
+        $separator = $match['separator'][0] !== null;
+        $literal = (string) $match['literal'][0];
+        $dirnames = substr_count($base, 'dirname(');
+        if (!$separator && !str_starts_with($literal, '/') || substr_count($base, ')') !== $dirnames) {
+            continue; // __DIR__ . 'x' (no slash) or unbalanced parentheses: not a path we can resolve
+        }
+        preg_match_all('/,\s*(\d+)/', $base, $levels);
+        $up = $dirnames + array_sum(array_map(fn (string $n): int => (int) $n - 1, $levels[1]))
+            - (str_contains($base, '__FILE__') ? 1 : 0);
+        $suffix = ($separator ? '/' : '') . $literal;
+        $start = (int) $match['base'][1];
+        $end = $match[0][1] + strlen((string) $match[0][0]);
+        if ($match['guard'][0] !== null) {
+            $guards["$up|$suffix"] = true;
+        }
         $expressions[] = [
             'line' => substr_count(substr($content, 0, $match[0][1]), "\n") + 1,
-            'offset' => $match['literal'][1],
-            'literal' => (string) $match['literal'][0],
-            'expression' => substr($content, $start, $match[0][1] + strlen((string) $match[0][0]) - $start),
-            'up' => match ($match['base'][0]) {
-                null => 0,
-                '__DIR__' => $levels,
-                default => $levels - 1, // dirname(__FILE__) is __DIR__
-            },
-            'require' => $match['require'][0] !== null,
+            'offset' => (int) $match['literal'][1],
+            'literal' => $literal,
+            'suffix' => $suffix,
+            'separator' => $separator,
+            'expression' => substr($content, $start, $end - $start),
+            'up' => $up,
+            'require' => $match['require'][0] === null ? null : (str_starts_with($match['require'][0], 'require') ? 'require' : 'include'),
+            'guarded' => false,
+            'topLevel' => array_filter($bodies, fn (array $body): bool => $body[0] < $start && $start < $body[1]) === [],
         ];
+    }
+    foreach ($expressions as &$expression) {
+        $expression['guarded'] = isset($guards["{$expression['up']}|{$expression['suffix']}"]);
     }
 
     return $expressions;
@@ -451,9 +521,11 @@ function originalPath(string $root, array $moves, string $path): string
 /**
  * Paths built from a file's own location (RELATIVE_EXPRESSION) that reach another target after the moves, or none
  * at all: the old target is mapped through the moves and compared with what the expression resolves to then.
- * Files that run during bootstrap (config/bootstrap.custom.php and what it requires through such literals) make
- * a finding a BLOCKER: composer's project-configuration step boots the shop and dies on it. All others are
- * WRONG TARGET. A target that existed before (or whose directory did) gets the corrected expression as fix.
+ * A BLOCKER breaks the bootstrap: an unguarded top-level require/require_once in a file that runs during it
+ * (config/bootstrap.custom.php and what it requires at top level through such literals); composer's
+ * project-configuration step boots the shop and dies on it. Everything else (include, a guarded or non-require use,
+ * code in a function body, other files) is a WRONG TARGET. A target that existed before (or whose directory did)
+ * gets the corrected expression as fix. Symlinked files are skipped.
  *
  * @param array<array{0:string,1:string}> $moves
  * @param string[]|null $files PHP files to scan, as they are today; default: every PHP file that moves
@@ -469,18 +541,19 @@ function relativePathFindings(string $root, array $moves, ?array $files = null):
     $ancestor = fn (string $dir, int $up): string => $up > 0 ? dirname($dir, $up) : $dir;
     $backup = "$root/" . BACKUP_DIR;
     $shopSource = "$root/vendor/o3-shop/shop-ce/source";
+    $converting = is_dir("$root/" . LEGACY_DIR);
 
     // what runs during bootstrap: config/bootstrap.custom.php and everything it requires through literals
     $bootstrap = [];
     $queue = [originalPath($root, $moves, "$root/config/bootstrap.custom.php")];
     while (($file = array_shift($queue)) !== null) {
-        if (isset($bootstrap[$file]) || !is_file($file) || str_starts_with($file, "$root/vendor/")) {
+        if (isset($bootstrap[$file]) || !is_file($file) || is_link($file) || str_starts_with($file, "$root/vendor/")) {
             continue;
         }
         $bootstrap[$file] = true;
         foreach (relativeExpressions((string) file_get_contents($file)) as $expression) {
-            if ($expression['require']) {
-                $queue[] = normalizePath($ancestor(dirname($file), $expression['up']) . $expression['literal']);
+            if ($expression['require'] !== null && $expression['topLevel']) {
+                $queue[] = normalizePath($ancestor(dirname($file), $expression['up']) . $expression['suffix']);
             }
         }
     }
@@ -493,21 +566,27 @@ function relativePathFindings(string $root, array $moves, ?array $files = null):
         $newFile = $after($file);
         foreach (relativeExpressions($content) as $expression) {
             $newBase = $ancestor(dirname($newFile), $expression['up']);
-            $old = normalizePath($ancestor(dirname($file), $expression['up']) . $expression['literal']);
-            $now = normalizePath($newBase . $expression['literal']);
+            $old = normalizePath($ancestor(dirname($file), $expression['up']) . $expression['suffix']);
+            $now = normalizePath($newBase . $expression['suffix']);
             $expected = $after($old);
             $inBackup = str_starts_with("$expected/", "$backup/");
             if ($inBackup && file_exists($shopSource . substr($expected, strlen($backup)))) {
                 $expected = $shopSource . substr($expected, strlen($backup)); // a shop file: its copy in vendor/
                 $inBackup = false;
             }
-            $works = $exists($now) || !$expression['require'] && $exists(dirname($now));
-            if ($now === $expected ? $works : !file_exists($old) && !file_exists(dirname($old))) {
-                continue; // still right, or already pointed nowhere before
+            // a guarded path may be missing on purpose (an optional local file)
+            $works = $exists($now) || $expression['guarded'] || $expression['require'] === null && $exists(dirname($now));
+            // a file that is required, included or checked for must have existed (legacy source/ held the shop's
+            // files); a path that is only built (a log file) counts if its directory did
+            $existed = file_exists($old) || str_starts_with($expected, "$shopSource/")
+                || $expression['require'] === null && !$expression['guarded'] && file_exists(dirname($old));
+            // still right; or it pointed nowhere before the conversion either (only --check reports that)
+            if ($now === $expected ? $works || $converting && !$existed : !$existed) {
+                continue;
             }
             $replacement = null;
             if ($now !== $expected && !$inBackup) {
-                $replacement = '/' . relativePath($newBase, $expected);
+                $replacement = ($expression['separator'] ? '' : '/') . relativePath($newBase, $expected);
                 if (str_ends_with($expression['literal'], '/') && !str_ends_with($replacement, '/')) {
                     $replacement .= '/';
                 }
@@ -520,13 +599,20 @@ function relativePathFindings(string $root, array $moves, ?array $files = null):
                 default => 'not moved',
             };
             $findings[] = [
-                'severity' => isset($bootstrap[$file]) ? 'BLOCKER' : 'WRONG TARGET',
+                'severity' => isset($bootstrap[$file]) && $expression['require'] === 'require' && $expression['topLevel']
+                    && !$expression['guarded'] ? 'BLOCKER' : 'WRONG TARGET',
                 'file' => $relative($newFile),
                 'line' => $expression['line'],
                 'code' => trim($lines[$expression['line'] - 1]),
-                'was' => $old === $now ? null : $relative($old) . "  ($where)",
+                'was' => $now === $expected ? null : $relative($old) . "  ($where)",
                 'now' => $relative($now) . ($exists($now) ? '' : '  (does not exist)'),
-                'fix' => $replacement === null ? null : str_replace($expression['literal'], $replacement, $expression['expression']),
+                // the literal ends the expression, right before its closing quote
+                'fix' => $replacement === null ? null : substr_replace(
+                    $expression['expression'],
+                    $replacement,
+                    -1 - strlen($expression['literal']),
+                    strlen($expression['literal'])
+                ),
                 'expression' => $expression['expression'],
                 'source' => $file,
                 'path' => $newFile,
@@ -612,7 +698,11 @@ function conversionReport(string $root, array $moves): array
             $equivalents[] = ["$root/" . LEGACY_DIR . "/$dir", "$root/var/$dir"];
         }
     }
-    $files = array_merge([], ...array_map(fn (array $move): array => projectFiles($move[0]), $moves));
+    // what moves, and own scripts that stay (cron/, tools/): their paths into source/ break as well
+    $files = array_merge([], ...array_map('O3\\PublicLayoutConverter\\projectFiles', array_merge(
+        array_column($moves, 0),
+        ownTopLevelDirs($root)
+    )));
     $findings = relativePathFindings($root, array_merge($moves, $equivalents), $files);
     $docroot = DOCROOT_ENTRIES;
     foreach ($moves as [, $to]) {
@@ -642,13 +732,17 @@ function conversionReport(string $root, array $moves): array
 }
 
 /**
- * --check on a converted shop: paths in config/, packages/ and own public/*.php that point nowhere now.
+ * --check on a converted shop: paths in config/, packages/, own public/*.php and own top-level directories
+ * (cron/, tools/) that point nowhere now.
  *
  * @return list<array<string, mixed>> see relativePathFindings()
  */
 function checkFindings(string $root): array
 {
-    $files = array_merge(projectFiles("$root/config"), projectFiles("$root/" . PACKAGES_DIR));
+    $files = array_merge([], ...array_map(
+        'O3\\PublicLayoutConverter\\projectFiles',
+        ["$root/config", "$root/" . PACKAGES_DIR, ...ownTopLevelDirs($root)]
+    ));
     foreach (glob("$root/public/*.php") ?: [] as $script) {
         if (!preg_match(SHOP_ENTRY_POINTS, $script) && !is_link($script)) {
             $files[] = $script;
@@ -659,30 +753,50 @@ function checkFindings(string $root): array
 }
 
 /**
- * Boots the shop like composer's project-configuration step does: a fresh PHP process requires the shop's
- * bootstrap.php, which loads config/bootstrap.custom.php last.
+ * Boots the shop like composer's project-configuration step does: a fresh PHP process in $root requires the shop's
+ * bootstrap.php, which loads config/bootstrap.custom.php last. Killed after $timeout seconds.
  *
  * @return string|null null if it boots, otherwise the first fatal error (file:line, relative to $root)
  */
-function bootShop(string $root): ?string
+function bootShop(string $root, int $timeout = 30): ?string
 {
     $bootstrap = "$root/vendor/o3-shop/shop-ce/source/bootstrap.php";
     if (!is_file($bootstrap)) {
         return 'vendor/o3-shop/shop-ce/source/bootstrap.php not found';
     }
-    $code = 'require $argv[1]; echo "\nO3_BOOTED\n";';
-    exec(
-        implode(' ', array_map('escapeshellarg', [PHP_BINARY, '-d', 'display_errors=stderr', '-d', 'log_errors=0',
-            '-d', 'html_errors=0', '-r', $code, '--', $bootstrap])) . ' 2>&1',
-        $lines,
-        $exitCode
+    // stdout and stderr into one file (both appending): no pipe can fill up and block the child
+    $log = (string) tempnam(sys_get_temp_dir(), 'o3-boot-');
+    $process = proc_open(
+        [PHP_BINARY, '-d', 'display_errors=stderr', '-d', 'log_errors=0', '-d', 'html_errors=0',
+            '-r', 'require $argv[1]; echo "\nO3_BOOTED\n";', '--', $bootstrap],
+        [0 => ['file', '/dev/null', 'r'], 1 => ['file', $log, 'a'], 2 => ['file', $log, 'a']],
+        $pipes,
+        $root
     );
-    $output = implode("\n", $lines);
-    if ($exitCode === 0 && str_contains($output, 'O3_BOOTED')) {
+    if (!is_resource($process)) {
+        @unlink($log);
+
+        return 'could not start ' . PHP_BINARY;
+    }
+    $deadline = microtime(true) + $timeout;
+    while (($status = proc_get_status($process))['running'] && microtime(true) < $deadline) {
+        usleep(50000);
+    }
+    if ($status['running']) {
+        proc_terminate($process, 9);
+        proc_close($process);
+        @unlink($log);
+
+        return "boot check timed out after {$timeout} s";
+    }
+    proc_close($process);
+    $output = (string) file_get_contents($log);
+    @unlink($log);
+    if ($status['exitcode'] === 0 && str_contains($output, 'O3_BOOTED')) {
         return null;
     }
     $lines = array_values(array_filter(array_map('trim', explode("\n", $output))));
-    $fatal = preg_grep('/(Fatal|Parse) error:/', $lines) ?: [end($lines) ?: "exit code $exitCode"];
+    $fatal = preg_grep('/(Fatal|Parse) error:/', $lines) ?: [end($lines) ?: "exit code {$status['exitcode']}"];
 
     return str_replace("$root/", '', (string) reset($fatal));
 }
@@ -703,7 +817,10 @@ function applyFixes(array $findings): array
         }
     }
     foreach ($byFile as $path => $fixes) {
-        $content = is_file($path) ? (string) file_get_contents($path) : '';
+        if (is_link($path) || !is_file($path)) {
+            continue;
+        }
+        $content = (string) file_get_contents($path);
         uasort($fixes, fn (array $a, array $b): int => $b['offset'] <=> $a['offset']); // back to front: offsets stay valid
         foreach ($fixes as $key => $fix) {
             if (substr($content, $fix['offset'], strlen($fix['literal'])) !== $fix['literal']) {
@@ -726,26 +843,56 @@ function applyFixes(array $findings): array
 }
 
 /**
- * What --fix rewrites, as - / + lines.
+ * What --fix rewrites, as - / + lines: each affected line once (all its rewrites applied), multi-line expressions
+ * in full.
  *
  * @param array<array<string, mixed>> $findings
  * @return string[]
  */
 function fixDiff(array $findings): array
 {
-    $lines = [];
-    foreach ($findings as $finding) {
-        if ($finding['fix'] !== null) {
-            array_push(
-                $lines,
-                "  {$finding['file']}:{$finding['line']}",
-                "    - {$finding['code']}",
-                '    + ' . str_replace($finding['expression'], $finding['fix'], $finding['code'])
-            );
+    $diff = [];
+    foreach (findingsByLine($findings) as $group) {
+        $fixes = array_filter($group, fn (array $finding): bool => $finding['replacement'] !== null);
+        if ($fixes === []) {
+            continue;
+        }
+        $content = (string) file_get_contents($group[0]['source']);
+        $first = $group[0]['line'];
+        $last = max(array_map(
+            fn (array $fix): int => substr_count(substr($content, 0, $fix['offset'] + strlen($fix['literal'])), "\n") + 1,
+            $fixes
+        ));
+        usort($fixes, fn (array $a, array $b): int => $b['offset'] <=> $a['offset']);
+        $changed = $content;
+        foreach ($fixes as $fix) {
+            $changed = substr_replace($changed, $fix['replacement'], $fix['offset'], strlen($fix['literal']));
+        }
+        $diff[] = "  {$group[0]['file']}:$first";
+        foreach (['-' => $content, '+' => $changed] as $sign => $text) {
+            foreach (array_slice(explode("\n", $text), $first - 1, $last - $first + 1) as $line) {
+                $diff[] = "    $sign " . trim($line);
+            }
         }
     }
 
-    return $lines;
+    return $diff;
+}
+
+/**
+ * Findings grouped by file:line, in order: one line with several paths is one entry.
+ *
+ * @param array<array<string, mixed>> $findings
+ * @return array<string, list<array<string, mixed>>>
+ */
+function findingsByLine(array $findings): array
+{
+    $groups = [];
+    foreach ($findings as $finding) {
+        $groups[$finding['file'] . ':' . $finding['line']][] = $finding;
+    }
+
+    return $groups;
 }
 
 /**
@@ -1236,13 +1383,25 @@ function info(string $message): void
 function ownCodeOutsidePackages(string $root, array $docroot = DOCROOT_ENTRIES): array
 {
     $usages = [];
-    foreach (entries($root) as $entry) {
-        if (is_dir("$root/$entry") && !str_starts_with($entry, '.') && !in_array($entry, SCAN_SKIP_DIRS, true)) {
-            array_push($usages, ...findShopPathUsages("$root/$entry", false, $docroot));
-        }
+    foreach (ownTopLevelDirs($root) as $dir) {
+        array_push($usages, ...findShopPathUsages($dir, false, $docroot));
     }
 
     return $usages;
+}
+
+/**
+ * The project's own top-level directories (cronjobs/, tools/, ...), absolute.
+ *
+ * @return string[]
+ */
+function ownTopLevelDirs(string $root): array
+{
+    return array_values(array_map(fn (string $entry): string => "$root/$entry", array_filter(
+        entries($root),
+        fn (string $entry): bool => is_dir("$root/$entry") && !is_link("$root/$entry") && !str_starts_with($entry, '.')
+            && !in_array($entry, SCAN_SKIP_DIRS, true)
+    )));
 }
 
 /**
@@ -1274,23 +1433,30 @@ function report(array $findings, array $review): void
         info('    ' . wordwrap(implode(', ', $items), 110, "\n    "));
     }
     $titles = [
-        'WRONG TARGET' => 'moved files whose relative paths reach another place now (or none)',
-        'BLOCKER' => 'runs during bootstrap (config/bootstrap.custom.php and what it requires): composer update WILL fail',
+        'WRONG TARGET' => 'paths built from the file\'s own location that reach another place now (or none)',
+        'BLOCKER' => 'breaks the bootstrap (a top-level require in config/bootstrap.custom.php or a file it requires)',
     ];
+    $groups = findingsByLine($findings);
     $counts = [];
     foreach ($titles as $severity => $title) {
-        $list = array_filter($findings, fn (array $finding): bool => $finding['severity'] === $severity);
-        $counts[$severity] = count($list);
-        if ($list !== []) {
+        // a line is as severe as its most severe path
+        $lines = array_filter($groups, fn (array $group): bool => ($severity === 'BLOCKER') === (blockers($group) !== []));
+        $counts[$severity] = count($lines);
+        if ($lines !== []) {
             info("\n$severity: $title");
         }
-        foreach ($list as $finding) {
-            info("  {$finding['file']}:{$finding['line']}: {$finding['code']}");
-            if ($finding['was'] !== null) {
-                info("    was: {$finding['was']}");
+        foreach ($lines as $group) {
+            info("  {$group[0]['file']}:{$group[0]['line']}: {$group[0]['code']}");
+            foreach ($group as $finding) {
+                if (count($group) > 1) {
+                    info("    {$finding['expression']}");
+                }
+                if ($finding['was'] !== null) {
+                    info("    was: {$finding['was']}");
+                }
+                info("    now: {$finding['now']}");
+                info('    fix: ' . ($finding['fix'] ?? 'none known, adjust the path by hand'));
             }
-            info("    now: {$finding['now']}");
-            info('    fix: ' . ($finding['fix'] ?? 'none known, adjust the path by hand'));
         }
     }
     info(sprintf(
@@ -1338,6 +1504,9 @@ function main(array $argv): void
     $root = rtrim((string) realpath($root), '/');
     $relative = fn (string $path) => substr($path, strlen($root) + 1);
 
+    if ($check && ($fix || $force || $dryRun)) {
+        fail("--check only reports; it does not combine with --fix, --force or --dry-run.\n" . USAGE);
+    }
     if ($check) {
         info("Checking $root (relative paths in config/, packages/, public/*.php; then a boot):");
         $findings = checkFindings($root);
@@ -1504,6 +1673,9 @@ function main(array $argv): void
 
     report($findings, $report['review']);
     reportBoot(bootShop($root), ' (before the composer update a missing class of your packages is expected)');
+    if (blockers($findings) !== [] && !$force) {
+        exit(EXIT_BLOCKERS); // --fix could not rewrite every blocker (e.g. a move was skipped)
+    }
 }
 
 // Only run when executed directly (so the functions can be unit-tested via include).
