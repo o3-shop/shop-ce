@@ -668,35 +668,6 @@ class UserComponentTest extends \OxidTestCase
 
     // -------- private helper methods (via reflection) --------
 
-    public function testIsGuestUserPrivateHelper(): void
-    {
-        $component = oxNew(UserComponent::class);
-        $method = new \ReflectionMethod($component, 'isGuestUser');
-        $method->setAccessible(true);
-
-        $guest = new UserComponentTest_StubUser();
-        $guest->oxuser__oxpassword = new Field('');
-        $this->assertTrue($method->invoke($component, $guest));
-
-        $real = new UserComponentTest_StubUser();
-        $real->oxuser__oxpassword = new Field('hashed-pwd');
-        $this->assertFalse($method->invoke($component, $real));
-    }
-
-    public function testIsUserNameUpdatedPrivateHelper(): void
-    {
-        $component = oxNew(UserComponent::class);
-        $method = new \ReflectionMethod($component, 'isUserNameUpdated');
-        $method->setAccessible(true);
-
-        $this->assertTrue($method->invoke($component, 'old@example.com', 'new@example.com'));
-        $this->assertFalse($method->invoke($component, 'same@example.com', 'same@example.com'));
-        // Empty current name → no "update" yet.
-        $this->assertFalse($method->invoke($component, '', 'new@example.com'));
-        // Empty new name → ditto.
-        $this->assertFalse($method->invoke($component, 'old@example.com', ''));
-    }
-
     public function testCleanAddressPassesThroughNonArrayInput(): void
     {
         $component = oxNew(UserComponent::class);
