@@ -491,6 +491,58 @@ final class ConvertToPublicLayoutTest extends TestCase
         );
     }
 
+    public function testAGuardOnlyCountsInItsOwnScopeAndANeverExistingOptionalFileIsIgnored(): void
+    {
+        $this->dumpTronetLogger();
+        $this->dump(['source/bootstrap.custom.php' => "<?php\nfunction probe() {\n    return file_exists(__DIR__ . '/tronet/installTroLogger.php');\n}\n"
+            . "require_once __DIR__ . '/tronet/installTroLogger.php';\n"
+            . "\$opt = __DIR__ . '/bootstrap.local.php';\nif (is_file(\$opt)) {\n    include \$opt;\n}\n"]);
+
+        $this->assertSame(
+            [
+                "WRONG TARGET config/bootstrap.custom.php:3 -> __DIR__ . '/../packages/local/tronet/installTroLogger.php'",
+                "BLOCKER config/bootstrap.custom.php:5 -> __DIR__ . '/../packages/local/tronet/installTroLogger.php'",
+            ],
+            $this->brief(array_filter(
+                conversionReport($this->root, $this->plan()['moves'])['findings'],
+                fn (array $f) => $f['file'] === 'config/bootstrap.custom.php'
+            )),
+            'a file_exists() inside a function does not guard the top-level require; bootstrap.local.php never existed'
+        );
+    }
+
+    public function testForceConvertsButExitsWithThreeAndTheHintOnlyOffersWhatHelps(): void
+    {
+        $this->dumpTronetLogger();
+        $this->dumpRunnableInstall();
+        file_put_contents("{$this->root}/source/bootstrap.custom.php", "require __DIR__ . '/modules/functions.php';\n", FILE_APPEND);
+
+        [$exitCode, $output] = $this->runScript('--fix');
+
+        $this->assertSame(3, $exitCode, $output);
+        $this->assertStringContainsString('1 BLOCKER(s) above break the bootstrap, composer update would fail: fix them in source/, or add --force', $output);
+        $this->assertDirectoryExists("{$this->root}/source");
+
+        [$exitCode, $output] = $this->runScript('--fix --force');
+
+        $this->assertSame(3, $exitCode, $output);
+        $this->assertStringContainsString("fixed config/bootstrap.custom.php:3: __DIR__ . '/../packages/local/tronet/installTroLogger.php'", $output);
+        $this->assertStringEndsWith('1 BLOCKER(s) left: the shop will not boot until they are fixed; fix them, then run "convert-to-public-layout.php --check".', $output);
+    }
+
+    public function testFixLeavesPathsIntoASkippedMoveAlone(): void
+    {
+        $this->dumpTronetLogger();
+        $this->dumpRunnableInstall();
+        $this->dump(['packages/local/tronet/other.php' => '<?php']);
+
+        [$exitCode, $output] = $this->runScript('--fix');
+
+        $this->assertSame(3, $exitCode, $output);
+        $this->assertStringContainsString('skipped, target exists: packages/local/tronet', $output);
+        $this->assertStringEqualsFile("{$this->root}/config/bootstrap.custom.php", "<?php\n// the tronet logger\nrequire_once __DIR__ . '/tronet/installTroLogger.php';\n");
+    }
+
     public function testOwnScriptsThatStayAreResolvedToo(): void
     {
         $this->dump([
@@ -634,7 +686,7 @@ final class ConvertToPublicLayoutTest extends TestCase
 
         [$exitCode, $output] = $this->runScript('');
 
-        $this->assertSame(1, $exitCode, $output);
+        $this->assertSame(3, $exitCode, $output);
         $this->assertStringContainsString('3 BLOCKER(s) above break the bootstrap', $output);
         $this->assertDirectoryExists("{$this->root}/source", 'nothing changed');
 

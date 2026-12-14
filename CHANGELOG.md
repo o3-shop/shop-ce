@@ -107,8 +107,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   Findings are now `BLOCKER` (an unguarded top-level path, required or used as a value, in code that runs when
   `bootstrap.custom.php` is loaded), `WRONG TARGET` (with the corrected
   expression) and grouped `REVIEW` (comments skipped, no duplicates), one entry per line, blockers last with a
-  summary line; `--dry-run` exits with 3 on blockers and the conversion refuses them unless `--fix` (rewrites the
-  literals) or `--force` is given. `--check` scans a converted shop for dangling paths and boots it in a subprocess
+  summary line; the conversion refuses blockers unless `--fix` (rewrites the literals, also in own scripts that stay)
+  or `--force` is given, and exit code 3 means blockers are present (`--dry-run`, a refused run, a run that leaves
+  some, `--check`). `--check` scans a converted shop for dangling paths and boots it in a subprocess
   (30 s timeout); the conversion runs that boot check at its end.
 - `bin/release` also writes the tag into a module's `metadata.php` `version` (like `theme.php` for themes), so the admin module list shows the released version; gdpr-optin-module v2.3.5 still showed 1.0.1. [o3-shop/o3-shop#236](https://github.com/o3-shop/o3-shop/issues/236)
 - `bin/release` marks the draft of a pre-release tag as pre-release and not latest, so a published RC or beta can no longer become "Latest"; pre-release detection follows Composer's stability rules (`-p1` is stable). [o3-shop/o3-shop#256](https://github.com/o3-shop/o3-shop/issues/256)

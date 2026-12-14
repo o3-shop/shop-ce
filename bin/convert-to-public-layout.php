@@ -43,13 +43,15 @@ declare(strict_types=1);
  * Usage (in the shop root, with a backup of files and database):
  *   php vendor/o3-shop/shop-ce/bin/convert-to-public-layout.php [--root=<dir>] [--dry-run] [--fix] [--force]
  * then run the composer update it prints, point the document root at public/ and clear the cache.
- *   --fix    rewrites the literal of every WRONG TARGET / BLOCKER in the moved files (--dry-run: shows the diff)
- *   --force  converts although blockers are left
+ *   --fix    rewrites the literal of every WRONG TARGET / BLOCKER in the moved files and your own scripts that stay
+ *            (cron/, ...); --dry-run shows the diff
+ *   --force  converts although blockers are left (exit code 3 all the same)
  *   --check  on a converted shop: dangling __DIR__ paths in config/, packages/, public/*.php and own scripts, then
  *            the boot check (a subprocess in the shop root, killed after 30 s); not combinable with the other flags
  *
- * Exit codes: 0 = done or nothing to do; 1 = error; 3 = blockers left (--dry-run, and with --fix only those it cannot
- * rewrite; a real --fix run whose rewrite was skipped; --check) or a failed boot (--check).
+ * Exit codes: 0 = done or nothing to do; 1 = error; 3 = blockers present: --dry-run (with --fix only those it cannot
+ * rewrite), a refused run, a run that left blockers (--force, or a rewrite --fix had to skip), --check (also on a
+ * failed boot).
  */
 
 namespace O3\PublicLayoutConverter;
@@ -310,7 +312,7 @@ function updateRootComposer(array $root, array $packageNames): array
  */
 function extendGitignore(string $content, array $extraLines = []): string
 {
-    $present = array_map('trim', explode("\n", $content));
+    $present = array_map(trim(...), explode("\n", $content));
     $missing = array_values(array_diff(array_merge(GITIGNORE_LINES, $extraLines), $present));
     if ($missing === []) {
         return $content;
@@ -425,8 +427,8 @@ function bodyRanges(string $php): array
  *               up: int, require: ?string, guarded: bool, topLevel: bool}>
  *         offset: of the literal in the file; suffix: what is appended to the directory ('/' + literal with
  *         DIRECTORY_SEPARATOR); up: directory levels above the file's directory; require: 'require', 'include' or
- *         null; guarded: the same path is checked with file_exists()/is_file()/is_readable() in the file;
- *         topLevel: not inside a function or class body
+ *         null; guarded: the same path is checked with file_exists()/is_file()/is_dir()/is_readable() in the same
+ *         scope (top level, or the same function or class body); topLevel: not inside a function or class body
  */
 function relativeExpressions(string $content): array
 {
@@ -437,8 +439,14 @@ function relativeExpressions(string $content): array
         PREG_SET_ORDER | PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL
     );
     $bodies = bodyRanges($content);
+    // the scope of an offset: the start of the innermost body around it, -1 at top level
+    $scope = fn (int $at): int => max([-1, ...array_column(
+        array_filter($bodies, fn (array $body): bool => $body[0] < $at && $at < $body[1]),
+        0
+    )]);
     $expressions = [];
     $guards = [];
+    $keys = [];
     foreach ($matches as $match) {
         $base = (string) $match['base'][0];
         $separator = $match['separator'][0] !== null;
@@ -453,8 +461,9 @@ function relativeExpressions(string $content): array
         $suffix = ($separator ? '/' : '') . $literal;
         $start = (int) $match['base'][1];
         $end = $match[0][1] + strlen((string) $match[0][0]);
+        $keys[] = $key = $scope($start) . "|$up|$suffix";
         if ($match['guard'][0] !== null) {
-            $guards["$up|$suffix"] = true;
+            $guards[$key] = true;
         }
         $expressions[] = [
             'line' => substr_count(substr($content, 0, $match[0][1]), "\n") + 1,
@@ -466,11 +475,11 @@ function relativeExpressions(string $content): array
             'up' => $up,
             'require' => $match['require'][0] === null ? null : (str_starts_with($match['require'][0], 'require') ? 'require' : 'include'),
             'guarded' => false,
-            'topLevel' => array_filter($bodies, fn (array $body): bool => $body[0] < $start && $start < $body[1]) === [],
+            'topLevel' => $scope($start) === -1,
         ];
     }
-    foreach ($expressions as &$expression) {
-        $expression['guarded'] = isset($guards["{$expression['up']}|{$expression['suffix']}"]);
+    foreach ($expressions as $index => &$expression) {
+        $expression['guarded'] = isset($guards[$keys[$index]]);
     }
 
     return $expressions;
@@ -591,10 +600,11 @@ function relativePathFindings(string $root, array $moves, ?array $files = null):
             }
             // a guarded path may be missing on purpose (an optional local file)
             $works = $exists($now) || $expression['guarded'] || $expression['require'] === null && $exists(dirname($now));
-            // a file that is required, included or checked for must have existed (legacy source/ held the shop's
-            // files); a path that is only built (a log file) counts if its directory did
+            // the old target must have existed (legacy source/ held the shop's files); a path that is only built
+            // (a log file not written yet) counts if its directory existed and moved along, not if it stays in the
+            // backup (an optional local file that never existed)
             $existed = file_exists($old) || str_starts_with($expected, "$shopSource/")
-                || $expression['require'] === null && !$expression['guarded'] && file_exists(dirname($old));
+                || $expression['require'] === null && !$expression['guarded'] && !$inBackup && file_exists(dirname($old));
             // still right; or it pointed nowhere before the conversion either (only --check reports that)
             if ($now === $expected ? $works || $converting && !$existed : !$existed) {
                 continue;
@@ -622,13 +632,14 @@ function relativePathFindings(string $root, array $moves, ?array $files = null):
                 'code' => trim($lines[$expression['line'] - 1]),
                 'was' => $now === $expected ? null : $relative($old) . "  ($where)",
                 'now' => $relative($now) . ($exists($now) ? '' : '  (does not exist)'),
-                // the literal ends the expression, right before its closing quote
-                'fix' => $replacement === null ? null : substr_replace(
+                // the literal ends the expression, right before its closing quote; printed on one line
+                'fix' => $replacement === null ? null : (string) preg_replace('/\s+/', ' ', substr_replace(
                     $expression['expression'],
                     $replacement,
                     -1 - strlen($expression['literal']),
                     strlen($expression['literal'])
-                ),
+                )),
+                'target' => $expected,
                 'expression' => $expression['expression'],
                 'source' => $file,
                 'path' => $newFile,
@@ -715,7 +726,7 @@ function conversionReport(string $root, array $moves): array
         }
     }
     // what moves, and own scripts that stay (cron/, tools/): their paths into source/ break as well
-    $files = array_merge([], ...array_map('O3\\PublicLayoutConverter\\projectFiles', array_merge(
+    $files = array_merge([], ...array_map(\O3\PublicLayoutConverter\projectFiles(...), array_merge(
         array_column($moves, 0),
         ownTopLevelDirs($root)
     )));
@@ -756,7 +767,7 @@ function conversionReport(string $root, array $moves): array
 function checkFindings(string $root): array
 {
     $files = array_merge([], ...array_map(
-        'O3\\PublicLayoutConverter\\projectFiles',
+        \O3\PublicLayoutConverter\projectFiles(...),
         ["$root/config", "$root/" . PACKAGES_DIR, ...ownTopLevelDirs($root)]
     ));
     foreach (glob("$root/public/*.php") ?: [] as $script) {
@@ -811,7 +822,7 @@ function bootShop(string $root, int $timeout = 30): ?string
     if ($status['exitcode'] === 0 && str_contains($output, 'O3_BOOTED')) {
         return null;
     }
-    $lines = array_values(array_filter(array_map('trim', explode("\n", $output))));
+    $lines = array_values(array_filter(array_map(trim(...), explode("\n", $output))));
     $fatal = preg_grep('/(Fatal|Parse) error:/', $lines) ?: [end($lines) ?: "exit code {$status['exitcode']}"];
 
     return str_replace("$root/", '', (string) reset($fatal));
@@ -1465,7 +1476,7 @@ function report(array $findings, array $review): void
             info("  {$group[0]['file']}:{$group[0]['line']}: {$group[0]['code']}");
             foreach ($group as $finding) {
                 if (count($group) > 1) {
-                    info("    {$finding['expression']}");
+                    info('    ' . preg_replace('/\s+/', ' ', $finding['expression']));
                 }
                 if ($finding['was'] !== null) {
                     info("    was: {$finding['was']}");
@@ -1608,8 +1619,14 @@ function main(array $argv): void
     $problems = preflight($root, $plan, $envFile, $servicesFile);
     if ($unfixedBlockers !== [] && !$force) {
         report($report['findings'], $report['review']);
-        $problems[] = count($unfixedBlockers) . ' BLOCKER(s) above break the bootstrap, composer update would fail: fix them in '
-            . LEGACY_DIR . '/, add --fix to rewrite them, or --force to convert anyway';
+        $fixable = array_filter($unfixedBlockers, fn (array $finding): bool => $finding['replacement'] !== null);
+        $message = count(findingsByLine($unfixedBlockers)) . ' BLOCKER(s) above break the bootstrap, composer update would fail: '
+            . 'fix them in ' . LEGACY_DIR . '/' . ($fixable !== [] ? ', add --fix to rewrite them' : '') . ', or add --force to convert anyway';
+        if ($problems === []) {
+            fwrite(STDERR, "Nothing was changed. $message.\n");
+            exit(EXIT_BLOCKERS);
+        }
+        $problems[] = $message;
     }
     if ($problems !== []) {
         fail("Nothing was changed. Fix these first:\n  - " . implode("\n  - ", $problems));
@@ -1626,9 +1643,11 @@ function main(array $argv): void
         }
     }
 
+    $skipped = [];
     foreach ($plan['moves'] as [$from, $to]) {
         if (file_exists($to)) {
             info('  skipped, target exists: ' . $relative($to));
+            $skipped[] = $to;
             continue;
         }
         if (!is_dir(dirname($to)) && !mkdir(dirname($to), 0755, true) || !rename($from, $to)) {
@@ -1668,6 +1687,14 @@ function main(array $argv): void
     }
 
     $findings = $report['findings'];
+    foreach ($findings as &$finding) {
+        foreach ($skipped as $to) {
+            if (str_starts_with($finding['target'] . '/', "$to/")) {
+                $finding['replacement'] = null; // that target is not the moved file: leave the path alone
+            }
+        }
+    }
+    unset($finding);
     if ($fix) {
         $remaining = applyFixes($findings);
         foreach (array_diff_key($findings, $remaining) as $fixed) {
@@ -1689,8 +1716,10 @@ function main(array $argv): void
 
     report($findings, $report['review']);
     reportBoot(bootShop($root), ' (before the composer update a missing class of your packages is expected)');
-    if (blockers($findings) !== [] && !$force) {
-        exit(EXIT_BLOCKERS); // --fix could not rewrite every blocker (e.g. a move was skipped)
+    if (blockers($findings) !== []) {
+        info("\n" . count(findingsByLine(blockers($findings))) . ' BLOCKER(s) left: the shop will not boot until they are fixed; '
+            . 'fix them, then run "convert-to-public-layout.php --check".');
+        exit(EXIT_BLOCKERS);
     }
 }
 

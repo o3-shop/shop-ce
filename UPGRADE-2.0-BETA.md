@@ -127,28 +127,37 @@ are in `.env`, then:
      `config/bootstrap.custom.php` is loaded (the file and what it requires),
      which points elsewhere after the move: a `require`/`include` as well as
      a value (`$file = __DIR__ . '/…'`, `define()`, an argument). It breaks
-     the bootstrap, so `composer update` fails. `--dry-run` exits with code 3
-     when there are any (with `--dry-run --fix`: only when one cannot be
-     rewritten), and the conversion refuses to start unless you fix them, add
-     `--fix`, or add `--force`. If `--fix` cannot rewrite one after all (e.g.
-     a move was skipped because its target existed), the run ends with code 3.
+     the bootstrap, so `composer update` fails.
    - `WRONG TARGET`: a path built from the file's own location
      (`__DIR__ . '/…'`, `dirname(__DIR__, n) . '/…'`,
      `__DIR__ . DIRECTORY_SEPARATOR . '…'`) that reaches another file after
      the move. This covers moved files and your own scripts that stay
      (`cron/`, `tools/`, …), and in bootstrap code a path guarded by
-     `file_exists()`/`is_file()`/`is_dir()`/`is_readable()` or code inside a
-     function, closure or class. A line with several paths is one entry. Each finding shows what it pointed to, where it
-     points now and the corrected expression, e.g.
+     `file_exists()`/`is_file()`/`is_dir()`/`is_readable()` in the same scope
+     or code inside a function, closure or class. A path to a file that did
+     not exist before the move either (an optional local file) is not listed.
+     A line with several paths is one entry. Each finding shows what it
+     pointed to, where it points now and the corrected expression, e.g.
      `fix: __DIR__ . '/../packages/local/tronet/installTroLogger.php'`.
-     `--fix` rewrites these literals in the moved files (with `--dry-run` it
-     shows the lines it would change).
    - `REVIEW`: code that may build paths into the shop, grouped by kind with
      a replacement each (`requires source/bootstrap.php`,
      `writes getShopBasePath().'log|tmp/'`, …). The shop base path
      (`getShopBasePath()`, `sShopDir`) is now `public/`: paths into `out/`,
      `export/`, `modules/` and `../` still work and are not listed; comments
      are skipped.
+
+   `--fix` rewrites the literal of every `BLOCKER` and `WRONG TARGET` that
+   has a corrected expression, in the moved files and in your own scripts
+   that stay (`cron/`, …); with `--dry-run` it shows the lines it would
+   change. A path into a move that was skipped (its target existed) is left
+   alone.
+
+   Exit code 3 always means blockers are present: `--dry-run` (with `--fix`:
+   only blockers it cannot rewrite), a conversion that refuses to start
+   because of them (nothing is changed; fix them, add `--fix`, or add
+   `--force`), and a conversion that leaves some behind (`--force`, or a
+   rewrite `--fix` had to skip): the shop does not boot until you fix them,
+   then run `--check`. 0 means done without blockers; 1 is an error.
 
 2. Convert, then install your packages. This also publishes `public/` and
    links themes and modules. The converter prints the exact command:
