@@ -292,12 +292,12 @@ the log:
 **Publish.** List every draft (package, GitHub repo from the URL, tag from the
 progress line, URL) and
 ask once for approval to publish them all. `bin/release` creates every draft
-with `prerelease=false`, title = tag; the flags are set here, per tag, not per
-shop version:
+with title = tag and already marks pre-release tags `--prerelease --latest=false`;
+the final-tag flags are set here, per tag, not per shop version:
 
 | Release | Flags | Title |
 |---|---|---|
-| pre-release tag (`-RC<n>`, `-alpha`, `-beta`, `-dev`, `-preview`, `-pre`, `-p`; `MergeBackPolicy::PRE_RELEASE_PATTERN`) | `--prerelease --latest=false` | tag |
+| pre-release tag (`-RC<n>`, `-alpha`, `-beta`, `-dev`; Composer stability via `CandidateVersionResolver::isPreRelease()`, so `-p1` is stable) | `--prerelease --latest=false` (set by `bin/release`) | tag |
 | final tag, highest final in its repo | `--prerelease=false --latest` | tag |
 | final tag on an older line | `--prerelease=false --latest=false` | tag |
 | `o3-shop/o3-shop`, final | as above | see below |
