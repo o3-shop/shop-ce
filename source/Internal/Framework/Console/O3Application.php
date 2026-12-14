@@ -33,6 +33,7 @@ use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeLangCo
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeModuleCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\MakeThemeCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make\PackageScaffolder;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\ModuleRequireCommand;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\ProjectPaths;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\SymfonyProcessRunner;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\UpdateCommand;
@@ -105,6 +106,7 @@ final class O3Application extends Application
             new IdeHelperCommand($paths, $runner),
             new UpdateCommand($paths, $runner, $composer),
             new InstallCommand($paths, $runner),
+            new ModuleRequireCommand($paths, $runner, $composer),
         ], $console);
     }
 

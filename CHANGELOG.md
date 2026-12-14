@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [unreleased]
 
 ### Added
+- `php o3 module:require vendor/package[:constraint] [--no-activate]`: `composer require`, `module:install-configuration`,
+  `module:activate` and `cache:clear` in one command; stops at the first failing step and names it
+  ([o3-shop/o3-shop#313](https://github.com/o3-shop/o3-shop/issues/313)).
 - `php o3` console: lists and runs tooling without a database; `make:module`, `make:theme`, `make:lang`,
   `shop:doctor`, `shop:update`; short command names (`module:activate`, `cache:clear`, …) with the `oe:*` names
   kept as aliases. `convert-to-public-layout.php` adds `./o3` to the project.
