@@ -165,6 +165,50 @@ PHP;
         $this->assertSame($expected, file_get_contents($repo . '/theme.php'));
     }
 
+    public function testRewritesAModulesMetadataVersion(): void
+    {
+        // o3-shop/o3-shop#236: gdpr-optin-module v2.3.5 still showed 1.0.1 in the admin.
+        $repo = $this->mkRepoWithoutTheme();
+        file_put_contents($repo . '/metadata.php', <<<'PHP'
+<?php
+/**
+ * the Free Software Foundation, version 3.
+ */
+$sMetadataVersion = '2.1';
+$aModule = [
+    'id'          => 'oegdproptin',
+    'version'     => '1.0.1',
+];
+PHP);
+
+        $staged = (new ThemeFileVersionWriter())->apply($repo, 'v2.3.6');
+
+        $this->assertSame(['metadata.php'], $staged);
+        $contents = file_get_contents($repo . '/metadata.php');
+        $this->assertStringContainsString("'version'     => '2.3.6',", $contents);
+        $this->assertStringContainsString("\$sMetadataVersion = '2.1';", $contents);
+        $this->assertStringContainsString('version 3.', $contents);
+    }
+
+    public function testAFinalVersionAheadOfItsOwnBetaIsNotADowngrade(): void
+    {
+        $repo = $this->mkRepoWithTheme("<?php\n\$aTheme = ['version' => '2.0.0'];");
+
+        (new ThemeFileVersionWriter())->apply($repo, 'v2.0.0-beta5');
+
+        $this->assertStringContainsString("'version' => '2.0.0-beta5'", file_get_contents($repo . '/theme.php'));
+    }
+
+    public function testAModuleVersionAheadOfTheTagIsCorrectedNotRefused(): void
+    {
+        // tinymce-editor main declares 2.0.0 while 1.7 releases cut v1.0.x from it.
+        $repo = $this->mkRepoWithoutTheme();
+        file_put_contents($repo . '/metadata.php', "<?php\n\$aModule = ['version' => '2.0.0'];");
+
+        $this->assertSame(['metadata.php'], (new ThemeFileVersionWriter())->apply($repo, 'v1.0.4'));
+        $this->assertStringContainsString("'version' => '1.0.4'", file_get_contents($repo . '/metadata.php'));
+    }
+
     private function mkRepoWithTheme(string $themeFileContents): string
     {
         $repo = $this->mkRepoWithoutTheme();
