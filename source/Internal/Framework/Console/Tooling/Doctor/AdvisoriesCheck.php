@@ -76,21 +76,45 @@ final class AdvisoriesCheck implements NetworkCheck
 
         return CheckResult::warn(sprintf(
             '%d known advisories: %s%s. Run `composer audit` for details.',
-            array_sum(array_map('count', $advisories)),
+            array_sum(array_map(static fn ($l): int => count((array) $l), $advisories)),
             implode('; ', array_slice($lines, 0, self::MAX_PACKAGES)),
             $more
         ));
     }
 
-    /** The last stderr line is the error; Composer's notices about a missing root version come first and mean nothing. */
+    /**
+     * Composer prints notices first and a usage summary last; the error is the indented block under "In X.php line N:"
+     * (wrapped mid-word, so joined without separator), or else the first line that is no notice.
+     */
     public static function reason(?int $exitCode, string $stderr): string
     {
-        $lines = array_filter(
-            array_map('trim', explode("\n", $stderr)),
-            static fn (string $l): bool => $l !== '' && !str_starts_with($l, 'Composer could not detect the root package')
-        );
+        $lines = array_map('rtrim', explode("\n", $stderr));
+        $text = '';
+        foreach ($lines as $i => $line) {
+            if (preg_match('/^In .+ line \d+:$/', $line)) {
+                foreach (array_slice($lines, $i + 1) as $l) {
+                    if (trim($l) === '') {
+                        if ($text !== '') {
+                            break;
+                        }
+                        continue;
+                    }
+                    $text .= trim($l);
+                }
+                break;
+            }
+        }
+        if ($text === '') {
+            foreach ($lines as $line) {
+                $line = trim($line);
+                if ($line !== '' && !preg_match('/^(Composer could not detect the root package|Plugins have been disabled automatically|Do not run Composer as root)/', $line)) {
+                    $text = $line;
+                    break;
+                }
+            }
+        }
 
-        return "exit code $exitCode" . ($lines !== [] ? ': ' . end($lines) : '');
+        return "exit code $exitCode" . ($text !== '' ? ": $text" : '');
     }
 
     private function composerAudit(): string

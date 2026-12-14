@@ -78,15 +78,34 @@ final class AdvisoriesCheckTest extends TestCase
         $this->assertStringContainsString('Composer not found', $result->message);
     }
 
-    public function testReasonSkipsRootVersionNoticeAndUsesLastLine(): void
+    public function testReasonExtractsCurlErrorFromRealStderr(): void
     {
+        $pad = str_repeat(' ', 79);
         $stderr = "Composer could not detect the root package (o3-shop/shop-ce) version, defaulting to '1.0.0'. See https://getcomposer.org/root-version\n"
-            . "\nCould not fetch https://packagist.org/api/security-advisories/, enable your network\n";
+            . "https://repo.packagist.org could not be fully loaded (curl error 7 while downloading https://repo.packagist.org/packages.json: Failed to connect), package information was loaded from the local cache\n"
+            . "Plugins have been disabled automatically as you are running as root, this may be the cause of the following exception. See also https://getcomposer.org/root\n"
+            . "\nIn CurlDownloader.php line 549:\n$pad\n"
+            . "  curl error 7 while downloading https://packagist.org/api/security-advisorie  \n"
+            . "  s/: Failed to connect to 127.0.0.1 port 1 after 0 ms  \n$pad\n\n"
+            . "audit [--no-dev] [-f|--format FORMAT] [--locked]\n\n";
         $this->assertSame(
-            'exit code 100: Could not fetch https://packagist.org/api/security-advisories/, enable your network',
+            'exit code 100: curl error 7 while downloading https://packagist.org/api/security-advisories/: Failed to connect to 127.0.0.1 port 1 after 0 ms',
             AdvisoriesCheck::reason(100, $stderr)
         );
+    }
+
+    public function testReasonFallsBackToFirstNonNoticeLine(): void
+    {
+        $stderr = "Composer could not detect the root package (o3-shop/shop-ce) version, defaulting to '1.0.0'. See https://getcomposer.org/root-version\n\n"
+            . "                                        \n  The \"--bogus\" option does not exist.  \n                                        \n\n"
+            . "audit [--no-dev] [-f|--format FORMAT]\n";
+        $this->assertSame('exit code 1: The "--bogus" option does not exist.', AdvisoriesCheck::reason(1, $stderr));
         $this->assertSame('exit code 1', AdvisoriesCheck::reason(1, "Composer could not detect the root package (x) version\n"));
+    }
+
+    public function testNonListAdvisoryEntryDoesNotCrash(): void
+    {
+        $this->assertSame(CheckResult::WARN, $this->run_('{"advisories":{"v/p":"oops"}}')->status);
     }
 
     public function testCapsIdsPerPackage(): void
