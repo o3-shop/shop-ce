@@ -143,6 +143,8 @@ jobs:
           composer require o3-shop/o3-theme:dev-main --prefer-dist --no-progress
           echo "::endgroup::"
           echo "::group::Apt Intall"
+          # packages.microsoft.com answers 403 at times and is unused here
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
           sudo apt-get update
           sudo apt-get install -y libxml2-utils 
           echo "::endgroup::"
@@ -328,6 +330,8 @@ jobs:
 
       - name: 🐘 Install PHP 8.2 + Apache (mod_php) + msmtp
         run: |
+          # packages.microsoft.com answers 403 at times and is unused here
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
           sudo add-apt-repository -y ppa:ondrej/php
           sudo apt-get update
           sudo apt-get install -y apache2 libapache2-mod-php8.2 \
