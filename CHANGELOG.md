@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Added
 - `php o3 shop:doctor` warns about known security advisories of the installed packages (`composer audit`) and about a newer shop
-  release (same source as the admin update check); both need no database and only warn, also when offline
+  release (same endpoint as the admin update check); both need no database and only warn; `--offline` skips them
   ([o3-shop/o3-shop#311](https://github.com/o3-shop/o3-shop/issues/311)).
 - `php o3` console: lists and runs tooling without a database; `make:module`, `make:theme`, `make:lang`,
   `shop:doctor`, `shop:update`; short command names (`module:activate`, `cache:clear`, …) with the `oe:*` names

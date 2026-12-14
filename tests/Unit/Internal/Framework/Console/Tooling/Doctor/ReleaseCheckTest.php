@@ -28,9 +28,9 @@ use PHPUnit\Framework\TestCase;
 
 final class ReleaseCheckTest extends TestCase
 {
-    private function run_(string $version, ?array $response): CheckResult
+    private function run_(string $version, ?array $response, string $url = 'https://shop.test'): CheckResult
     {
-        return (new ReleaseCheck($version, ['O3SHOP_CONF_SHOPURL' => 'https://shop.test'], fn () => $response))->run();
+        return (new ReleaseCheck($version, ['O3SHOP_CONF_SHOPURL' => $url], fn () => $response))->run();
     }
 
     public function testOkWhenCurrent(): void
@@ -61,5 +61,28 @@ final class ReleaseCheckTest extends TestCase
     public function testUnknownVersionIsSkipped(): void
     {
         $this->assertSame(CheckResult::WARN, $this->run_('dev', ['actual_version' => '1.7.3'])->status);
+    }
+
+    public function testDevVersionsAreSkipped(): void
+    {
+        $this->assertStringContainsString('Skipped', $this->run_('1.8.0-dev', ['actual_version' => '9.9.9'])->message);
+    }
+
+    public function testMissingOrPlaceholderShopUrlIsSkippedWithoutRequest(): void
+    {
+        foreach (['', '<sShopURL>'] as $url) {
+            $check = new ReleaseCheck('1.7.0', ['O3SHOP_CONF_SHOPURL' => $url], fn () => $this->fail('must not call the network'));
+            $result = $check->run();
+            $this->assertSame(CheckResult::WARN, $result->status);
+            $this->assertStringContainsString('no shop URL', $result->message);
+        }
+        $this->assertStringContainsString('no shop URL', (new ReleaseCheck('1.7.0', null, fn () => $this->fail('no')))->run()->message);
+    }
+
+    public function testServerTextIsSanitisedAndNoTrailingSpace(): void
+    {
+        $result = $this->run_('1.7.0', ['actual_version' => "1.7.3\e[31m", 'update_link' => '']);
+        $this->assertStringNotContainsString("\e", $result->message);
+        $this->assertSame('Version 1.7.3[31m is available, installed is 1.7.0.', $result->message);
     }
 }

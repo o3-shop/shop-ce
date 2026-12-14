@@ -24,18 +24,26 @@ namespace OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Doctor;
 
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Composer;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\ProjectPaths;
+use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Process;
 
 /**
- * Known security advisories of the locked packages (`composer audit`). Never fails, needs no database.
+ * Known security advisories of the installed packages (`composer audit`). Never fails, needs no database.
  */
-final class AdvisoriesCheck implements DoctorCheck
+final class AdvisoriesCheck implements NetworkCheck
 {
-    private const TIMEOUT_SECONDS = 5;
+    private const TIMEOUT_SECONDS = 20;
+    private const MAX_PACKAGES = 5;
 
-    /** @param \Closure(): ?string|null $audit returns the JSON of `composer audit`, null when it could not run (test seam) */
-    public function __construct(private readonly ProjectPaths $paths, private readonly ?\Closure $audit = null)
-    {
+    /**
+     * @param \Closure(): string|null $audit returns the JSON of `composer audit`, throws with the reason when it could not run (test seam)
+     * @param \Closure(string): ?string|null $find finds an executable on PATH (test seam)
+     */
+    public function __construct(
+        private readonly ProjectPaths $paths,
+        private readonly ?\Closure $audit = null,
+        private readonly ?\Closure $find = null
+    ) {
     }
 
     public function name(): string
@@ -45,10 +53,13 @@ final class AdvisoriesCheck implements DoctorCheck
 
     public function run(): CheckResult
     {
-        $json = ($this->audit ?? $this->composerAudit(...))();
-        $data = $json === null ? null : json_decode($json, true);
-        if (!is_array($data)) {
-            return CheckResult::warn('Could not run `composer audit` (offline, timeout or Composer missing).');
+        try {
+            $data = json_decode(($this->audit ?? $this->composerAudit(...))(), true);
+            if (!is_array($data)) {
+                throw new \RuntimeException('output is not JSON');
+            }
+        } catch (\Throwable $e) {
+            return CheckResult::warn('Could not run `composer audit`: ' . $e->getMessage());
         }
         $advisories = is_array($data['advisories'] ?? null) ? $data['advisories'] : [];
         if ($advisories === []) {
@@ -59,28 +70,35 @@ final class AdvisoriesCheck implements DoctorCheck
             $ids = array_map(static fn ($a): string => (string) ($a['cve'] ?? $a['advisoryId'] ?? '?'), (array) $list);
             $lines[] = $package . ' (' . implode(', ', $ids) . ')';
         }
+        $more = count($lines) > self::MAX_PACKAGES ? ' +' . (count($lines) - self::MAX_PACKAGES) . ' more' : '';
 
         return CheckResult::warn(sprintf(
-            '%d known advisories: %s. Run `composer audit` for details.',
+            '%d known advisories: %s%s. Run `composer audit` for details.',
             array_sum(array_map('count', $advisories)),
-            implode('; ', $lines)
+            implode('; ', array_slice($lines, 0, self::MAX_PACKAGES)),
+            $more
         ));
     }
 
-    private function composerAudit(): ?string
+    private function composerAudit(): string
     {
+        $root = $this->paths->root();
         try {
             $process = new Process(
-                [...Composer::command($this->paths->root()), 'audit', '--locked', '--format=json', '--no-interaction'],
-                $this->paths->root(),
+                [...Composer::command($root, $this->find), 'audit', '--no-plugins', '--format=json', '--no-interaction'],
+                $root,
                 null,
                 null,
                 self::TIMEOUT_SECONDS
             );
             // exit 1 means "advisories found", the JSON is still on stdout
             $process->run();
-        } catch (\Throwable) {
-            return null;
+        } catch (ProcessTimedOutException) {
+            throw new \RuntimeException('timed out after ' . self::TIMEOUT_SECONDS . ' s');
+        }
+        if (!str_starts_with(ltrim($process->getOutput()), '{')) {
+            $line = trim(strtok(trim($process->getErrorOutput()), "\n") ?: '');
+            throw new \RuntimeException("exit code {$process->getExitCode()}" . ($line !== '' ? ": $line" : ''));
         }
 
         return $process->getOutput();

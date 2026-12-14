@@ -24,10 +24,12 @@ namespace OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Doctor;
 
 /**
  * Asks the same endpoint as the admin update check whether a newer shop release exists. Never fails, needs no database.
+ * Sends the shop version and shop URL, nothing else.
  */
-final class ReleaseCheck implements DoctorCheck
+final class ReleaseCheck implements NetworkCheck
 {
     private const ENDPOINT = 'https://updates.o3-shop.com/check/v1';
+    private const TIMEOUT_SECONDS = 5;
 
     /**
      * @param array<string, string>|null $env
@@ -45,33 +47,67 @@ final class ReleaseCheck implements DoctorCheck
     public function run(): CheckResult
     {
         $installed = ltrim($this->version, 'vV');
-        if (!ctype_digit($installed[0] ?? '')) {
+        if (!ctype_digit($installed[0] ?? '') || str_contains($installed, '-dev')) {
             return CheckResult::warn("Skipped: version '{$this->version}' is not a release.");
         }
-        $response = ($this->fetch ?? $this->post(...))($installed, $this->env['O3SHOP_CONF_SHOPURL'] ?? 'http://localhost');
-        $latest = ltrim((string) ($response['actual_version'] ?? ''), 'vV');
-        if ($latest === '') {
-            return CheckResult::warn('Could not check for a newer release (offline or timeout).');
+        $url = trim($this->env['O3SHOP_CONF_SHOPURL'] ?? '');
+        if ($url === '' || str_contains($url, '<')) {
+            return CheckResult::warn('Skipped: no shop URL configured (O3SHOP_CONF_SHOPURL).');
         }
+        $response = ($this->fetch ?? $this->post(...))($installed, $url);
+        $latest = self::clean($response['actual_version'] ?? '');
+        if ($latest === '') {
+            return CheckResult::warn('Could not check for a newer release (offline, timeout or bad answer).');
+        }
+        $latest = ltrim($latest, 'vV');
         // compared here, not via core_not_actual: the endpoint only knows the 1.x line and must not push a 2.0 beta back
         if (version_compare($installed, $latest, '<')) {
-            return CheckResult::warn("Version $latest is available, installed is $installed. " . ($response['update_link'] ?? ''));
+            return CheckResult::warn(trim("Version $latest is available, installed is $installed. " . self::clean($response['update_link'] ?? '')));
         }
 
         return CheckResult::ok("$installed is up to date.");
     }
 
-    /** @return array<string, mixed>|null */
-    private function post(string $version, string $domain): ?array
+    private static function clean(mixed $value): string
     {
-        $body = @file_get_contents(self::ENDPOINT, false, stream_context_create(['http' => [
-            'method' => 'POST',
-            'header' => "Content-Type: application/json\r\nAccept: application/json",
-            'content' => json_encode(['shop_version' => $version, 'domain' => $domain, 'modules' => new \stdClass()]),
-            'timeout' => 5,
-            'ignore_errors' => false,
-        ]]));
-        $data = $body === false ? null : json_decode($body, true);
+        return is_string($value) ? trim((string) preg_replace('/[[:cntrl:]]/', '', $value)) : '';
+    }
+
+    /** @return array<string, mixed>|null */
+    private function post(string $version, string $url): ?array
+    {
+        $payload = json_encode(['shop_version' => $version, 'domain' => $url, 'modules' => new \stdClass()]);
+        $headers = ['Content-Type: application/json', 'Accept: application/json'];
+        if (function_exists('curl_init')) {
+            $ch = curl_init(self::ENDPOINT);
+            curl_setopt_array($ch, [
+                CURLOPT_POST => true,
+                CURLOPT_POSTFIELDS => $payload,
+                CURLOPT_HTTPHEADER => $headers,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_CONNECTTIMEOUT => 3,
+                CURLOPT_TIMEOUT => self::TIMEOUT_SECONDS,
+                CURLOPT_FAILONERROR => true,
+            ]);
+            // libcurl reads only the lowercase variable
+            $proxy = getenv('https_proxy') ?: getenv('HTTPS_PROXY');
+            if ($proxy) {
+                curl_setopt($ch, CURLOPT_PROXY, $proxy);
+            }
+            $body = curl_exec($ch);
+            curl_close($ch);
+        } else {
+            // shortcut: no proxy support without ext-curl
+            $body = @file_get_contents(self::ENDPOINT, false, stream_context_create(['http' => [
+                'method' => 'POST',
+                'header' => implode("\r\n", $headers),
+                'content' => $payload,
+                'timeout' => self::TIMEOUT_SECONDS,
+                'follow_location' => 0,
+            ]]));
+        }
+        $data = is_string($body) ? json_decode($body, true) : null;
 
         return is_array($data) ? $data : null;
     }

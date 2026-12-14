@@ -29,9 +29,11 @@ use PHPUnit\Framework\TestCase;
 
 final class AdvisoriesCheckTest extends TestCase
 {
-    private function run_(?string $json): CheckResult
+    private function run_(string|\Throwable $json): CheckResult
     {
-        return (new AdvisoriesCheck(new ProjectPaths('/nonexistent'), fn () => $json))->run();
+        return (new AdvisoriesCheck(new ProjectPaths('/nonexistent'), function () use ($json) {
+            return $json instanceof \Throwable ? throw $json : $json;
+        }))->run();
     }
 
     public function testOkWithoutAdvisories(): void
@@ -48,18 +50,31 @@ final class AdvisoriesCheckTest extends TestCase
         $this->assertStringContainsString('phpmailer/phpmailer (CVE-2026-1, PKSA-2)', $result->message);
     }
 
-    public function testWarnsWhenAuditCouldNotRun(): void
+    public function testCapsPackageList(): void
     {
-        foreach ([null, 'not json'] as $output) {
-            $result = $this->run_($output);
-            $this->assertSame(CheckResult::WARN, $result->status);
-            $this->assertStringContainsString('Could not run', $result->message);
+        $advisories = [];
+        for ($i = 1; $i <= 7; $i++) {
+            $advisories["vendor/p$i"] = [['advisoryId' => "PKSA-$i"]];
         }
+        $message = $this->run_((string) json_encode(['advisories' => $advisories]))->message;
+        $this->assertStringContainsString('vendor/p5', $message);
+        $this->assertStringNotContainsString('vendor/p6', $message);
+        $this->assertStringContainsString('+2 more', $message);
     }
 
-    public function testMissingComposerWarnsInsteadOfCrashing(): void
+    public function testCouldNotRunWarnsWithReason(): void
     {
-        $result = (new AdvisoriesCheck(new ProjectPaths('/nonexistent'), null))->run();
-        $this->assertNotSame(CheckResult::FAIL, $result->status);
+        $result = $this->run_(new \RuntimeException('exit code 2: no network'));
+        $this->assertSame(CheckResult::WARN, $result->status);
+        $this->assertStringContainsString('Could not run', $result->message);
+        $this->assertStringContainsString('exit code 2: no network', $result->message);
+        $this->assertStringContainsString('not JSON', $this->run_('garbage')->message);
+    }
+
+    public function testComposerNotFoundIsReported(): void
+    {
+        $result = (new AdvisoriesCheck(new ProjectPaths('/nonexistent'), null, fn () => null))->run();
+        $this->assertSame(CheckResult::WARN, $result->status);
+        $this->assertStringContainsString('Composer not found', $result->message);
     }
 }

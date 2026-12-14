@@ -28,6 +28,7 @@ use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\ProjectPaths;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 
 final class DoctorCommand extends Command
@@ -59,14 +60,20 @@ final class DoctorCommand extends Command
 
     protected function configure(): void
     {
-        $this->setDescription('Checks PHP, .env, database, directories, layout, security advisories and new releases. Needs no running shop.');
+        $this->setDescription('Checks PHP, .env, database, directories, layout, security advisories and new releases. Needs no running shop.')
+            ->addOption('offline', null, InputOption::VALUE_NONE, 'Skip the checks that use the network')
+            ->setHelp(
+                "The release check sends the shop version and the shop URL (O3SHOP_CONF_SHOPURL) to updates.o3-shop.com, like the admin update check without the module list.\n"
+                . 'The advisory check runs `composer audit`, which contacts Composer\'s package sources. Use --offline to skip both.'
+            );
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $failed = false;
+        $offline = (bool) $input->getOption('offline');
         foreach (($this->checks)() as $check) {
-            $result = $check->run();
+            $result = $offline && $check instanceof NetworkCheck ? CheckResult::warn('Skipped (--offline).') : $check->run();
             $failed = $failed || $result->status === CheckResult::FAIL;
             $output->writeln(sprintf('%s %s: %s', self::ICONS[$result->status], $check->name(), OutputFormatter::escape($result->message)));
         }
