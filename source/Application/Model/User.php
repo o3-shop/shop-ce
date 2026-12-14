@@ -1277,8 +1277,9 @@ class User extends BaseModel
         // input data is fine - lets save updated user info
 
         // One transaction: a failed save must not leave the guest row deleted (o3-shop/o3-shop#96).
-        $database = DatabaseProvider::getDb();
-        $database->startTransaction();
+        // Same Doctrine connection as DatabaseProvider, so delete()'s own transaction nests inside this one.
+        $connection = $this->getContainer()->get(\Doctrine\DBAL\Connection::class);
+        $connection->beginTransaction();
         try {
             $this->deleteGuestHoldingUserName((string) ($aInvAddress['oxuser__oxusername'] ?? ''));
 
@@ -1292,14 +1293,14 @@ class User extends BaseModel
             // saving new values
             $saved = $this->save();
         } catch (\Throwable $exception) {
-            $database->rollbackTransaction();
+            $connection->rollBack();
             throw $exception;
         }
         if (!$saved) {
-            $database->rollbackTransaction();
+            $connection->rollBack();
             return;
         }
-        $database->commitTransaction();
+        $connection->commit();
 
         // assigning automatically to specific groups
         $sCountryId = $aInvAddress['oxuser__oxcountryid'] ?? '';
