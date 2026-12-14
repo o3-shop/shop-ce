@@ -56,6 +56,16 @@ final class ModuleRequireCommandTest extends TestCase
         return $path;
     }
 
+    /** the package appears only while composer require runs, as on a fresh install */
+    private function installOnRequire(FakeProcessRunner $runner, string $package, string $id): void
+    {
+        $runner->onRun = function (array $command) use ($package, $id): void {
+            if (($command[1] ?? '') === 'require') {
+                $this->install($package, $id);
+            }
+        };
+    }
+
     private function tester(FakeProcessRunner $runner): CommandTester
     {
         return new CommandTester(new ModuleRequireCommand($this->project->paths(), $runner, fn () => ['composer']));
@@ -90,10 +100,10 @@ final class ModuleRequireCommandTest extends TestCase
 
     public function testStopsAtFirstFailureAndNamesTheStep(): void
     {
-        $this->install('acme/mod', 'acmemod');
         $o3 = PHP_BINARY . ' ' . $this->project->root . '/vendor/bin/o3';
         $path = $this->project->root . '/source/modules/acme/mod';
         $runner = new FakeProcessRunner(["$o3 module:install-configuration $path" => 3]);
+        $this->installOnRequire($runner, 'acme/mod', 'acmemod');
         $tester = $this->tester($runner);
 
         $this->assertSame(1, $tester->execute(['package' => 'acme/mod']));
@@ -135,9 +145,13 @@ final class ModuleRequireCommandTest extends TestCase
 
     public function testUnreadableIdStopsWithUndoHint(): void
     {
-        $path = $this->install('acme/mod', 'acmemod');
-        file_put_contents($path . '/metadata.php', "<?php\n\$aModule = [];\n");
         $runner = new FakeProcessRunner();
+        $runner->onRun = function (array $command): void {
+            if (($command[1] ?? '') === 'require') {
+                $path = $this->install('acme/mod', 'acmemod');
+                file_put_contents($path . '/metadata.php', "<?php\n\$aModule = [];\n");
+            }
+        };
         $tester = $this->tester($runner);
 
         $this->assertSame(1, $tester->execute(['package' => 'acme/mod']));
@@ -173,7 +187,7 @@ final class ModuleRequireCommandTest extends TestCase
 
         $this->assertSame(2, $tester->execute(['package' => 'not-a-package']));
         $this->assertSame([], $runner->calls);
-        $this->assertStringContainsString('not a valid package name', $tester->getDisplay());
+        $this->assertStringContainsString('not a valid vendor/package', $tester->getDisplay());
     }
 
     public function testPublicLayoutAndRootConsoleFile(): void
@@ -186,6 +200,34 @@ final class ModuleRequireCommandTest extends TestCase
 
         $this->assertSame(0, $this->tester($runner)->execute(['package' => 'acme/mod']));
         $this->assertSame([PHP_BINARY, $this->project->root . '/o3', 'module:install-configuration', $path], $runner->calls[1]);
+    }
+
+    public function testAlreadyInstalledFailureHasNoRemoveHint(): void
+    {
+        $this->install('acme/mod', 'acmemod');
+        $o3 = PHP_BINARY . ' ' . $this->project->root . '/vendor/bin/o3';
+        $tester = $this->tester(new FakeProcessRunner(["$o3 module:activate acmemod" => 1]));
+
+        $this->assertSame(1, $tester->execute(['package' => 'acme/mod']));
+        $this->assertStringContainsString('not removed', $tester->getDisplay());
+        $this->assertStringNotContainsString('composer remove', $tester->getDisplay());
+    }
+
+    /** @dataProvider invalidInputs */
+    public function testRejectsInvalidInput(string $argument): void
+    {
+        $runner = new FakeProcessRunner();
+
+        $this->assertSame(2, $this->tester($runner)->execute(['package' => $argument]));
+        $this->assertSame([], $runner->calls);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function invalidInputs(): iterable
+    {
+        yield 'empty constraint' => ['acme/mod:'];
+        yield 'double dot' => ['acme/mo..d'];
+        yield 'leading dash' => ['-acme/mod'];
     }
 
     public function testAlreadyInstalledWarns(): void

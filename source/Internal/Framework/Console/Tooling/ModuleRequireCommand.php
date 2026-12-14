@@ -49,10 +49,11 @@ final class ModuleRequireCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        [$package, $constraint] = [...preg_split('/[:= ]/', trim((string) $input->getArgument('package')), 2), null];
+        $requirement = trim((string) $input->getArgument('package'));
+        [$package, $constraint] = [...preg_split('/[:= ]/', $requirement, 2), null];
         $package = strtolower((string) $package); // composer lowercases the vendor directory
-        if (!preg_match('~^[a-z0-9_.-]+/[a-z0-9_.-]+$~', $package)) {
-            $output->writeln("<error>✖ '$package' is not a valid package name (expected vendor/package). Nothing was run.</error>");
+        if (!preg_match('~^[a-z0-9]([_.-]?[a-z0-9]+)*/[a-z0-9](([_.]|-{1,2})?[a-z0-9]+)*$~', $package) || $constraint === '') {
+            $output->writeln("<error>✖ '$requirement' is not a valid vendor/package[:constraint]. Nothing was run.</error>");
             return self::INVALID;
         }
         $root = $this->paths->root();
@@ -62,7 +63,9 @@ final class ModuleRequireCommand extends Command
             return self::FAILURE;
         }
         if ($alreadyInstalled) {
-            $output->writeln("<comment>'$package' was already installed; existing module files are kept.</comment>");
+            $output->writeln($this->paths->isPublicLayout()
+                ? "<comment>'$package' was already installed; its files were replaced by the installed version.</comment>"
+                : "<comment>'$package' was already installed; existing module files are kept.</comment>");
         }
 
         // later steps run as subprocesses so they load the code composer just installed
@@ -70,7 +73,7 @@ final class ModuleRequireCommand extends Command
         $modulePath = $this->modulePath($package);
         $moduleId = $this->moduleId($package, $modulePath, $output);
         if ($moduleId === null) {
-            return $this->fail($package, $output);
+            return $this->fail($package, $alreadyInstalled, $output);
         }
 
         $steps = ['module:install-configuration' => [...$console, 'module:install-configuration', $modulePath]];
@@ -81,16 +84,18 @@ final class ModuleRequireCommand extends Command
 
         foreach ($steps as $label => $command) {
             if (!$this->step($label, $command, $output)) {
-                return $this->fail($package, $output);
+                return $this->fail($package, $alreadyInstalled, $output);
             }
         }
 
         return self::SUCCESS;
     }
 
-    private function fail(string $package, OutputInterface $output): int
+    private function fail(string $package, bool $alreadyInstalled, OutputInterface $output): int
     {
-        $output->writeln("<comment>'$package' stays required. To undo, run: composer remove $package</comment>");
+        $output->writeln($alreadyInstalled
+            ? "<comment>'$package' was installed before this run, so it is not removed. To undo the composer change, restore composer.json and composer.lock from before and run composer install.</comment>"
+            : "<comment>'$package' stays required. To undo, run: composer remove $package</comment>");
 
         return self::FAILURE;
     }
