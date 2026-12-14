@@ -135,7 +135,7 @@ class ReleasePlanner
             }
 
             $packageRef = ($this->branchResolver)($package);
-            $resolution = $this->versionResolver->resolve($package, $fromPin, $toTag, $packageRef);
+            $resolution = $this->versionResolver->resolve($package, $fromPin, $toTag, $packageRef, $fromTag);
 
             $forcedByDownstreamEdit = $this->willReceiveDownstreamEdit(
                 $package,

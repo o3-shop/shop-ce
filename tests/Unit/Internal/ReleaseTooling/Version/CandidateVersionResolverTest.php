@@ -346,6 +346,51 @@ class CandidateVersionResolverTest extends TestCase
         $this->assertSame(VersionResolution::CASE_UNCHANGED, $resolution->case());
         $this->assertSame('v1.2.6', $resolution->latestTag());
     }
+
+    /* ---------- o3-shop/o3-shop#308 — a release within one shop major ---------- */
+
+    public function testReleaseWithinAShopMajorIgnoresLeafTagsOfANewerMajor(): void
+    {
+        // 1.7.3 -> 1.7.4: shop-facts sits on v1.0.6 on b-1.7, but the repo
+        // also carries the 2.0 betas. They must not be its latest tag, or
+        // v2.0.1 gets cut as part of 1.7.4.
+        $resolver = $this->resolverWith(
+            ['v1.0.6' => 'sha-106', 'v2.0.0-beta3' => 'sha-b3'],
+            'sha-106',
+            'b-1.7',
+        );
+        $resolution = $resolver->resolve('o3-shop/usercentrics', 'v1.0.6', 'v1.7.4', 'b-1.7', 'v1.7.3');
+
+        $this->assertSame(VersionResolution::CASE_UNCHANGED, $resolution->case());
+        $this->assertSame('v1.0.6', $resolution->latestTag());
+    }
+
+    public function testReleaseWithinAShopMajorKeepsLeafTagsOfTheFromPinMajor(): void
+    {
+        $resolver = $this->resolverWith(
+            ['v2.3.4' => 'sha-234', 'v2.3.5' => 'sha-235', 'v3.0.0' => 'sha-300'],
+            'sha-235',
+            'b-1.7',
+        );
+        $resolution = $resolver->resolve('o3-shop/usercentrics', '^v2.3.0', 'v1.7.4', 'b-1.7', 'v1.7.3');
+
+        $this->assertSame(VersionResolution::CASE_USABLE_TAG, $resolution->case());
+        $this->assertSame('v2.3.5', $resolution->chosenVersion());
+    }
+
+    public function testReleaseAcrossShopMajorsStillSeesTheNewerMajor(): void
+    {
+        // 1.7.4 -> 2.0.0-beta1 moves the leaves to their 2.0 tags.
+        $resolver = $this->resolverWith(
+            ['v1.0.6' => 'sha-106', 'v2.0.0-beta3' => 'sha-b3'],
+            'sha-b3',
+            'b-2.0',
+        );
+        $resolution = $resolver->resolve('o3-shop/usercentrics', 'v1.0.6', 'v2.0.0-beta4', 'b-2.0', 'v1.7.4');
+
+        $this->assertSame(VersionResolution::CASE_USABLE_TAG, $resolution->case());
+        $this->assertSame('v2.0.0-beta3', $resolution->chosenVersion());
+    }
 }
 
 /**

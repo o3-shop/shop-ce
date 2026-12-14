@@ -39,7 +39,10 @@ use Composer\Semver\VersionParser;
  *       → CASE_USABLE_TAG, use latest_tag
  *
  * latest_tag is the highest semver tag of the repo, or of the release
- * line for a line-versioned package (see ReleaseLine).
+ * line for a line-versioned package (see ReleaseLine). In a release within
+ * one shop major (--from v1.7.3 --to v1.7.4) it is the highest tag of the
+ * from_pin's major: a newer leaf major belongs to a newer shop line and only
+ * comes in with --bump (o3-shop/o3-shop#308).
  *
  * See: openspec/.../release-graph-derivation/spec.md
  */
@@ -65,9 +68,15 @@ class CandidateVersionResolver
      * @param string $fromPin    constraint string from from_pin[] (exact tag or caret/tilde)
      * @param string $shopTo     the --to value (e.g. "v1.6.1-RC1") — drives stability check
      * @param string $packageRef the release branch on this package (e.g. "b-1.6", "main")
+     * @param string|null $shopFrom the --from value; null keeps every major
      */
-    public function resolve(string $package, string $fromPin, string $shopTo, string $packageRef): VersionResolution
-    {
+    public function resolve(
+        string $package,
+        string $fromPin,
+        string $shopTo,
+        string $packageRef,
+        ?string $shopFrom = null
+    ): VersionResolution {
         $tags = $this->repos->tags($package);
         $linePrefix = ReleaseLine::tagPrefix($package, $packageRef);
         if ($linePrefix !== null) {
@@ -76,6 +85,17 @@ class CandidateVersionResolver
             $tags = array_filter(
                 $tags,
                 static fn (string $tag): bool => str_starts_with($tag, $linePrefix),
+                ARRAY_FILTER_USE_KEY
+            );
+        } elseif (
+            $shopFrom !== null
+            && self::majorOf($shopFrom) === self::majorOf($shopTo)
+            && self::majorOf($fromPin) !== null
+        ) {
+            $fromPinMajor = self::majorOf($fromPin);
+            $tags = array_filter(
+                $tags,
+                static fn (string $tag): bool => self::majorOf($tag) === $fromPinMajor,
                 ARRAY_FILTER_USE_KEY
             );
         }
@@ -188,6 +208,12 @@ class CandidateVersionResolver
     /**
      * @param array<int,string> $tags
      */
+    /** Major of a tag or simple constraint ("v1.0.6", "^v2.3.0", "~1.2"); null for anything else. */
+    private static function majorOf(string $version): ?int
+    {
+        return preg_match('/^[\^~]?v?(\d+)\./', trim($version), $match) ? (int) $match[1] : null;
+    }
+
     private function highestSemverTag(array $tags): ?string
     {
         $semverTags = array_filter(

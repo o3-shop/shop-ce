@@ -330,6 +330,27 @@ class ReleasePlannerTest extends TestCase
         $this->assertSame([], $plan->constraintEdits());
     }
 
+    public function testPatchReleaseDoesNotCutANewerMajorOfALeaf(): void
+    {
+        // o3-shop/o3-shop#308: the leaf carries 2.0 betas next to its 1.x
+        // line; a 1.6.0 -> 1.6.1 release must not cut v2.0.1 from them.
+        $manifests = [
+            'o3-shop/o3-shop|v1.6.0' => ['require' => ['o3-shop/example-leaf' => 'v1.0.6']],
+            'o3-shop/o3-shop|b-1.6' => ['require' => ['o3-shop/example-leaf' => 'v1.0.6']],
+            'o3-shop/example-leaf|b-1.6' => ['require' => []],
+        ];
+        $planner = $this->wirePlanner(
+            $manifests,
+            ['o3-shop/example-leaf' => ['v1.0.6' => 'sha-106', 'v2.0.0-beta3' => 'sha-b3']],
+            ['o3-shop/example-leaf' => ['b-1.6' => 'sha-106']]
+        );
+
+        $plan = $planner->plan('v1.6.0', 'v1.6.1', []);
+
+        $this->assertFalse($plan->candidates()[0]->isChanged());
+        $this->assertSame([], $plan->constraintEdits());
+    }
+
     /**
      * Wires a `ReleasePlanner` from an in-memory fixture set so tests
      * never touch the network or shell out.
