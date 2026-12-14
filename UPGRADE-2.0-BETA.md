@@ -123,10 +123,11 @@ are in `.env`, then:
 
    At the end it lists what the moves break, most severe last, with a summary
    line such as `2 blockers, 7 wrong targets, 41 to review`:
-   - `BLOCKER`: a top-level `require`/`require_once` in
-     `config/bootstrap.custom.php` (or in a file it requires that way) whose
-     `__DIR__ . '/…'` path points elsewhere after the move. It breaks the
-     bootstrap, so `composer update` fails. `--dry-run` exits with code 3
+   - `BLOCKER`: a `__DIR__ . '/…'` path at top level of code that runs when
+     `config/bootstrap.custom.php` is loaded (the file and what it requires),
+     which points elsewhere after the move: a `require`/`include` as well as
+     a value (`$file = __DIR__ . '/…'`, `define()`, an argument). It breaks
+     the bootstrap, so `composer update` fails. `--dry-run` exits with code 3
      when there are any (with `--dry-run --fix`: only when one cannot be
      rewritten), and the conversion refuses to start unless you fix them, add
      `--fix`, or add `--force`. If `--fix` cannot rewrite one after all (e.g.
@@ -135,10 +136,9 @@ are in `.env`, then:
      (`__DIR__ . '/…'`, `dirname(__DIR__, n) . '/…'`,
      `__DIR__ . DIRECTORY_SEPARATOR . '…'`) that reaches another file after
      the move. This covers moved files and your own scripts that stay
-     (`cron/`, `tools/`, …), and in bootstrap code an `include`, a path
-     guarded by `file_exists()`/`is_file()`/`is_readable()`, a path that is
-     only built (`define('LOG', __DIR__ . '/log/x.log')`) or code inside a
-     function. A line with several paths is one entry. Each finding shows what it pointed to, where it
+     (`cron/`, `tools/`, …), and in bootstrap code a path guarded by
+     `file_exists()`/`is_file()`/`is_dir()`/`is_readable()` or code inside a
+     function, closure or class. A line with several paths is one entry. Each finding shows what it pointed to, where it
      points now and the corrected expression, e.g.
      `fix: __DIR__ . '/../packages/local/tronet/installTroLogger.php'`.
      `--fix` rewrites these literals in the moved files (with `--dry-run` it

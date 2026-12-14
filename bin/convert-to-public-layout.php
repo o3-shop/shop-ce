@@ -33,9 +33,10 @@ declare(strict_types=1);
  *   REVIEW        heuristic matches (getShopBasePath().'log/', source/, bootstrap.php, ...), grouped by kind
  *   WRONG TARGET  a __DIR__ / dirname(__DIR__, n) . '/literal' path (in moved files and own scripts such as cron/)
  *                 that reaches another file after the move, with the corrected expression
- *   BLOCKER       an unguarded top-level require of such a path in config/bootstrap.custom.php or a file it requires:
- *                 it breaks the bootstrap, so composer update fails. The conversion refuses to start unless --fix or
- *                 --force is given. include, file_exists()-guarded paths and code in function bodies are WRONG TARGET.
+ *   BLOCKER       such a path at top level of code that runs when config/bootstrap.custom.php is loaded (the file
+ *                 and what it requires): it breaks the bootstrap, so composer update fails. The conversion refuses
+ *                 to start unless --fix or --force is given. Guarded paths (file_exists(), is_file(), ...) and code
+ *                 in function or class bodies are WRONG TARGET.
  * One entry per line; symlinked files and directories are neither resolved nor rewritten.
  * At the end it boots the shop bootstrap in a subprocess and prints the first fatal error.
  *
@@ -88,11 +89,11 @@ const OWN_LOCATION_PATTERN = '#__DIR__|dirname\\(__FILE__\\)#';
 /**
  * A path built from the file's own location with a literal: __DIR__ . '/x', dirname(__DIR__[, n]) . '/x',
  * dirname(dirname(__FILE__)) . '/x', __DIR__ . DIRECTORY_SEPARATOR . 'x'; optionally right after require/include
- * or inside file_exists()/is_file()/is_readable() (a guard). Only the literal is ever rewritten. Not resolved:
+ * or inside file_exists()/is_file()/is_dir()/is_readable() (a guard). Only the literal is ever rewritten. Not resolved:
  * paths built with variables, constants other than DIRECTORY_SEPARATOR, or more than one literal.
  */
 const RELATIVE_EXPRESSION = '#(?:(?<require>\b(?:require|include)(?:_once)?\b)\s*\(?\s*'
-    . '|(?<guard>\b(?:file_exists|is_file|is_readable)\s*\(\s*))?'
+    . '|(?<guard>\b(?:file_exists|is_file|is_dir|is_readable)\s*\(\s*))?'
     . '(?<base>(?:dirname\(\s*)+(?:__DIR__|__FILE__)(?:\s*(?:,\s*\d+\s*)?\))+|__DIR__)'
     . '\s*\.\s*(?<separator>DIRECTORY_SEPARATOR\s*\.\s*)?(?<quote>[\'"])(?<literal>[^\'"$\\\\]*)\k<quote>#';
 
@@ -368,7 +369,8 @@ function codeWithoutComments(string $php): string
 }
 
 /**
- * Offset ranges of function and class bodies: code there does not run when the file is required.
+ * Offset ranges of function, closure, arrow function and class bodies: code there does not run when the file is
+ * required.
  *
  * @return list<array{0: int, 1: int}>
  */
@@ -379,8 +381,21 @@ function bodyRanges(string $php): array
     $pending = false;
     $previous = null;
     $offset = 0;
+    $nesting = 0; // ( [ { depth
+    $arrows = []; // open arrow functions: [start offset, nesting at fn]
     foreach (token_get_all($php) as $token) {
         [$id, $text] = is_array($token) ? [$token[0], $token[1]] : [$token, $token];
+        // an arrow function's body ends at ; or , on its own level, or where its enclosing bracket closes
+        $closes = in_array($id, [')', ']', '}'], true);
+        $nesting -= $closes ? 1 : 0;
+        while ($arrows !== [] && ($closes && $nesting < end($arrows)[1]
+            || in_array($id, [';', ','], true) && $nesting === end($arrows)[1])) {
+            $ranges[] = [array_pop($arrows)[0], $offset];
+        }
+        $nesting += in_array($id, ['(', '[', '{', T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES], true) ? 1 : 0;
+        if ($id === T_FN) {
+            $arrows[] = [$offset, $nesting];
+        }
         if (in_array($id, [T_FUNCTION, T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM], true) && $previous !== T_DOUBLE_COLON) {
             $pending = true;
         } elseif ($id === ';') {
@@ -521,10 +536,10 @@ function originalPath(string $root, array $moves, string $path): string
 /**
  * Paths built from a file's own location (RELATIVE_EXPRESSION) that reach another target after the moves, or none
  * at all: the old target is mapped through the moves and compared with what the expression resolves to then.
- * A BLOCKER breaks the bootstrap: an unguarded top-level require/require_once in a file that runs during it
- * (config/bootstrap.custom.php and what it requires at top level through such literals); composer's
- * project-configuration step boots the shop and dies on it. Everything else (include, a guarded or non-require use,
- * code in a function body, other files) is a WRONG TARGET. A target that existed before (or whose directory did)
+ * A BLOCKER breaks the bootstrap: an unguarded path (require, include or a value such as define() or an
+ * assignment) at top level of a file that runs during it (config/bootstrap.custom.php and what it requires at top
+ * level through such literals); composer's project-configuration step boots the shop and dies on it. Guarded paths,
+ * code in function, closure or class bodies, and other files are WRONG TARGET. A target that existed before (or whose directory did)
  * gets the corrected expression as fix. Symlinked files are skipped.
  *
  * @param array<array{0:string,1:string}> $moves
@@ -599,8 +614,9 @@ function relativePathFindings(string $root, array $moves, ?array $files = null):
                 default => 'not moved',
             };
             $findings[] = [
-                'severity' => isset($bootstrap[$file]) && $expression['require'] === 'require' && $expression['topLevel']
-                    && !$expression['guarded'] ? 'BLOCKER' : 'WRONG TARGET',
+                // field evidence: value paths (not only requires) in bootstrap code broke the boot too
+                'severity' => isset($bootstrap[$file]) && $expression['topLevel'] && !$expression['guarded']
+                    ? 'BLOCKER' : 'WRONG TARGET',
                 'file' => $relative($newFile),
                 'line' => $expression['line'],
                 'code' => trim($lines[$expression['line'] - 1]),
@@ -1434,7 +1450,7 @@ function report(array $findings, array $review): void
     }
     $titles = [
         'WRONG TARGET' => 'paths built from the file\'s own location that reach another place now (or none)',
-        'BLOCKER' => 'breaks the bootstrap (a top-level require in config/bootstrap.custom.php or a file it requires)',
+        'BLOCKER' => 'breaks the bootstrap (code that runs when config/bootstrap.custom.php is loaded)',
     ];
     $groups = findingsByLine($findings);
     $counts = [];

@@ -443,7 +443,7 @@ final class ConvertToPublicLayoutTest extends TestCase
         $this->assertSame("__DIR__ . '/../packages/local/tronet/installTroLogger.php'", $blocker['fix']);
     }
 
-    public function testOnlyAnUnguardedTopLevelRequireDuringBootstrapIsABlocker(): void
+    public function testUnguardedTopLevelPathsInBootstrapCodeAreBlockers(): void
     {
         $this->dumpTronetLogger();
         $this->dump(['source/modules/tronet/troseo/Core/Paths.php' => "<?php\n\$log = __DIR__ . '/../../../../log/import.log';\n"]);
@@ -457,21 +457,22 @@ final class ConvertToPublicLayoutTest extends TestCase
         $this->assertSame(
             [
                 "BLOCKER config/bootstrap.custom.php:3 -> __DIR__ . '/../packages/local/tronet/installTroLogger.php'",
-                "WRONG TARGET packages/local/tronet/SafeDetectEnvironment.php:2 -> dirname(__DIR__, 2) . '/../.environment'",
-                "WRONG TARGET packages/local/tronet/SafeDetectEnvironment.php:3 -> __DIR__ . '/../../../var/log/oxideshop.log'",
+                "BLOCKER packages/local/tronet/SafeDetectEnvironment.php:2 -> dirname(__DIR__, 2) . '/../.environment'",
+                "BLOCKER packages/local/tronet/SafeDetectEnvironment.php:3 -> __DIR__ . '/../../../var/log/oxideshop.log'",
                 "WRONG TARGET packages/tronet/troseo/Core/Paths.php:2 -> __DIR__ . '/../../../../var/log/import.log'",
             ],
             $findings,
-            'a path that is only built (no require) is a wrong target, also during bootstrap; source/log is var/log'
+            'value paths in a file reached from bootstrap.custom.php break the boot too (field case); source/log is var/log'
         );
 
         $this->dump([
             'source/bootstrap.custom.php' => "<?php\nrequire __DIR__ . '/tronet/a.php';\ninclude __DIR__ . '/tronet/b.php';\n"
                 . "if (is_readable(__DIR__ . '/tronet/c.php')) {\n    require __DIR__ . '/tronet/c.php';\n}\n"
                 . "define('TRO_LOG', __DIR__ . '/tronet/log.txt');\nfunction tro() {\n    require_once __DIR__ . '/tronet/d.php';\n}\n"
-                . "if (PHP_SAPI === 'cli') {\n    require_once __DIR__ . '/tronet/e.php';\n}\n",
+                . "if (PHP_SAPI === 'cli') {\n    require_once __DIR__ . '/tronet/e.php';\n}\n"
+                . "\$f = fn () => __DIR__ . '/tronet/f.php';\nif (is_dir(__DIR__ . '/tronet')) {\n    \$g = __DIR__ . '/tronet';\n}\n",
             'source/tronet/a.php' => '<?php', 'source/tronet/b.php' => '<?php', 'source/tronet/c.php' => '<?php',
-            'source/tronet/log.txt' => '', 'source/tronet/d.php' => '<?php', 'source/tronet/e.php' => '<?php',
+            'source/tronet/log.txt' => '', 'source/tronet/d.php' => '<?php', 'source/tronet/e.php' => '<?php', 'source/tronet/f.php' => '<?php',
         ]);
         $findings = array_map(
             fn (array $f) => "{$f['severity']} {$f['line']}",
@@ -482,9 +483,11 @@ final class ConvertToPublicLayoutTest extends TestCase
         );
 
         $this->assertSame(
-            ['BLOCKER 2', 'WRONG TARGET 3', 'WRONG TARGET 4', 'WRONG TARGET 5', 'WRONG TARGET 7', 'WRONG TARGET 9', 'BLOCKER 12'],
+            ['BLOCKER 2', 'BLOCKER 3', 'WRONG TARGET 4', 'WRONG TARGET 5', 'BLOCKER 7', 'WRONG TARGET 9', 'BLOCKER 12',
+                'WRONG TARGET 14', 'WRONG TARGET 15', 'WRONG TARGET 16'],
             array_values($findings),
-            'require: blocker; include, guarded, define(), function body: wrong target; an if block at top level runs'
+            'top level (also in an if block): blocker for require, include and define(); guarded (is_readable, is_dir) '
+            . 'or in a function or arrow function body: wrong target'
         );
     }
 
@@ -522,7 +525,7 @@ final class ConvertToPublicLayoutTest extends TestCase
         $this->assertSame(
             [
                 "BLOCKER config/bootstrap.custom.php:2 -> __DIR__ . '/../packages/local/tronet/install.php'",
-                "WRONG TARGET packages/local/tronet/src/Logger.php:2 -> __DIR__ . '/../../../../.environment'",
+                "BLOCKER packages/local/tronet/src/Logger.php:2 -> __DIR__ . '/../../../../.environment'",
             ],
             $this->brief(relativePathFindings($this->root, [
                 ["$this->root/source/bootstrap.custom.php", "$this->root/config/bootstrap.custom.php"],
@@ -599,7 +602,7 @@ final class ConvertToPublicLayoutTest extends TestCase
         [$exitCode, $output] = $this->runScript('--dry-run');
 
         $this->assertSame(3, $exitCode, $output);
-        $this->assertMatchesRegularExpression('/\n1 blocker, 3 wrong targets, 3 to review$/', $output);
+        $this->assertMatchesRegularExpression('/\n3 blockers, 1 wrong target, 3 to review$/', $output);
         $this->assertGreaterThan(strpos($output, "\nWRONG TARGET:"), strpos($output, "\nBLOCKER:"));
         $this->assertGreaterThan(strpos($output, "\nREVIEW:"), strpos($output, "\nWRONG TARGET:"));
         $this->assertStringContainsString(
@@ -632,7 +635,7 @@ final class ConvertToPublicLayoutTest extends TestCase
         [$exitCode, $output] = $this->runScript('');
 
         $this->assertSame(1, $exitCode, $output);
-        $this->assertStringContainsString('1 BLOCKER(s) above break the bootstrap', $output);
+        $this->assertStringContainsString('3 BLOCKER(s) above break the bootstrap', $output);
         $this->assertDirectoryExists("{$this->root}/source", 'nothing changed');
 
         [$exitCode, $output] = $this->runScript('--fix');
@@ -691,7 +694,7 @@ final class ConvertToPublicLayoutTest extends TestCase
             '    + require_once __DIR__',
             "    + . '/../packages/local/tronet/installTroLogger.php';",
         ], array_slice($diff, 0, 8));
-        $this->assertMatchesRegularExpression('/\n1 blocker, 4 wrong targets, \d+ to review$/', $this->runScript('--dry-run')[1], 'lines, not paths');
+        $this->assertMatchesRegularExpression('/\n4 blockers, 1 wrong target, \d+ to review$/', $this->runScript('--dry-run')[1], 'lines, not paths');
     }
 
     public function testFixRewritesOnlyLiteralsAndKeepsTheFileParseable(): void
@@ -738,7 +741,7 @@ final class ConvertToPublicLayoutTest extends TestCase
         [$exitCode, $output] = $this->runScript('--check');
 
         $this->assertSame(3, $exitCode, $output);
-        $this->assertStringContainsString('BLOCKER: breaks the bootstrap', $output);
+        $this->assertStringContainsString('BLOCKER: breaks the bootstrap (code that runs when', $output);
         $this->assertStringNotContainsString('local.php', $output, 'a guarded optional include may be missing');
         $this->assertStringContainsString("  config/bootstrap.custom.php:3: require __DIR__ . '/tronet/installTroLogger.php';\n"
             . '    now: config/tronet/installTroLogger.php  (does not exist)', $output);

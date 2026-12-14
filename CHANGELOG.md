@@ -104,7 +104,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - `bin/convert-to-public-layout.php` resolves the `__DIR__`-relative paths of every moved file, not only of those
   moving to `packages/`: a `require __DIR__ . '/tronet/…'` in `bootstrap.custom.php` (moved to `config/`) was only a
   line among 64 to check, then `composer update` died on it. Own scripts that stay (`cron/`) are resolved too.
-  Findings are now `BLOCKER` (an unguarded top-level require during bootstrap), `WRONG TARGET` (with the corrected
+  Findings are now `BLOCKER` (an unguarded top-level path, required or used as a value, in code that runs when
+  `bootstrap.custom.php` is loaded), `WRONG TARGET` (with the corrected
   expression) and grouped `REVIEW` (comments skipped, no duplicates), one entry per line, blockers last with a
   summary line; `--dry-run` exits with 3 on blockers and the conversion refuses them unless `--fix` (rewrites the
   literals) or `--force` is given. `--check` scans a converted shop for dangling paths and boots it in a subprocess
