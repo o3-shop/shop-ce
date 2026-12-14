@@ -24,17 +24,21 @@ declare(strict_types=1);
 namespace OxidEsales\EshopCommunity\Tests\Unit\Bin;
 
 use function O3\PublicLayoutConverter\addConsoleEntryPoint;
+use function O3\PublicLayoutConverter\applyFixes;
+use function O3\PublicLayoutConverter\bootShop;
 use function O3\PublicLayoutConverter\composerTargets;
 use function O3\PublicLayoutConverter\configSettingsNotInEnv;
+use function O3\PublicLayoutConverter\conversionReport;
 use function O3\PublicLayoutConverter\extendGitignore;
-use function O3\PublicLayoutConverter\findBrokenRelativePaths;
 use function O3\PublicLayoutConverter\findShopPathUsages;
 use function O3\PublicLayoutConverter\moveAutoload;
 use function O3\PublicLayoutConverter\ownCodeOutsidePackages;
 use function O3\PublicLayoutConverter\packageName;
 use function O3\PublicLayoutConverter\packagesOnDisk;
 use function O3\PublicLayoutConverter\planConversion;
+use function O3\PublicLayoutConverter\relativeExpressions;
 use function O3\PublicLayoutConverter\relativePath;
+use function O3\PublicLayoutConverter\relativePathFindings;
 use function O3\PublicLayoutConverter\rewriteServiceImports;
 use function O3\PublicLayoutConverter\setEnvValues;
 use function O3\PublicLayoutConverter\writeKeepingMode;
@@ -370,56 +374,301 @@ final class ConvertToPublicLayoutTest extends TestCase
         $this->assertSame(0444, fileperms($file) & 0777);
     }
 
-    public function testFindsRelativePathsThatMovedFilesNoLongerReach(): void
+    private function dump(array $files, ?string $root = null): void
     {
-        $files = [
-            '.environment' => 'DEV',
-            'source/bootstrap.custom.php' => "<?php\nrequire_once (__DIR__ . '/tronet/install.php');\n",
-            'source/tronet/install.php' => "<?php\nrequire __DIR__ . '/src/Logger.php';\n",
-            'source/tronet/src/Logger.php' => "<?php\n\$env = __DIR__ . '/../../../.environment';\n\$gone = __DIR__ . '/../../../nothing-here';\n",
-        ];
         foreach ($files as $path => $content) {
-            (new Filesystem())->dumpFile("$this->root/$path", $content);
+            (new Filesystem())->dumpFile(($root ?? $this->root) . "/$path", $content);
         }
+    }
+
+    /** "SEVERITY file:line -> fix" per finding. */
+    private function brief(array $findings): array
+    {
+        return array_map(
+            fn (array $finding): string => "{$finding['severity']} {$finding['file']}:{$finding['line']} -> " . ($finding['fix'] ?? '-'),
+            array_values($findings)
+        );
+    }
+
+    /** The field case: bootstrap.custom.php moves to config/, the library it requires to packages/local/. */
+    private function dumpTronetLogger(): void
+    {
+        $this->dump([
+            '.environment' => 'DEV',
+            'source/bootstrap.custom.php' => "<?php\n// the tronet logger\nrequire_once __DIR__ . '/tronet/installTroLogger.php';\n",
+            'source/tronet/installTroLogger.php' => "<?php\nrequire_once __DIR__ . '/SafeDetectEnvironment.php';\n",
+            'source/tronet/SafeDetectEnvironment.php' => "<?php\n\$env = dirname(__DIR__, 2) . '/.environment';\n"
+                . "\$log = __DIR__ . '/../log/oxideshop.log';\n",
+        ]);
+        (new Filesystem())->remove("{$this->root}/config");
+    }
+
+    private function runScript(string $arguments, ?string $root = null): array
+    {
+        exec(
+            escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/../../../bin/convert-to-public-layout.php')
+                . ' --root=' . escapeshellarg($root ?? $this->root) . " $arguments 2>&1",
+            $output,
+            $exitCode
+        );
+
+        return [$exitCode, implode("\n", $output)];
+    }
+
+    /** composer.json, installed.json and a fake shop bootstrap that loads config/bootstrap.custom.php like the real one. */
+    private function dumpRunnableInstall(): void
+    {
+        $this->dump([
+            'composer.json' => json_encode(self::COMPOSER),
+            'vendor/composer/installed.json' => json_encode(self::INSTALLED),
+            'vendor/o3-shop/shop-ce/dist/public/index.php' => '<?php',
+            'vendor/o3-shop/shop-ce/source/bootstrap.php' => "<?php\nrequire dirname(__DIR__, 4) . '/config/bootstrap.custom.php';\n",
+        ]);
+    }
+
+    public function testBootstrapRequireIntoAMovedLibraryIsABlockerThroughTheWiringMainUses(): void
+    {
+        $this->dumpTronetLogger();
+
+        $findings = conversionReport($this->root, $this->plan()['moves'])['findings'];
+
+        $blocker = array_values(array_filter($findings, fn (array $f) => $f['file'] === 'config/bootstrap.custom.php'))[0] ?? null;
+        $this->assertNotNull($blocker, 'files moving to config/ are resolved too, not only those moving to packages/');
+        $this->assertSame('BLOCKER', $blocker['severity']);
+        $this->assertSame(3, $blocker['line'], 'the comment line before it does not count');
+        $this->assertSame('source/tronet/installTroLogger.php  (moved to packages/local/tronet/)', $blocker['was']);
+        $this->assertSame('config/tronet/installTroLogger.php  (does not exist)', $blocker['now']);
+        $this->assertSame("__DIR__ . '/../packages/local/tronet/installTroLogger.php'", $blocker['fix']);
+    }
+
+    public function testAWrongTargetReachedDuringBootstrapIsABlockerAndElsewhereAWrongTarget(): void
+    {
+        $this->dumpTronetLogger();
+        $this->dump(['source/modules/tronet/troseo/Core/Paths.php' => "<?php\n\$log = __DIR__ . '/../../../../log/import.log';\n"]);
+
+        $findings = $this->brief(array_filter(
+            conversionReport($this->root, $this->plan()['moves'])['findings'],
+            fn (array $f) => !str_starts_with($f['file'], 'public/')
+        ));
+        sort($findings);
 
         $this->assertSame(
             [
-                "config/bootstrap.custom.php:2: require_once (__DIR__ . '/tronet/install.php'); (pointed to source/tronet/install.php, now to config/tronet/install.php)",
-                "packages/local/tronet/src/Logger.php:2: \$env = __DIR__ . '/../../../.environment'; (pointed to .environment, now to packages/.environment)",
+                "BLOCKER config/bootstrap.custom.php:3 -> __DIR__ . '/../packages/local/tronet/installTroLogger.php'",
+                "BLOCKER packages/local/tronet/SafeDetectEnvironment.php:2 -> dirname(__DIR__, 2) . '/../.environment'",
+                "BLOCKER packages/local/tronet/SafeDetectEnvironment.php:3 -> __DIR__ . '/../../../var/log/oxideshop.log'",
+                "WRONG TARGET packages/tronet/troseo/Core/Paths.php:2 -> __DIR__ . '/../../../../var/log/import.log'",
             ],
-            findBrokenRelativePaths($this->root, [
+            $findings,
+            'reached from bootstrap.custom.php: a target that exists but is another one breaks it too; source/log is var/log'
+        );
+    }
+
+    public function testFindsRelativePathsThatMovedFilesNoLongerReach(): void
+    {
+        $this->dump([
+            '.environment' => 'DEV',
+            'source/bootstrap.custom.php' => "<?php\nrequire_once (__DIR__ . '/tronet/install.php');\n",
+            'source/tronet/install.php' => "<?php\nrequire __DIR__ . '/src/Logger.php';\n",
+            'source/tronet/src/Logger.php' => "<?php\n\$env = __DIR__ . '/../../../.environment';\n\$gone = __DIR__ . '/../../../nothing/here';\n",
+        ]);
+
+        $this->assertSame(
+            [
+                "BLOCKER config/bootstrap.custom.php:2 -> __DIR__ . '/../packages/local/tronet/install.php'",
+                "BLOCKER packages/local/tronet/src/Logger.php:2 -> __DIR__ . '/../../../../.environment'",
+            ],
+            $this->brief(relativePathFindings($this->root, [
                 ["$this->root/source/bootstrap.custom.php", "$this->root/config/bootstrap.custom.php"],
                 ["$this->root/source/tronet", "$this->root/packages/local/tronet"],
-            ]),
-            'paths inside the moved package still work; missing targets are not reported'
+            ])),
+            'paths inside the moved package still work; targets that did not exist before are not reported'
         );
+    }
+
+    public function testAShopFileRequiredFromAMovedScriptPointsAtTheShopInVendor(): void
+    {
+        $this->dump(['vendor/o3-shop/shop-ce/source/bootstrap.php' => '<?php']);
+
+        $this->assertSame(
+            ["WRONG TARGET public/payment-webhook.php:2 -> __DIR__ . '/../vendor/o3-shop/shop-ce/source/bootstrap.php'"],
+            $this->brief(conversionReport($this->root, $this->plan()['moves'])['findings'])
+        );
+    }
+
+    public function testResolvesDirnameVariantsAndSkipsComments(): void
+    {
+        $expressions = relativeExpressions(
+            "<?php\n// require __DIR__ . '/commented.php';\n/** __DIR__ . '/doc' */\n"
+            . "require_once dirname(__DIR__, 3) . '/a.php';\n\$b = dirname(__FILE__) . \"/b/\";\n"
+            . "\$c = dirname(__DIR__) . '/c';\n\$d = __DIR__ . \$x . '/d';\n\$e = __DIR__ . DIRECTORY_SEPARATOR . 'e';\n"
+        );
+
+        $this->assertSame(
+            [[4, '/a.php', 3, true, "dirname(__DIR__, 3) . '/a.php'"], [5, '/b/', 0, false, 'dirname(__FILE__) . "/b/"'], [6, '/c', 1, false, "dirname(__DIR__) . '/c'"]],
+            array_map(fn (array $e) => [$e['line'], $e['literal'], $e['up'], $e['require'], $e['expression']], $expressions)
+        );
+    }
+
+    public function testReviewSkipsCommentsBareBasePathsAndLinesAlreadyReported(): void
+    {
+        $this->dumpTronetLogger();
+        $this->dump([
+            'source/modules/tronet/troseo/Core/Noise.php' => "<?php\n/**\n * Reads source/config.inc.php and getShopBasePath() . 'log/'\n */\n"
+                . "// require 'source/bootstrap.php';\n# getShopBasePath() . 'tmp/x'\n\$base = getShopBasePath();\n"
+                . "\$dir = Registry::getConfig()->getConfigParam('sShopDir');\n\$tmp = getShopBasePath() . 'tmp/cache/';\n"
+                . "require_once getShopBasePath() . '../source/bootstrap.php';\ninclude __DIR__ . '/inc.php';\n"
+                . "\$shop = '/vendor/o3-shop/shop-ce/source/bootstrap.php';\n",
+            'source/modules/tronet/troseo/Core/inc.php' => '<?php',
+        ]);
+
+        $review = array_map(
+            fn (array $hit) => "{$hit['kind']} {$hit['file']}:{$hit['line']}",
+            conversionReport($this->root, $this->plan()['moves'])['review']
+        );
+        sort($review);
+
+        $this->assertSame([
+            'basepath packages/tronet/troseo/Core/Events.php:2',
+            'bootstrap packages/tronet/troseo/Core/Noise.php:10',
+            'logtmp cronjobs/import.php:2',
+            'logtmp packages/tronet/troseo/Core/Events.php:5',
+            'logtmp packages/tronet/troseo/Core/Noise.php:9',
+        ], $review, 'bootstrap.custom.php:3 and payment-webhook.php:2 are findings, not review');
+    }
+
+    public function testDryRunEndsWithTheBlockersAndExitsWithThree(): void
+    {
+        $this->dumpTronetLogger();
+        $this->dumpRunnableInstall();
+
+        [$exitCode, $output] = $this->runScript('--dry-run');
+
+        $this->assertSame(3, $exitCode, $output);
+        $this->assertMatchesRegularExpression('/\n3 blockers, 1 wrong target, 3 to review$/', $output);
+        $this->assertGreaterThan(strpos($output, "\nWRONG TARGET:"), strpos($output, "\nBLOCKER:"));
+        $this->assertGreaterThan(strpos($output, "\nREVIEW:"), strpos($output, "\nWRONG TARGET:"));
+        $this->assertStringContainsString(
+            "  config/bootstrap.custom.php:3: require_once __DIR__ . '/tronet/installTroLogger.php';\n"
+            . "    was: source/tronet/installTroLogger.php  (moved to packages/local/tronet/)\n"
+            . "    now: config/tronet/installTroLogger.php  (does not exist)\n"
+            . "    fix: __DIR__ . '/../packages/local/tronet/installTroLogger.php'",
+            $output
+        );
+        $this->assertStringContainsString("  writes getShopBasePath().'log|tmp/' (2 in 2 files): ", $output);
+        $this->assertDirectoryExists("{$this->root}/source");
+
+        [$exitCode, $output] = $this->runScript('--dry-run --fix');
+
+        $this->assertSame(0, $exitCode, 'every blocker has a mechanical fix');
+        $this->assertStringContainsString(
+            "    - require_once __DIR__ . '/tronet/installTroLogger.php';\n"
+            . "    + require_once __DIR__ . '/../packages/local/tronet/installTroLogger.php';",
+            $output
+        );
+        $this->assertStringEqualsFile("{$this->root}/source/bootstrap.custom.php", "<?php\n// the tronet logger\nrequire_once __DIR__ . '/tronet/installTroLogger.php';\n");
+    }
+
+    public function testConversionRefusesBlockersUnlessFixedAndThenBoots(): void
+    {
+        $this->dumpTronetLogger();
+        $this->dumpRunnableInstall();
+
+        [$exitCode, $output] = $this->runScript('');
+
+        $this->assertSame(1, $exitCode, $output);
+        $this->assertStringContainsString('3 BLOCKER(s) above break the bootstrap', $output);
+        $this->assertDirectoryExists("{$this->root}/source", 'nothing changed');
+
+        [$exitCode, $output] = $this->runScript('--fix');
+
+        $this->assertSame(0, $exitCode, $output);
+        $this->assertStringContainsString("fixed config/bootstrap.custom.php:3: __DIR__ . '/../packages/local/tronet/installTroLogger.php'", $output);
+        $this->assertStringEqualsFile(
+            "{$this->root}/packages/local/tronet/SafeDetectEnvironment.php",
+            "<?php\n\$env = dirname(__DIR__, 2) . '/../.environment';\n\$log = __DIR__ . '/../../../var/log/oxideshop.log';\n"
+        );
+        $this->assertStringContainsString('0 blockers, 0 wrong targets', $output);
+        $this->assertStringEndsWith('Boot check: the shop bootstrap with config/bootstrap.custom.php runs.', $output);
+    }
+
+    public function testFixRewritesOnlyLiteralsAndKeepsTheFileParseable(): void
+    {
+        (new Filesystem())->remove("{$this->root}/config");
+        $code = "<?php\n\$a = __DIR__ . '/../shared/a.php'; \$b = dirname(__DIR__) . '/shared/b/';\n"
+            . "\$c = __DIR__ . \$name;\n\$d = __DIR__ . DIRECTORY_SEPARATOR . '../shared/d.php';\n";
+        $this->dump(['source/lib/x/run.php' => $code, 'source/lib/shared/a.php' => 'a', 'source/lib/shared/b/c' => 'c']);
+        $moves = [["$this->root/source/lib/x", "$this->root/packages/local/x"], ["$this->root/source/lib/shared", "$this->root/packages/local/shared"]];
+        $findings = relativePathFindings($this->root, $moves);
+        $this->assertCount(0, $findings, 'both move along: nothing to fix');
+
+        $moves[1][1] = "$this->root/shared";
+        $findings = relativePathFindings($this->root, $moves);
+        $this->assertCount(2, $findings);
+        (new Filesystem())->rename("$this->root/source/lib/x", "$this->root/packages/local/x");
+
+        $this->assertSame([], applyFixes($findings));
+
+        $fixed = (string) file_get_contents("$this->root/packages/local/x/run.php");
+        $this->assertSame(
+            "<?php\n\$a = __DIR__ . '/../../../shared/a.php'; \$b = dirname(__DIR__) . '/../../shared/b/';\n"
+            . "\$c = __DIR__ . \$name;\n\$d = __DIR__ . DIRECTORY_SEPARATOR . '../shared/d.php';\n",
+            $fixed
+        );
+        $this->assertIsArray(token_get_all($fixed, TOKEN_PARSE));
+        $this->assertCount(2, applyFixes($findings), 'text changed since: left alone');
+    }
+
+    public function testCheckReportsDanglingPathsAndTheFirstFatalOfTheBoot(): void
+    {
+        (new Filesystem())->remove(["{$this->root}/source", "{$this->root}/config"]);
+        $this->dumpRunnableInstall();
+        $this->dump([
+            'public/index.php' => '<?php',
+            'config/bootstrap.custom.php' => "<?php\n// require __DIR__ . '/gone.php';\nrequire __DIR__ . '/tronet/installTroLogger.php';\n",
+            'packages/local/lib/a.php' => "<?php\nrequire __DIR__ . '/missing.php';\n\$log = __DIR__ . '/../../../var/log/x.log';\n",
+            'var/log/.keep' => '',
+        ]);
+
+        [$exitCode, $output] = $this->runScript('--check');
+
+        $this->assertSame(3, $exitCode, $output);
+        $this->assertStringContainsString('BLOCKER: runs during bootstrap', $output);
+        $this->assertStringContainsString("  config/bootstrap.custom.php:3: require __DIR__ . '/tronet/installTroLogger.php';\n"
+            . '    now: config/tronet/installTroLogger.php  (does not exist)', $output);
+        $this->assertStringContainsString('packages/local/lib/a.php:2', $output);
+        $this->assertStringNotContainsString('gone.php', $output);
+        $this->assertStringContainsString('1 blocker, 1 wrong target', $output);
+        $this->assertMatchesRegularExpression('#Boot check FAILED: .*Fatal error: .*installTroLogger\.php.* in config/bootstrap\.custom\.php( on line |:)3#', $output);
+
+        $this->dump(['config/bootstrap.custom.php' => "<?php\n"]);
+        $this->assertNull(bootShop($this->root));
+        $this->assertSame(0, $this->runScript('--check')[0], 'a wrong target outside the bootstrap is no blocker');
     }
 
     public function testFindsCodeThatBuildsPathsIntoTheShop(): void
     {
+        $hits = fn (array $hits) => array_map(
+            fn (array $hit) => substr($hit['file'], strlen($this->root) + 1) . ":{$hit['line']} {$hit['kind']}",
+            $hits
+        );
         $this->assertSame(
-            [
-                "source/modules/tronet/troseo/Core/Events.php:2: \$path = OX_BASE_PATH . 'Application/views';",
-                "source/modules/tronet/troseo/Core/Events.php:5: \$log = getShopBasePath() . 'log/import.log';",
-            ],
-            findShopPathUsages($this->root . '/source/modules/tronet', $this->root),
+            ['source/modules/tronet/troseo/Core/Events.php:2 basepath', 'source/modules/tronet/troseo/Core/Events.php:5 logtmp'],
+            $hits(findShopPathUsages($this->root . '/source/modules/tronet')),
             'out/ and ../ from the base path still work'
         );
         $this->assertSame(
-            ["source/payment-webhook.php:2: require __DIR__ . '/bootstrap.php';"],
-            findShopPathUsages($this->root . '/source/payment-webhook.php', $this->root)
-        );
-        $this->assertSame(
-            ["cronjobs/import.php:2: \$log = getShopBasePath() . 'log/cron.log';"],
-            ownCodeOutsidePackages($this->root),
+            ['cronjobs/import.php:2 logtmp'],
+            $hits(ownCodeOutsidePackages($this->root)),
             'own code outside source/ is scanned too; vendor/, source/ and config/ (scanned on its own) are not'
         );
+        $this->dump(['config/tool.php' => "<?php\n\$x = __DIR__ . DIRECTORY_SEPARATOR . 'x';\n"]);
         $this->assertSame(
-            ["config/bootstrap.custom.php:2: require __DIR__ . '/tronet/installTroLogger.php';"],
-            findShopPathUsages($this->root . '/config', $this->root, true),
-            'a moved file breaks paths built from its own location'
+            ['config/tool.php:2 own'],
+            $hits(findShopPathUsages($this->root . '/config', true)),
+            'a moved file breaks paths built from its own location; resolvable ones are findings instead'
         );
-        $this->assertSame([], findShopPathUsages($this->root . '/config', $this->root), 'not reported for code that stays');
+        $this->assertSame([], findShopPathUsages($this->root . '/config'), 'not reported for code that stays');
     }
 
     public function testReadsComposerTargets(): void

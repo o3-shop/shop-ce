@@ -121,12 +121,26 @@ are in `.env`, then:
    - files it cannot place (e.g. `source/modules/functions.php`: move its code
      into `config/bootstrap.custom.php`).
 
-   It also lists your code (packages, scripts moved to `public/`, and your own
-   directories such as `cronjobs/`) that builds paths which change. The shop
-   base path (`getShopBasePath()`, `sShopDir`) is now `public/`: paths into
-   `out/`, `export/`, `modules/` and `../` still work and are not listed, but
-   `log/` and `tmp/` (now in `var/`), `bootstrap.php`, `source/` and
-   `__DIR__`-relative climbs (`../../../`) need a look.
+   At the end it lists what the moves break, most severe last, with a summary
+   line such as `2 blockers, 7 wrong targets, 41 to review`:
+   - `BLOCKER`: code that runs during bootstrap (`config/bootstrap.custom.php`
+     and every file it requires through `__DIR__ . '/…'` paths) and points
+     elsewhere after the move. `composer update` boots the shop and fails on
+     it. `--dry-run` exits with code 3 when there are any, and the conversion
+     refuses to start unless you fix them, add `--fix`, or add `--force`.
+   - `WRONG TARGET`: a path built from the file's own location
+     (`__DIR__ . '/…'`, `dirname(__DIR__, n) . '/…'`) that reaches another
+     file after the move. Each finding shows what it pointed to, where it
+     points now and the corrected expression, e.g.
+     `fix: __DIR__ . '/../packages/local/tronet/installTroLogger.php'`.
+     `--fix` rewrites these literals in the moved files (with `--dry-run` it
+     shows the lines it would change).
+   - `REVIEW`: code that may build paths into the shop, grouped by kind with
+     a replacement each (`requires source/bootstrap.php`,
+     `writes getShopBasePath().'log|tmp/'`, …). The shop base path
+     (`getShopBasePath()`, `sShopDir`) is now `public/`: paths into `out/`,
+     `export/`, `modules/` and `../` still work and are not listed; comments
+     are skipped.
 
 2. Convert, then install your packages. This also publishes `public/` and
    links themes and modules. The converter prints the exact command:
@@ -150,6 +164,17 @@ are in `.env`, then:
    Then commit: `source/` leaves the repository and `packages/` comes in (git
    records your module files as moved). Delete `source.pre-public-layout/`
    and the `*.pre-public-layout.bak` files.
+
+   The conversion ends with a boot check: it loads the shop bootstrap with
+   `config/bootstrap.custom.php` in a separate PHP process and prints the
+   first fatal error. Run the same check (plus a scan of `config/`,
+   `packages/` and your `public/*.php` for paths that point nowhere) on a
+   converted shop at any time; it exits with code 3 on a blocker or a failed
+   boot:
+
+   ```bash
+   php vendor/o3-shop/shop-ce/bin/convert-to-public-layout.php --check
+   ```
 
 To go back, restore the backup of the shop directory you made before the
 update (see Requirements) and point the document root at `source/` again.

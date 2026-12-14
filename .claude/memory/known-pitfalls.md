@@ -240,3 +240,6 @@ Inserting lines above an excluded `$this->method(` call site (e.g. a new propert
 
 ## `./docker.sh test-all-coverage` dies at the composer audit step (2026-12-10)
 `run_composer_audit` uses `$DOCKER_COMPOSE`, but the `test-all*` paths never call `check_docker_compose`, so it is empty (`exec: -w: invalid option`). Workaround: `DOCKER_COMPOSE="docker compose" ./docker.sh test-all-coverage`. Running the suite while another agent runs tests against the same worktree DB produces bogus "Table … doesn't exist" errors: one test run per DB at a time.
+
+## PHPUnit `TestCase::run()` is public: never name a test helper `run()` (2026-12-14)
+A `private function run(...)` in a test class is a fatal ("Access level ... must be public") that kills the whole phpunit process; `./docker.sh test --fast` only reports "exit code 255". Run `docker exec <container> php vendor/bin/phpunit --no-coverage <file>` to see the message. Name it `runScript()` or similar. Note: `bin/` is not in phpstan's paths; check `bin/*.php` with `vendor/bin/phpstan analyse -c phpstan.neon.dist bin/<file>`.
