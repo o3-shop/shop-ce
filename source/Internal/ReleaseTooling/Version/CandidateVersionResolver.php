@@ -41,8 +41,9 @@ use Composer\Semver\VersionParser;
  * latest_tag is the highest semver tag of the repo, or of the release
  * line for a line-versioned package (see ReleaseLine). In a release within
  * one shop major (--from v1.7.3 --to v1.7.4) it is the highest tag of the
- * from_pin's major: a newer leaf major belongs to a newer shop line and only
- * comes in with --bump (o3-shop/o3-shop#308).
+ * from_pin's major: a newer leaf major belongs to a newer shop line and is
+ * not picked up automatically; pin it by hand (--bump cuts a new tag and
+ * cannot adopt an existing one) (o3-shop/o3-shop#308).
  *
  * See: openspec/.../release-graph-derivation/spec.md
  */
@@ -208,12 +209,6 @@ class CandidateVersionResolver
     /**
      * @param array<int,string> $tags
      */
-    /** Major of a tag or simple constraint ("v1.0.6", "^v2.3.0", "~1.2"); null for anything else. */
-    private static function majorOf(string $version): ?int
-    {
-        return preg_match('/^[\^~]?v?(\d+)\./', trim($version), $match) ? (int) $match[1] : null;
-    }
-
     private function highestSemverTag(array $tags): ?string
     {
         $semverTags = array_filter(
@@ -226,6 +221,12 @@ class CandidateVersionResolver
         // Sort by semver, descending. Comparator handles RC vs final.
         usort($semverTags, fn (string $a, string $b): int => Comparator::greaterThan($a, $b) ? -1 : (Comparator::greaterThan($b, $a) ? 1 : 0));
         return $semverTags[0];
+    }
+
+    /** Major of a tag or simple constraint ("v1.0.6", "^v2.3.0", "~1.2"); null for anything else. "^1.2 || ^2.0" counts as 1 (no o3 pin looks like that). */
+    private static function majorOf(string $version): ?int
+    {
+        return preg_match('/^[\^~]?v?(\d+)\./', trim($version), $match) ? (int) $match[1] : null;
     }
 
     /**
