@@ -1276,21 +1276,34 @@ class User extends BaseModel
         $this->checkValues($sUser, $sPassword, $sPassword2, $aInvAddress, $aDelAddress);
         // input data is fine - lets save updated user info
 
-        $this->deleteGuestHoldingUserName((string) ($aInvAddress['oxuser__oxusername'] ?? ''));
+        // One transaction: a failed save must not leave the guest row deleted (o3-shop/o3-shop#96).
+        $database = DatabaseProvider::getDb();
+        $database->startTransaction();
+        try {
+            $this->deleteGuestHoldingUserName((string) ($aInvAddress['oxuser__oxusername'] ?? ''));
 
-        $this->assign($aInvAddress);
+            $this->assign($aInvAddress);
 
-        $this->onChangeUserData($aInvAddress);
+            $this->onChangeUserData($aInvAddress);
 
-        // update old or add new delivery address
-        $this->_assignAddress($aDelAddress);
+            // update old or add new delivery address
+            $this->_assignAddress($aDelAddress);
 
-        // saving new values
-        if ($this->save()) {
-            // assigning automatically to specific groups
-            $sCountryId = $aInvAddress['oxuser__oxcountryid'] ?? '';
-            $this->_setAutoGroups($sCountryId);
+            // saving new values
+            $saved = $this->save();
+        } catch (\Throwable $exception) {
+            $database->rollbackTransaction();
+            throw $exception;
         }
+        if (!$saved) {
+            $database->rollbackTransaction();
+            return;
+        }
+        $database->commitTransaction();
+
+        // assigning automatically to specific groups
+        $sCountryId = $aInvAddress['oxuser__oxcountryid'] ?? '';
+        $this->_setAutoGroups($sCountryId);
     }
 
     /**

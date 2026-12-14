@@ -32,6 +32,8 @@ final class UserTest extends UnitTestCase
     {
         $this->_getDbRestore()->restoreTable('oxuser');
         $this->_getDbRestore()->restoreTable('oxaddress');
+        $this->_getDbRestore()->restoreTable('oxremark');
+        $this->_getDbRestore()->restoreTable('oxobject2group');
 
         parent::tearDown();
     }
@@ -122,12 +124,6 @@ final class UserTest extends UnitTestCase
     }
 
     /**
-     * Assert that user data is deleted after transaction commit
-     *
-     * @param string $userId Id of the user to be deleted
-     * @param string $addressId Id of the address to be delete
-     */
-    /**
      * A registered customer may take over the address of a guest (a row
      * without a password): the guest row makes room. o3-shop/o3-shop#96
      */
@@ -176,6 +172,23 @@ final class UserTest extends UnitTestCase
         $this->assertTrue(oxNew(User::class)->load('other96'));
     }
 
+    public function testFailedSaveKeepsTheGuest(): void
+    {
+        $this->createCustomer('customer96', 'customer96@example.com', 'secret-96');
+        $this->createCustomer('guest96', 'guest96@example.com', '');
+        $customer = $this->getMockBuilder(User::class)->onlyMethods(['save'])->getMock();
+        $customer->method('save')->willThrowException(new \RuntimeException('save failed'));
+        $customer->load('customer96');
+
+        try {
+            $customer->changeUserData('customer96@example.com', $customer->getFieldData('oxpassword'), $customer->getFieldData('oxpassword'), $this->invoiceAddress('guest96@example.com'), []);
+            $this->fail('The failing save must surface.');
+        } catch (\RuntimeException $exception) {
+        }
+
+        $this->assertTrue(oxNew(User::class)->load('guest96'), 'guest row restored by the rollback');
+    }
+
     private function createCustomer(string $id, string $userName, string $password): User
     {
         $this->setConfigParam('aMustFillFields', ['oxuser__oxlname']);
@@ -215,6 +228,12 @@ final class UserTest extends UnitTestCase
         $this->getDb()->execute("insert into oxaddress (oxid, oxuserid) values ('$addressId', '$userId')");
     }
 
+    /**
+     * Assert that user data is deleted after transaction commit
+     *
+     * @param string $userId Id of the user to be deleted
+     * @param string $addressId Id of the address to be delete
+     */
     private function assertUserDataDeletedAfterTransactionCommit($userId, $addressId)
     {
         $user = oxNew(\OxidEsales\Eshop\Application\Model\User::class);
