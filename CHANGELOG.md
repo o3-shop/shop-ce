@@ -102,6 +102,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 - admin login: no more `Undefined array key 2` warning per screen-size profile on every login page view; only the previously chosen profile carries the selected flag.
+- A registered customer can change the email address to one a guest order used before; the guest record makes room instead of the change failing without a message. [o3-shop/o3-shop#96](https://github.com/o3-shop/o3-shop/issues/96)
 - `composer install` on native Windows: the `oe:ide-helper:generate` script ran POSIX shell; it now runs
   `@php o3 ide-helper` (o3-shop/o3-shop#249).
 - dead documentation links: the admin version-checker and module hints now point to
