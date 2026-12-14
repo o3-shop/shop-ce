@@ -132,12 +132,41 @@ class PerRepoActionsTest extends TestCase
     public function testCreateDraftReleaseUsesGenerateNotesByDefault(): void
     {
         $exec = new FakeProcessExecutor([
-            'gh release create v1.6.1-RC1 --repo o3-shop/shop-ce --draft --title v1.6.1-RC1 --generate-notes'
+            'gh release create v1.6.1-RC1 --repo o3-shop/shop-ce --draft --title v1.6.1-RC1 --prerelease --latest=false --generate-notes'
                 => new ProcessOutcome(0, "https://github.com/o3-shop/shop-ce/releases/tag/v1.6.1-RC1\n", ''),
         ]);
         $actions = new PerRepoActions($exec);
         $url = $actions->createDraftRelease('o3-shop/shop-ce', 'v1.6.1-RC1');
         $this->assertSame('https://github.com/o3-shop/shop-ce/releases/tag/v1.6.1-RC1', $url);
+    }
+
+    public function testCreateDraftReleaseMarksAPreReleaseTagAndKeepsItFromLatest(): void
+    {
+        $exec = new FakeProcessExecutor();
+        (new PerRepoActions($exec))->createDraftRelease('o3-shop/shop-ce', 'v2.0.0-beta4');
+
+        $cmd = $exec->commands()[0];
+        $this->assertContains('--prerelease', $cmd);
+        $this->assertContains('--latest=false', $cmd);
+    }
+
+    /**
+     * @dataProvider finalTags
+     */
+    public function testCreateDraftReleaseLeavesAFinalTagAsANormalRelease(string $tag): void
+    {
+        // In an RC cut, leaves can get final tags: decided per tag, not from --to.
+        $exec = new FakeProcessExecutor();
+        (new PerRepoActions($exec))->createDraftRelease('o3-shop/o3-theme', $tag);
+
+        $cmd = $exec->commands()[0];
+        $this->assertNotContains('--prerelease', $cmd);
+        $this->assertNotContains('--latest=false', $cmd);
+    }
+
+    public static function finalTags(): array
+    {
+        return ['final' => ['v1.6.7'], 'composer patch suffix is stable' => ['v1.0.0-p1']];
     }
 
     public function testCreateDraftReleaseUsesBodyOverrideWhenProvided(): void

@@ -101,6 +101,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   scripts need to account for the new exit code.
 
 ### Fixed
+- `bin/release` marks the draft of a pre-release tag as pre-release and not latest, so a published RC or beta can no longer become "Latest"; pre-release detection follows Composer's stability rules (`-p1` is stable). [o3-shop/o3-shop#256](https://github.com/o3-shop/o3-shop/issues/256)
 - admin login: no more `Undefined array key 2` warning per screen-size profile on every login page view; only the previously chosen profile carries the selected flag.
 - A registered customer can change the email address to one a guest order used before; the guest record makes room instead of the change failing without a message. [o3-shop/o3-shop#96](https://github.com/o3-shop/o3-shop/issues/96)
 - `composer install` on native Windows: the `oe:ide-helper:generate` script ran POSIX shell; it now runs
