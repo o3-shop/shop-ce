@@ -72,6 +72,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   [o3-shop/o3-shop#81](https://github.com/o3-shop/o3-shop/issues/81)
 
 ### Changed
+- `bin/pre-update.php` also pins the `o3-shop/*` requirements to the newest 2.x release of `o3-shop/o3-shop` (the newest stable once one exists, until then the newest beta/RC) and can be re-run to move to the next one. [o3-shop/o3-shop#162](https://github.com/o3-shop/o3-shop/issues/162)
 - **BC break:** the configuration comes from `.env` only
   ([o3-shop/o3-shop#304](https://github.com/o3-shop/o3-shop/issues/304)). `source/config.inc.php` and
   `cust_config.inc.php` are no longer read: move custom values to `O3SHOP_CONF_*` variables in `.env` (all of

@@ -11,51 +11,26 @@
 
 Run everything in the shop root (the directory with `composer.json` and `vendor/`).
 
-1. Remove the metapackage. 2.0 no longer has `o3-shop/shop-metapackage-ce`;
-   `pre-update.php` folds its `o3-shop/*` packages into your `composer.json`.
-   Use the 2.0 version of the script: the one shipped with 1.7.3 also copies
-   the old Symfony/Doctrine pins, which block 2.0.
+1. Switch `composer.json` to 2.0. `pre-update.php` removes the metapackage
+   (2.0 no longer has `o3-shop/shop-metapackage-ce`), and pins every `o3-shop/*`
+   package to the newest 2.0 release: the newest beta/RC while 2.0 is in beta,
+   the stable release as soon as there is one. It sets `minimum-stability` for a
+   beta, raises `o3-shop/testing-library` and `o3-shop/shop-ide-helper` in
+   `require-dev`, and keeps your own packages. Use the 2.0 version of the script:
+   the one shipped with 1.7.3 also copies the old Symfony/Doctrine pins, which
+   block 2.0. Run it again later to move to the next beta.
 
    ```bash
-   curl -fsSLo pre-update.php https://raw.githubusercontent.com/o3-shop/shop-ce/v2.0.0-beta3/bin/pre-update.php
+   curl -fsSLo pre-update.php https://raw.githubusercontent.com/o3-shop/shop-ce/b-2.0/bin/pre-update.php
    php pre-update.php --dry-run   # shows the changes
    php pre-update.php
    rm pre-update.php
    ```
 
-2. In `composer.json`, set the `o3-shop/*` entries in `require` to the 2.0 beta
-   versions, and set the stability:
+   An exact `phpunit/phpunit` pin of your own (e.g. `8.5.57`) in `require-dev`
+   blocks `o3-shop/testing-library` 2.x, which needs PHPUnit 9.6: remove it.
 
-   ```json
-   "require": {
-       "o3-shop/shop-ce": "v2.0.0-beta3",
-       "o3-shop/shop-facts": "v2.0.0-beta3",
-       "o3-shop/o3-theme": "^v2.0.0-beta1",
-       "o3-shop/wave-theme": "^v2.0.0-beta1",
-       "o3-shop/shop-demodata-ce": "^v2.0.0-beta1",
-       "o3-shop/tinymce-editor": "v2.0.0-beta1",
-       "o3-shop/paypal-checkout": "v2.0.0-beta1",
-       "o3-shop/gdpr-optin-module": "v2.3.5",
-       "o3-shop/usercentrics": "v1.2.2"
-   },
-   "minimum-stability": "beta",
-   "prefer-stable": true
-   ```
-
-   Keep your own non-`o3-shop` requires and the `replace` block the script added.
-
-   If `require-dev` lists `o3-shop/testing-library` or `o3-shop/shop-ide-helper`,
-   raise them too: their 1.x versions only accept `o3-shop/shop-facts` 1.x, and
-   `composer update` fails with "requires o3-shop/shop-facts ^1.0".
-
-   ```json
-   "require-dev": {
-       "o3-shop/testing-library": "^v2.0.2",
-       "o3-shop/shop-ide-helper": "^v2.0.0-beta1"
-   }
-   ```
-
-3. Update the packages, run the migrations, regenerate the views, and clear the cache:
+2. Update the packages, run the migrations, regenerate the views, and clear the cache:
 
    ```bash
    composer update --no-interaction
@@ -64,7 +39,7 @@ Run everything in the shop root (the directory with `composer.json` and `vendor/
    vendor/bin/o3 cache:clear
    ```
 
-4. From `v2.0.0-beta3` on, `source/config.inc.php` and
+3. From `v2.0.0-beta3` on, `source/config.inc.php` and
    `cust_config.inc.php` are no longer read: move every value you changed
    there to an `O3SHOP_CONF_*` variable in `.env` (`vendor/o3-shop/shop-ce/.env.example` lists them
    all with their defaults), then delete both files. A setting without a
@@ -73,7 +48,7 @@ Run everything in the shop root (the directory with `composer.json` and `vendor/
    follows the OXID prefix (`bl…` bool, `i…` int, `a…` comma list or JSON).
    Make `.env` readable but not writable for the web server.
 
-5. Check the storefront, the admin, and that your modules are still active.
+4. Check the storefront, the admin, and that your modules are still active.
 
 `vendor/bin/o3` (or `php o3` where the project has the file) is the new console. It works
 without a database: `php o3 shop:doctor` checks the setup, `php o3 shop:update` runs step 3

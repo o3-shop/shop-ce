@@ -26,10 +26,12 @@ declare(strict_types=1);
  * metapackage self-require. The metapackage's third-party pins (symfony,
  * doctrine, …) are NOT copied: they are a frozen OXID 6.4.3 snapshot that
  * blocks 2.0; shop-ce's own ranges decide those (o3-shop/o3-shop#149).
- * Afterwards `composer update` resolves the same components directly; to move
- * to 2.0, replace the `o3-shop/*` entries with those of o3-shop/o3-shop v2.0.
+ * It then pins the `o3-shop/*` entries to the newest 2.x release of
+ * o3-shop/o3-shop on Packagist: the newest stable one as soon as one exists,
+ * until then the newest beta/RC (o3-shop/o3-shop#162).
  *
- * Safe to re-run: if the metapackage require is already gone it does nothing.
+ * Safe to re-run: it does nothing when the pins already match that release,
+ * and moves them along when a newer one is out.
  *
  * Usage:
  *   php bin/pre-update.php [--root=<dir>] [--dry-run]
@@ -42,6 +44,7 @@ declare(strict_types=1);
  */
 
 const METAPACKAGE = 'o3-shop/shop-metapackage-ce';
+const PROJECT_VERSIONS_URL = 'https://repo.packagist.org/p2/o3-shop/o3-shop.json';
 
 /**
  * Fold a metapackage's dependency set into a root composer manifest.
@@ -87,6 +90,89 @@ function foldMetapackageIntoRoot(array $root, array $metapackage): array
 /**
  * Decode a composer.json file, aborting with a clear message on failure.
  */
+/**
+ * Packagist p2 lists versions minified: each entry only holds the keys that
+ * differ from the entry before it ("__unset" drops one).
+ */
+function expandMinified(array $versions): array
+{
+    $expanded = [];
+    $current = [];
+    foreach ($versions as $version) {
+        foreach ($version as $key => $value) {
+            if ($value === '__unset') {
+                unset($current[$key]);
+            } else {
+                $current[$key] = $value;
+            }
+        }
+        $expanded[] = $current;
+    }
+    return $expanded;
+}
+
+/** Newest 2.x stable release if one exists, otherwise the newest 2.x beta/RC; null if neither. */
+function newestProjectRelease(array $minifiedVersions): ?array
+{
+    $stable = null;
+    $preRelease = null;
+    foreach (expandMinified($minifiedVersions) as $version) {
+        $normalized = $version['version_normalized'] ?? '';
+        if (!preg_match('/^2\.\d+\.\d+\.\d+(-(?:alpha|beta|RC)\d*)?$/i', $normalized, $match)) {
+            continue; // other majors and dev branches
+        }
+        if (isset($match[1])) {
+            if ($preRelease === null || version_compare($normalized, $preRelease['version_normalized'], '>')) {
+                $preRelease = $version;
+            }
+        } elseif ($stable === null || version_compare($normalized, $stable['version_normalized'], '>')) {
+            $stable = $version;
+        }
+    }
+    return $stable ?? $preRelease;
+}
+
+/**
+ * Sets every o3-shop/* require of $release in the root, raises the root's
+ * existing o3-shop/* require-dev entries, and loosens minimum-stability for a
+ * pre-release. Other requirements stay as they are.
+ */
+function pinToRelease(array $root, array $release): array
+{
+    foreach (['require', 'require-dev'] as $section) {
+        foreach (($release[$section] ?? []) as $package => $constraint) {
+            if (strpos($package, 'o3-shop/') !== 0) {
+                continue;
+            }
+            if ($section === 'require' || isset($root[$section][$package])) {
+                $root[$section][$package] = $constraint;
+            }
+        }
+    }
+
+    if (preg_match('/-(alpha|beta|RC)/i', $release['version_normalized'], $match)) {
+        $order = ['dev' => 0, 'alpha' => 1, 'beta' => 2, 'rc' => 3, 'stable' => 4];
+        $needed = strtolower($match[1]);
+        if (($order[strtolower($root['minimum-stability'] ?? 'stable')] ?? 4) > $order[$needed]) {
+            $root['minimum-stability'] = $needed === 'rc' ? 'RC' : $needed;
+            $root['prefer-stable'] = true;
+        }
+    }
+
+    return $root;
+}
+
+function fetchProjectVersions(): array
+{
+    $json = @file_get_contents(PROJECT_VERSIONS_URL);
+    $data = $json === false ? null : json_decode($json, true);
+    $versions = $data['packages']['o3-shop/o3-shop'] ?? null;
+    if (!is_array($versions)) {
+        fail('Could not read the o3-shop/o3-shop releases from ' . PROJECT_VERSIONS_URL);
+    }
+    return $versions;
+}
+
 function loadComposerJson(string $path): array
 {
     if (!is_file($path)) {
@@ -139,27 +225,42 @@ function main(array $argv): void
     $metaFile = rtrim($root, '/') . '/vendor/' . METAPACKAGE . '/composer.json';
 
     $rootData = loadComposerJson($rootFile);
+    $newRoot = $rootData;
 
-    if (!isset($rootData['require'][METAPACKAGE])) {
-        info("Nothing to do: '" . METAPACKAGE . "' is not required in $rootFile.");
-        info('This install is already self-contained (or was migrated before). No changes made.');
+    if (isset($rootData['require'][METAPACKAGE])) {
+        if (!is_file($metaFile)) {
+            fail(
+                "'" . METAPACKAGE . "' is required but not installed at:\n  $metaFile\n"
+                . "Run 'composer install' first so the exact pinned set can be read from vendor/."
+            );
+        }
+        [$newRoot, $counts] = foldMetapackageIntoRoot($rootData, loadComposerJson($metaFile));
+        info('Folding ' . METAPACKAGE . ' into ' . $rootFile . ':');
+        info("  - remove require '" . METAPACKAGE . "'");
+        info("  - inline {$counts['require']} o3-shop/* component pins from the metapackage (third-party pins are dropped)");
+        info("  - add {$counts['replace']} replace entr" . ($counts['replace'] === 1 ? 'y' : 'ies'));
+    }
+
+    $release = newestProjectRelease(fetchProjectVersions());
+    if ($release === null) {
+        fail('No 2.x release of o3-shop/o3-shop found on Packagist.');
+    }
+    $pinned = pinToRelease($newRoot, $release);
+    info("Pinning the o3-shop/* components to o3-shop/o3-shop {$release['version']}:");
+    foreach (['require', 'require-dev'] as $section) {
+        foreach (($pinned[$section] ?? []) as $package => $constraint) {
+            $before = $rootData[$section][$package] ?? null;
+            if ($before !== $constraint && strpos($package, 'o3-shop/') === 0) {
+                info("  - $section $package: " . ($before ?? '(new)') . " -> $constraint");
+            }
+        }
+    }
+    $newRoot = $pinned;
+
+    if ($newRoot === $rootData) {
+        info("Nothing to do: $rootFile already matches o3-shop/o3-shop {$release['version']}.");
         exit(0);
     }
-
-    if (!is_file($metaFile)) {
-        fail(
-            "'" . METAPACKAGE . "' is required but not installed at:\n  $metaFile\n"
-            . "Run 'composer install' first so the exact pinned set can be read from vendor/."
-        );
-    }
-
-    $metaData = loadComposerJson($metaFile);
-    [$newRoot, $counts] = foldMetapackageIntoRoot($rootData, $metaData);
-
-    info('Folding ' . METAPACKAGE . ' into ' . $rootFile . ':');
-    info("  - remove require '" . METAPACKAGE . "'");
-    info("  - inline {$counts['require']} o3-shop/* component pins from the metapackage (third-party pins are dropped)");
-    info("  - add {$counts['replace']} replace entr" . ($counts['replace'] === 1 ? 'y' : 'ies'));
 
     if ($dryRun) {
         info("\n--dry-run: no files written. Resulting composer.json would be:\n");
@@ -169,7 +270,7 @@ function main(array $argv): void
 
     $backup = $rootFile . '.pre-update.bak';
     if (is_file($backup)) {
-        fail("Backup already exists: $backup\nRemove it (or restore from it) before re-running.");
+        $backup = $rootFile . '.pre-update.' . date('YmdHis') . '.bak'; // keep the first, original backup
     }
     if (!copy($rootFile, $backup)) {
         fail("Could not write backup: $backup");
@@ -179,7 +280,7 @@ function main(array $argv): void
     }
 
     info("\nDone. Backup written to " . basename($backup) . '.');
-    info('Next step: run  composer update  to resolve the inlined component set.');
+    info('Next step: run  composer update -W  to install that release.');
 }
 
 // Only run when executed directly (so the functions can be unit-tested via include).
