@@ -347,4 +347,77 @@ final class MakeBlockAndMigrationCommandTest extends TestCase
 
         $this->assertSame(1, $tester->execute(['module' => 'acme/hello']));
     }
+
+    public function testMetadataDeclaringFunctionAndClassWorksAndLeavesNoTempFiles(): void
+    {
+        $this->metadata("    'blocks' => [],\n");
+        file_put_contents(
+            "$this->module/metadata.php",
+            file_get_contents("$this->module/metadata.php") . "function acmeHelper() {}\nclass AcmeHelper {}\necho 'noise';\n"
+        );
+        $before = glob(sys_get_temp_dir() . '/o3meta*') ?: [];
+
+        $tester = $this->block();
+
+        $this->assertSame(0, $tester->getStatusCode(), $tester->getDisplay());
+        $this->assertCount(1, $this->blocks());
+        $this->assertSame($before, glob(sys_get_temp_dir() . '/o3meta*') ?: []);
+        $this->assertSame(0, $this->block('acme_hello', 'other')->getStatusCode());
+    }
+
+    public function testBracketsInsideStringsAreNotStructure(): void
+    {
+        $this->metadata("    'description' => \"[\$v]\",\n    'blocks' => [],\n");
+        file_put_contents("$this->module/metadata.php", "<?php\n\$v = 1;\n" . substr((string) file_get_contents("$this->module/metadata.php"), 6));
+
+        $this->assertSame(0, $this->block()->getStatusCode());
+        $this->assertCount(1, $this->blocks());
+    }
+
+    public function testRefusesComposerCopyOfAPackage(): void
+    {
+        $this->metadata('');
+        file_put_contents("$this->module/composer.json", json_encode(['name' => 'acme/hello']));
+        $copy = $this->project->root . '/source/modules/acme/hello';
+        mkdir($copy, 0777, true);
+        copy("$this->module/metadata.php", "$copy/metadata.php");
+        copy("$this->module/composer.json", "$copy/composer.json");
+        mkdir($this->project->root . '/vendor/acme/hello', 0777, true);
+        (new \Symfony\Component\Filesystem\Filesystem())->remove($this->module);
+
+        $tester = $this->block('acme/hello');
+
+        $this->assertSame(1, $tester->getStatusCode());
+        $this->assertStringContainsString("installed by Composer from 'acme/hello'", $tester->getDisplay());
+        $this->assertFileDoesNotExist("$copy/Application");
+    }
+
+    public function testEditsHandMadeModuleInModulesDirectoryWithoutReinstall(): void
+    {
+        $this->metadata("    'blocks' => [],\n");
+        $dir = $this->project->root . '/source/modules/acme/hand';
+        mkdir($dir, 0777, true);
+        copy("$this->module/metadata.php", "$dir/metadata.php");
+        (new \Symfony\Component\Filesystem\Filesystem())->remove($this->module);
+
+        $tester = $this->block('acme/hand');
+
+        $this->assertSame(0, $tester->getStatusCode(), $tester->getDisplay());
+        $this->assertFileExists("$dir/Application/views/blocks/page/details/inc/details_productmain_title.tpl");
+        $this->assertStringContainsString('module:install-configuration source/modules/acme/hand', $tester->getDisplay());
+        $this->assertStringNotContainsString('composer reinstall', $tester->getDisplay());
+    }
+
+    public function testPublicLayoutNextStepsUseVarModules(): void
+    {
+        $this->metadata("    'blocks' => [],\n");
+        mkdir($this->project->root . '/vendor/o3-shop/shop-ce/source', 0777, true);
+        mkdir($this->project->root . '/public');
+        touch($this->project->root . '/public/index.php');
+
+        $display = $this->block()->getDisplay();
+
+        $this->assertStringContainsString('module:install-configuration var/modules/acme/hello', $display);
+        $this->assertStringNotContainsString('composer reinstall', $display);
+    }
 }

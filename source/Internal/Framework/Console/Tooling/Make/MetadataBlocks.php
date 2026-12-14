@@ -73,13 +73,15 @@ final class MetadataBlocks
             }
             return $i;
         };
+        // string contents are never structure
+        $struct = static fn (int $i): string => is_array($tokens[$i]) && $tokens[$i][0] === T_ENCAPSED_AND_WHITESPACE ? '' : $text($i);
         // "${v}" and "{$v}" inside strings open a brace too
-        $opens = static fn (int $i): bool => in_array($text($i), self::OPEN, true)
+        $opens = static fn (int $i): bool => in_array($struct($i), self::OPEN, true)
             || (is_array($tokens[$i]) && in_array($tokens[$i][0], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES], true));
-        $closeOf = static function (int $open) use ($tokens, $text, $opens): ?int {
+        $closeOf = static function (int $open) use ($tokens, $struct, $opens): ?int {
             $depth = 0;
             for ($i = $open; $i < count($tokens); $i++) {
-                $t = $text($i);
+                $t = $struct($i);
                 if ($opens($i)) {
                     $depth++;
                 } elseif (in_array($t, self::CLOSE, true)) {
@@ -119,7 +121,7 @@ final class MetadataBlocks
         $keyOffset = 0;
         $depth = 0;
         for ($i = $module; $i < $moduleClose; $i++) {
-            $t = $text($i);
+            $t = $struct($i);
             if ($opens($i)) {
                 $depth++;
             } elseif (in_array($t, self::CLOSE, true)) {
