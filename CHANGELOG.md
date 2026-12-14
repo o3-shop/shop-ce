@@ -101,6 +101,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   scripts need to account for the new exit code.
 
 ### Fixed
+- `bin/release` also writes the tag into a module's `metadata.php` `version` (like `theme.php` for themes), so the admin module list shows the released version; gdpr-optin-module v2.3.5 still showed 1.0.1. [o3-shop/o3-shop#236](https://github.com/o3-shop/o3-shop/issues/236)
 - `composer install` on native Windows: the `oe:ide-helper:generate` script ran POSIX shell; it now runs
   `@php o3 ide-helper` (o3-shop/o3-shop#249).
 - dead documentation links: the admin version-checker and module hints now point to

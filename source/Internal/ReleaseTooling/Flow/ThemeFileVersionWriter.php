@@ -26,8 +26,9 @@ use Composer\Semver\Comparator;
 use RuntimeException;
 
 /**
- * Rewrites a theme repo's `theme.php` `'version' => '…'` line to match
- * the tag bin/release is about to cut. Keeps the admin → Theme list's
+ * Rewrites a theme repo's `theme.php`, or a module repo's `metadata.php`,
+ * `'version' => '…'` line to match the tag bin/release is about to cut
+ * (modules since o3-shop/o3-shop#236: gdpr-optin-module v2.3.5 showed 1.0.1). Keeps the admin → Theme list's
  * displayed version in sync with the tag at release time — without
  * adding any runtime dependency on composer's package metadata, so the
  * "developer uploads their own theme into an existing installation"
@@ -39,7 +40,7 @@ use RuntimeException;
  * files are hand-authored and we don't want a release commit to also
  * reflow them.
  *
- *   - Non-theme repos (no `theme.php` at the repo root) → returns []
+ *   - Repos with neither `theme.php` nor `metadata.php` at the root → returns []
  *     (no work, no exception). `bin/release` walks many non-theme
  *     packages.
  *   - Theme repos whose value is already current → returns [] (no
@@ -73,7 +74,8 @@ final class ThemeFileVersionWriter
      */
     public function apply(string $repoPath, string $newVersion): array
     {
-        $themeFilePath = rtrim($repoPath, '/') . '/theme.php';
+        $file = is_file(rtrim($repoPath, '/') . '/theme.php') ? 'theme.php' : 'metadata.php';
+        $themeFilePath = rtrim($repoPath, '/') . '/' . $file;
         if (!is_file($themeFilePath)) {
             return [];
         }
@@ -82,7 +84,7 @@ final class ThemeFileVersionWriter
         $contents = file_get_contents($themeFilePath);
         if ($contents === false) {
             throw new RuntimeException(sprintf(
-                'failed to read theme.php: %s',
+                'failed to read %s',
                 $themeFilePath
             ));
         }
@@ -90,7 +92,7 @@ final class ThemeFileVersionWriter
         $pattern = "/(['\"])version\\1(\\s*=>\\s*)(['\"])([^'\"]*)\\3/";
         if (!preg_match($pattern, $contents, $m)) {
             throw new RuntimeException(sprintf(
-                "theme.php missing expected `'version' => '…'` line: %s",
+                "%s missing expected `'version' => '…'` line",
                 $themeFilePath
             ));
         }
@@ -99,7 +101,7 @@ final class ThemeFileVersionWriter
         }
         if ($this->isDowngrade($m[4], $bareVersion)) {
             throw new RuntimeException(sprintf(
-                "theme.php at %s already declares version '%s', which is newer than the '%s' tag about to be cut. "
+                "%s already declares version '%s', which is newer than the '%s' tag about to be cut. "
                 . 'This usually means a --bump flag or .next-bump file was forgotten. '
                 . 'Refusing to downgrade — re-run with the intended bump level.',
                 $themeFilePath,
@@ -124,11 +126,11 @@ final class ThemeFileVersionWriter
         }
         if (file_put_contents($themeFilePath, $rewritten) === false) {
             throw new RuntimeException(sprintf(
-                'failed to write theme.php: %s',
+                'failed to write %s',
                 $themeFilePath
             ));
         }
-        return ['theme.php'];
+        return [$file];
     }
 
     /**
@@ -139,6 +141,10 @@ final class ThemeFileVersionWriter
      */
     private function isDowngrade(string $currentVersion, string $newVersion): bool
     {
+        // '2.0.0' while cutting v2.0.0-beta5 names the final the betas lead to (paypal-module b-2.0).
+        if ($currentVersion === explode('-', $newVersion, 2)[0]) {
+            return false;
+        }
         try {
             return Comparator::greaterThan($currentVersion, $newVersion);
         } catch (\Throwable $e) {
