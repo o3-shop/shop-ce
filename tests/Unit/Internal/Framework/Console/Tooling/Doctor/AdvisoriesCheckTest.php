@@ -77,4 +77,22 @@ final class AdvisoriesCheckTest extends TestCase
         $this->assertSame(CheckResult::WARN, $result->status);
         $this->assertStringContainsString('Composer not found', $result->message);
     }
+
+    public function testReasonSkipsRootVersionNoticeAndUsesLastLine(): void
+    {
+        $stderr = "Composer could not detect the root package (o3-shop/shop-ce) version, defaulting to '1.0.0'. See https://getcomposer.org/root-version\n"
+            . "\nCould not fetch https://packagist.org/api/security-advisories/, enable your network\n";
+        $this->assertSame(
+            'exit code 100: Could not fetch https://packagist.org/api/security-advisories/, enable your network',
+            AdvisoriesCheck::reason(100, $stderr)
+        );
+        $this->assertSame('exit code 1', AdvisoriesCheck::reason(1, "Composer could not detect the root package (x) version\n"));
+    }
+
+    public function testCapsIdsPerPackage(): void
+    {
+        $list = array_map(fn ($i) => ['advisoryId' => "A$i"], range(1, 5));
+        $message = $this->run_((string) json_encode(['advisories' => ['v/p' => $list]]))->message;
+        $this->assertStringContainsString('v/p (A1, A2, A3 +2)', $message);
+    }
 }

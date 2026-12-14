@@ -34,6 +34,7 @@ final class AdvisoriesCheck implements NetworkCheck
 {
     private const TIMEOUT_SECONDS = 20;
     private const MAX_PACKAGES = 5;
+    private const MAX_IDS = 3;
 
     /**
      * @param \Closure(): string|null $audit returns the JSON of `composer audit`, throws with the reason when it could not run (test seam)
@@ -68,7 +69,8 @@ final class AdvisoriesCheck implements NetworkCheck
         $lines = [];
         foreach ($advisories as $package => $list) {
             $ids = array_map(static fn ($a): string => (string) ($a['cve'] ?? $a['advisoryId'] ?? '?'), (array) $list);
-            $lines[] = $package . ' (' . implode(', ', $ids) . ')';
+            $extra = count($ids) > self::MAX_IDS ? ' +' . (count($ids) - self::MAX_IDS) : '';
+            $lines[] = $package . ' (' . implode(', ', array_slice($ids, 0, self::MAX_IDS)) . $extra . ')';
         }
         $more = count($lines) > self::MAX_PACKAGES ? ' +' . (count($lines) - self::MAX_PACKAGES) . ' more' : '';
 
@@ -78,6 +80,17 @@ final class AdvisoriesCheck implements NetworkCheck
             implode('; ', array_slice($lines, 0, self::MAX_PACKAGES)),
             $more
         ));
+    }
+
+    /** The last stderr line is the error; Composer's notices about a missing root version come first and mean nothing. */
+    public static function reason(?int $exitCode, string $stderr): string
+    {
+        $lines = array_filter(
+            array_map('trim', explode("\n", $stderr)),
+            static fn (string $l): bool => $l !== '' && !str_starts_with($l, 'Composer could not detect the root package')
+        );
+
+        return "exit code $exitCode" . ($lines !== [] ? ': ' . end($lines) : '');
     }
 
     private function composerAudit(): string
@@ -97,8 +110,7 @@ final class AdvisoriesCheck implements NetworkCheck
             throw new \RuntimeException('timed out after ' . self::TIMEOUT_SECONDS . ' s');
         }
         if (!str_starts_with(ltrim($process->getOutput()), '{')) {
-            $line = trim(strtok(trim($process->getErrorOutput()), "\n") ?: '');
-            throw new \RuntimeException("exit code {$process->getExitCode()}" . ($line !== '' ? ": $line" : ''));
+            throw new \RuntimeException(self::reason($process->getExitCode(), $process->getErrorOutput()));
         }
 
         return $process->getOutput();

@@ -65,7 +65,7 @@ final class ReleaseCheck implements NetworkCheck
             return CheckResult::warn(trim("Version $latest is available, installed is $installed. " . self::clean($response['update_link'] ?? '')));
         }
 
-        return CheckResult::ok("$installed is up to date.");
+        return CheckResult::ok($installed === $latest ? "$installed is up to date." : "No newer release reported (latest known: $latest).");
     }
 
     private static function clean(mixed $value): string
@@ -90,15 +90,10 @@ final class ReleaseCheck implements NetworkCheck
                 CURLOPT_TIMEOUT => self::TIMEOUT_SECONDS,
                 CURLOPT_FAILONERROR => true,
             ]);
-            // libcurl reads only the lowercase variable
-            $proxy = getenv('https_proxy') ?: getenv('HTTPS_PROXY');
-            if ($proxy) {
-                curl_setopt($ch, CURLOPT_PROXY, $proxy);
-            }
             $body = curl_exec($ch);
             curl_close($ch);
         } else {
-            // shortcut: no proxy support without ext-curl
+            // shortcut: no https_proxy support without ext-curl
             $body = @file_get_contents(self::ENDPOINT, false, stream_context_create(['http' => [
                 'method' => 'POST',
                 'header' => implode("\r\n", $headers),

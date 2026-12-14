@@ -85,4 +85,9 @@ final class ReleaseCheckTest extends TestCase
         $this->assertStringNotContainsString("\e", $result->message);
         $this->assertSame('Version 1.7.3[31m is available, installed is 1.7.0.', $result->message);
     }
+
+    public function testOtherLineIsNotCalledUpToDate(): void
+    {
+        $this->assertStringContainsString('No newer release reported', $this->run_('2.0.0', ['actual_version' => '1.7.3'])->message);
+    }
 }
