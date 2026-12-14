@@ -141,6 +141,7 @@ final class ModuleRequireCommandTest extends TestCase
 
         $this->assertSame(1, $tester->execute(['package' => 'acme/lib']));
         $this->assertStringContainsString('not an O3/OXID module', $tester->getDisplay());
+        $this->assertStringNotContainsString('already installed', $tester->getDisplay());
     }
 
     public function testUnreadableIdStopsWithUndoHint(): void

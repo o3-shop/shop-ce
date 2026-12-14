@@ -62,18 +62,17 @@ final class ModuleRequireCommand extends Command
         if (!$this->step('composer require', [...($this->composer)(), 'require', '--no-interaction', $constraint === null ? $package : "$package:$constraint"], $output)) {
             return self::FAILURE;
         }
-        if ($alreadyInstalled) {
-            $output->writeln($this->paths->isPublicLayout()
-                ? "<comment>'$package' was already installed; its files were replaced by the installed version.</comment>"
-                : "<comment>'$package' was already installed; existing module files are kept.</comment>");
-        }
-
         // later steps run as subprocesses so they load the code composer just installed
         $console = [PHP_BINARY, is_file($root . '/o3') ? $root . '/o3' : $root . '/vendor/bin/o3'];
         $modulePath = $this->modulePath($package);
         $moduleId = $this->moduleId($package, $modulePath, $output);
         if ($moduleId === null) {
             return $this->fail($package, $alreadyInstalled, $output);
+        }
+        if ($alreadyInstalled) {
+            $output->writeln($this->paths->isPublicLayout()
+                ? "<comment>'$package' was already installed; its files were replaced by the installed version.</comment>"
+                : "<comment>'$package' was already installed; existing module files are kept.</comment>");
         }
 
         $steps = ['module:install-configuration' => [...$console, 'module:install-configuration', $modulePath]];
