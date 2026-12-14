@@ -52,12 +52,12 @@ final class MakeBlockCommand extends Command
     {
         $template = (string) $input->getArgument('template');
         $block = (string) $input->getArgument('block');
-        if (!preg_match('{^(?!/)(?!.*\.\.)[\w./-]+\.tpl$}', $template) || !preg_match('/^\w+$/', $block)) {
+        if (!preg_match('{^(?!/)(?!.*\.\.)[\w./-]+\.tpl\z}', $template) || !preg_match('/^\w+\z/', $block)) {
             $output->writeln('<error>The template looks like "page/details/inc/productmain.tpl", the block like "details_productmain_title".</error>');
             return self::FAILURE;
         }
         try {
-            [$dir] = (new ModuleLocator($this->paths))->find((string) $input->getArgument('module'));
+            [$dir, $id, $aModule] = ($locator = new ModuleLocator($this->paths))->find((string) $input->getArgument('module'));
         } catch (\RuntimeException $e) {
             $output->writeln('<error>' . $e->getMessage() . '</error>');
             return self::FAILURE;
@@ -71,11 +71,7 @@ final class MakeBlockCommand extends Command
             $output->writeln("<error>'$dir$relative' already exists. Nothing was written.</error>");
             return self::FAILURE;
         }
-        $aModule = (static function (string $file): mixed {
-            include $file;
-            return $aModule ?? null;
-        })($metadata);
-        foreach (is_array($aModule) && is_array($aModule['blocks'] ?? null) ? $aModule['blocks'] : [] as $registered) {
+        foreach (is_array($aModule['blocks'] ?? null) ? $aModule['blocks'] : [] as $registered) {
             if (is_array($registered) && ($registered['template'] ?? null) === $template && ($registered['block'] ?? null) === $block) {
                 $output->writeln("<error>Block '$block' of '$template' is already registered in $metadata. Nothing was written.</error>");
                 return self::FAILURE;
@@ -92,10 +88,12 @@ final class MakeBlockCommand extends Command
         if ($edited === null) {
             $output->writeln("<error>Could not edit $metadata safely. Add this to its 'blocks' array by hand:</error>");
             $output->writeln(OutputFormatter::escape(MetadataBlocks::entry($entry, '')));
+            $output->writeln($locator->nextSteps($dir, $id, false));
             return self::FAILURE;
         }
         file_put_contents($metadata, $edited);
         $output->writeln("<info>Registered the block in $metadata</info>");
+        $output->writeln($locator->nextSteps($dir, $id, false));
 
         return self::SUCCESS;
     }

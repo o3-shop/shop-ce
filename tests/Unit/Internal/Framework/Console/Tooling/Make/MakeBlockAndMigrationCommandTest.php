@@ -218,4 +218,133 @@ final class MakeBlockAndMigrationCommandTest extends TestCase
 
         $this->assertSame(1, $tester->execute(['module' => 'nope']));
     }
+
+    private function entryFor(string $block): string
+    {
+        return "['template' => 't.tpl', 'block' => '$block', 'file' => '/$block.tpl'],";
+    }
+
+    public function testStringInterpolationBeforeBlocksKeepsExistingBlocks(): void
+    {
+        $this->metadata("    'description' => \"Version \${v}\",\n    'blocks' => [\n        " . $this->entryFor('b1') . "\n        " . $this->entryFor('b2') . "\n    ],\n");
+        file_put_contents("$this->module/metadata.php", "<?php\n\$v = 1;\n" . substr((string) file_get_contents("$this->module/metadata.php"), 6));
+        $level = error_reporting(E_ALL & ~E_DEPRECATED);
+
+        try {
+            $tester = $this->block();
+        } finally {
+            error_reporting($level);
+        }
+
+        $this->assertSame(0, $tester->getStatusCode(), $tester->getDisplay());
+        $this->assertSame(['b1', 'b2', self::BLOCK], array_column($this->blocks(), 'block'));
+    }
+
+    public function testRefusesToWriteMetadataWhenALaterAssignmentOverridesBlocks(): void
+    {
+        $this->metadata("    'blocks' => [],\n");
+        file_put_contents("$this->module/metadata.php", file_get_contents("$this->module/metadata.php") . "\$aModule['blocks'] = [" . $this->entryFor('b1') . "];\n");
+        $original = (string) file_get_contents("$this->module/metadata.php");
+
+        $tester = $this->block();
+
+        $this->assertSame(1, $tester->getStatusCode());
+        $this->assertSame($original, file_get_contents("$this->module/metadata.php"));
+        $this->assertStringContainsString("'block' => 'details_productmain_title',", $tester->getDisplay());
+        $this->assertStringContainsString('module:install-configuration', $tester->getDisplay());
+    }
+
+    public function testBlocksAsAValueIsNotTheKey(): void
+    {
+        $this->metadata("    'description' => 'blocks',\n    'blocks' => [],\n");
+
+        $this->assertSame(0, $this->block()->getStatusCode());
+        $this->assertCount(1, $this->blocks());
+    }
+
+    public function testKeepsCrLfLineEndings(): void
+    {
+        $this->metadata("    'blocks' => [],\n");
+        file_put_contents("$this->module/metadata.php", str_replace("\n", "\r\n", (string) file_get_contents("$this->module/metadata.php")));
+
+        $this->assertSame(0, $this->block()->getStatusCode());
+
+        $this->assertSame(0, preg_match('/(?<!\r)\n/', (string) file_get_contents("$this->module/metadata.php")));
+        $this->assertCount(1, $this->blocks());
+    }
+
+    public function testPrintsHowToMakeTheBlockEffective(): void
+    {
+        $this->metadata("    'blocks' => [],\n");
+
+        $display = $this->block()->getDisplay();
+
+        $this->assertStringContainsString('composer reinstall acme/hello', $display);
+        $this->assertStringContainsString('module:install-configuration source/modules/acme/hello', $display);
+        $this->assertStringContainsString('module:activate acme_hello', $display);
+    }
+
+    public function testRejectsTrailingNewlineInBlockName(): void
+    {
+        $this->metadata('');
+
+        $this->assertSame(1, $this->block('acme_hello', "b\n")->getStatusCode());
+    }
+
+    public function testReportsAmbiguousModule(): void
+    {
+        $this->metadata('');
+        mkdir($this->project->root . '/packages/other/hello', 0777, true);
+        file_put_contents($this->project->root . '/packages/other/hello/metadata.php', "<?php\n\$aModule = ['id' => 'other_hello'];\n");
+
+        $tester = $this->block('hello');
+
+        $this->assertSame(1, $tester->getStatusCode());
+        $this->assertStringContainsString('ambiguous', $tester->getDisplay());
+    }
+
+    public function testPackagesWinOverInstalledCopy(): void
+    {
+        $this->metadata('');
+        $copy = $this->project->root . '/source/modules/acme/hello';
+        mkdir($copy, 0777, true);
+        copy("$this->module/metadata.php", "$copy/metadata.php");
+
+        $this->assertSame(0, $this->block('acme/hello')->getStatusCode());
+        $this->assertFileDoesNotExist("$copy/Application");
+    }
+
+    public function testBrokenMetadataOfOtherModuleDoesNotBreakIdLookup(): void
+    {
+        $this->metadata('');
+        mkdir($this->project->root . '/packages/other/broken', 0777, true);
+        file_put_contents($this->project->root . '/packages/other/broken/metadata.php', "<?php\nthrow new \\RuntimeException('x');\n");
+
+        $this->assertSame(0, $this->block()->getStatusCode());
+    }
+
+    public function testMigrationHonoursMigrationsDirectoryAndPrintsNextSteps(): void
+    {
+        $this->metadata('');
+        mkdir("$this->module/migration");
+        file_put_contents("$this->module/migration/migrations.yml", "name: x\nmigrations_namespace: 'Foo\\Bar'\ntable_name: foo\nmigrations_directory: versions\n");
+        $tester = new CommandTester(new MakeMigrationCommand($this->project->paths()));
+
+        $this->assertSame(0, $tester->execute(['module' => 'acme/hello']));
+
+        $this->assertCount(1, glob("$this->module/migration/versions/Version*.php"));
+        $this->assertStringContainsString('namespace Foo\Bar;', (string) file_get_contents(glob("$this->module/migration/versions/Version*.php")[0]));
+        $this->assertStringContainsString('oe-eshop-db_migrate migrations:migrate', $tester->getDisplay());
+        $this->assertStringContainsString('module:install-configuration', $tester->getDisplay());
+    }
+
+    public function testMigrationRefusesEscapingDirectory(): void
+    {
+        $this->metadata('');
+        mkdir("$this->module/migration");
+        file_put_contents("$this->module/migration/migrations.yml", "migrations_namespace: Foo\nmigrations_directory: ../../x\n");
+        $tester = new CommandTester(new MakeMigrationCommand($this->project->paths()));
+
+        $this->assertSame(1, $tester->execute(['module' => 'acme/hello']));
+    }
 }

@@ -73,11 +73,14 @@ final class MetadataBlocks
             }
             return $i;
         };
-        $closeOf = static function (int $open) use ($tokens, $text): ?int {
+        // "${v}" and "{$v}" inside strings open a brace too
+        $opens = static fn (int $i): bool => in_array($text($i), self::OPEN, true)
+            || (is_array($tokens[$i]) && in_array($tokens[$i][0], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES], true));
+        $closeOf = static function (int $open) use ($tokens, $text, $opens): ?int {
             $depth = 0;
             for ($i = $open; $i < count($tokens); $i++) {
                 $t = $text($i);
-                if (in_array($t, self::OPEN, true) || (is_array($tokens[$i]) && in_array($tokens[$i][0], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES], true))) {
+                if ($opens($i)) {
                     $depth++;
                 } elseif (in_array($t, self::CLOSE, true)) {
                     $depth--;
@@ -117,14 +120,17 @@ final class MetadataBlocks
         $depth = 0;
         for ($i = $module; $i < $moduleClose; $i++) {
             $t = $text($i);
-            if (in_array($t, self::OPEN, true)) {
+            if ($opens($i)) {
                 $depth++;
             } elseif (in_array($t, self::CLOSE, true)) {
                 $depth--;
             } elseif ($depth === 1 && is_array($tokens[$i]) && $tokens[$i][0] === T_CONSTANT_ENCAPSED_STRING && trim($t, '\'"') === 'blocks') {
                 $arrow = $next($i);
-                if ($arrow === null || !is_array($tokens[$arrow]) || $tokens[$arrow][0] !== T_DOUBLE_ARROW) {
-                    return null;
+                $before = $previous($i);
+                // only a key: 'blocks' => ... right after "[" or ","
+                if ($arrow === null || !is_array($tokens[$arrow]) || $tokens[$arrow][0] !== T_DOUBLE_ARROW
+                    || !in_array($text($before), [',', '[', '('], true)) {
+                    continue;
                 }
                 $blocksOpen = $arrayAfter($arrow);
                 if ($blocksOpen === null) {
@@ -155,12 +161,14 @@ final class MetadataBlocks
             $indent = $lineIndent($keyOffset);
             $body = "\n" . self::entry($block, $indent);
         }
+        $eol = str_contains($source, "\r\n") ? "\r\n" : "\n";
+        $body = str_replace("\n", $eol, $body);
         $last = $previous($close);
         $comma = $text($last) === ',' || $last === $open ? '' : ',';
         $at = $offsets[$last] + strlen($text($last));
         if ($last === $open && trim(substr($source, $at, $offsets[$close] - $at)) === '') {
             // empty array: replace the whitespace between its brackets
-            $result = substr($source, 0, $at) . $body . "\n" . ($blocksOpen === null ? '' : $indent) . substr($source, $offsets[$close]);
+            $result = substr($source, 0, $at) . $body . $eol . ($blocksOpen === null ? '' : $indent) . substr($source, $offsets[$close]);
         } else {
             // a comment on the same line stays behind the item it belongs to
             $end = $at;
@@ -170,10 +178,33 @@ final class MetadataBlocks
             $result = substr($source, 0, $at) . $comma . substr($source, $at, $end - $at) . $body . substr($source, $end);
         }
 
+        return self::keepsEverything($source, $result, $block) ? $result : null;
+    }
+
+    /** Runs old and new source: the new one must hold the old blocks plus the entry and every other key unchanged. */
+    private static function keepsEverything(string $old, string $new, array $block): bool
+    {
+        $before = self::evaluate($old);
+        $after = self::evaluate($new);
+        if ($before === null || $after === null) {
+            return false;
+        }
+        $expected = $before;
+        $expected['blocks'] = [...($before['blocks'] ?? []), $block];
+
+        return $after === $expected;
+    }
+
+    /** @return array<string, mixed>|null */
+    private static function evaluate(string $source): ?array
+    {
+        $file = tempnam(sys_get_temp_dir(), 'o3meta');
         try {
-            return token_get_all($result, TOKEN_PARSE) === [] ? null : $result;
-        } catch (\ParseError) {
-            return null;
+            file_put_contents($file, $source);
+
+            return ModuleLocator::load($file);
+        } finally {
+            unlink($file);
         }
     }
 }

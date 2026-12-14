@@ -28,6 +28,8 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Yaml\Exception\ParseException;
+use Symfony\Component\Yaml\Yaml;
 
 /**
  * Module migrations live in <module>/migration/ (migrations.yml + data/Version*.php); the shop's migration
@@ -49,25 +51,32 @@ final class MakeMigrationCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         try {
-            [$dir, $id] = (new ModuleLocator($this->paths))->find((string) $input->getArgument('module'));
+            [$dir, $id] = ($locator = new ModuleLocator($this->paths))->find((string) $input->getArgument('module'));
         } catch (\RuntimeException $e) {
             $output->writeln('<error>' . $e->getMessage() . '</error>');
             return self::FAILURE;
         }
 
         $config = "$dir/migration/migrations.yml";
+        $directory = 'data';
         if (is_file($config)) {
-            preg_match('/^migrations_namespace:\s*[\'"]?([^\'"\s]+)/m', (string) file_get_contents($config), $m);
-            $namespace = trim($m[1] ?? '', '\\');
-            if ($namespace === '') {
-                $output->writeln("<error>$config has no migrations_namespace.</error>");
+            try {
+                $yaml = Yaml::parseFile($config);
+            } catch (ParseException $e) {
+                $output->writeln("<error>$config is not valid YAML: {$e->getMessage()}</error>");
+                return self::FAILURE;
+            }
+            $namespace = is_array($yaml) && is_string($yaml['migrations_namespace'] ?? null) ? trim($yaml['migrations_namespace'], '\\') : '';
+            $directory = is_array($yaml) && is_string($yaml['migrations_directory'] ?? null) ? $yaml['migrations_directory'] : 'data';
+            if ($namespace === '' || !preg_match('{^(?!/)(?!.*\.\.)[\w./-]+\z}', $directory)) {
+                $output->writeln("<error>$config needs a migrations_namespace and a migrations_directory inside the module.</error>");
                 return self::FAILURE;
             }
         } else {
             $composer = is_file("$dir/composer.json") ? json_decode((string) file_get_contents("$dir/composer.json"), true) : null;
             $psr4 = array_keys($composer['autoload']['psr-4'] ?? []);
             $namespace = ($psr4 !== [] ? trim((string) $psr4[0], '\\') : str_replace(' ', '', ucwords(str_replace('_', ' ', $id)))) . '\\Migrations';
-            @mkdir("$dir/migration/data", 0775, true);
+            @mkdir(dirname($config), 0775, true);
             file_put_contents(
                 $config,
                 "name: $id migrations\nmigrations_namespace: " . $namespace . "\ntable_name: {$id}_migrations\nmigrations_directory: data\n"
@@ -76,7 +85,7 @@ final class MakeMigrationCommand extends Command
         }
 
         $version = 'Version' . gmdate('YmdHis');
-        $file = "$dir/migration/data/$version.php";
+        $file = "$dir/migration/$directory/$version.php";
         if (file_exists($file)) {
             $output->writeln("<error>'$file' already exists. Wait a second and run it again.</error>");
             return self::FAILURE;
@@ -106,7 +115,7 @@ final class $version extends AbstractMigration
 
 PHP);
         $output->writeln("<info>Created $file</info>");
-        $output->writeln('Next: fill in up(), then run <info>vendor/bin/oe-eshop-db_migrate migrations:migrate</info> (the module must be installed).');
+        $output->writeln('Fill in up(). ' . $locator->nextSteps($dir, $id, true));
 
         return self::SUCCESS;
     }
