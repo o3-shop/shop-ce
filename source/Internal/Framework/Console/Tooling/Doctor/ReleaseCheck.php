@@ -91,7 +91,6 @@ final class ReleaseCheck implements NetworkCheck
                 CURLOPT_FAILONERROR => true,
             ]);
             $body = curl_exec($ch);
-            curl_close($ch);
         } else {
             // shortcut: no https_proxy support without ext-curl
             $body = @file_get_contents(self::ENDPOINT, false, stream_context_create(['http' => [
