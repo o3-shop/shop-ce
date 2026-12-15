@@ -324,6 +324,10 @@ class ListComponentAjax extends Base
         $this->applyAdminRoleRights();
 
         if ($function) {
+            // $this->$function() would also reach protected/private methods
+            if (!method_exists($this, $function) || !(new \ReflectionMethod($this, $function))->isPublic()) {
+                throw oxNew(AccessDeniedException::class);
+            }
             $this->$function();
             $this->dispatchEvent(new AfterAdminAjaxRequestProcessedEvent());
         } else {

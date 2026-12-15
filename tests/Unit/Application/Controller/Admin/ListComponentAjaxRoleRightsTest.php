@@ -139,4 +139,48 @@ class ListComponentAjaxRoleRightsTest extends \OxidTestCase
 
         return $ajax;
     }
+
+    public function testProtectedMethodIsNotCallableAsAjaxFunction(): void
+    {
+        $ajax = $this->getAjaxWithRights(null);
+        $ajax->expects($this->never())->method('getQuery');
+
+        $this->expectException(AccessDeniedException::class);
+        $ajax->processRequest('getQuery');
+    }
+
+    public function testUnknownMethodIsNotCallableAsAjaxFunction(): void
+    {
+        $this->expectException(AccessDeniedException::class);
+        $this->getAjaxWithRights(null)->processRequest('noSuchMethod');
+    }
+
+    /**
+     * Every AJAX container used by the core admin templates must be guarded by an admin view
+     * that has a menu id; otherwise its role rights could not be checked.
+     */
+    public function testEveryCoreAjaxContainerIsGuardedByAMenuView(): void
+    {
+        $templates = glob(getShopBasePath() . 'Application/views/admin/tpl/{,popups/}*.tpl', GLOB_BRACE);
+        preg_match_all('/container=([a-z0-9_]+)/', implode('', array_map('file_get_contents', $templates)), $matches);
+        $containers = array_unique($matches[1]);
+        $this->assertNotEmpty($containers);
+
+        $resolver = \OxidEsales\Eshop\Core\Registry::getControllerClassNameResolver();
+        $unguarded = [];
+        foreach ($containers as $container) {
+            $ajaxClass = $resolver->getClassNameById($container . '_ajax') ?: $container . '_ajax';
+            if (!class_exists($ajaxClass)) {
+                continue; // leftover template without AJAX class: oxajax.php rejects it anyway
+            }
+            $ajax = oxNew($ajaxClass);
+            $ajax->setName($container);
+            $viewClass = (new \ReflectionMethod($ajax, 'getOwningViewClass'))->invoke($ajax);
+            if (!$viewClass || !oxNew($viewClass)->getViewId()) {
+                $unguarded[] = $container;
+            }
+        }
+
+        $this->assertSame([], $unguarded, 'Map these containers in ListComponentAjax::OWNING_VIEWS.');
+    }
 }
