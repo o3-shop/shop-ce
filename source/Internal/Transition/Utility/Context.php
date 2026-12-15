@@ -25,9 +25,9 @@ namespace OxidEsales\EshopCommunity\Internal\Transition\Utility;
 
 use OxidEsales\Eshop\Core\Config;
 use OxidEsales\Eshop\Core\Registry;
+use OxidEsales\EshopCommunity\Core\ConfigFile;
 use OxidEsales\EshopCommunity\Core\DatabaseProvider;
 use OxidEsales\EshopCommunity\Internal\Transition\Utility\Exception\AdminUserNotFoundException;
-use OxidEsales\Facts\Config\ConfigFile as FactsConfigFile;
 use PDO;
 use Psr\Log\LogLevel;
 use Webmozart\PathUtil\Path;
@@ -35,9 +35,9 @@ use Webmozart\PathUtil\Path;
 class Context extends BasicContext implements ContextInterface
 {
     /**
-     * @var FactsConfigFile
+     * @var ConfigFile|null
      */
-    private $factsConfigFile;
+    private $configFile;
 
     /**
      * @return string
@@ -113,7 +113,7 @@ class Context extends BasicContext implements ContextInterface
      */
     public function isEnabledAdminQueryLog(): bool
     {
-        return (bool) $this->getFactsConfigFile()->getVar('blLogChangesInAdmin');
+        return (bool) $this->getConfigFile()->getVar('blLogChangesInAdmin');
     }
 
     /**
@@ -121,7 +121,7 @@ class Context extends BasicContext implements ContextInterface
      */
     public function getAdminLogFilePath(): string
     {
-        return Path::join($this->getSourcePath(), 'log', 'oxadmin.log');
+        return Path::join(dirname(OX_LOG_FILE), 'oxadmin.log');
     }
 
     /**
@@ -168,15 +168,11 @@ class Context extends BasicContext implements ContextInterface
     }
 
     /**
-     * @return FactsConfigFile
+     * @return ConfigFile
      */
-    private function getFactsConfigFile(): FactsConfigFile
+    private function getConfigFile(): ConfigFile
     {
-        if (!is_a($this->factsConfigFile, FactsConfigFile::class)) {
-            $this->factsConfigFile = new FactsConfigFile();
-        }
-
-        return $this->factsConfigFile;
+        return $this->configFile ??= new ConfigFile();
     }
 
     /**

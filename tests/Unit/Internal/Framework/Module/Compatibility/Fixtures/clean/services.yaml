@@ -1,0 +1,3 @@
+services:
+  CompatFixture\Clean\Model\ArticleEvent:
+    factory: ['@CompatFixture\Clean\Model\Factory', 'create']

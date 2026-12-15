@@ -20,7 +20,7 @@
  */
 
 /**
- * Adding template identifier. See config.inc.php in order to turn this functionality on.
+ * Adding template identifier. See .env in order to turn this functionality on.
  *
  * @param string $sSource          Incoming source
  * @param object &$oSmartyCompiler smarty compiler instance

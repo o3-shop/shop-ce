@@ -4,9 +4,10 @@
     <title>[{oxmultilang ident="LOGIN_TITLE"}]</title>
     <meta http-equiv="Content-Type" content="text/html; charset=[{$charset}]">
     <meta name="ROBOTS" content="NOINDEX, NOFOLLOW">
-    <link rel="shortcut icon" href="[{$oViewConf->getImageUrl()}]favicon.ico">
-    <link rel="stylesheet" href="[{$oViewConf->getResourceUrl()}]login.css">
-    <link rel="stylesheet" href="[{$oViewConf->getResourceUrl()}]colors_[{$oViewConf->getEdition()|lower}].css">
+    <link rel="shortcut icon" href="[{$oViewConf->getImageUrl('favicon.ico')}]">
+    <link rel="stylesheet" href="[{$oViewConf->getResourceUrl('login.css')}]">
+    [{assign var="sColorsCss" value=$oViewConf->getEdition()|lower|string_format:"colors_%s.css"}]
+    <link rel="stylesheet" href="[{$oViewConf->getResourceUrl($sColorsCss)}]">
 </head>
 <body>
 
@@ -47,7 +48,7 @@
             <label for="prf">[{oxmultilang ident="LOGIN_PROFILE"}]</label>
             <select name="profile" id="prf">
                 [{foreach from=$profiles item=curr_profile key=position}]
-                   <option value="[{$position}]" [{if $curr_profile.2}]selected[{/if}]>[{$curr_profile.0}]</option>
+                   <option value="[{$position}]" [{if isset($curr_profile.2)}]selected[{/if}]>[{$curr_profile.0}]</option>
                 [{/foreach}]
             </select><br>
             [{/if}]

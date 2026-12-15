@@ -51,7 +51,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
      */
     public const DEFAULT_CONFIG_KEY = 'fq45QS09_fqyx09239QQ';
 
-    // this column of params are defined in config.inc.php file,
+    // this column of params are defined in .env,
     // so for backwards compatibility. names starts without underscore
 
     /**
@@ -111,6 +111,22 @@ class Config extends \OxidEsales\Eshop\Core\Base
     protected $sAdminSSLURL = null;
 
     /**
+     * Admin child theme: folder in Application/views/ and out/ whose files override the admin theme.
+     * Set in the DB or in .env (O3SHOP_CONF_ADMINCUSTOMTHEME); .env wins.
+     * Read it through getAdminCustomTheme(), which validates it.
+     *
+     * @var string
+     */
+    protected $sAdminCustomTheme = '';
+
+    /**
+     * Validated admin child theme per configured value, see getAdminCustomTheme().
+     *
+     * @var array<string, string>
+     */
+    private array $adminCustomThemes = [];
+
+    /**
      * Shops install directory
      *
      * @var string
@@ -164,7 +180,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
     /**
      * Default image loading location.
      * If $blNativeImages is set to true the shop loads images from current domain,
-     * otherwise images are loaded from the domain specified in config.inc.php.
+     * otherwise images are loaded from the domain specified in .env.
      * This is applicable for different domains depending on language or mall
      * if mall mode is available.
      *
@@ -518,8 +534,8 @@ class Config extends \OxidEsales\Eshop\Core\Base
      */
     protected function _loadVarsFromFile() // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        //config variables from config.inc.php takes priority over the ones loaded from db
-        include getShopBasePath() . '/config.inc.php';
+        //config variables from .env (via the core config file) take priority over the ones loaded from db
+        include \OxidEsales\Eshop\Core\ConfigFile::getCoreConfigFilePath();
 
         //adding trailing slashes
         $fileUtils = Registry::getUtilsFile();
@@ -529,8 +545,6 @@ class Config extends \OxidEsales\Eshop\Core\Base
         $this->sShopURL = $fileUtils->normalizeDir($this->sShopURL);
         $this->sSSLShopURL = $fileUtils->normalizeDir($this->sSSLShopURL);
         $this->sAdminSSLURL = $fileUtils->normalizeDir($this->sAdminSSLURL);
-
-        $this->_loadCustomConfig();
     }
 
     /**
@@ -578,15 +592,12 @@ class Config extends \OxidEsales\Eshop\Core\Base
     }
 
     /**
-     * Loads vars from custom config file
-     * @deprecated underscore prefix violates PSR12, will be renamed to "loadCustomConfig" in next major
+     * cust_config.inc.php is no longer read; all configuration comes from .env.
+     * Kept as an empty hook so that module overrides of this method keep working.
+     * @deprecated underscore prefix violates PSR12; will be removed in the next major
      */
     protected function _loadCustomConfig() // phpcs:ignore PSR2.Methods.MethodDeclaration.Underscore
     {
-        $custConfig = getShopBasePath() . '/cust_config.inc.php';
-        if (is_readable($custConfig)) {
-            include $custConfig;
-        }
     }
 
     /**
@@ -1192,7 +1203,9 @@ class Config extends \OxidEsales\Eshop\Core\Base
     public function getViewsDir($absolute = true)
     {
         if ($absolute) {
-            return $this->getConfigParam('sShopDir') . 'Application/views/';
+            return O3_PUBLIC_LAYOUT
+                ? INSTALLATION_ROOT_PATH . '/var/themes/'
+                : $this->getConfigParam('sShopDir') . 'Application/views/';
         } else {
             return 'Application/views/';
         }
@@ -1209,7 +1222,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
      */
     public function getTranslationsDir($file, $dir, $absolute = true)
     {
-        $path = $absolute ? $this->getConfigParam('sShopDir') : '';
+        $path = $absolute ? $this->getSourceDir() : '';
         $path .= 'Application/translations/';
         if (is_readable($path . $dir . '/' . $file)) {
             return $path . $dir . '/' . $file;
@@ -1228,7 +1241,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
     public function getAppDir($absolute = true)
     {
         if ($absolute) {
-            return $this->getConfigParam('sShopDir') . 'Application/';
+            return $this->getSourceDir() . 'Application/';
         } else {
             return 'Application/';
         }
@@ -1322,6 +1335,11 @@ class Config extends \OxidEsales\Eshop\Core\Base
             $return = $this->getDir($file, $dir, $admin, $lang, $shop, $customTheme, $absolute);
         }
 
+        // Check for admin child theme (files only: folder lookups keep pointing to the admin theme)
+        if (!$return && $admin && !$ignoreCust && $file) {
+            $return = $this->getAdminCustomThemeFile($file, $dir, $langAbbr, $base, $absBase);
+        }
+
         //test lang level ..
         if (!$return && !$admin && is_readable($absBase . $path)) {
             $return = $base . $path;
@@ -1362,6 +1380,52 @@ class Config extends \OxidEsales\Eshop\Core\Base
         Registry::getUtils()->toStaticCache($cacheKey, $return);
 
         return $return;
+    }
+
+    /**
+     * Returns the admin child theme (config param sAdminCustomTheme), or '' when none is set or the value is invalid.
+     * Valid is a plain folder name (letters, digits, '_', '-') that is neither the admin theme nor a storefront theme.
+     */
+    public function getAdminCustomTheme(): string
+    {
+        $customTheme = (string) $this->getConfigParam('sAdminCustomTheme');
+        if ($customTheme === '') {
+            return '';
+        }
+
+        if (!isset($this->adminCustomThemes[$customTheme])) {
+            $isValid = preg_match('/^[A-Za-z0-9_-]+$/', $customTheme) === 1
+                && $customTheme !== $this->getContainer()->get(AdminThemeBridgeInterface::class)->getActiveTheme()
+                && !is_file($this->getViewsDir() . $customTheme . '/theme.php');
+            if (!$isValid) {
+                Registry::getLogger()->warning(
+                    __METHOD__ . " - Ignoring admin child theme '$customTheme'. It must be a folder name of letters, digits, '_' or '-' that is neither the admin theme nor a storefront theme."
+                );
+            }
+            $this->adminCustomThemes[$customTheme] = $isValid ? $customTheme : '';
+        }
+
+        return $this->adminCustomThemes[$customTheme];
+    }
+
+    /**
+     * Returns the file from the admin child theme (config param sAdminCustomTheme), or false.
+     */
+    private function getAdminCustomThemeFile(string $file, string $dir, string $langAbbr, string $base, string $absBase): string|false
+    {
+        $customTheme = $this->getAdminCustomTheme();
+        if ($customTheme === '') {
+            return false;
+        }
+
+        // language level first, as for the admin theme ($langAbbr is '-' when the language check is skipped)
+        foreach (["$customTheme/$langAbbr/$dir/$file", "$customTheme/$dir/$file"] as $path) {
+            if (is_readable($absBase . $path)) {
+                return $base . $path;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -2170,7 +2234,7 @@ class Config extends \OxidEsales\Eshop\Core\Base
      *
      * @deprecated since 6.0 (2016-12-07) As the shop installation is utf-8, this method will be removed.
      *
-     * CAUTION: if you use this deprecated feature, you have to be sure, that there is a iUtfMode in your config.inc.php,
+     * CAUTION: if you use this deprecated feature, you have to be sure, that there is a iUtfMode in your .env,
      *          otherwise the result of this method is always true.
      *
      * @return bool
@@ -2184,12 +2248,24 @@ class Config extends \OxidEsales\Eshop\Core\Base
     }
 
     /**
+     * Shop code directory: the shop package in vendor/ in the public layout, sShopDir in the legacy layout.
+     */
+    private function getSourceDir(): string
+    {
+        return O3_PUBLIC_LAYOUT ? O3_SOURCE_PATH : (string) $this->getConfigParam('sShopDir');
+    }
+
+    /**
      * Returns log files storage path, creating the directory if it does not exist.
      *
      * @return string
      */
     public function getLogsDir()
     {
+        if (O3_PUBLIC_LAYOUT) {
+            return dirname(OX_LOG_FILE) . '/';
+        }
+
         if ($this->sLogDir === null) {
             $shopDir = $this->getConfigParam('sShopDir');
             $this->sLogDir = 'log/';

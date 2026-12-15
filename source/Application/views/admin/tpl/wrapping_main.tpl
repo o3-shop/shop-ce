@@ -128,7 +128,7 @@ function DeletePic( sField )
         </table>
     </td>
     <td width="35">
-    <img src="[{$oViewConf->getImageUrl()}]/grayline_vert.gif" width="2" height="270" alt="" border="0">
+    <img src="[{$oViewConf->getImageUrl('grayline_vert.gif')}]" width="2" height="270" alt="" border="0">
     </td>
     <!-- Anfang rechte Seite -->
     <td valign="top" class="edittext" align="left" width="50%">

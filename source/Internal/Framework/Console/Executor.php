@@ -31,6 +31,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * @inheritdoc
+ *
+ * @deprecated since v2.0.0; bin/oe-console and php o3 use O3Application
  */
 class Executor implements ExecutorInterface
 {

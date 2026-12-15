@@ -53,6 +53,6 @@ class ReleaseLineTest extends TestCase
 
     public function testPackageNotOptedInHasNoPrefix(): void
     {
-        $this->assertNull(ReleaseLine::tagPrefix('o3-shop/testing-library', 'b-1.7'));
+        $this->assertNull(ReleaseLine::tagPrefix('o3-shop/codeception-modules', 'b-1.7'));
     }
 }

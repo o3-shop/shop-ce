@@ -1145,12 +1145,20 @@ class Utils extends \OxidEsales\Eshop\Core\Base
     /**
      * Shows offline page.
      * Directly displays the offline page to the client (browser)
-     * with a 500 status code header.
+     * with a 503 status code header (shop is inactive).
      */
     public function showOfflinePage()
     {
-        \oxTriggerOfflinePageDisplay();
+        $this->triggerOfflinePage(503);
         $this->showMessageAndExit('');
+    }
+
+    /**
+     * Seam for the global bootstrap function, so the requested status can be tested.
+     */
+    protected function triggerOfflinePage(int $statusCode): void
+    {
+        \oxTriggerOfflinePageDisplay($statusCode);
     }
 
     /**

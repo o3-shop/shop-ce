@@ -61,7 +61,7 @@ final class LiveExecutorTest extends TestCase
 
     public function testCandidateThenOrchestratorIsTaggedInOrderAndDraftReleaseCreated(): void
     {
-        $shopCePath = $this->mkRepo('{"require":{"o3-shop/shop-doctrine-migration-wrapper":"v1.0.2"}}');
+        $shopCePath = $this->mkRepo('{"require":{"o3-shop/codeception-modules":"v1.0.2"}}');
         $o3ShopPath = $this->mkRepo('{"require":{"o3-shop/shop-ce":"v1.6.0"}}');
         $exec = new FakeProcessExecutor([], new ProcessOutcome(0, 'https://github.com/o3-shop/X/releases/tag/Y', ''));
 
@@ -72,7 +72,7 @@ final class LiveExecutorTest extends TestCase
                 $this->cuttingCandidate('o3-shop/shop-ce', 'v1.6.0', 'v1.6.1-RC1'),
             ],
             [
-                $this->edit('o3-shop/shop-ce', 'require', 'o3-shop/shop-doctrine-migration-wrapper', 'v1.0.2', 'v1.0.3'),
+                $this->edit('o3-shop/shop-ce', 'require', 'o3-shop/codeception-modules', 'v1.0.2', 'v1.0.3'),
                 $this->edit('o3-shop/o3-shop', 'require', 'o3-shop/shop-ce', 'v1.6.0', 'v1.6.1-RC1'),
             ],
             'AGGREGATED-NOTES-BODY'
@@ -114,7 +114,7 @@ final class LiveExecutorTest extends TestCase
         // Fixtures use compact JSON ("key":"val") and the writer
         // preserves whatever whitespace is around the colon, so we
         // assert without leading space to match the fixture format.
-        $this->assertStringContainsString('"o3-shop/shop-doctrine-migration-wrapper":"v1.0.3"', file_get_contents($shopCePath . '/composer.json'));
+        $this->assertStringContainsString('"o3-shop/codeception-modules":"v1.0.3"', file_get_contents($shopCePath . '/composer.json'));
         $this->assertStringContainsString('"o3-shop/shop-ce":"v1.6.1-RC1"', file_get_contents($o3ShopPath . '/composer.json'));
 
         // Release URLs captured for partial-state recovery
@@ -122,6 +122,45 @@ final class LiveExecutorTest extends TestCase
             'o3-shop/shop-ce' => 'https://github.com/o3-shop/X/releases/tag/Y',
             'o3-shop/o3-shop' => 'https://github.com/o3-shop/X/releases/tag/Y',
         ], $executor->releaseUrls());
+    }
+
+    public function testPackageWhoseTagIsAlreadyOnOriginIsSkippedSoAFailedRunCanBeResumed(): void
+    {
+        $donePath = $this->mkRepo('{"require":{"o3-shop/shop-ce":"^1.2"}}');
+        $shopCePath = $this->mkRepo('{"require":{}}');
+        $o3ShopPath = $this->mkRepo('{"require":{}}');
+        $exec = new FakeProcessExecutor(
+            ['git ls-remote --tags origin refs/tags/v1.2.3' => new ProcessOutcome(0, "abc123\trefs/tags/v1.2.3\n", '')],
+            new ProcessOutcome(0, 'https://example.invalid/url', '')
+        );
+
+        $plan = $this->buildPlan(
+            'v1.6.0',
+            'v1.6.1-RC1',
+            [
+                $this->cuttingCandidate('o3-shop/usercentrics', 'v1.2.2', 'v1.2.3'),
+                $this->cuttingCandidate('o3-shop/shop-ce', 'v1.6.0', 'v1.6.1-RC1'),
+            ],
+            [$this->edit('o3-shop/usercentrics', 'require', 'o3-shop/shop-ce', '^1.2', '^v1.6.1-RC1')],
+            'BODY'
+        );
+
+        $executor = new LiveExecutor(
+            new PerRepoActions($exec),
+            new ComposerJsonConstraintWriter(),
+            new DefaultBranchResolver()
+        );
+        $executor->execute($plan, [
+            'o3-shop/usercentrics' => $donePath,
+            'o3-shop/shop-ce' => $shopCePath,
+            'o3-shop/o3-shop' => $o3ShopPath,
+        ]);
+
+        $commands = $this->cmdStrings($exec);
+        $this->assertSame(-1, $this->indexOfFirst($commands, 'git tag -a v1.2.3'));
+        $this->assertSame(-1, $this->indexOfFirst($commands, 'gh release create v1.2.3'));
+        $this->assertStringContainsString('"o3-shop/shop-ce":"^1.2"', file_get_contents($donePath . '/composer.json'));
+        $this->assertSame(['o3-shop/shop-ce', 'o3-shop/o3-shop'], array_keys($executor->releaseUrls()));
     }
 
     public function testRcShopToDoesNotOpenMergeBackPrs(): void
@@ -218,7 +257,7 @@ final class LiveExecutorTest extends TestCase
             'v1.6.0',
             'v1.6.1',
             [
-                $this->cuttingCandidate('o3-shop/shop-doctrine-migration-wrapper', 'v1.0.2', 'v1.0.3'),
+                $this->cuttingCandidate('o3-shop/codeception-modules', 'v1.0.2', 'v1.0.3'),
             ],
             [],
             ''
@@ -230,7 +269,7 @@ final class LiveExecutorTest extends TestCase
             new DefaultBranchResolver()
         );
         $executor->execute($plan, [
-            'o3-shop/shop-doctrine-migration-wrapper' => $wrapperPath,
+            'o3-shop/codeception-modules' => $wrapperPath,
             'o3-shop/o3-shop' => $o3ShopPath,
         ]);
 
@@ -240,7 +279,7 @@ final class LiveExecutorTest extends TestCase
             $this->assertSame('Merge v1.6.1 release into main', $this->optionValue($cmd, '--title'));
         }
         $this->assertSame([
-            'o3-shop/shop-doctrine-migration-wrapper' => 'merge-back-v1.0.3',
+            'o3-shop/codeception-modules' => 'merge-back-v1.0.3',
             'o3-shop/o3-shop' => 'merge-back-v1.6.1',
         ], $headsByRepo);
 
@@ -268,7 +307,7 @@ final class LiveExecutorTest extends TestCase
             'v1.6.0',
             'v1.6.1',
             [
-                $this->cuttingCandidate('o3-shop/shop-doctrine-migration-wrapper', 'v1.0.2', 'v1.0.3'),
+                $this->cuttingCandidate('o3-shop/codeception-modules', 'v1.0.2', 'v1.0.3'),
             ],
             [],
             ''
@@ -283,7 +322,7 @@ final class LiveExecutorTest extends TestCase
         $thrown = null;
         try {
             $executor->execute($plan, [
-                'o3-shop/shop-doctrine-migration-wrapper' => $wrapperPath,
+                'o3-shop/codeception-modules' => $wrapperPath,
                 'o3-shop/o3-shop' => $o3ShopPath,
             ]);
         } catch (\RuntimeException $e) {
@@ -292,7 +331,7 @@ final class LiveExecutorTest extends TestCase
 
         $this->assertNotNull($thrown, 'the failed merge-back is still reported');
         $this->assertStringStartsWith('1 merge-back PR(s) failed. For each: fix the cause, push merge-back-<tag>', $thrown->getMessage());
-        $this->assertStringContainsString('o3-shop/shop-doctrine-migration-wrapper (v1.0.3)', $thrown->getMessage());
+        $this->assertStringContainsString('o3-shop/codeception-modules (v1.0.3)', $thrown->getMessage());
         $this->assertStringContainsString('git rev-parse --verify v1.0.3^{commit} failed', $thrown->getMessage());
         $this->assertNotNull($thrown->getPrevious(), 'original failure is chained');
         $this->assertStringContainsString('git rev-parse --verify v1.0.3^{commit} failed', $thrown->getPrevious()->getMessage());
@@ -312,8 +351,8 @@ final class LiveExecutorTest extends TestCase
             'v1.6.0',
             'v1.6.1',
             [
-                // o3-theme releases straight from main: nothing to merge back.
-                $this->cuttingCandidate('o3-shop/o3-theme', 'v1.3.0', 'v1.3.1'),
+                // shop-db-views-generator releases straight from main: nothing to merge back.
+                $this->cuttingCandidate('o3-shop/example-module', 'v1.3.0', 'v1.3.1'),
             ],
             [],
             ''
@@ -325,7 +364,7 @@ final class LiveExecutorTest extends TestCase
             new DefaultBranchResolver()
         );
         $executor->execute($plan, [
-            'o3-shop/o3-theme' => $themePath,
+            'o3-shop/example-module' => $themePath,
             'o3-shop/o3-shop' => $o3ShopPath,
         ]);
 
@@ -369,10 +408,10 @@ final class LiveExecutorTest extends TestCase
         $exec = new FakeProcessExecutor([], new ProcessOutcome(0, 'https://example.invalid/url', ''));
 
         $candidate = new CandidatePlan(
-            'o3-shop/shop-facts',
+            'o3-shop/usercentrics',
             'v1.0.4',
             'v1.0.5',
-            new VersionResolution('o3-shop/shop-facts', VersionResolution::CASE_NEEDS_NEW_TAG, null, [], 'v1.0.4'),
+            new VersionResolution('o3-shop/usercentrics', VersionResolution::CASE_NEEDS_NEW_TAG, null, [], 'v1.0.4'),
             new TagCutResult('v1.0.5', /* deleteNextBump = */ true, TagCutResult::SOURCE_NEXT_BUMP_FILE)
         );
         $plan = $this->buildPlan('v1.6.0', 'v1.6.1-RC1', [$candidate], [], '');
@@ -383,7 +422,7 @@ final class LiveExecutorTest extends TestCase
             new DefaultBranchResolver()
         );
         $executor->execute($plan, [
-            'o3-shop/shop-facts' => $shopFactsPath,
+            'o3-shop/usercentrics' => $shopFactsPath,
             'o3-shop/o3-shop' => $o3ShopPath,
         ]);
 
@@ -408,7 +447,7 @@ final class LiveExecutorTest extends TestCase
         $plan = $this->buildPlan(
             'v1.6.0',
             'v1.6.1-RC1',
-            [$this->cuttingCandidate('o3-shop/o3-theme', 'v1.3.0', 'v1.3.1')],
+            [$this->cuttingCandidate('o3-shop/example-theme', 'v1.3.0', 'v1.3.1')],
             [],
             ''
         );
@@ -419,7 +458,7 @@ final class LiveExecutorTest extends TestCase
             new DefaultBranchResolver()
         );
         $executor->execute($plan, [
-            'o3-shop/o3-theme' => $themePath,
+            'o3-shop/example-theme' => $themePath,
             'o3-shop/o3-shop' => $o3ShopPath,
         ]);
 

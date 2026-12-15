@@ -206,10 +206,12 @@ class NavigationController extends AdminController
             $messages['warning'] .= ((!empty($messages['warning'])) ? '<br>' : '') . Registry::getLang()->translateString('UPDATEAPP_DIRNOTDELETED_WARNING');
         }
 
-        // check if config file is writable
-        $sConfPath = Registry::getConfig()->getConfigParam('sShopDir') . '/config.inc.php';
-        if (!is_readable($sConfPath) || is_writable($sConfPath)) {
-            $messages['warning'] .= ((!empty($messages['warning'])) ? '<br>' : '') . Registry::getLang()->translateString('SETUP_CONFIGPERMISSIONS_WARNING');
+        $configurationWarnings = $this->getConfigurationWarnings(
+            \OxidEsales\Eshop\Core\ConfigFile::getEnvFilePath(),
+            (string) Registry::getConfig()->getConfigParam('sShopDir')
+        );
+        foreach ($configurationWarnings as $warning) {
+            $messages['warning'] = (!empty($messages['warning']) ? $messages['warning'] . '<br>' : '') . $warning;
         }
 
         foreach ($this->getTwigCompatibilityWarnings() as $warning) {
@@ -217,6 +219,28 @@ class NavigationController extends AdminController
         }
 
         return $messages;
+    }
+
+    /**
+     * Warnings about the shop configuration: .env must be readable and not writable by the
+     * web server, and former config files (no longer read since 2.0) should be removed.
+     *
+     * @return string[] HTML-safe messages
+     */
+    protected function getConfigurationWarnings(string $envFile, string $shopDir): array
+    {
+        $lang = Registry::getLang();
+        $warnings = [];
+        if (!is_readable($envFile) || is_writable($envFile)) {
+            $warnings[] = $lang->translateString('SETUP_CONFIGPERMISSIONS_WARNING');
+        }
+        foreach (['config.inc.php', 'cust_config.inc.php'] as $legacyFile) {
+            if (is_file(rtrim($shopDir, '/') . '/' . $legacyFile)) {
+                $warnings[] = sprintf($lang->translateString('LEGACY_CONFIG_FILE_WARNING'), $legacyFile);
+            }
+        }
+
+        return $warnings;
     }
 
     /**

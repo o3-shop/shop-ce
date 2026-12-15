@@ -151,13 +151,7 @@ class Setup extends Core
      */
     public function alreadySetUp()
     {
-        $blSetUp = false;
-        $sConfig = join('', file(getShopBasePath() . 'config.inc.php'));
-        if (!str_contains($sConfig, '<dbHost>')) {
-            $blSetUp = true;
-        }
-
-        return $blSetUp;
+        return !str_contains((string) (new \OxidEsales\EshopCommunity\Core\ConfigFile())->getVar('dbHost'), '<');
     }
 
     /**
@@ -167,14 +161,7 @@ class Setup extends Core
      */
     public function deleteSetupDirectory()
     {
-        $blDeleteSetupDirectory = true;
-
-        $sConfig = join('', file(getShopBasePath() . 'config.inc.php'));
-        if (str_contains($sConfig, 'this->blDelSetupDir = false;')) {
-            $blDeleteSetupDirectory = false;
-        }
-
-        return $blDeleteSetupDirectory;
+        return (bool) (new \OxidEsales\EshopCommunity\Core\ConfigFile())->getVar('blDelSetupDir');
     }
 
     /**

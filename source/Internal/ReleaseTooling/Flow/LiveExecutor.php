@@ -179,12 +179,18 @@ class LiveExecutor
         $repoPath = $repoPaths[$package];
         $branch = ($this->branchResolver)($package);
 
+        if ($this->actions->tagExistsOnOrigin($repoPath, $chosenVersion)) {
+            // Resuming a run that failed after this package: its edits, tag and draft exist.
+            $this->log(sprintf('[%s] tag %s already on origin; skipping (resumed run)', $package, $chosenVersion));
+            return;
+        }
+
         $this->log(sprintf('[%s] applying %d constraint edit(s)', $package, count($edits)));
         $stagePaths = $this->writer->apply($repoPath . '/composer.json', $edits);
 
         $themePaths = $this->themeWriter->apply($repoPath, $chosenVersion);
         if ($themePaths !== []) {
-            $this->log(sprintf('[%s] bumped theme.php version to %s', $package, $chosenVersion));
+            $this->log(sprintf('[%s] bumped %s version to %s', $package, implode(', ', $themePaths), $chosenVersion));
             $stagePaths = array_merge($stagePaths, $themePaths);
         }
 

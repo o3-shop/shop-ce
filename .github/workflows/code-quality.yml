@@ -84,7 +84,6 @@ jobs:
         run: |
           export COMPOSER_ROOT_VERSION=$(php bin/composer-root-version.php)
           cp .env.ci .env
-          cp source/config.inc.php.dist source/config.inc.php
           composer install --prefer-dist --no-progress
 
       # Known advisories are ignored in composer.json (config.policy.advisories).
@@ -109,7 +108,7 @@ jobs:
 
     services:
       mariadb:
-        image: mariadb:10.10
+        image: mariadb:10.11
         env:
           MYSQL_ROOT_PASSWORD: root
           MYSQL_DATABASE: o3shop_test
@@ -117,7 +116,7 @@ jobs:
           MYSQL_PASSWORD: o3shop
         ports:
           - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-timeout=5s --health-retries=10 --health-start-period=30s
 
     steps:
       - uses: actions/checkout@v7
@@ -162,7 +161,6 @@ jobs:
       - name: 🔧 Copy CI Config Files
         run: |
           cp .env.ci .env
-          cp source/config.inc.php.dist source/config.inc.php
 
       - name: 📥 Install Dependencies
         env:
@@ -180,6 +178,8 @@ jobs:
           ln -sfn ../Application/views/o3-theme/out/o3-theme source/out/o3-theme
           echo "::endgroup::"
           echo "::group::Apt Intall"
+          # packages.microsoft.com answers 403 at times and is unused here
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
           sudo apt-get -o Acquire::Retries=5 update
           sudo apt-get -o Acquire::Retries=5 install -y libxml2-utils 
           echo "::endgroup::"
@@ -353,7 +353,7 @@ jobs:
           MYSQL_PASSWORD: o3shop
         ports:
           - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-timeout=5s --health-retries=10 --health-start-period=30s
       mailpit:
         image: axllent/mailpit
         ports:
@@ -460,7 +460,7 @@ jobs:
           MYSQL_PASSWORD: o3shop
         ports:
           - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-timeout=5s --health-retries=10 --health-start-period=30s
       mailpit:
         image: axllent/mailpit
         ports:

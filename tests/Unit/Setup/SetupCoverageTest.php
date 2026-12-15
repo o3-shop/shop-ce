@@ -110,7 +110,7 @@ class SetupCoverageTest extends \OxidTestCase
      */
     public function testAlreadySetUpReturnsFalseWhenConfigStillContainsPlaceholder(): void
     {
-        // The shop config.inc.php in the testing environment still has the
+        // An unconfigured shop (no O3SHOP_CONF_DBHOST in .env) still has the
         // <dbHost> placeholder until the user has run setup.
         $setup = new Setup();
         // Either is acceptable depending on environment state. We assert the

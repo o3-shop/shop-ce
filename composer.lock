@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4ad7c35a46015dc2b0f974477da52e08",
+    "content-hash": "61104212845c39ce963db7bf9befbae0",
     "packages": [
         {
             "name": "composer/ca-bundle",
@@ -149,16 +149,16 @@
         },
         {
             "name": "composer/composer",
-            "version": "2.11.3",
+            "version": "2.11.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/composer/composer.git",
-                "reference": "e4a580d4d41edb0eb5a470f441c9780ba49df75f"
+                "reference": "d55fa03e49a8196d671e0a2ad8358b642ae85f2e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/composer/composer/zipball/e4a580d4d41edb0eb5a470f441c9780ba49df75f",
-                "reference": "e4a580d4d41edb0eb5a470f441c9780ba49df75f",
+                "url": "https://api.github.com/repos/composer/composer/zipball/d55fa03e49a8196d671e0a2ad8358b642ae85f2e",
+                "reference": "d55fa03e49a8196d671e0a2ad8358b642ae85f2e",
                 "shasum": ""
             },
             "require": {
@@ -248,7 +248,7 @@
                 "irc": "ircs://irc.libera.chat:6697/composer",
                 "issues": "https://github.com/composer/composer/issues",
                 "security": "https://github.com/composer/composer/security/policy",
-                "source": "https://github.com/composer/composer/tree/2.11.3"
+                "source": "https://github.com/composer/composer/tree/2.11.4"
             },
             "funding": [
                 {
@@ -260,7 +260,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-24T09:14:18+00:00"
+            "time": "2026-12-09T15:36:26+00:00",
+            "published-time": "2026-12-09T16:14:09+00:00"
         },
         {
             "name": "composer/metadata-minifier",
@@ -1285,24 +1286,24 @@
         },
         {
             "name": "graham-campbell/result-type",
-            "version": "v1.1.4",
+            "version": "v1.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/GrahamCampbell/Result-Type.git",
-                "reference": "e01f4a821471308ba86aa202fed6698b6b695e3b"
+                "reference": "adccca3324eece92ca35463648c12b9e6293c05b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/GrahamCampbell/Result-Type/zipball/e01f4a821471308ba86aa202fed6698b6b695e3b",
-                "reference": "e01f4a821471308ba86aa202fed6698b6b695e3b",
+                "url": "https://api.github.com/repos/GrahamCampbell/Result-Type/zipball/adccca3324eece92ca35463648c12b9e6293c05b",
+                "reference": "adccca3324eece92ca35463648c12b9e6293c05b",
                 "shasum": ""
             },
             "require": {
                 "php": "^7.2.5 || ^8.0",
-                "phpoption/phpoption": "^1.9.5"
+                "phpoption/phpoption": "^1.10"
             },
             "require-dev": {
-                "phpunit/phpunit": "^8.5.41 || ^9.6.22 || ^10.5.45 || ^11.5.7"
+                "phpunit/phpunit": "^8.5.52 || ^9.6.34 || ^10.5.63 || ^11.5.55 || ^12.5.14"
             },
             "type": "library",
             "autoload": {
@@ -1331,7 +1332,7 @@
             ],
             "support": {
                 "issues": "https://github.com/GrahamCampbell/Result-Type/issues",
-                "source": "https://github.com/GrahamCampbell/Result-Type/tree/v1.1.4"
+                "source": "https://github.com/GrahamCampbell/Result-Type/tree/v1.2.0"
             },
             "funding": [
                 {
@@ -1343,7 +1344,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2025-12-27T19:43:20+00:00"
+            "time": "2026-08-24T09:06:52+00:00"
         },
         {
             "name": "justinrainbow/json-schema",
@@ -1657,22 +1658,79 @@
             "time": "2026-09-02T07:57:24+00:00"
         },
         {
-            "name": "o3-shop/shop-composer-plugin",
-            "version": "v1.2.6",
+            "name": "nikic/php-parser",
+            "version": "v5.10.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/o3-shop/shop-composer-plugin.git",
-                "reference": "d7f3c32195f5b0e6af5284b4d041d97301fa388a"
+                "url": "https://github.com/nikic/PHP-Parser.git",
+                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/o3-shop/shop-composer-plugin/zipball/d7f3c32195f5b0e6af5284b4d041d97301fa388a",
-                "reference": "d7f3c32195f5b0e6af5284b4d041d97301fa388a",
+                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/95d3450d7b8421795182fb4e310aa3c949423fa7",
+                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7",
+                "shasum": ""
+            },
+            "require": {
+                "ext-json": "*",
+                "ext-tokenizer": "*",
+                "php": ">=7.4"
+            },
+            "require-dev": {
+                "ircmaxell/php-yacc": "^0.0.7",
+                "phpunit/phpunit": "^9.0"
+            },
+            "bin": [
+                "bin/php-parse"
+            ],
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "5.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "PhpParser\\": "lib/PhpParser"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "authors": [
+                {
+                    "name": "Nikita Popov"
+                }
+            ],
+            "description": "A PHP parser written in PHP",
+            "keywords": [
+                "parser",
+                "php"
+            ],
+            "support": {
+                "issues": "https://github.com/nikic/PHP-Parser/issues",
+                "source": "https://github.com/nikic/PHP-Parser/tree/v5.10.0"
+            },
+            "time": "2026-11-28T17:47:43+00:00"
+        },
+        {
+            "name": "o3-shop/shop-composer-plugin",
+            "version": "v2.0.0-beta1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/o3-shop/shop-composer-plugin.git",
+                "reference": "56b253251238cec1677d3071fa155fff8167c849"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/o3-shop/shop-composer-plugin/zipball/56b253251238cec1677d3071fa155fff8167c849",
+                "reference": "56b253251238cec1677d3071fa155fff8167c849",
                 "shasum": ""
             },
             "require": {
                 "composer-plugin-api": "^1.0 || ^2.0",
-                "o3-shop/shop-ce": "^1.2.0 || dev-*",
+                "o3-shop/shop-ce": "^v2.0.0-beta1",
                 "symfony/filesystem": "*",
                 "symfony/process": "*",
                 "webmozart/glob": "^4.1",
@@ -1708,13 +1766,14 @@
             ],
             "support": {
                 "issues": "https://github.com/o3-shop/shop-composer-plugin/issues",
-                "source": "https://github.com/o3-shop/shop-composer-plugin/tree/v1.2.6"
+                "source": "https://github.com/o3-shop/shop-composer-plugin/tree/v2.0.0-beta1"
             },
-            "time": "2026-12-01T09:12:42+00:00"
+            "time": "2026-12-08T08:06:46+00:00",
+            "published-time": "2026-12-08T08:06:51+00:00"
         },
         {
             "name": "o3-shop/shop-db-views-generator",
-            "version": "v1.0.2",
+            "version": "v2.0.0-beta1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/o3-shop/shop-db-views-generator.git",
@@ -1746,26 +1805,27 @@
             "description": "O3-Shop database views regeneration from console command",
             "support": {
                 "issues": "https://github.com/o3-shop/shop-db-views-generator/issues",
-                "source": "https://github.com/o3-shop/shop-db-views-generator/tree/v1.0.2"
+                "source": "https://github.com/o3-shop/shop-db-views-generator/tree/v2.0.0-beta1"
             },
-            "time": "2026-06-25T07:59:05+00:00"
+            "time": "2026-06-25T07:59:05+00:00",
+            "published-time": "2026-12-08T08:06:42+00:00"
         },
         {
             "name": "o3-shop/shop-demodata-installer",
-            "version": "v1.0.1",
+            "version": "v2.0.0-beta1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/o3-shop/shop-demodata-installer.git",
-                "reference": "0bdb1a7fd6b868974cff84a4e3b14ccdead7450d"
+                "reference": "371279d07469430de68333d58ae82501b4888902"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/o3-shop/shop-demodata-installer/zipball/0bdb1a7fd6b868974cff84a4e3b14ccdead7450d",
-                "reference": "0bdb1a7fd6b868974cff84a4e3b14ccdead7450d",
+                "url": "https://api.github.com/repos/o3-shop/shop-demodata-installer/zipball/371279d07469430de68333d58ae82501b4888902",
+                "reference": "371279d07469430de68333d58ae82501b4888902",
                 "shasum": ""
             },
             "require": {
-                "o3-shop/shop-facts": "^1.0",
+                "o3-shop/shop-facts": "^v2.0.0-beta1",
                 "php": "^7.4 || ^8.0",
                 "symfony/filesystem": "^5.4 || ^6.0"
             },
@@ -1793,28 +1853,29 @@
             "description": "This tool is used to copy pictures from demo data repository to O3-Shop, during setup process.",
             "support": {
                 "issues": "https://github.com/o3-shop/shop-demodata-installer/issues",
-                "source": "https://github.com/o3-shop/shop-demodata-installer/tree/v1.0.1"
+                "source": "https://github.com/o3-shop/shop-demodata-installer/tree/v2.0.0-beta1"
             },
-            "time": "2026-05-09T09:22:00+00:00"
+            "time": "2026-12-08T08:06:41+00:00",
+            "published-time": "2026-12-08T08:06:46+00:00"
         },
         {
             "name": "o3-shop/shop-doctrine-migration-wrapper",
-            "version": "v1.0.4",
+            "version": "v2.0.0-beta1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/o3-shop/shop-doctrine-migration-wrapper.git",
-                "reference": "ef661b749b0bd0025f136e5db61ad9dca6cf6f2a"
+                "reference": "91ef035b618fbc30bd9ce1ccbd4338cc23704748"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/o3-shop/shop-doctrine-migration-wrapper/zipball/ef661b749b0bd0025f136e5db61ad9dca6cf6f2a",
-                "reference": "ef661b749b0bd0025f136e5db61ad9dca6cf6f2a",
+                "url": "https://api.github.com/repos/o3-shop/shop-doctrine-migration-wrapper/zipball/91ef035b618fbc30bd9ce1ccbd4338cc23704748",
+                "reference": "91ef035b618fbc30bd9ce1ccbd4338cc23704748",
                 "shasum": ""
             },
             "require": {
                 "composer/package-versions-deprecated": "^1",
                 "doctrine/migrations": "^2.3.2",
-                "o3-shop/shop-facts": "^1.0.0",
+                "o3-shop/shop-facts": "^v2.0.0-beta1",
                 "php": "^7.4 || ^8.0",
                 "symfony/console": "*"
             },
@@ -1824,7 +1885,7 @@
             "require-dev": {
                 "ext-pdo": "*",
                 "mikey179/vfsstream": "~1.6.8",
-                "o3-shop/shop-ce": "^1.0.0",
+                "o3-shop/shop-ce": "^v2.0.0-beta1",
                 "phpunit/phpunit": "^8.5.14",
                 "symfony/filesystem": "^4.4.17",
                 "symfony/yaml": "~3.4 || ~4.0"
@@ -1846,22 +1907,23 @@
             "description": "O3-Shop database migrations using doctrine",
             "support": {
                 "issues": "https://github.com/o3-shop/shop-doctrine-migration-wrapper/issues",
-                "source": "https://github.com/o3-shop/shop-doctrine-migration-wrapper/tree/v1.0.4"
+                "source": "https://github.com/o3-shop/shop-doctrine-migration-wrapper/tree/v2.0.0-beta1"
             },
-            "time": "2026-06-25T07:59:05+00:00"
+            "time": "2026-12-08T08:06:33+00:00",
+            "published-time": "2026-12-08T08:07:30+00:00"
         },
         {
             "name": "o3-shop/shop-facts",
-            "version": "v1.0.6",
+            "version": "v2.0.0-beta2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/o3-shop/shop-facts.git",
-                "reference": "cbf7150863fcb5548f0abdfe3533829f8ba994a6"
+                "reference": "d7ab5e4abbd77efdb442e6609d30105f03f1d42e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/o3-shop/shop-facts/zipball/cbf7150863fcb5548f0abdfe3533829f8ba994a6",
-                "reference": "cbf7150863fcb5548f0abdfe3533829f8ba994a6",
+                "url": "https://api.github.com/repos/o3-shop/shop-facts/zipball/d7ab5e4abbd77efdb442e6609d30105f03f1d42e",
+                "reference": "d7ab5e4abbd77efdb442e6609d30105f03f1d42e",
                 "shasum": ""
             },
             "require": {
@@ -1888,28 +1950,29 @@
             "description": "O3-Shop facts",
             "support": {
                 "issues": "https://github.com/o3-shop/shop-facts/issues",
-                "source": "https://github.com/o3-shop/shop-facts/tree/v1.0.6"
+                "source": "https://github.com/o3-shop/shop-facts/tree/v2.0.0-beta2"
             },
-            "time": "2026-06-25T07:59:05+00:00"
+            "time": "2026-12-08T12:31:29+00:00",
+            "published-time": "2026-12-08T12:36:43+00:00"
         },
         {
             "name": "o3-shop/shop-unified-namespace-generator",
-            "version": "v1.0.2",
+            "version": "v2.0.0-beta1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/o3-shop/shop-unified-namespace-generator.git",
-                "reference": "ed8eb8be7cd262dacc3685a3a6e8541bcbe814eb"
+                "reference": "7baf40b74b03dcbfc9b530610b43fe237beb34cc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/o3-shop/shop-unified-namespace-generator/zipball/ed8eb8be7cd262dacc3685a3a6e8541bcbe814eb",
-                "reference": "ed8eb8be7cd262dacc3685a3a6e8541bcbe814eb",
+                "url": "https://api.github.com/repos/o3-shop/shop-unified-namespace-generator/zipball/7baf40b74b03dcbfc9b530610b43fe237beb34cc",
+                "reference": "7baf40b74b03dcbfc9b530610b43fe237beb34cc",
                 "shasum": ""
             },
             "require": {
                 "composer-plugin-api": "^1.0 || ^2.0",
                 "composer/composer": "^1.0 || ^2.0",
-                "o3-shop/shop-facts": "^1.0",
+                "o3-shop/shop-facts": "^v2.0.0-beta1",
                 "php": ">=5.6",
                 "smarty/smarty": "^v2.6.30",
                 "symfony/filesystem": "^3.3 || ^4.4.17 || ^5.4"
@@ -1941,22 +2004,23 @@
             "description": "O3-Shop related utility, which generates edition-specific class files for the 'unified namespace'",
             "support": {
                 "issues": "https://github.com/o3-shop/shop-unified-namespace-generator/issues",
-                "source": "https://github.com/o3-shop/shop-unified-namespace-generator/tree/v1.0.2"
+                "source": "https://github.com/o3-shop/shop-unified-namespace-generator/tree/v2.0.0-beta1"
             },
-            "time": "2026-06-25T07:59:06+00:00"
+            "time": "2026-12-08T08:06:51+00:00",
+            "published-time": "2026-12-08T08:06:55+00:00"
         },
         {
             "name": "o3-shop/smarty",
-            "version": "v2.6.37",
+            "version": "v2.6.38",
             "source": {
                 "type": "git",
                 "url": "https://github.com/o3-shop/smarty.git",
-                "reference": "a157d22a67de3e83d1ed72ffcb16de839df431f1"
+                "reference": "16271c9f0c36c1f32b3c4a91a94f5be5fc631ddc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/o3-shop/smarty/zipball/a157d22a67de3e83d1ed72ffcb16de839df431f1",
-                "reference": "a157d22a67de3e83d1ed72ffcb16de839df431f1",
+                "url": "https://api.github.com/repos/o3-shop/smarty/zipball/16271c9f0c36c1f32b3c4a91a94f5be5fc631ddc",
+                "reference": "16271c9f0c36c1f32b3c4a91a94f5be5fc631ddc",
                 "shasum": ""
             },
             "require": {
@@ -2000,22 +2064,23 @@
                 "forum": "http://www.smarty.net/forums/",
                 "irc": "irc://irc.freenode.org/smarty",
                 "issues": "http://code.google.com/p/smarty-php/issues/list",
-                "source": "https://github.com/o3-shop/smarty/tree/v2.6.37"
+                "source": "https://github.com/o3-shop/smarty/tree/v2.6.38"
             },
-            "time": "2026-12-01T09:16:01+00:00"
+            "time": "2026-12-14T13:57:54+00:00",
+            "published-time": "2026-12-14T13:59:22+00:00"
         },
         {
             "name": "phpmailer/phpmailer",
-            "version": "v7.2.0",
+            "version": "v7.4.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/PHPMailer/PHPMailer.git",
-                "reference": "f5eb50148734d03bbbb81825c722c1889636d51a"
+                "reference": "4ddb1d8485a4216f8a97beaf185361669c619dc2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/PHPMailer/PHPMailer/zipball/f5eb50148734d03bbbb81825c722c1889636d51a",
-                "reference": "f5eb50148734d03bbbb81825c722c1889636d51a",
+                "url": "https://api.github.com/repos/PHPMailer/PHPMailer/zipball/4ddb1d8485a4216f8a97beaf185361669c619dc2",
+                "reference": "4ddb1d8485a4216f8a97beaf185361669c619dc2",
                 "shasum": ""
             },
             "require": {
@@ -2026,7 +2091,7 @@
             },
             "require-dev": {
                 "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
-                "doctrine/annotations": "^1.2.6 || ^1.13.3",
+                "doctrine/annotations": "^1.2.6",
                 "php-parallel-lint/php-console-highlighter": "^1.0.0",
                 "php-parallel-lint/php-parallel-lint": "^1.3.2",
                 "phpcompatibility/php-compatibility": "^10.0.0@dev",
@@ -2039,8 +2104,8 @@
                 "ext-imap": "Needed to support advanced email address parsing according to RFC822",
                 "ext-mbstring": "Needed to send email in multibyte encoding charset or decode encoded addresses",
                 "ext-openssl": "Needed for secure SMTP sending and DKIM signing",
-                "greew/oauth2-azure-provider": "Needed for Microsoft Azure XOAUTH2 authentication",
                 "hayageek/oauth2-yahoo": "Needed for Yahoo XOAUTH2 authentication",
+                "ipwsystems/oauth2-entraid-provider": "Needed for Microsoft Azure (Entra ID) XOAUTH2 authentication",
                 "league/oauth2-google": "Needed for Google XOAUTH2 authentication",
                 "psr/log": "For optional PSR-3 debug logging",
                 "symfony/polyfill-mbstring": "To support UTF-8 if the Mbstring PHP extension is not enabled (^1.2)",
@@ -2076,7 +2141,7 @@
             "description": "PHPMailer is a full-featured email creation and transfer class for PHP",
             "support": {
                 "issues": "https://github.com/PHPMailer/PHPMailer/issues",
-                "source": "https://github.com/PHPMailer/PHPMailer/tree/v7.2.0"
+                "source": "https://github.com/PHPMailer/PHPMailer/tree/v7.4.1"
             },
             "funding": [
                 {
@@ -2084,20 +2149,20 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-07T15:15:17+00:00"
+            "time": "2026-12-04T10:35:10+00:00"
         },
         {
             "name": "phpoption/phpoption",
-            "version": "1.9.5",
+            "version": "1.10.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/schmittjoh/php-option.git",
-                "reference": "75365b91986c2405cf5e1e012c5595cd487a98be"
+                "reference": "67b192b6a42ec03944b972d6e633ddec78ad2c6d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/schmittjoh/php-option/zipball/75365b91986c2405cf5e1e012c5595cd487a98be",
-                "reference": "75365b91986c2405cf5e1e012c5595cd487a98be",
+                "url": "https://api.github.com/repos/schmittjoh/php-option/zipball/67b192b6a42ec03944b972d6e633ddec78ad2c6d",
+                "reference": "67b192b6a42ec03944b972d6e633ddec78ad2c6d",
                 "shasum": ""
             },
             "require": {
@@ -2105,7 +2170,7 @@
             },
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.8.2",
-                "phpunit/phpunit": "^8.5.44 || ^9.6.25 || ^10.5.53 || ^11.5.34"
+                "phpunit/phpunit": "^8.5.54 || ^9.6.36 || ^10.5.64 || ^11.5.56 || ^12.5.33"
             },
             "type": "library",
             "extra": {
@@ -2147,7 +2212,7 @@
             ],
             "support": {
                 "issues": "https://github.com/schmittjoh/php-option/issues",
-                "source": "https://github.com/schmittjoh/php-option/tree/1.9.5"
+                "source": "https://github.com/schmittjoh/php-option/tree/1.10.0"
             },
             "funding": [
                 {
@@ -2159,7 +2224,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2025-12-27T19:41:33+00:00"
+            "time": "2026-08-24T00:54:40+00:00"
         },
         {
             "name": "psr/cache",
@@ -4769,23 +4834,23 @@
         },
         {
             "name": "vlucas/phpdotenv",
-            "version": "v5.6.4",
+            "version": "v5.8.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpdotenv/phpdotenv.git",
-                "reference": "416df702837983f8d5ff48c9c3fee4f5f57b980b"
+                "reference": "ba37876e98122ca15151247ce1187d20ee8bf4e0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpdotenv/phpdotenv/zipball/416df702837983f8d5ff48c9c3fee4f5f57b980b",
-                "reference": "416df702837983f8d5ff48c9c3fee4f5f57b980b",
+                "url": "https://api.github.com/repos/phpdotenv/phpdotenv/zipball/ba37876e98122ca15151247ce1187d20ee8bf4e0",
+                "reference": "ba37876e98122ca15151247ce1187d20ee8bf4e0",
                 "shasum": ""
             },
             "require": {
                 "ext-pcre": "*",
-                "graham-campbell/result-type": "^1.1.4",
+                "graham-campbell/result-type": "^1.2",
                 "php": "^7.2.5 || ^8.0",
-                "phpoption/phpoption": "^1.9.5",
+                "phpoption/phpoption": "^1.10",
                 "symfony/polyfill-ctype": "^1.26",
                 "symfony/polyfill-mbstring": "^1.26",
                 "symfony/polyfill-php80": "^1.26"
@@ -4805,7 +4870,7 @@
                     "forward-command": false
                 },
                 "branch-alias": {
-                    "dev-master": "5.6-dev"
+                    "dev-master": "5.8-dev"
                 }
             },
             "autoload": {
@@ -4829,15 +4894,15 @@
                     "homepage": "https://github.com/vlucas"
                 }
             ],
-            "description": "Loads environment variables from `.env` to `getenv()`, `$_ENV` and `$_SERVER` automagically.",
+            "description": "Loads environment variables from `.env` to `$_ENV` and `$_SERVER` automagically, and optionally to `getenv()`.",
             "keywords": [
                 "dotenv",
                 "env",
                 "environment"
             ],
             "support": {
-                "issues": "https://github.com/vlucas/phpdotenv/issues",
-                "source": "https://github.com/vlucas/phpdotenv/tree/v5.6.4"
+                "issues": "https://github.com/phpdotenv/phpdotenv/issues",
+                "source": "https://github.com/phpdotenv/phpdotenv/tree/v5.8.1"
             },
             "funding": [
                 {
@@ -4849,7 +4914,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-07-06T19:11:50+00:00"
+            "time": "2026-11-23T00:53:11+00:00"
         },
         {
             "name": "webmozart/assert",
@@ -5251,63 +5316,6 @@
             "time": "2026-08-11T10:17:44+00:00"
         },
         {
-            "name": "nikic/php-parser",
-            "version": "v5.10.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/nikic/PHP-Parser.git",
-                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/95d3450d7b8421795182fb4e310aa3c949423fa7",
-                "reference": "95d3450d7b8421795182fb4e310aa3c949423fa7",
-                "shasum": ""
-            },
-            "require": {
-                "ext-json": "*",
-                "ext-tokenizer": "*",
-                "php": ">=7.4"
-            },
-            "require-dev": {
-                "ircmaxell/php-yacc": "^0.0.7",
-                "phpunit/phpunit": "^9.0"
-            },
-            "bin": [
-                "bin/php-parse"
-            ],
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-master": "5.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "PhpParser\\": "lib/PhpParser"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "BSD-3-Clause"
-            ],
-            "authors": [
-                {
-                    "name": "Nikita Popov"
-                }
-            ],
-            "description": "A PHP parser written in PHP",
-            "keywords": [
-                "parser",
-                "php"
-            ],
-            "support": {
-                "issues": "https://github.com/nikic/PHP-Parser/issues",
-                "source": "https://github.com/nikic/PHP-Parser/tree/v5.10.0"
-            },
-            "time": "2026-11-28T17:47:43+00:00"
-        },
-        {
             "name": "o3-shop/developer-tools",
             "version": "v1.0.2",
             "source": {
@@ -5349,21 +5357,21 @@
         },
         {
             "name": "o3-shop/shop-ide-helper",
-            "version": "v1.0.2",
+            "version": "v2.0.0-beta1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/o3-shop/shop-ide-helper.git",
-                "reference": "de70d9bc61054383a4925f8b6a5561af1f5b04b1"
+                "reference": "d03f2511898ee52fd8a7ad9bfd56066755781f73"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/o3-shop/shop-ide-helper/zipball/de70d9bc61054383a4925f8b6a5561af1f5b04b1",
-                "reference": "de70d9bc61054383a4925f8b6a5561af1f5b04b1",
+                "url": "https://api.github.com/repos/o3-shop/shop-ide-helper/zipball/d03f2511898ee52fd8a7ad9bfd56066755781f73",
+                "reference": "d03f2511898ee52fd8a7ad9bfd56066755781f73",
                 "shasum": ""
             },
             "require": {
-                "o3-shop/shop-facts": "^1.0",
-                "o3-shop/shop-unified-namespace-generator": "^1.0",
+                "o3-shop/shop-facts": "^v2.0.0-beta1",
+                "o3-shop/shop-unified-namespace-generator": "^v2.0.0-beta1",
                 "php": ">=7.0",
                 "smarty/smarty": "^v2.6.30",
                 "symfony/filesystem": "^3.3 || ^4.4.17 || ^5.4",
@@ -5392,22 +5400,23 @@
             "description": "O3-Shop IDE helper for code completion",
             "support": {
                 "issues": "https://github.com/o3-shop/shop-ide-helper/issues",
-                "source": "https://github.com/o3-shop/shop-ide-helper/tree/v1.0.2"
+                "source": "https://github.com/o3-shop/shop-ide-helper/tree/v2.0.0-beta1"
             },
-            "time": "2026-06-25T07:59:06+00:00"
+            "time": "2026-12-08T08:07:00+00:00",
+            "published-time": "2026-12-08T08:07:05+00:00"
         },
         {
             "name": "o3-shop/testing-library",
-            "version": "v2.0.1",
+            "version": "v2.0.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/o3-shop/testing-library.git",
-                "reference": "a4222ac775de43a6bbea8aff8bd916a93023dfb1"
+                "reference": "8036c6c6f3f560cba640955e6be4a43846c89dd5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/o3-shop/testing-library/zipball/a4222ac775de43a6bbea8aff8bd916a93023dfb1",
-                "reference": "a4222ac775de43a6bbea8aff8bd916a93023dfb1",
+                "url": "https://api.github.com/repos/o3-shop/testing-library/zipball/8036c6c6f3f560cba640955e6be4a43846c89dd5",
+                "reference": "8036c6c6f3f560cba640955e6be4a43846c89dd5",
                 "shasum": ""
             },
             "require": {
@@ -5416,8 +5425,8 @@
                 "monolog/monolog": "^2.0",
                 "o3-shop/developer-tools": "^1.0.0",
                 "o3-shop/shop-ce": "^1.2 || ^2.0 || dev-*",
-                "o3-shop/shop-facts": "^1.0.0",
-                "o3-shop/shop-unified-namespace-generator": "^1.0.0",
+                "o3-shop/shop-facts": "^v2.0.0-beta1",
+                "o3-shop/shop-unified-namespace-generator": "^v2.0.0-beta1",
                 "pdepend/pdepend": "^2.10",
                 "php": "^7.4 || ^8.0",
                 "phpunit/php-code-coverage": "^9.2.3",
@@ -5470,9 +5479,10 @@
             ],
             "support": {
                 "issues": "https://github.com/o3-shop/testing-library/issues",
-                "source": "https://github.com/o3-shop/testing-library/tree/v2.0.1"
+                "source": "https://github.com/o3-shop/testing-library/tree/v2.0.2"
             },
-            "time": "2026-12-01T11:46:53+00:00"
+            "time": "2026-12-08T08:06:55+00:00",
+            "published-time": "2026-12-08T08:07:00+00:00"
         },
         {
             "name": "pdepend/pdepend",
@@ -5838,21 +5848,21 @@
         },
         {
             "name": "phpspec/prophecy",
-            "version": "v1.26.1",
+            "version": "v1.27.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpspec/prophecy.git",
-                "reference": "09c2e5949d676286358a62af818f8407167a9dd6"
+                "reference": "d9204008a440fb5356ed9904cf59dda034b347c1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpspec/prophecy/zipball/09c2e5949d676286358a62af818f8407167a9dd6",
-                "reference": "09c2e5949d676286358a62af818f8407167a9dd6",
+                "url": "https://api.github.com/repos/phpspec/prophecy/zipball/d9204008a440fb5356ed9904cf59dda034b347c1",
+                "reference": "d9204008a440fb5356ed9904cf59dda034b347c1",
                 "shasum": ""
             },
             "require": {
                 "doctrine/instantiator": "^1.2 || ^2.0",
-                "php": "8.2.* || 8.3.* || 8.4.* || 8.5.*",
+                "php": "8.2.* || 8.3.* || 8.4.* || 8.5.* || 8.6.*",
                 "phpdocumentor/reflection-docblock": "^5.2 || ^6.0",
                 "sebastian/comparator": "^3.0 || ^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0",
                 "sebastian/recursion-context": "^3.0 || ^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0",
@@ -5903,9 +5913,9 @@
             ],
             "support": {
                 "issues": "https://github.com/phpspec/prophecy/issues",
-                "source": "https://github.com/phpspec/prophecy/tree/v1.26.1"
+                "source": "https://github.com/phpspec/prophecy/tree/v1.27.0"
             },
-            "time": "2026-04-13T14:35:16+00:00"
+            "time": "2026-12-01T12:34:35+00:00"
         },
         {
             "name": "phpspec/prophecy-phpunit",
@@ -5964,16 +5974,16 @@
         },
         {
             "name": "phpstan/phpdoc-parser",
-            "version": "2.5.1",
+            "version": "2.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpstan/phpdoc-parser.git",
-                "reference": "839c252522bb9d2be16ce89d99487d2a75eadc8e"
+                "reference": "1bc0488cf416c438c4b2194bebf57840f16c1eb6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/839c252522bb9d2be16ce89d99487d2a75eadc8e",
-                "reference": "839c252522bb9d2be16ce89d99487d2a75eadc8e",
+                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/1bc0488cf416c438c4b2194bebf57840f16c1eb6",
+                "reference": "1bc0488cf416c438c4b2194bebf57840f16c1eb6",
                 "shasum": ""
             },
             "require": {
@@ -6005,9 +6015,9 @@
             "description": "PHPDoc parser with support for nullable, intersection and generic types",
             "support": {
                 "issues": "https://github.com/phpstan/phpdoc-parser/issues",
-                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.5.1"
+                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.6.1"
             },
-            "time": "2026-11-28T13:46:42+00:00"
+            "time": "2026-12-03T16:54:54+00:00"
         },
         {
             "name": "phpstan/phpstan",
@@ -6071,7 +6081,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-19T10:31:11+00:00"
+            "time": "2026-11-19T10:31:11+00:00",
+            "published-time": "2026-11-19T10:31:27+00:00"
         },
         {
             "name": "phpstan/phpstan-deprecation-rules",
@@ -7608,26 +7619,31 @@
         },
         {
             "name": "squizlabs/php_codesniffer",
-            "version": "3.13.6",
+            "version": "4.0.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/PHPCSStandards/PHP_CodeSniffer.git",
-                "reference": "4c378e1a528ea066890fc2397cbdd2f94eb2fc91"
+                "reference": "bbdc3d0532623e21838b7041a4364383a8126f96"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/PHPCSStandards/PHP_CodeSniffer/zipball/4c378e1a528ea066890fc2397cbdd2f94eb2fc91",
-                "reference": "4c378e1a528ea066890fc2397cbdd2f94eb2fc91",
+                "url": "https://api.github.com/repos/PHPCSStandards/PHP_CodeSniffer/zipball/bbdc3d0532623e21838b7041a4364383a8126f96",
+                "reference": "bbdc3d0532623e21838b7041a4364383a8126f96",
                 "shasum": ""
             },
             "require": {
+                "ext-libxml": "*",
                 "ext-simplexml": "*",
                 "ext-tokenizer": "*",
                 "ext-xmlwriter": "*",
-                "php": ">=5.4.0"
+                "php": ">=7.2.0"
             },
             "require-dev": {
-                "phpunit/phpunit": "^4.0 || ^5.0 || ^6.0 || ^7.0 || ^8.0 || ^9.3.4"
+                "phpunit/phpunit": "^8.4.0 || ^9.3.4 || ^10.5.32 || 11.3.3 - 11.5.28 || ^11.5.31"
+            },
+            "suggest": {
+                "ext-iconv": "For accurate character length calculation when the checked files contain multi-byte characters.",
+                "ext-pcntl": "For parallel processing support via the --parallel CLI option."
             },
             "bin": [
                 "bin/phpcbf",
@@ -7652,7 +7668,7 @@
                     "homepage": "https://github.com/PHPCSStandards/PHP_CodeSniffer/graphs/contributors"
                 }
             ],
-            "description": "PHP_CodeSniffer tokenizes PHP, JavaScript and CSS files and detects violations of a defined set of coding standards.",
+            "description": "PHP_CodeSniffer tokenizes PHP files and detects violations of a defined set of coding standards.",
             "homepage": "https://github.com/PHPCSStandards/PHP_CodeSniffer",
             "keywords": [
                 "phpcs",
@@ -7683,7 +7699,7 @@
                     "type": "thanks_dev"
                 }
             ],
-            "time": "2026-08-06T00:17:32+00:00"
+            "time": "2026-08-06T02:45:27+00:00"
         },
         {
             "name": "symfony/polyfill-intl-idn",
@@ -7837,5 +7853,5 @@
     "platform-overrides": {
         "php": "8.2.0"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

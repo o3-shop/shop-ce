@@ -1,0 +1,18 @@
+services:
+  _defaults:
+    autowire: true
+    public: false
+
+  _instanceof:
+    OxidEsales\EshopCommunity\Internal\Framework\Module\Compatibility\Analyser\ModuleCompatibilityAnalyserInterface:
+      tags: ['oxid.module.compatibility_analyser']
+
+  OxidEsales\EshopCommunity\Internal\Framework\Module\Compatibility\ClassLocator: ~
+  OxidEsales\EshopCommunity\Internal\Framework\Module\Compatibility\Analyser\IncompatibleOverrideAnalyser: ~
+  OxidEsales\EshopCommunity\Internal\Framework\Module\Compatibility\Analyser\MissingClassAnalyser: ~
+  OxidEsales\EshopCommunity\Internal\Framework\Module\Compatibility\Analyser\ServiceCallableSyntaxAnalyser: ~
+  OxidEsales\EshopCommunity\Internal\Framework\Module\Compatibility\Analyser\LegacySmartyAccessAnalyser: ~
+
+  OxidEsales\EshopCommunity\Internal\Framework\Module\Compatibility\ModuleCompatibilityChecker:
+    arguments:
+      $analysers: !tagged_iterator oxid.module.compatibility_analyser

@@ -1,0 +1,31 @@
+services:
+  _defaults:
+    autowire: true
+    public: false
+
+  OxidEsales\EshopCommunity\Internal\Framework\Health\HealthCheckServiceInterface:
+    class: OxidEsales\EshopCommunity\Internal\Framework\Health\HealthCheckService
+    public: true
+    arguments:
+      $checks: !tagged_locator oxid.health.check
+      $logger: '@oxid_esales.health.logger'
+
+  OxidEsales\EshopCommunity\Internal\Framework\Health\HealthLoggerFactory: ~
+  oxid_esales.health.logger:
+    class: Psr\Log\LoggerInterface
+    factory: ['@OxidEsales\EshopCommunity\Internal\Framework\Health\HealthLoggerFactory', 'create']
+
+  OxidEsales\EshopCommunity\Internal\Framework\Health\Check\DatabaseCheck:
+    arguments:
+      $connection: !service_closure '@Doctrine\DBAL\Connection'
+    tags: ['oxid.health.check']
+  OxidEsales\EshopCommunity\Internal\Framework\Health\Check\FilesystemCheck:
+    tags: ['oxid.health.check']
+  OxidEsales\EshopCommunity\Internal\Framework\Health\Check\ShopCheck:
+    arguments:
+      $connection: !service_closure '@Doctrine\DBAL\Connection'
+    tags: ['oxid.health.check']
+  OxidEsales\EshopCommunity\Internal\Framework\Health\Check\MailCheck:
+    arguments:
+      $connection: !service_closure '@Doctrine\DBAL\Connection'
+    tags: ['oxid.health.check']

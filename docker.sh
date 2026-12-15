@@ -27,7 +27,7 @@ check_docker_compose() {
 # After `up -d` returns, the shop entrypoint still runs composer install, the
 # DB schema + demodata import and theme setup (~1-2 min on a first run) before
 # Apache answers requests. The compose healthcheck (`test ! -f
-# /tmp/o3setup-running`) flips to "healthy" only once that work is done, so we
+# /tmp/o3setup-running` + GET /health) flips to "healthy" only once that work is done, so we
 # poll it and show progress dots. Note: with the current healthcheck timing
 # (interval 5s / retries 20 / start_period 5s) a long first-run setup can make
 # the container report "unhealthy" transiently before it goes "healthy" — so we
@@ -85,9 +85,14 @@ start_containers() {
         fi
         DBROOT=$(grep "^O3SHOP_CONF_DBROOT=" "$MY_DIR/.env.example" | cut -d= -f2- | tr -d '"')
         echo "Creating database ${O3SHOP_CONF_DBNAME} in shared MariaDB..."
-        docker exec "$DB_CONTAINER" mysql -uroot -p"${DBROOT}" -e \
+        # MariaDB 11 images ship no `mysql` binary, MySQL images no `mariadb`: use whichever exists.
+        if ! docker exec "$DB_CONTAINER" sh -c 'exec "$(command -v mariadb || command -v mysql)" "$@"' db-client \
+            -uroot -p"${DBROOT}" -e \
             "CREATE DATABASE IF NOT EXISTS \`${O3SHOP_CONF_DBNAME}\`;
-             GRANT ALL ON \`${O3SHOP_CONF_DBNAME}\`.* TO 'o3shop'@'%';" 2>/dev/null
+             GRANT ALL ON \`${O3SHOP_CONF_DBNAME}\`.* TO 'o3shop'@'%';"; then
+            echo "ERROR: Could not create database ${O3SHOP_CONF_DBNAME} in the shared MariaDB (see message above)."
+            exit 1
+        fi
     fi
 
     COMPOSE_PROFILES=""
@@ -435,8 +440,13 @@ if $IS_WORKTREE; then
     mv "$MY_DIR/.env.tmp" "$MY_DIR/.env"
 fi
 
+# O3SHOP_DB_IMAGE sticks once set (docker/.env is rebuilt on every call), so a later plain start
+# cannot recreate the db container with an older image on a newer datadir.
+DB_IMAGE_KEPT="${O3SHOP_DB_IMAGE:-$(grep "^O3SHOP_DB_IMAGE=" "$MY_DIR/docker/.env" 2>/dev/null | cut -d= -f2-)}"
+
 # Always regenerate docker/.env so port vars and project name are current
 {
+    [ -n "$DB_IMAGE_KEPT" ] && echo "O3SHOP_DB_IMAGE=${DB_IMAGE_KEPT}"
     grep "^O3SHOP_CONF_DBUSER=" "$MY_DIR/.env.example"
     grep "^O3SHOP_CONF_DBPWD=" "$MY_DIR/.env.example"
     grep "^O3SHOP_CONF_DBROOT=" "$MY_DIR/.env.example"

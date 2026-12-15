@@ -237,3 +237,6 @@ Inserting lines above an excluded `$this->method(` call site (e.g. a new propert
 
 ## `source/tmp/` is wiped by every `./docker.sh test` (2026-12-02)
 `run_tests` runs `oe:cache:clear` first, which empties `source/tmp/`. Never park scratch data there (e.g. an extracted old tag for `generate-signature-baseline.php`); use a hidden dir at the repo root (`.v1.7.3/`) and delete it afterwards. 1.7.3 signature changes are guarded by `SignatureBaselineTest` (all 1143 source/ classes) — exceptions go to `signature-baseline-allowlist.json` with a reason.
+
+## `./docker.sh test-all-coverage` dies at the composer audit step (2026-12-10)
+`run_composer_audit` uses `$DOCKER_COMPOSE`, but the `test-all*` paths never call `check_docker_compose`, so it is empty (`exec: -w: invalid option`). Workaround: `DOCKER_COMPOSE="docker compose" ./docker.sh test-all-coverage`. Running the suite while another agent runs tests against the same worktree DB produces bogus "Table … doesn't exist" errors: one test run per DB at a time.

@@ -76,4 +76,77 @@ final class PreUpdateTest extends TestCase
         $this->assertArrayNotHasKey('o3-shop/shop-metapackage-ce', $newRoot['require']);
         $this->assertArrayNotHasKey('doctrine/dbal', $newRoot['require']);
     }
+
+    public function testPicksTheNewestPreReleaseWhileNoStableTwoPointOhExists(): void
+    {
+        // Packagist p2 lists versions newest first and minified: an entry
+        // only carries the keys that differ from the one before.
+        $versions = [
+            ['version' => 'v2.0.0-beta4', 'version_normalized' => '2.0.0.0-beta4', 'require' => ['o3-shop/shop-ce' => 'v2.0.0-beta4']],
+            ['version' => 'v2.0.0-beta3', 'version_normalized' => '2.0.0.0-beta3'],
+            ['version' => 'v1.7.4', 'version_normalized' => '1.7.4.0', 'require' => ['o3-shop/shop-ce' => 'v1.7.4']],
+        ];
+
+        $release = \newestProjectRelease($versions);
+
+        $this->assertSame('v2.0.0-beta4', $release['version']);
+        $this->assertSame(['o3-shop/shop-ce' => 'v2.0.0-beta4'], $release['require']);
+        $this->assertSame('v2.0.0-beta4', \expandMinified($versions)[1]['require']['o3-shop/shop-ce'], 'beta3 inherits beta4 keys');
+    }
+
+    public function testPicksTheStableReleaseAsSoonAsOneExists(): void
+    {
+        $versions = [
+            ['version' => 'v2.1.0-beta1', 'version_normalized' => '2.1.0.0-beta1'],
+            ['version' => 'v2.0.0', 'version_normalized' => '2.0.0.0'],
+            ['version' => 'v2.0.0-RC1', 'version_normalized' => '2.0.0.0-RC1'],
+        ];
+
+        $this->assertSame('v2.0.0', \newestProjectRelease($versions)['version']);
+        $this->assertNull(\newestProjectRelease([['version' => 'v1.7.4', 'version_normalized' => '1.7.4.0']]));
+    }
+
+    public function testPinsTheO3ShopComponentsToTheRelease(): void
+    {
+        $root = [
+            'require' => [
+                'o3-shop/shop-ce' => 'v2.0.0-beta3',
+                'o3-shop/wave-theme' => '^v1.2.0',
+                'o3-shop/my-module' => '^1.0',
+                'guzzlehttp/guzzle' => '^7.0',
+            ],
+            'require-dev' => ['o3-shop/testing-library' => '^1.2.0'],
+            'minimum-stability' => 'stable',
+        ];
+        $release = [
+            'version' => 'v2.0.0-beta4',
+            'version_normalized' => '2.0.0.0-beta4',
+            'require' => [
+                'o3-shop/shop-ce' => 'v2.0.0-beta4',
+                'o3-shop/wave-theme' => '^v2.0.0-beta1',
+                'o3-shop/shop-facts' => 'v2.0.0-beta3',
+                'php' => '>=8.2',
+            ],
+            'require-dev' => [
+                'o3-shop/testing-library' => '^v2.0.1',
+                'o3-shop/shop-ide-helper' => '^v2.0.0-beta1',
+            ],
+        ];
+
+        $newRoot = \pinToRelease($root, $release);
+
+        $this->assertSame([
+            'o3-shop/shop-ce' => 'v2.0.0-beta4',
+            'o3-shop/wave-theme' => '^v2.0.0-beta1',
+            'o3-shop/my-module' => '^1.0',
+            'guzzlehttp/guzzle' => '^7.0',
+            'o3-shop/shop-facts' => 'v2.0.0-beta3',
+        ], $newRoot['require']);
+        $this->assertSame(['o3-shop/testing-library' => '^v2.0.1'], $newRoot['require-dev'], 'dev pins only raised, never added');
+        $this->assertSame('beta', $newRoot['minimum-stability']);
+        $this->assertTrue($newRoot['prefer-stable']);
+
+        $stable = ['version' => 'v2.0.0', 'version_normalized' => '2.0.0.0', 'require' => []];
+        $this->assertSame('beta', \pinToRelease(['minimum-stability' => 'beta'], $stable)['minimum-stability'], 'never tightened');
+    }
 }

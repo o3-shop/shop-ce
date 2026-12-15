@@ -42,7 +42,6 @@ use OxidEsales\Eshop\Core\Form\FormFieldsTrimmer;
 use OxidEsales\Eshop\Core\Form\UpdatableFieldsConstructor;
 use OxidEsales\Eshop\Core\Registry;
 use OxidEsales\Eshop\Core\Request;
-use OxidEsales\EshopCommunity\Application\Model\User;
 use Throwable;
 
 // defining login/logout states
@@ -850,13 +849,6 @@ class UserComponent extends BaseController
         $sPassword = $sPassword2 = $oUser->oxuser__oxpassword->value;
 
         try {
-            $newName = $aInvAddress['oxuser__oxusername'] ?? '';
-            if (
-                $this->isGuestUser($oUser)
-                && $this->isUserNameUpdated($oUser->oxuser__oxusername->value ?? '', $newName)
-            ) {
-                $this->deleteExistingGuestUser($newName);
-            }
             $oUser->changeUserData($sUserName, $sPassword, $sPassword2, $aInvAddress, $aDelAddress);
             // assigning to newsletter
             if (($blOptin = Registry::getRequest()->getRequestEscapedParameter('blnewssubscribed')) === null) {
@@ -1090,37 +1082,5 @@ class UserComponent extends BaseController
         }
 
         return $address;
-    }
-
-    /**
-     * @param User $user
-     * @return bool
-     */
-    private function isGuestUser(User $user): bool
-    {
-        return empty($user->oxuser__oxpassword->value);
-    }
-
-    /**
-     * @param string $currentName
-     * @param string $newName
-     * @return bool
-     */
-    private function isUserNameUpdated(string $currentName, string $newName): bool
-    {
-        return $currentName && $newName && $currentName !== $newName;
-    }
-
-    /**
-     * @param string $newName
-     * @throws Exception
-     */
-    private function deleteExistingGuestUser(string $newName): void
-    {
-        $existingUser = oxNew(\OxidEsales\Eshop\Application\Model\User::class);
-        $existingUser->load($existingUser->getIdByUserName($newName));
-        if ($this->isGuestUser($existingUser)) {
-            $existingUser->delete();
-        }
     }
 }

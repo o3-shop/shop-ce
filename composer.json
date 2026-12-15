@@ -2,7 +2,6 @@
     "name": "o3-shop/shop-ce",
     "description": "This package contains O3-Shop CE source code.",
     "type": "oxideshop",
-    "version": "dev-b-1.7",
     "keywords": ["o3-shop", "modules", "eShop"],
     "homepage": "https://www.o3-shop.com/",
     "license": "GPL-3.0-only",
@@ -24,8 +23,8 @@
         "php": "^8.2",
         "ext-pdo": "*",
         "ext-json": "*",
-        "phpmailer/phpmailer": "^v7.2.0",
-        "o3-shop/smarty": "~2.6.37",
+        "phpmailer/phpmailer": "^v7.4.0",
+        "o3-shop/smarty": "~2.6.38",
         "doctrine/dbal": "^2.13",
         "doctrine/collections": "^1.4.0",
         "monolog/monolog": "^v2.10",
@@ -42,21 +41,22 @@
         "symfony/finder": "^5.4",
         "symfony/filesystem": "^5.4",
         "vlucas/phpdotenv": "^5.5",
-        "o3-shop/shop-doctrine-migration-wrapper": "^v1.0.4",
-        "o3-shop/shop-db-views-generator": "^v1.0.0",
-        "o3-shop/shop-demodata-installer": "^v1.0.0",
-        "o3-shop/shop-composer-plugin": "^v1.2.0",
-        "o3-shop/shop-unified-namespace-generator": "^v1.0.0",
-        "o3-shop/shop-facts": "^v1.0.0",
-        "composer/composer": "^2.11",
+        "o3-shop/shop-doctrine-migration-wrapper": "^v2.0.0-beta1",
+        "o3-shop/shop-db-views-generator": "^v2.0.0-beta1",
+        "o3-shop/shop-demodata-installer": "^v2.0.0-beta1",
+        "o3-shop/shop-composer-plugin": "^v2.0.0-beta1",
+        "o3-shop/shop-unified-namespace-generator": "^v2.0.0-beta1",
+        "o3-shop/shop-facts": "^v2.0.0-beta1",
+        "composer/composer": "^2.11.4",
         "symfony/process": "^5.4",
-        "twig/twig": "^3.31.1"
+        "twig/twig": "^3.31.1",
+        "nikic/php-parser": "^5.0"
     },
     "require-dev": {
         "o3-shop/testing-library": "^v2.0.1",
         "incenteev/composer-parameter-handler": "~v2.0",
-        "o3-shop/shop-ide-helper": "^v1.0.0",
-        "squizlabs/php_codesniffer": "^3.13.6",
+        "o3-shop/shop-ide-helper": "^v2.0.0-beta1",
+        "squizlabs/php_codesniffer": "^4.0.4",
         "phpspec/prophecy": "^1.22",
         "rector/rector": "^2.9.2",
         "phpstan/phpstan": "^2.1",
@@ -79,7 +79,7 @@
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
-    "bin": ["bin/oe-console", "bin/release"],
+    "bin": ["bin/oe-console", "bin/release", "o3"],
     "scripts": {
         "post-install-cmd": [
             "OxidEsales\\EshopCommunity\\Core\\ShopVersionGenerator::generate",
@@ -93,7 +93,7 @@
             "OxidEsales\\EshopCommunity\\Core\\MigrationsRunner::run"
         ],
         "oe:ide-helper:generate": [
-            "if [ -f ./vendor/bin/oe-eshop-ide_helper ]; then oe-eshop-ide_helper; fi"
+            "@php o3 ide-helper"
         ]
     },
     "extra": {
@@ -118,7 +118,8 @@
         },
         "branch-alias": {
             "dev-b-1.6": "1.6-dev",
-            "dev-b-1.7": "1.7-dev"
+            "dev-b-1.7": "1.7-dev",
+            "dev-b-2.0": "2.0-dev"
         }
     },
     "archive": {

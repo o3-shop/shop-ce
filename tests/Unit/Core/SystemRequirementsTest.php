@@ -213,6 +213,31 @@ class SystemRequirementsTest extends \OxidTestCase
         $this->assertEquals(2, $systemRequirementsMock->checkServerPermissions());
     }
 
+    public function testCheckServerPermissionsBlocksAdminWhenEnvIsWritable()
+    {
+        $envFile = $this->createFile('.env', 'O3SHOP_CONF_DEBUG=0');
+        $systemRequirementsMock = $this
+            ->getMockBuilder(SystemRequirements::class)
+            ->setMethods(['isAdmin', 'getEnvFilePath'])
+            ->getMock();
+        $systemRequirementsMock->method('isAdmin')->willReturn(true);
+        $systemRequirementsMock->method('getEnvFilePath')->willReturn($envFile);
+
+        $this->assertEquals(0, $systemRequirementsMock->checkServerPermissions());
+    }
+
+    public function testCheckServerPermissionsBlocksSetupWhenEnvIsMissing()
+    {
+        $systemRequirementsMock = $this
+            ->getMockBuilder(SystemRequirements::class)
+            ->setMethods(['isAdmin', 'getEnvFilePath'])
+            ->getMock();
+        $systemRequirementsMock->method('isAdmin')->willReturn(false);
+        $systemRequirementsMock->method('getEnvFilePath')->willReturn('/does/not/exist/.env');
+
+        $this->assertEquals(0, $systemRequirementsMock->checkServerPermissions());
+    }
+
     public function testCheckServerPermissionsReturnsSetupBlockedStatusIfDirectoriesDoNotExist()
     {
         $systemRequirementsMock = $this
@@ -222,7 +247,13 @@ class SystemRequirementsTest extends \OxidTestCase
 
         $systemRequirementsMock->method('isAdmin')->willReturn(false);
 
-        $this->assertEquals(0, $systemRequirementsMock->checkServerPermissions('nonExistentSourcePath'));
+        // directories below /proc can never be created, so the check must report them missing
+        set_error_handler(static fn (): bool => true, E_USER_WARNING);
+        try {
+            $this->assertEquals(0, $systemRequirementsMock->checkServerPermissions('/proc/o3-nonexistent/'));
+        } finally {
+            restore_error_handler();
+        }
     }
 
     public function testCheckCollation()

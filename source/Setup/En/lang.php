@@ -54,7 +54,7 @@ $aLang = [
 'ERROR_BAD_DEMODATA'                            => 'ERROR: Issue while inserting this SQL statements: ',
 'ERROR_NO_DEMODATA_INSTALLED'                   => 'ERROR: Demo data package not installed. Please install the demo data first.',
 'NOTICE_NO_DEMODATA_INSTALLED'                  => 'Demo data package not installed. Please install the demo data first. See the Installation section in the README.md file for details.',
-'ERROR_CONFIG_FILE_IS_NOT_WRITABLE'             => 'ERROR: %s/config.inc.php' . ' not writeable!',
+'ERROR_CONFIG_FILE_IS_NOT_WRITABLE'             => 'ERROR: %s not writeable!',
 'ERROR_COULD_NOT_OPEN_CONFIG_FILE'              => 'Could not open %s for reading! Please consult our FAQ, forum or contact o3 Support staff!',
 'ERROR_COULD_NOT_FIND_FILE'                     => 'Setup could not find %s !',
 'ERROR_COULD_NOT_READ_FILE'                     => 'Setup could not open %s for reading!',
@@ -175,7 +175,7 @@ $aLang = [
 
 'ATTENTION'                                     => 'Attention, important',
 'SETUP_DIR_DELETE_NOTICE'                       => 'Due to security reasons remove setup directory if not yet done during installation.',
-'SETUP_CONFIG_PERMISSIONS'                      => 'Due to security reasons put your config.inc.php file to read-only mode!',
+'SETUP_CONFIG_PERMISSIONS'                      => 'Due to security reasons make your .env file read-only for the web server!',
 
 'SELECT_SETUP_LANG'                             => 'Installation language',
 'SELECT_PLEASE_CHOOSE'                          => 'Please choose',

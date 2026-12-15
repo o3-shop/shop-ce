@@ -194,6 +194,70 @@ class SearchTest extends \OxidTestCase
         $this->assertEquals('page/search/search.tpl', $n->render());
     }
 
+    /**
+     * Runs the search (init) for 'abc' and returns the sort argument handed to Search::getSearchArticles().
+     * The Search model is a module-like replacement that only records its arguments.
+     */
+    private function initAndCaptureSortArgument(array $requestParams = [])
+    {
+        $this->getConfig()->setConfigParam('bl_rssSearch', false);
+        $this->setRequestParameter('searchparam', 'abc');
+        foreach ($requestParams as $name => $value) {
+            $this->setRequestParameter($name, $value);
+        }
+
+        $captured = [];
+        $search = $this->getMock(\OxidEsales\Eshop\Application\Model\Search::class, ['getSearchArticles', 'getSearchArticleCount']);
+        $search->expects($this->once())->method('getSearchArticles')->will($this->returnCallback(
+            function () use (&$captured) {
+                $captured = func_get_args();
+
+                return oxNew(\OxidEsales\Eshop\Application\Model\ArticleList::class);
+            }
+        ));
+        \OxidEsales\Eshop\Core\UtilsObject::setClassInstance(\OxidEsales\Eshop\Application\Model\Search::class, $search);
+
+        $controller = $this->getMock(\OxidEsales\Eshop\Application\Controller\SearchController::class, ['_processListArticles', 'getDefaultSorting']);
+        $controller->method('getDefaultSorting')->willReturn(['sortby' => 'oxtitle', 'sortdir' => 'asc']);
+        try {
+            $controller->init();
+        } finally {
+            \OxidEsales\Eshop\Core\UtilsObject::resetClassInstances();
+        }
+
+        return $captured[4];
+    }
+
+    /**
+     * Default: the sorting is always handed to Search (pre-1.7.0 behaviour), so a module replacing Search gets it.
+     */
+    public function testInitPassesSortingToSearchOnFirstPageByDefault()
+    {
+        $this->assertSame('`oxtitle` asc', $this->initAndCaptureSortArgument());
+    }
+
+    /**
+     * Opt-in: the core relevance ranking is used on page 1 of a fresh search.
+     */
+    public function testInitLeavesSortingToCoreRelevanceOnFirstPageWhenEnabled()
+    {
+        $this->getConfig()->setConfigParam('blSearchRelevanceSort', true);
+
+        $this->assertFalse($this->initAndCaptureSortArgument());
+    }
+
+    public function testInitPassesSortingOnLaterPagesByDefault()
+    {
+        $this->assertSame('`oxtitle` asc', $this->initAndCaptureSortArgument(['pgNr' => 1]));
+    }
+
+    public function testInitPassesSortingOnLaterPagesWhenRelevanceEnabled()
+    {
+        $this->getConfig()->setConfigParam('blSearchRelevanceSort', true);
+
+        $this->assertSame('`oxtitle` asc', $this->initAndCaptureSortArgument(['pgNr' => 1]));
+    }
+
     public function testRenderRss()
     {
         $oRss = $this->getMock(\OxidEsales\Eshop\Application\Model\RssFeed::class, ['getSearchArticlesTitle', 'getSearchArticlesUrl']);

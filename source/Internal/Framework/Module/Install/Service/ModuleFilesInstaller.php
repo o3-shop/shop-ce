@@ -26,6 +26,7 @@ namespace OxidEsales\EshopCommunity\Internal\Framework\Module\Install\Service;
 use OxidEsales\EshopCommunity\Internal\Framework\FileSystem\FinderFactoryInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Module\Install\DataObject\OxidEshopPackage;
 use OxidEsales\EshopCommunity\Internal\Transition\Utility\BasicContextInterface;
+use OxidEsales\EshopCommunity\Internal\Transition\Utility\PublicLayout;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Finder\Finder;
 use Webmozart\PathUtil\Path;
@@ -52,7 +53,8 @@ class ModuleFilesInstaller implements ModuleFilesInstallerInterface
     public function __construct(
         BasicContextInterface $context,
         Filesystem $fileSystemService,
-        FinderFactoryInterface $finderFactory
+        FinderFactoryInterface $finderFactory,
+        private ?bool $publicLayout = null
     ) {
         $this->context = $context;
         $this->fileSystemService = $fileSystemService;
@@ -64,6 +66,11 @@ class ModuleFilesInstaller implements ModuleFilesInstallerInterface
      */
     public function install(OxidEshopPackage $package): void
     {
+        if ($this->publicLayout ?? PublicLayout::isUsedBy($this->context->getShopRootPath())) {
+            $this->linkPackage($package);
+            return;
+        }
+
         $finder = $this->getFinder($package->getPackageSourcePath(), $package->getBlackListFilters());
 
         $this->fileSystemService->mirror(
@@ -71,6 +78,24 @@ class ModuleFilesInstaller implements ModuleFilesInstallerInterface
             $this->getTargetPath($package),
             $finder,
             ['override' => true]
+        );
+    }
+
+    /**
+     * Public layout: the module stays in vendor/, modules/<target> only points to it.
+     * shortcut: relative symlinks need a filesystem that supports them (not plain Windows), add a copy fallback when needed.
+     */
+    private function linkPackage(OxidEshopPackage $package): void
+    {
+        $targetPath = $this->getTargetPath($package);
+        if (!is_link($targetPath) && file_exists($targetPath)) {
+            // a copy left by the legacy layout
+            $this->fileSystemService->remove($targetPath);
+        }
+
+        $this->fileSystemService->symlink(
+            Path::makeRelative($package->getPackageSourcePath(), dirname($targetPath)),
+            $targetPath
         );
     }
 

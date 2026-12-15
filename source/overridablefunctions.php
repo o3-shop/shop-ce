@@ -32,7 +32,7 @@ if (!function_exists('redirectIfShopNotConfigured')) {
      */
     function redirectIfShopNotConfigured()
     {
-        $configFileName = __DIR__ . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . ESHOP_CONFIG_FILE;
+        $configFileName = INSTALLATION_ROOT_PATH . DIRECTORY_SEPARATOR . ESHOP_CONFIG_FILE;
 
         if (file_exists($configFileName) && strpos(file_get_contents($configFileName), '<dbHost') === false) {
             return;
@@ -63,6 +63,19 @@ if (!function_exists('getShopBasePath')) {
     function getShopBasePath()
     {
         return OX_BASE_PATH;
+    }
+}
+
+if (!function_exists('getShopConfigDir')) {
+    /**
+     * Returns the directory of the project's bootstrap.custom.php: config/ in the public layout,
+     * the shop base path otherwise. The settings themselves come from .env.
+     *
+     * @return string
+     */
+    function getShopConfigDir()
+    {
+        return O3_PUBLIC_LAYOUT ? INSTALLATION_ROOT_PATH . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR : getShopBasePath();
     }
 }
 

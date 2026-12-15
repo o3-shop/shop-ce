@@ -235,6 +235,30 @@ class NavigationTest extends \OxidTestCase
         $this->assertStringContainsString($latestVersion, $actual);
     }
 
+    public function testConfigurationWarningsForWritableEnvAndLegacyConfigFiles(): void
+    {
+        $envFile = $this->createFile('.env', 'O3SHOP_CONF_DEBUG=0');
+        $shopDir = dirname($this->createFile('config.inc.php', '<?php'));
+        $method = new \ReflectionMethod(NavigationController::class, 'getConfigurationWarnings');
+        $method->setAccessible(true);
+
+        $warnings = $method->invoke(oxNew(NavigationController::class), $envFile, $shopDir);
+
+        $this->assertCount(2, $warnings);
+        $this->assertStringContainsString('.env', $warnings[0]);
+        $this->assertStringContainsString('source/config.inc.php', $warnings[1]);
+    }
+
+    public function testConfigurationWarningForMissingEnv(): void
+    {
+        $method = new \ReflectionMethod(NavigationController::class, 'getConfigurationWarnings');
+        $method->setAccessible(true);
+
+        $warnings = $method->invoke(oxNew(NavigationController::class), '/does/not/exist/.env', '/does/not/exist');
+
+        $this->assertCount(1, $warnings);
+    }
+
     public function testStartUpChecksIncludeTwigCompatibilityWarnings()
     {
         $view = $this->getMock(NavigationController::class, ['getTwigCompatibilityWarnings']);

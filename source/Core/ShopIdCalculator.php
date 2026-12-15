@@ -66,7 +66,7 @@ class ShopIdCalculator
         if (Registry::instanceExists(\OxidEsales\Eshop\Core\ConfigFile::class)) {
             $config = Registry::get(\OxidEsales\Eshop\Core\ConfigFile::class);
         } else {
-            $config = new \OxidEsales\Eshop\Core\ConfigFile(getShopBasePath() . '/config.inc.php');
+            $config = new \OxidEsales\Eshop\Core\ConfigFile();
             Registry::set(\OxidEsales\Eshop\Core\ConfigFile::class, $config);
         }
         return $config->getVar('sConfigKey') ?: Config::DEFAULT_CONFIG_KEY;

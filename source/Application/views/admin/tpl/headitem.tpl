@@ -9,15 +9,16 @@
   <link rel="shortcut icon" href="[{$oViewConf->getBaseDir()}]favicon.ico">
 
   [{block name="admin_headitem_inccss"}]
-        <link rel="stylesheet" href="[{$oViewConf->getResourceUrl()}]main.css">
-        <link rel="stylesheet" href="[{$oViewConf->getResourceUrl()}]colors_[{$oViewConf->getEdition()|lower}].css">
-        <link rel="stylesheet" type="text/css" href="[{$oViewConf->getResourceUrl()}]yui/build/assets/skins/sam/container.css">
+        <link rel="stylesheet" href="[{$oViewConf->getResourceUrl('main.css')}]">
+        [{assign var="sColorsCss" value=$oViewConf->getEdition()|lower|string_format:"colors_%s.css"}]
+        <link rel="stylesheet" href="[{$oViewConf->getResourceUrl($sColorsCss)}]">
+        <link rel="stylesheet" type="text/css" href="[{$oViewConf->getResourceUrl('yui/build/assets/skins/sam/container.css')}]">
   [{/block}]
 
   [{block name="admin_headitem_incjs"}]
-      <script type="text/javascript" src="[{$oViewConf->getResourceUrl()}]yui/build/utilities/utilities.js"></script>
-      <script type="text/javascript" src="[{$oViewConf->getResourceUrl()}]yui/build/container/container-min.js"></script>
-      <script type="text/javascript" src="[{$oViewConf->getResourceUrl()}]yui/oxid-help.js"></script>
+      <script type="text/javascript" src="[{$oViewConf->getResourceUrl('yui/build/utilities/utilities.js')}]"></script>
+      <script type="text/javascript" src="[{$oViewConf->getResourceUrl('yui/build/container/container-min.js')}]"></script>
+      <script type="text/javascript" src="[{$oViewConf->getResourceUrl('yui/oxid-help.js')}]"></script>
   [{/block}]
 
   [{block name="admin_headitem_js"}]

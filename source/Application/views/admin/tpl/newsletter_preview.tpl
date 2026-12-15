@@ -3,7 +3,7 @@
 <head>
   <title></title>
   <meta http-equiv="Content-Type" content="text/html; charset=[{$charset}]">
-  <link rel="stylesheet" href="[{$oViewConf->getResourceUrl()}]preview.css">
+  <link rel="stylesheet" href="[{$oViewConf->getResourceUrl('preview.css')}]">
 </head>
 <body>
 

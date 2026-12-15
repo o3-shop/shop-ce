@@ -22,11 +22,22 @@
 error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE);
 ini_set('display_errors', '0');
 
-define('INSTALLATION_ROOT_PATH', dirname(__DIR__));
-define('OX_BASE_PATH', INSTALLATION_ROOT_PATH . DIRECTORY_SEPARATOR . 'source' . DIRECTORY_SEPARATOR);
-define('OX_LOG_FILE', OX_BASE_PATH . 'log' . DIRECTORY_SEPARATOR . 'oxideshop.log');
-define('OX_OFFLINE_FILE', OX_BASE_PATH . 'offline.html');
-define('VENDOR_PATH', INSTALLATION_ROOT_PATH . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR);
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'paths.php';
+
+/**
+ * Maintenance mode ("php o3 shop:maintenance on"): the storefront answers 503 before any shop code loads,
+ * because vendor/ may be mid-update. The admin and the CLI keep working.
+ */
+if (PHP_SAPI !== 'cli' && !defined('OX_IS_ADMIN') && is_file(INSTALLATION_ROOT_PATH . '/var/maintenance')) {
+    if (!headers_sent()) {
+        header('HTTP/1.1 503 Service Unavailable');
+        header('Retry-After: 3600');
+    }
+    if (is_readable(OX_OFFLINE_FILE)) {
+        readfile(OX_OFFLINE_FILE);
+    }
+    exit;
+}
 
 /**
  * Provide a handler for catchable fatal errors, like failed requirement of files.
@@ -144,7 +155,7 @@ class BootstrapConfigFileReader
      */
     public function __construct()
     {
-        include OX_BASE_PATH . 'config.inc.php';
+        include \OxidEsales\EshopCommunity\Core\ConfigFile::getCoreConfigFilePath();
     }
 
     /**
@@ -160,23 +171,13 @@ class BootstrapConfigFileReader
 // phpcs:enable
 
 /**
- * Ensure shop config and autoload files are available.
+ * Ensure the autoload file is available. The configuration is read from .env
+ * by the core config file, which needs the composer autoloader.
  */
-$configMissing = !is_readable(OX_BASE_PATH . 'config.inc.php');
-if ($configMissing || !is_readable(VENDOR_PATH . 'autoload.php')) {
-    if ($configMissing) {
-        $message = sprintf(
-            "Error: Config file '%s' could not be found! Please use '%s.dist' to make a copy.",
-            OX_BASE_PATH . 'config.inc.php',
-            OX_BASE_PATH . 'config.inc.php'
-        );
-    } else {
-        $message = "Error: Autoload file missing. Make sure you have ran the 'composer install' command.";
-    }
-
-    trigger_error($message, E_USER_ERROR);
+if (!is_readable(VENDOR_PATH . 'autoload.php')) {
+    trigger_error("Error: Autoload file missing. Make sure you have ran the 'composer install' command.", E_USER_ERROR);
 }
-unset($configMissing);
+require_once VENDOR_PATH . 'autoload.php';
 
 /**
  * Turn on display errors for debug mode
@@ -233,7 +234,7 @@ spl_autoload_register([\OxidEsales\EshopCommunity\Core\Autoload\ModuleAutoload::
  * Store the shop configuration in the Registry prior including the custom bootstrap functionality.
  * Like this the shop configuration is available there.
  */
-$configFile = new \OxidEsales\Eshop\Core\ConfigFile(OX_BASE_PATH . 'config.inc.php');
+$configFile = new \OxidEsales\Eshop\Core\ConfigFile();
 \OxidEsales\Eshop\Core\Registry::set(\OxidEsales\Eshop\Core\ConfigFile::class, $configFile);
 
 /**
@@ -301,7 +302,7 @@ unset($debugMode);
  * Generic utility method file.
  * The global object factory function oxNew is defined here.
  */
-require_once OX_BASE_PATH . 'oxfunctions.php';
+require_once O3_SOURCE_PATH . 'oxfunctions.php';
 
 /**
  * Custom bootstrap functionality.
@@ -314,7 +315,7 @@ if (@is_readable(OX_BASE_PATH . 'modules/functions.php')) {
  * The functions defined conditionally in this file may have been overwritten in 'modules/functions.php',
  * so their functionality may have changed completely.
  */
-require_once OX_BASE_PATH . 'overridablefunctions.php';
+require_once O3_SOURCE_PATH . 'overridablefunctions.php';
 
 //sets default PHP ini params
 ini_set('session.name', 'sid');
@@ -322,16 +323,47 @@ ini_set('session.use_cookies', 0);
 ini_set('session.use_trans_sid', 0);
 ini_set('url_rewriter.tags', '');
 
+if (!defined('OX_OFFLINE_RETRY_AFTER')) {
+    define('OX_OFFLINE_RETRY_AFTER', 3600);
+}
+
+if (!function_exists('oxGetOfflinePageHeaders')) {
+    /**
+     * Headers of the offline page: 503 (+ Retry-After) for maintenance or a database error, 500 otherwise.
+     *
+     * @param int $statusCode 503 or 500
+     *
+     * @return string[]
+     */
+    function oxGetOfflinePageHeaders($statusCode = 500)
+    {
+        if (503 === (int) $statusCode) {
+            return [
+                'HTTP/1.1 503 Service Unavailable',
+                'Retry-After: ' . OX_OFFLINE_RETRY_AFTER,
+                'Connection: close',
+            ];
+        }
+
+        return ['HTTP/1.1 500 Internal Server Error', 'Connection: close'];
+    }
+}
+
 if (!function_exists('oxTriggerOfflinePageDisplay')) {
     /**
      * Bulletproof offline page loader
+     *
+     * @param int $statusCode 503 for maintenance / database errors, 500 (default) for unexpected errors
      */
-    function oxTriggerOfflinePageDisplay()
+    function oxTriggerOfflinePageDisplay($statusCode = 500)
     {
         // Do not display the offline page, if this running in CLI mode
         if ('cli' !== strtolower(php_sapi_name())) {
-            header('HTTP/1.1 500 Internal Server Error');
-            header('Connection: close');
+            if (!headers_sent()) {
+                foreach (oxGetOfflinePageHeaders($statusCode) as $header) {
+                    header($header);
+                }
+            }
 
             /**
              * Render an error message.
@@ -375,6 +407,6 @@ function writeToLog($message)
  * The is_readable() guard means no error or warning is raised when the file
  * is absent (the default state of the repository).
  */
-if (is_readable(OX_BASE_PATH . 'bootstrap.custom.php')) {
-    require OX_BASE_PATH . 'bootstrap.custom.php';
+if (is_readable(getShopConfigDir() . 'bootstrap.custom.php')) {
+    require getShopConfigDir() . 'bootstrap.custom.php';
 }

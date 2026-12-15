@@ -36,7 +36,7 @@
  */
 $aLang = [
     'charset' => 'UTF-8',
-    'HELP_ALTERNATIVE_IMAGE_SERVER_NOTE' => 'In der Konfigurationsdatei config.inc.php kann mit den Parametern <i>sAltImageUrl</i> und <i>sSSLAltImageUrl</i> eine URL zu einem externen Bilder-Server gesetzt werden. Dadurch werden alle Artikelbilder von diesem alternativen Server geladen. Alle hochgeladenen Dateien werden jedoch lokal gespeichert, so dass sie manuell oder per Script mit dem externen Server synchronisiert werden müssen.',
+    'HELP_ALTERNATIVE_IMAGE_SERVER_NOTE' => 'In der .env kann mit den Variablen <i>O3SHOP_CONF_ALTIMAGEURL</i> und <i>O3SHOP_CONF_SSLALTIMAGEURL</i> eine URL zu einem externen Bilder-Server gesetzt werden. Dadurch werden alle Artikelbilder von diesem alternativen Server geladen. Alle hochgeladenen Dateien werden jedoch lokal gespeichert, so dass sie manuell oder per Script mit dem externen Server synchronisiert werden müssen.',
     'HELP_ARTICLE_EXTEND_BLFIXEDPRICE' => 'Der Wunschpreis kann für diesen Artikel ausgeschaltet werden.',
     'HELP_ARTICLE_EXTEND_BPRICE' => 'Geben Sie den UVP hier an.',
     'HELP_ARTICLE_EXTEND_EXTURL' => 'Bei <span class="navipath_or_inputname">Externe URL</span> können Sie einen Link eingeben, wo weitere Informationen zu dem Artikel erhältlich sind (z. B. auf der Hersteller-Website). Bei <span class="navipath_or_inputname">Text für ext. URL</span> können Sie den Text eingeben, der verlinkt wird (z. B. <span class="userinput_or_code">weitere Informationen vom Hersteller</span>).',
@@ -315,6 +315,7 @@ $aLang = [
     'HELP_SHOP_CONFIG_RSSSELECTED' => 'Legt fest, welche RSS-Feeds im Shop angezeigt und verlinkt werden.',
     'HELP_SHOP_CONFIG_RSSTOPSHOP' => 'Aktiviert den RSS-Feed für die Top-Artikel des Shops.',
     'HELP_SHOP_CONFIG_SEARCHFIELDS' => 'Hier können Sie die Datenbankfelder der Artikel eingeben, in denen gesucht wird. Geben Sie pro Zeile nur ein Datenbankfeld ein.<br>Die am häufigsten benötigten Einträge sind:<ul><li>oxtitle = Titel (Name) der Artikel</li><li>oxshortdesc = Kurzbeschreibung der Artikel</li><li>oxsearchkeys = Suchwörter, die bei den Artikeln eingetragen sind</li><li>oxartnum = Artikelnummern</li>',
+    'HELP_SHOP_CONFIG_SEARCHRELEVANCESORT' => 'Sortiert die Ergebnisse einer neuen Suche auf der ersten Ergebnisseite nach Relevanz (Reihenfolge der Suchfelder), solange keine Sortierung gewählt ist. Ausgeschaltet lassen, wenn ein Modul die Suche ersetzt und eine eigene Sortierung mitbringt.',
     'HELP_SHOP_CONFIG_SEARCHSUGGEST' => 'Aktiviert oder deaktiviert das Dropdown-Menü mit Suchvorschlägen, das beim Tippen im Suchfeld angezeigt wird.',
     'HELP_SHOP_CONFIG_SEARCHSUGGESTCOUNT' => 'Legt die maximale Anzahl der Einträge fest, die im Such-Vorschau Dropdown angezeigt werden.',
     'HELP_SHOP_CONFIG_SETORDELETECURRENCY' => 'Hier können Sie Währungen hinzufügen oder entfernen. Jede Zeile enthält Währungsparameter, die durch das Symbol @ getrennt werden.<br /><br /><ul><li>Währungsabkürzung laut ISO 4217 (z.B. EUR)</li><li>Wechselkurs zur Basiswährung mit dem Wert 1.00</li><li>Dezimaltrennzeichen</li><li>Tausendertrennzeichen</li><li>Währungszeichen</li><li>Anzahl der Nachkommastellen</li><li>optionaler Parameter "Front". Falls angegeben, wird die Währungsabkürzung vor dem Preis angezeigt.</li></ul>',

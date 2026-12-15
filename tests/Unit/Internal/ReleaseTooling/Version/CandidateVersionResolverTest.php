@@ -32,7 +32,7 @@ class CandidateVersionResolverTest extends TestCase
     private function resolverWith(array $tags, ?string $branchHead = null, string $branchName = 'b-1.6'): CandidateVersionResolver
     {
         $repos = new InMemoryRepoIntrospector([
-            'o3-shop/shop-facts' => [
+            'o3-shop/usercentrics' => [
                 'tags' => $tags,
                 'branches' => [$branchName => $branchHead],
             ],
@@ -48,7 +48,7 @@ class CandidateVersionResolverTest extends TestCase
             ['v1.0.4' => 'sha-pinned'],
             'sha-pinned',
         );
-        $resolution = $resolver->resolve('o3-shop/shop-facts', 'v1.0.4', 'v1.6.1-RC1', 'b-1.6');
+        $resolution = $resolver->resolve('o3-shop/usercentrics', 'v1.0.4', 'v1.6.1-RC1', 'b-1.6');
 
         $this->assertSame(VersionResolution::CASE_UNCHANGED, $resolution->case());
         $this->assertSame('v1.0.4', $resolution->chosenVersion());
@@ -60,7 +60,7 @@ class CandidateVersionResolverTest extends TestCase
             ['v1.4.0' => 'sha'],
             'sha',
         );
-        $resolution = $resolver->resolve('o3-shop/shop-facts', '^v1.4.0', 'v1.6.1-RC1', 'b-1.6');
+        $resolution = $resolver->resolve('o3-shop/usercentrics', '^v1.4.0', 'v1.6.1-RC1', 'b-1.6');
 
         $this->assertSame(VersionResolution::CASE_UNCHANGED, $resolution->case());
         $this->assertSame('^v1.4.0', $resolution->chosenVersion());
@@ -74,7 +74,7 @@ class CandidateVersionResolverTest extends TestCase
             ['v1.0.4' => 'sha-old', 'v1.0.5' => 'sha-new'],
             'sha-new',
         );
-        $resolution = $resolver->resolve('o3-shop/shop-facts', 'v1.0.4', 'v1.6.1-RC1', 'b-1.6');
+        $resolution = $resolver->resolve('o3-shop/usercentrics', 'v1.0.4', 'v1.6.1-RC1', 'b-1.6');
 
         $this->assertSame(VersionResolution::CASE_USABLE_TAG, $resolution->case());
         $this->assertSame('v1.0.5', $resolution->chosenVersion());
@@ -90,10 +90,59 @@ class CandidateVersionResolverTest extends TestCase
             ],
             'sha-newer',
         );
-        $resolution = $resolver->resolve('o3-shop/shop-facts', 'v1.0.4', 'v1.6.1-RC1', 'b-1.6');
+        $resolution = $resolver->resolve('o3-shop/usercentrics', 'v1.0.4', 'v1.6.1-RC1', 'b-1.6');
 
         $this->assertSame(VersionResolution::CASE_USABLE_TAG, $resolution->case());
         $this->assertSame('v1.1.0', $resolution->chosenVersion());
+    }
+
+    /**
+     * o3-shop/o3-shop#301: the tags carry a `v`, the pin at --from doesn't.
+     *
+     * @dataProvider bareFromPinOlderThanLatestTagProvider
+     */
+    public function testCaseUsableTagWhenFromPinWithoutVPrefixIsOlderThanLatestTag(
+        string $fromPin,
+        string $latestTag
+    ): void {
+        $resolver = $this->resolverWith([$latestTag => 'sha-latest'], 'sha-latest');
+        $resolution = $resolver->resolve('o3-shop/usercentrics', $fromPin, 'v1.6.1-RC1', 'b-1.6');
+
+        $this->assertSame(VersionResolution::CASE_USABLE_TAG, $resolution->case());
+        $this->assertSame($latestTag, $resolution->chosenVersion());
+    }
+
+    public function bareFromPinOlderThanLatestTagProvider(): array
+    {
+        return [
+            'caret, new major' => ['^1.2.0', 'v2.0.1'],
+            'caret, new patch' => ['^1.0.0', 'v1.0.2'],
+            'two-part caret' => ['^1.0', 'v1.0.2'],
+            'tilde' => ['~2.6.34', 'v2.6.37'],
+            'exact' => ['1.0.4', 'v1.0.5'],
+        ];
+    }
+
+    /**
+     * @dataProvider fromPinEqualToLatestTagProvider
+     */
+    public function testCaseUnchangedWhenFromPinEqualsLatestTagWithOrWithoutVPrefix(string $fromPin): void
+    {
+        $resolver = $this->resolverWith(['v1.0.0' => 'sha'], 'sha');
+        $resolution = $resolver->resolve('o3-shop/usercentrics', $fromPin, 'v1.6.1-RC1', 'b-1.6');
+
+        $this->assertSame(VersionResolution::CASE_UNCHANGED, $resolution->case());
+        $this->assertSame($fromPin, $resolution->chosenVersion());
+    }
+
+    public function fromPinEqualToLatestTagProvider(): array
+    {
+        return [
+            'bare caret' => ['^1.0.0'],
+            'two-part caret' => ['^1.0'],
+            'v-prefixed caret' => ['^v1.0.0'],
+            'bare exact' => ['1.0.0'],
+        ];
     }
 
     /* ---------- Case 3 — Changed-without-usable-tag ---------- */
@@ -104,7 +153,7 @@ class CandidateVersionResolverTest extends TestCase
             ['v1.0.4' => 'sha-tagged'],
             'sha-newer-than-tag',
         );
-        $resolution = $resolver->resolve('o3-shop/shop-facts', 'v1.0.4', 'v1.6.1-RC1', 'b-1.6');
+        $resolution = $resolver->resolve('o3-shop/usercentrics', 'v1.0.4', 'v1.6.1-RC1', 'b-1.6');
 
         $this->assertSame(VersionResolution::CASE_NEEDS_NEW_TAG, $resolution->case());
         $this->assertNull($resolution->chosenVersion());
@@ -116,7 +165,7 @@ class CandidateVersionResolverTest extends TestCase
             [],
             'sha-initial',
         );
-        $resolution = $resolver->resolve('o3-shop/shop-facts', 'v1.0.4', 'v1.6.1-RC1', 'b-1.6');
+        $resolution = $resolver->resolve('o3-shop/usercentrics', 'v1.0.4', 'v1.6.1-RC1', 'b-1.6');
 
         $this->assertSame(VersionResolution::CASE_NEEDS_NEW_TAG, $resolution->case());
         $this->assertNull($resolution->chosenVersion());
@@ -130,7 +179,7 @@ class CandidateVersionResolverTest extends TestCase
             ['v1.0.4' => 'sha-old', 'v1.1.0-RC3' => 'sha-rc'],
             'sha-rc',
         );
-        $resolution = $resolver->resolve('o3-shop/shop-facts', 'v1.0.4', 'v1.7.0', 'b-1.6');
+        $resolution = $resolver->resolve('o3-shop/usercentrics', 'v1.0.4', 'v1.7.0', 'b-1.6');
 
         $this->assertSame(VersionResolution::CASE_NEEDS_NEW_TAG, $resolution->case());
     }
@@ -141,7 +190,7 @@ class CandidateVersionResolverTest extends TestCase
             ['v1.0.4' => 'sha-old', 'v1.1.0-RC3' => 'sha-rc'],
             'sha-rc',
         );
-        $resolution = $resolver->resolve('o3-shop/shop-facts', 'v1.0.4', 'v1.7.0-RC4', 'b-1.6');
+        $resolution = $resolver->resolve('o3-shop/usercentrics', 'v1.0.4', 'v1.7.0-RC4', 'b-1.6');
 
         $this->assertSame(VersionResolution::CASE_USABLE_TAG, $resolution->case());
         $this->assertSame('v1.1.0-RC3', $resolution->chosenVersion());
@@ -153,7 +202,7 @@ class CandidateVersionResolverTest extends TestCase
             ['v1.0.4' => 'sha-old', 'v1.1.0' => 'sha-final'],
             'sha-final',
         );
-        $resolution = $resolver->resolve('o3-shop/shop-facts', 'v1.0.4', 'v1.7.0-RC4', 'b-1.6');
+        $resolution = $resolver->resolve('o3-shop/usercentrics', 'v1.0.4', 'v1.7.0-RC4', 'b-1.6');
 
         $this->assertSame(VersionResolution::CASE_USABLE_TAG, $resolution->case());
         $this->assertSame('v1.1.0', $resolution->chosenVersion());
@@ -165,7 +214,7 @@ class CandidateVersionResolverTest extends TestCase
             ['v1.0.4' => 'sha-old', 'v1.1.0' => 'sha-final'],
             'sha-final',
         );
-        $resolution = $resolver->resolve('o3-shop/shop-facts', 'v1.0.4', 'v1.7.0', 'b-1.6');
+        $resolution = $resolver->resolve('o3-shop/usercentrics', 'v1.0.4', 'v1.7.0', 'b-1.6');
 
         $this->assertSame(VersionResolution::CASE_USABLE_TAG, $resolution->case());
         $this->assertSame('v1.1.0', $resolution->chosenVersion());
@@ -221,7 +270,7 @@ class CandidateVersionResolverTest extends TestCase
             ],
             'sha-pinned',
         );
-        $resolution = $resolver->resolve('o3-shop/shop-facts', 'v1.0.4', 'v1.6.1-RC1', 'b-1.6');
+        $resolution = $resolver->resolve('o3-shop/usercentrics', 'v1.0.4', 'v1.6.1-RC1', 'b-1.6');
 
         $this->assertSame(VersionResolution::CASE_UNCHANGED, $resolution->case());
         $this->assertSame('v1.0.4', $resolution->chosenVersion());
@@ -292,7 +341,7 @@ class CandidateVersionResolverTest extends TestCase
             'sha-126',
             'b-1.7',
         );
-        $resolution = $resolver->resolve('o3-shop/shop-facts', 'v1.2.6', 'v1.7.3', 'b-1.7');
+        $resolution = $resolver->resolve('o3-shop/usercentrics', 'v1.2.6', 'v1.7.3', 'b-1.7');
 
         $this->assertSame(VersionResolution::CASE_UNCHANGED, $resolution->case());
         $this->assertSame('v1.2.6', $resolution->latestTag());
@@ -304,7 +353,7 @@ class CandidateVersionResolverTest extends TestCase
  *
  * Fixture shape:
  *   [
- *     'o3-shop/shop-facts' => [
+ *     'o3-shop/usercentrics' => [
  *       'tags'     => ['v1.0.4' => 'sha-a', 'v1.0.5' => 'sha-b'],
  *       'branches' => ['b-1.6' => 'sha-b'],
  *     ],

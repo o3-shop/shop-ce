@@ -6,7 +6,7 @@ central syslog server instead of, or next to, the file. Without a host nothing c
 
 ## Configuration
 
-Environment variables (`.env`, or real container environment), read by `config.inc.php` into `aLogSyslog`:
+Environment variables (`.env`, or real container environment), read by the core `source/Core/config.inc.php` into `aLogSyslog`:
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -19,7 +19,7 @@ Environment variables (`.env`, or real container environment), read by `config.i
 | `O3SHOP_CONF_LOG_SYSLOG_PHP_ERRORS` | `1` | Also send PHP warnings/errors to syslog (only while a host is set). |
 | `O3SHOP_CONF_LOG_FILE` | `1` | `0` switches `oxideshop.log` off. Only honoured while syslog works. |
 
-An existing `config.inc.php` needs the `aLogSyslog` block from `config.inc.php.dist`; without it, syslog stays off.
+Existing shops need no config change: the core config file reads the variables, so only `.env` is touched.
 Invalid values (unknown transport, port, level) are reported to PHP's error log and syslog stays off.
 
 ## Behaviour

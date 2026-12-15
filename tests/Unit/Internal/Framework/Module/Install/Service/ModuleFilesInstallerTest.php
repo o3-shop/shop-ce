@@ -86,6 +86,43 @@ class ModuleFilesInstallerTest extends TestCase
         $moduleCopyService->install($package);
     }
 
+    public function testPublicLayoutLinksThePackageInsteadOfCopying(): void
+    {
+        vfsStream::setup();
+        $package = new OxidEshopPackage('myvendor/mymodule', '/project/vendor/myvendor/mymodule');
+        $package->setTargetDirectory('myvendor/mymodule');
+
+        $context = $this->getMockBuilder(BasicContextInterface::class)->getMock();
+        $context->method('getModulesPath')->willReturn('/project/modules');
+
+        $fileSystem = $this->getMockBuilder(Filesystem::class)->getMock();
+        $fileSystem->expects($this->never())->method('mirror');
+        $fileSystem
+            ->expects($this->once())
+            ->method('symlink')
+            ->with('../../vendor/myvendor/mymodule', '/project/modules/myvendor/mymodule');
+
+        $finderFactory = $this->getMockBuilder(FinderFactoryInterface::class)->getMock();
+        (new ModuleFilesInstaller($context, $fileSystem, $finderFactory, true))->install($package);
+    }
+
+    public function testPublicLayoutReplacesAnOldCopyWithTheLink(): void
+    {
+        $root = vfsStream::setup('root', null, ['modules' => ['myvendor' => ['mymodule' => ['metadata.php' => '']]]]);
+        $package = new OxidEshopPackage('myvendor/mymodule', $root->url() . '/vendor/myvendor/mymodule');
+        $package->setTargetDirectory('myvendor/mymodule');
+
+        $context = $this->getMockBuilder(BasicContextInterface::class)->getMock();
+        $context->method('getModulesPath')->willReturn($root->url() . '/modules');
+
+        $fileSystem = $this->getMockBuilder(Filesystem::class)->getMock();
+        $fileSystem->expects($this->once())->method('remove')->with($root->url() . '/modules/myvendor/mymodule');
+        $fileSystem->expects($this->once())->method('symlink');
+
+        $finderFactory = $this->getMockBuilder(FinderFactoryInterface::class)->getMock();
+        (new ModuleFilesInstaller($context, $fileSystem, $finderFactory, true))->install($package);
+    }
+
     /**
      * @return BasicContextInterface
      */

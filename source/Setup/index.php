@@ -21,7 +21,7 @@
 
 namespace OxidEsales\EshopCommunity\Setup;
 
-require_once '../bootstrap.php';
+require_once __DIR__ . '/../bootstrap.php';
 
 /** moduleAutoload must be unregistered, as it would trigger a database connection, which is not yet available */
 $moduleAutoload = \OxidEsales\EshopCommunity\Core\Autoload\ModuleAutoload::class ;
@@ -29,7 +29,7 @@ spl_autoload_unregister([$moduleAutoload, 'autoload']);
 
 error_reporting((E_ALL ^ E_NOTICE) | E_STRICT);
 
-require_once 'functions.php';
+require_once __DIR__ . '/functions.php';
 
 $oDispatcher = new Dispatcher();
 $oDispatcher->run();

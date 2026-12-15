@@ -41,6 +41,7 @@ session never counts.
 | E | closing the milestone (final only) | public bookkeeping |
 | F | the docs branch and commit (final only) | git writes |
 | G | pushing the docs branch and opening the PR | outward-facing |
+| H | tagging the docs repo after the docs PR is merged (final only) | public tag; Read the Docs builds a version from it and moves `stable` |
 
 Never run `bin/release` without `--dry-run` before gate B.
 
@@ -232,6 +233,11 @@ Give the user, from the gated log:
    (`gh api repos/<github repo>/compare/<tag>...<branch> --jq '.commits[].commit.message'`)
    so the user can confirm they belong in this release. Unfinished work merged
    to a leaf's release branch ships otherwise.
+   **Stop** if a row's note names a tag of another line (e.g.
+   `beyond v2.0.0-beta3` while cutting 1.7.x) or a cut changes a package's
+   major (`v1.0.6 -> v2.0.1`): the planner took a newer line's tags as the
+   latest (o3-shop/o3-shop#308). v1.7.4 was promoted from its last RC by hand
+   for this reason.
 6. **RC or final:** for an RC, no merge-back PRs are opened, the milestone stays
    open and the docs aren't updated.
 
@@ -286,12 +292,12 @@ the log:
 **Publish.** List every draft (package, GitHub repo from the URL, tag from the
 progress line, URL) and
 ask once for approval to publish them all. `bin/release` creates every draft
-with `prerelease=false`, title = tag; the flags are set here, per tag, not per
-shop version:
+with title = tag and already marks pre-release tags `--prerelease --latest=false`;
+the final-tag flags are set here, per tag, not per shop version:
 
 | Release | Flags | Title |
 |---|---|---|
-| pre-release tag (`-RC<n>`, `-alpha`, `-beta`, `-dev`, `-preview`, `-pre`, `-p`; `MergeBackPolicy::PRE_RELEASE_PATTERN`) | `--prerelease --latest=false` | tag |
+| pre-release tag (`-RC<n>`, `-alpha`, `-beta`, `-dev`; Composer stability via `CandidateVersionResolver::isPreRelease()`, so `-p1` is stable) | `--prerelease --latest=false` (set by `bin/release`) | tag |
 | final tag, highest final in its repo | `--prerelease=false --latest` | tag |
 | final tag on an older line | `--prerelease=false --latest=false` | tag |
 | `o3-shop/o3-shop`, final | as above | see below |
@@ -379,8 +385,10 @@ commit the changes below), and on a yes:
    published (drafts don't appear), run
    `GH_TOKEN=$(gh auth token) python3 tools/fetch_releases.py` and commit
    `source/WhatsChanged.md`.
-3. Version constraints in `source/User/Installation/NewInstallation.md` on a
-   new minor or major.
+3. `source/User/Installation/NewInstallation.md`: the `~X.Y.Z` constraint in
+   the `composer create-project` command and its note, on **every** final
+   release (`~1.7.4` for v1.7.4), so the page names the current release. Other
+   install constraints only on a new minor or major.
 4. Every example version (Step 13, item 4). Then grep for the examples the
    previous docs update used: the old `--to` (= `FROM`), the old `--from` (the
    final before `FROM`) and the old RC example (the `-RC1` after `FROM`), e.g.
@@ -398,9 +406,24 @@ Then ask gate G (push the branch, open the PR against `main`). After merge,
 check that https://docs.o3-shop.com/en/latest/ shows the new version and the
 new *What's Changed* section (RTD needs a few minutes).
 
+**Docs tag (gate H).** Read the Docs builds one version per tag of
+`o3-documentation`; the highest tag is `stable`. Without a tag the release has
+no docs version and `stable` stays on the previous one (v1.7.1 to v1.7.3 were
+skipped this way and tagged afterwards). After the docs PR is merged, update
+the clone's `main`, ask gate H, then tag the PR's merge commit:
+
+```bash
+git -C <o3-documentation> tag -a "$TO" -m "Docs for O3-Shop $TO" <merge commit>
+git -C <o3-documentation> push origin "refs/tags/$TO"
+```
+
+Then check that the version menu on https://docs.o3-shop.com lists `$TO` and
+that `stable` shows the new release. If the tag doesn't appear, it may need
+activating in the Read the Docs admin (*Versions*); tell the user.
+
 ## Step 7: report
 
 What was cut (tags), what was published with which flags, merge-back and docs PR
-URLs, the demo image and Packagist status, and anything still open (unmerged
+URLs, the docs tag, the demo image and Packagist status, and anything still open (unmerged
 PRs, tags missing on Packagist, the announcement in *How to contribute → Step
 16*).

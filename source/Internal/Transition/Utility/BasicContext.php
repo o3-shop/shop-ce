@@ -24,8 +24,8 @@ declare(strict_types=1);
 namespace OxidEsales\EshopCommunity\Internal\Transition\Utility;
 
 use OxidEsales\EshopCommunity\Core\Autoload\BackwardsCompatibilityClassMapProvider;
+use OxidEsales\EshopCommunity\Core\ConfigFile;
 use OxidEsales\EshopCommunity\Core\ShopIdCalculator;
-use OxidEsales\Facts\Config\ConfigFile;
 use OxidEsales\Facts\Edition\EditionSelector;
 use OxidEsales\Facts\Facts;
 use Webmozart\PathUtil\Path;
@@ -71,7 +71,9 @@ class BasicContext implements BasicContextInterface
      */
     public function getSourcePath(): string
     {
-        return $this->getFacts()->getSourcePath();
+        return $this->isPublicLayout()
+            ? $this->getFacts()->getCommunityEditionSourcePath()
+            : $this->getFacts()->getSourcePath();
     }
 
     /**
@@ -79,7 +81,9 @@ class BasicContext implements BasicContextInterface
      */
     public function getModulesPath(): string
     {
-        return Path::join($this->getSourcePath(), 'modules');
+        return $this->isPublicLayout()
+            ? Path::join($this->getShopRootPath(), 'var', 'modules')
+            : Path::join($this->getSourcePath(), 'modules');
     }
 
     /**
@@ -154,7 +158,7 @@ class BasicContext implements BasicContextInterface
      */
     public function getConfigFilePath(): string
     {
-        return $this->getSourcePath() . '/config.inc.php';
+        return ConfigFile::getCoreConfigFilePath();
     }
 
     /**
@@ -171,6 +175,11 @@ class BasicContext implements BasicContextInterface
     public function getCacheDirectory(): string
     {
         return (new ConfigFile())->getVar('sCompileDir');
+    }
+
+    private function isPublicLayout(): bool
+    {
+        return PublicLayout::isUsedBy($this->getShopRootPath());
     }
 
     /**

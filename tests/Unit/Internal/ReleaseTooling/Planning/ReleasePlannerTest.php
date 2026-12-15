@@ -52,29 +52,29 @@ class ReleasePlannerTest extends TestCase
             'o3-shop/shop-metapackage-ce|v1.6.0' => [
                 'require' => [
                     'o3-shop/shop-ce' => 'v1.6.0',
-                    'o3-shop/shop-facts' => 'v1.0.4',
+                    'o3-shop/usercentrics' => 'v1.0.4',
                 ],
             ],
             // Walk on the release branch (Section 5)
             'o3-shop/o3-shop|b-1.6' => [
                 'require' => [
                     'o3-shop/shop-ce' => 'v1.6.0',
-                    'o3-shop/shop-facts' => 'v1.0.4',
+                    'o3-shop/usercentrics' => 'v1.0.4',
                 ],
             ],
             'o3-shop/shop-ce|b-1.6' => ['require' => []],
-            'o3-shop/shop-facts|b-1.6' => ['require' => []],
+            'o3-shop/usercentrics|b-1.6' => ['require' => []],
         ];
 
         $planner = $this->wirePlanner(
             $manifests,
             [
                 'o3-shop/shop-ce' => ['v1.6.0' => 'sha-shop-ce'],
-                'o3-shop/shop-facts' => ['v1.0.4' => 'sha-facts'],
+                'o3-shop/usercentrics' => ['v1.0.4' => 'sha-facts'],
             ],
             [
                 'o3-shop/shop-ce' => ['b-1.6' => 'sha-shop-ce-newer'], // commits beyond tag
-                'o3-shop/shop-facts' => ['b-1.6' => 'sha-facts'],       // unchanged
+                'o3-shop/usercentrics' => ['b-1.6' => 'sha-facts'],       // unchanged
             ]
         );
 
@@ -97,9 +97,9 @@ class ReleasePlannerTest extends TestCase
         $this->assertSame('v1.6.1-RC1', $byPackage['o3-shop/shop-ce']->chosenVersion());
         $this->assertSame('cut-new-tag', $byPackage['o3-shop/shop-ce']->caseLabel());
 
-        $this->assertSame('v1.0.4', $byPackage['o3-shop/shop-facts']->fromPin());
-        $this->assertSame('v1.0.4', $byPackage['o3-shop/shop-facts']->chosenVersion());
-        $this->assertSame('unchanged', $byPackage['o3-shop/shop-facts']->caseLabel());
+        $this->assertSame('v1.0.4', $byPackage['o3-shop/usercentrics']->fromPin());
+        $this->assertSame('v1.0.4', $byPackage['o3-shop/usercentrics']->chosenVersion());
+        $this->assertSame('unchanged', $byPackage['o3-shop/usercentrics']->caseLabel());
 
         // Constraint edits: only shop-ce changed (v1.6.0 -> v1.6.1-RC1)
         $edits = $plan->constraintEdits();
@@ -168,16 +168,16 @@ class ReleasePlannerTest extends TestCase
         $manifests = [
             // --from snapshot
             'o3-shop/o3-shop|v1.6.0' => [
-                'require' => ['o3-shop/tinymce-editor' => 'v1.0.0'],
+                'require' => ['o3-shop/example-editor' => 'v1.0.0'],
             ],
-            'o3-shop/tinymce-editor|v1.0.0' => [
+            'o3-shop/example-editor|v1.0.0' => [
                 'require' => ['o3-shop/shop-ce' => 'v1.6.0'],
             ],
             // walk on the release branch (stale shop-ce pin)
             'o3-shop/o3-shop|b-1.6' => [
-                'require' => ['o3-shop/tinymce-editor' => 'v1.0.0'],
+                'require' => ['o3-shop/example-editor' => 'v1.0.0'],
             ],
-            'o3-shop/tinymce-editor|b-1.6' => [
+            'o3-shop/example-editor|b-1.6' => [
                 'require' => ['o3-shop/shop-ce' => 'v1.6.0'],
             ],
             'o3-shop/shop-ce|b-1.6' => ['require' => []],
@@ -187,11 +187,11 @@ class ReleasePlannerTest extends TestCase
             $manifests,
             [
                 'o3-shop/shop-ce' => ['v1.6.0' => 'sha-ce-0', 'v1.6.1-RC6' => 'sha-ce-6'],
-                'o3-shop/tinymce-editor' => ['v1.0.0' => 'sha-t0', 'v1.0.3' => 'sha-t3'],
+                'o3-shop/example-editor' => ['v1.0.0' => 'sha-t0', 'v1.0.3' => 'sha-t3'],
             ],
             [
                 'o3-shop/shop-ce' => ['b-1.6' => 'sha-ce-6'],          // == RC6 tag: resolver reuses RC6
-                'o3-shop/tinymce-editor' => ['b-1.6' => 'sha-t3'],    // == v1.0.3 tag: resolver would reuse it
+                'o3-shop/example-editor' => ['b-1.6' => 'sha-t3'],    // == v1.0.3 tag: resolver would reuse it
             ]
         );
 
@@ -207,7 +207,7 @@ class ReleasePlannerTest extends TestCase
         $this->assertSame('v1.6.1-RC6', $byPackage['o3-shop/shop-ce']->chosenVersion());
 
         // tinymce-editor: resolver would reuse v1.0.3, but a downstream edit forces a cut.
-        $tinymce = $byPackage['o3-shop/tinymce-editor'];
+        $tinymce = $byPackage['o3-shop/example-editor'];
         $this->assertNotNull($tinymce->tagCut(), 'tinymce-editor must be forced to cut a new tag');
         $this->assertSame('v1.0.4', $tinymce->chosenVersion());
         $this->assertSame('cut-new-tag (downstream changed)', $tinymce->caseLabel());
@@ -217,8 +217,8 @@ class ReleasePlannerTest extends TestCase
         foreach ($plan->constraintEdits() as $e) {
             $edits[$e->parentPackage() . '|' . $e->depPackage()] = $e->update()->newConstraint();
         }
-        $this->assertSame('v1.6.1-RC6', $edits['o3-shop/tinymce-editor|o3-shop/shop-ce'] ?? null);
-        $this->assertSame('v1.0.4', $edits['o3-shop/o3-shop|o3-shop/tinymce-editor'] ?? null);
+        $this->assertSame('v1.6.1-RC6', $edits['o3-shop/example-editor|o3-shop/shop-ce'] ?? null);
+        $this->assertSame('v1.0.4', $edits['o3-shop/o3-shop|o3-shop/example-editor'] ?? null);
     }
 
     public function testPlannerEmitsAggregatedNotesUsingProvidedNotesProvider(): void
@@ -300,20 +300,20 @@ class ReleasePlannerTest extends TestCase
         // No constraint edit should be emitted.
         $manifests = [
             'o3-shop/o3-shop|v1.6.1' => [
-                'require-dev' => ['o3-shop/testing-library' => '^1.2.0'],
+                'require-dev' => ['o3-shop/codeception-modules' => '^1.2.0'],
             ],
             'o3-shop/o3-shop|b-1.6' => [
-                'require-dev' => ['o3-shop/testing-library' => '^1.2.0'],
+                'require-dev' => ['o3-shop/codeception-modules' => '^1.2.0'],
             ],
-            'o3-shop/testing-library|b-1.6' => ['require' => []],
+            'o3-shop/codeception-modules|b-1.6' => ['require' => []],
         ];
         $planner = $this->wirePlanner(
             $manifests,
             [
-                'o3-shop/testing-library' => ['v1.2.0' => 'sha-tagged'],
+                'o3-shop/codeception-modules' => ['v1.2.0' => 'sha-tagged'],
             ],
             [
-                'o3-shop/testing-library' => ['b-1.6' => 'sha-tagged'],  // unchanged
+                'o3-shop/codeception-modules' => ['b-1.6' => 'sha-tagged'],  // unchanged
             ]
         );
 

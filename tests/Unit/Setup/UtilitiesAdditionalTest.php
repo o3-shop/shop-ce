@@ -30,7 +30,7 @@ require_once getShopBasePath() . '/Setup/functions.php';
 
 /**
  * Covers the Setup/Utilities methods not exercised by UtilitiesTest:
- * removeDir, updateEnvFile, updateConfigFile, updateHtaccessFile,
+ * removeDir, updateEnvFile, updateHtaccessFile,
  * canHtaccessFileBeUpdated, isDemodataPrepared, getActiveEditionDemodataPackage*,
  * getLicenseContent, getRootDirectory, checkDbExists, getSqlDirectory,
  * getSetupDirectory, executeExternal* commands, generateUID.
@@ -257,39 +257,6 @@ class UtilitiesAdditionalTest extends \OxidTestCase
         $this->expectExceptionMessage('ERROR_COULD_NOT_OPEN_CONFIG_FILE');
 
         $utilities->updateEnvFile(['sShopDir' => $shopDir]);
-    }
-
-    /**
-     * @covers \OxidEsales\EshopCommunity\Setup\Utilities::updateConfigFile
-     */
-    public function testUpdateConfigFileSucceedsWhenFileExists(): void
-    {
-        $shopDir = $this->makeTempDir();
-        $configPath = $shopDir . '/config.inc.php';
-        file_put_contents($configPath, '<?php // placeholder');
-
-        $this->injectLanguageMock();
-
-        $utilities = new Utilities();
-        $utilities->updateConfigFile(['sShopDir' => $shopDir]);
-
-        $this->assertTrue(file_exists($configPath));
-    }
-
-    /**
-     * @covers \OxidEsales\EshopCommunity\Setup\Utilities::updateConfigFile
-     * @covers \OxidEsales\EshopCommunity\Setup\Utilities::handleMissingConfigFileException
-     */
-    public function testUpdateConfigFileThrowsWhenFileMissing(): void
-    {
-        $shopDir = $this->makeTempDir();
-        $this->injectLanguageMock();
-
-        $utilities = new Utilities();
-        $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('ERROR_COULD_NOT_OPEN_CONFIG_FILE');
-
-        $utilities->updateConfigFile(['sShopDir' => $shopDir]);
     }
 
     /**

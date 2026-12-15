@@ -22,7 +22,7 @@
 namespace OxidEsales\EshopCommunity\Core\Exception;
 
 /**
- * Exception to be thrown when the database has not been configured in the configuration file config.inc.php
+ * Exception to be thrown when the database has not been configured in .env
  */
 class DatabaseNotConfiguredException extends \OxidEsales\Eshop\Core\Exception\DatabaseException
 {

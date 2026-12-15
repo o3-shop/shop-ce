@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow;
 
+use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Version\CandidateVersionResolver;
+
 /**
  * Per spec (10.11/10.12): only final shop releases trigger merge-back
  * PRs. Pre-release shop releases (suffix `-rc` / `-alpha` / `-beta` and
@@ -45,15 +47,9 @@ final class MergeBackPolicy
      */
     public const BASE_BRANCH = 'main';
 
-    /**
-     * Captures the suffix forms o3-shop has actually used or could
-     * plausibly use. Strict enough to not match arbitrary noise; loose
-     * enough that uppercase / lowercase / dotted variants all count.
-     */
-    public const PRE_RELEASE_PATTERN = '/-(rc|alpha|beta|dev|preview|pre|p)(?:[.-]?\d*)?$/i';
-
+    /** Composer's stability rules: -RC/-beta/-alpha/-dev are pre-releases, -p1 is a stable patch. */
     public static function shouldOpenForShopTo(string $shopTo): bool
     {
-        return preg_match(self::PRE_RELEASE_PATTERN, $shopTo) !== 1;
+        return !CandidateVersionResolver::isPreRelease($shopTo);
     }
 }

@@ -34,7 +34,7 @@
         </td>
         [{if !$oTheme->getInfo('active')}]
             <td width="1%">
-                <img src="[{$oViewConf->getImageUrl()}]/grayline_vert.gif" width="2" height="270" alt="" border="0">
+                <img src="[{$oViewConf->getImageUrl('grayline_vert.gif')}]" width="2" height="270" alt="" border="0">
             </td>
             <td width="19%" valign="top">
                 [{assign var='_sError' value=$oTheme->checkForActivationErrors()}]

@@ -54,8 +54,8 @@ $aLang = [
 'ERROR_BAD_DEMODATA'                            => 'FEHLER: (Demodaten)Probleme mit folgenden SQL Befehlen: ',
 'ERROR_NO_DEMODATA_INSTALLED'                   => 'ERROR: Demodaten-Paket ist nicht installiert. Bitte installieren Sie zuerst die Demodaten.',
 'NOTICE_NO_DEMODATA_INSTALLED'                  => 'Demodaten-Paket ist nicht installiert. Bitte installieren Sie zuerst die Demodaten. Details dazu finden Sie im Abschnitt Installation der Datei README.md.',
-'ERROR_CONFIG_FILE_IS_NOT_WRITABLE'             => 'FEHLER: %s/config.inc.php' . ' nicht beschreibbar!',
-'ERROR_COULD_NOT_OPEN_CONFIG_FILE'              => 'Konnte config.inc.php nicht öffnen. Bitte in unserer FAQ oder im Forum nachlesen oder den O3 Support kontaktieren.',
+'ERROR_CONFIG_FILE_IS_NOT_WRITABLE'             => 'FEHLER: %s nicht beschreibbar!',
+'ERROR_COULD_NOT_OPEN_CONFIG_FILE'              => 'Konnte %s nicht öffnen. Bitte in unserer FAQ oder im Forum nachlesen oder den O3 Support kontaktieren.',
 'ERROR_COULD_NOT_FIND_FILE'                     => 'Setup konnte die Datei \"%s\" nicht finden!',
 'ERROR_COULD_NOT_READ_FILE'                     => 'Setup konnte die Datei \"%s\" nicht öffnen!',
 'ERROR_COULD_NOT_WRITE_TO_FILE'                 => 'Setup konnte nicht in die Datei \"%s\" schreiben!',
@@ -174,7 +174,7 @@ $aLang = [
 
 'ATTENTION'                                     => 'Bitte beachten Sie',
 'SETUP_DIR_DELETE_NOTICE'                       => 'WICHTIG: Bitte löschen Sie Ihr Setup-Verzeichnis falls dieses nicht bereits automatisch entfernt wurde!',
-'SETUP_CONFIG_PERMISSIONS'                      => 'WICHTIG: Aus Sicherheitsgründen setzen Sie Ihre config.inc.php Datei auf read-only-Modus!',
+'SETUP_CONFIG_PERMISSIONS'                      => 'WICHTIG: Aus Sicherheitsgründen setzen Sie Ihre .env-Datei für den Webserver auf read-only!',
 
 'SELECT_SETUP_LANG'                             => 'Sprache für Installation',
 'SELECT_PLEASE_CHOOSE'                          => 'Bitte auswählen',

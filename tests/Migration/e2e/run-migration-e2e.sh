@@ -15,19 +15,19 @@
 #                    migrate · verify · asserts · cleanup
 #
 # Parameters (env vars):
-#   DB_IMAGE          DB service image            (default: mariadb:10.11)
+#   DB_IMAGE          DB service image            (default: mariadb:10.11; also tested: mariadb:11.8, mysql:8.0)
 #   PHP_VERSION       PHP version for o3-shop      (default: 8.2)
-#   TARGET_VERSION    COMPOSER_ROOT_VERSION        (default: dev-b-1.7)
+#   TARGET_VERSION    COMPOSER_ROOT_VERSION        (default: dev-b-2.0)
 #   MIGRATION_E2E_RUN stable id for container names so separate phase invocations
 #                     (CI steps) share the same containers (default: o3mig-$$)
 #   KEEP=1            leave containers running after an all-phases run (debugging)
 #
 # TARGET_VERSION note: the intent (#206) is to migrate to the *development* line
-# so regressions surface. `dev-b-1.7` is the b-1.7 dev line and resolves via the
-# `branch-alias` in composer.json ("dev-b-1.7": "1.7-dev"), which makes the
-# shop-ce root satisfy o3-shop/shop-composer-plugin's `^1.2.0`. `1.7.x-dev` is an
-# equivalent numeric form. `dev-main` does NOT resolve — shop-ce has no `main`
-# branch (its development line is b-1.7), so there is deliberately no alias for it.
+# so regressions surface. `dev-b-2.0` is the b-2.0 dev line and resolves via the
+# `branch-alias` in composer.json ("dev-b-2.0": "2.0-dev"), which makes the
+# shop-ce root satisfy the 2.x sub-packages' `o3-shop/shop-ce ^v2.0.0-beta1`.
+# `dev-main` does NOT resolve — shop-ce has no `main` branch, so there is
+# deliberately no alias for it.
 #
 set -euo pipefail
 
@@ -36,7 +36,7 @@ REPO_ROOT="$(cd "$HERE/../../.." && pwd)"
 
 : "${DB_IMAGE:=mariadb:10.11}"
 : "${PHP_VERSION:=8.2}"
-: "${TARGET_VERSION:=dev-b-1.7}"
+: "${TARGET_VERSION:=dev-b-2.0}"
 : "${MIGRATION_E2E_RUN:=o3mig-$$}"
 
 FIXTURE="$HERE/fixtures/oxid-6.4.3-ce-demodata.sql.gz"
@@ -44,7 +44,11 @@ DBNAME=o3migrate
 RUN_ID="$MIGRATION_E2E_RUN"
 NET="${RUN_ID}-net"; DBC="${RUN_ID}-db"; PHPC="${RUN_ID}-php"; SIDECAR="${RUN_ID}-decode"
 
-dbq() { docker exec "$DBC" mysql -uroot -proot -N -e "$1"; }        # scalar query helper
+# MariaDB 11 images dropped the mysql symlink; MariaDB >= 10.5 ships `mariadb`, MySQL only `mysql`.
+# Pick the client inside the container, so registry-prefixed image names work too.
+dbcli() { docker exec -i "$DBC" sh -c 'exec "$(command -v mariadb || command -v mysql)" "$@"' dbcli "$@"; }
+
+dbq() { dbcli -uroot -proot -N -e "$1" </dev/null; }        # scalar query helper
 
 # ---- phases ---------------------------------------------------------------
 
@@ -63,7 +67,7 @@ phase_start_db() {
     # `mysqladmin ping` answers before the root password is applied — poll a real auth'd query.
     echo "Waiting for database to become auth-ready..."
     for _ in $(seq 1 60); do
-        docker exec "$DBC" mysql -uroot -proot -e "SELECT 1" >/dev/null 2>&1 && { echo "Database ready."; return 0; }
+        dbcli -uroot -proot -e "SELECT 1" </dev/null >/dev/null 2>&1 && { echo "Database ready."; return 0; }
         sleep 2
     done
     echo "Database never became auth-ready"; exit 1
@@ -100,13 +104,13 @@ phase_load_fixture() {
                 -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE="$DBNAME" \
                 mariadb:10.11 --default-authentication-plugin=mysql_native_password >/dev/null
             for _ in $(seq 1 60); do
-                docker exec "$SIDECAR" mysql -uroot -proot -e "SELECT 1" >/dev/null 2>&1 && break
+                docker exec "$SIDECAR" mariadb -uroot -proot -e "SELECT 1" >/dev/null 2>&1 && break
                 sleep 2
             done
             echo "  - loading fixture into sidecar"
-            gunzip -c "$FIXTURE" | docker exec -i "$SIDECAR" mysql -uroot -proot "$DBNAME"
+            gunzip -c "$FIXTURE" | docker exec -i "$SIDECAR" mariadb -uroot -proot "$DBNAME"
             echo "  - decoding oxconfig.OXVARVALUE / oxuserpayments.OXVALUE"
-            docker exec -i "$SIDECAR" mysql -uroot -proot "$DBNAME" < "$HERE/lib/decode-mysql8.sql"
+            docker exec -i "$SIDECAR" mariadb -uroot -proot "$DBNAME" < "$HERE/lib/decode-mysql8.sql"
             # Transfer only BASE TABLES (views are regenerated later by db_views_generate), so we no
             # longer need --force to swallow MariaDB view-definition errors — a genuine base-table
             # import failure now fails the phase loudly. Load under a relaxed sql_mode so the decoded,
@@ -114,16 +118,16 @@ phase_load_fixture() {
             # strict mode instead of being silently skipped (matching the sidecar decode).
             echo "  - transferring decoded base tables to MySQL 8 (views regenerated later)"
             local base_tables
-            base_tables=$(docker exec "$SIDECAR" mysql -uroot -proot -N -e \
+            base_tables=$(docker exec "$SIDECAR" mariadb -uroot -proot -N -e \
                 "SELECT table_name FROM information_schema.tables WHERE table_schema='$DBNAME' AND table_type='BASE TABLE'")
             # shellcheck disable=SC2086  # word-splitting is intentional: pass each table as its own arg
-            docker exec "$SIDECAR" mysqldump -uroot -proot --no-tablespaces --single-transaction "$DBNAME" $base_tables \
-                | docker exec -i "$DBC" mysql -uroot -proot --init-command="SET SESSION sql_mode=''" "$DBNAME"
+            docker exec "$SIDECAR" mariadb-dump -uroot -proot --no-tablespaces --single-transaction "$DBNAME" $base_tables \
+                | dbcli -uroot -proot --init-command="SET SESSION sql_mode=''" "$DBNAME"
             docker rm -f "$SIDECAR" >/dev/null 2>&1 || true
             ;;
         *)
             echo "Importing fixture into $DBNAME ..."
-            gunzip -c "$FIXTURE" | docker exec -i "$DBC" mysql -uroot -proot "$DBNAME"
+            gunzip -c "$FIXTURE" | dbcli -uroot -proot "$DBNAME"
             ;;
     esac
     # Make the import unmistakably visible in the log AND assert the invariants as hard gates.
@@ -183,7 +187,7 @@ phase_install() {
 }
 
 phase_configure() {
-    echo "Configuring o3-shop (.env + config.inc.php) -> $DBC/$DBNAME"
+    echo "Configuring o3-shop (.env) -> $DBC/$DBNAME"
     docker exec "$PHPC" bash -lc "
         set -e; cd /app
         cp .env.example .env
@@ -196,7 +200,6 @@ phase_configure() {
           -e 's|^O3SHOP_CONF_COMPILEDIR=.*|O3SHOP_CONF_COMPILEDIR=\"/app/source/tmp\"|' \
           -e 's|^O3SHOP_CONF_SHOPURL=.*|O3SHOP_CONF_SHOPURL=\"http://localhost/\"|' \
           .env
-        cp source/config.inc.php.dist source/config.inc.php
         mkdir -p source/tmp source/log && chmod -R 777 source/tmp source/log
     "
 }

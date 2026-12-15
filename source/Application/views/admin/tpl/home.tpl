@@ -3,8 +3,9 @@
 <head>
     [{block name="admin_home_head"}]
         <title>[{oxmultilang ident="MAIN_TITLE"}]</title>
-        <link rel="stylesheet" href="[{$oViewConf->getResourceUrl()}]main.css">
-        <link rel="stylesheet" href="[{$oViewConf->getResourceUrl()}]colors_[{$oViewConf->getEdition()|lower}].css">
+        <link rel="stylesheet" href="[{$oViewConf->getResourceUrl('main.css')}]">
+        [{assign var="sColorsCss" value=$oViewConf->getEdition()|lower|string_format:"colors_%s.css"}]
+        <link rel="stylesheet" href="[{$oViewConf->getResourceUrl($sColorsCss)}]">
         <meta http-equiv="Content-Type" content="text/html; charset=[{$charset}]">
     [{/block}]
 </head>

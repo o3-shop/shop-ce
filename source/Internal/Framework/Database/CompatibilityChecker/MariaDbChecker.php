@@ -35,7 +35,8 @@ class MariaDbChecker implements MariaDbCheckerInterface, DatabaseCheckerInterfac
     public function setVersion(string $version): void
     {
         $this->versionString = $version;
-        $this->version = substr($this->versionString, 0, strpos($this->versionString, '-'));
+        // '11.8.2-MariaDB-ubu2404' -> '11.8.2'; a version without a suffix is taken as is.
+        $this->version = explode('-', $this->versionString)[0];
     }
 
     /**

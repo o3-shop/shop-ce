@@ -2669,7 +2669,9 @@ class OrderTest extends \OxidTestCase
 
     public function testGetDelAddressInfo()
     {
-        $this->setRequestParameter('deladrid', '_testDelAddrId');
+        // The delivery address is resolved from the session only (GHSA-9mf4-236v-hqrh):
+        // a request-supplied deladrid is no longer honored.
+        $this->getSession()->setVariable('deladrid', '_testDelAddrId');
 
         $oDelAdress = oxNew('oxBase');
         $oDelAdress->init('oxaddress');
@@ -2688,6 +2690,8 @@ class OrderTest extends \OxidTestCase
 
     public function testGetDelAddressInfoWithoutDeliveryAddressId()
     {
+        // explicitly no delivery address in the session (and none in the request)
+        $this->getSession()->setVariable('deladrid', null);
         $this->setRequestParameter('deladrid', null);
 
         $oOrder = oxNew('oxOrder');
@@ -3819,5 +3823,54 @@ class OrderTest extends \OxidTestCase
 
         $query = 'select 1 from oxuserbaskets where oxid = "_test" and oxtitle = "noticelist"';
         $this->assertTrue((bool) oxDb::getDb()->getOne($query));
+    }
+
+    /**
+     * GHSA-9mf4-236v-hqrh (read side): a request-supplied deladrid must be ignored.
+     * The delivery address comes from the session only, which is set server-side by
+     * User::_assignAddress() to the caller's own addresses.
+     */
+    public function testGetDelAddressInfoIgnoresRequestDeladrid()
+    {
+        $oDb = $this->getDb();
+        $sCountryId = $oDb->getOne('select oxid from oxcountry where oxactive = "1"');
+
+        $sOwnUserId = $this->createTestUser('ghsa-9mf4-own@o3-shop.com');
+        $oDb->Execute('insert into oxaddress (oxid, oxuserid, oxaddressuserid, oxcountryid) values ("ghsa9mf4ownaddr", "' . $sOwnUserId . '", "' . $sOwnUserId . '", "' . $sCountryId . '")');
+
+        $sForeignUserId = $this->createTestUser('ghsa-9mf4-foreign@o3-shop.com');
+        $oDb->Execute('insert into oxaddress (oxid, oxuserid, oxaddressuserid, oxcountryid) values ("ghsa9mf4frgnaddr", "' . $sForeignUserId . '", "' . $sForeignUserId . '", "' . $sCountryId . '")');
+
+        // the session points at the caller's own address; the request tries to swap in a foreign one
+        oxRegistry::getSession()->setVariable('deladrid', 'ghsa9mf4ownaddr');
+        $this->setRequestParameter('deladrid', 'ghsa9mf4frgnaddr');
+
+        $oOrder = oxNew(Order::class);
+        $oDelAddress = $oOrder->getDelAddressInfo();
+
+        $this->assertNotNull($oDelAddress);
+        $this->assertEquals('ghsa9mf4ownaddr', $oDelAddress->getId());
+
+        // with no session value, a request deladrid must yield nothing - not the foreign address
+        oxRegistry::getSession()->setVariable('deladrid', null);
+        $oDelAddress = $oOrder->getDelAddressInfo();
+        $this->assertNull($oDelAddress);
+    }
+
+    private function createTestUser($sUserName)
+    {
+        $oUser = oxNew('oxUser');
+        $oUser->oxuser__oxshopid = new oxField($this->getConfig()->getShopId(), oxField::T_RAW);
+        $oUser->oxuser__oxusername = new oxField($sUserName, oxField::T_RAW);
+        $oUser->oxuser__oxpassword = new oxField(crc32($sUserName), oxField::T_RAW);
+        $oUser->oxuser__oxactive = new oxField(1, oxField::T_RAW);
+        $oUser->oxuser__oxrights = new oxField('user', oxField::T_RAW);
+        $oUser->oxuser__oxsal = new oxField('mr', oxField::T_RAW);
+        $oUser->oxuser__oxfname = new oxField($sUserName, oxField::T_RAW);
+        $oUser->oxuser__oxlname = new oxField($sUserName, oxField::T_RAW);
+        $oUser->oxuser__oxcountryid = new oxField('testCountry', oxField::T_RAW);
+        $oUser->save();
+
+        return $oUser->getId();
     }
 }

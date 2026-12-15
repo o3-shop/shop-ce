@@ -25,7 +25,6 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 use OxidEsales\Eshop\Core\Config;
 use OxidEsales\Eshop\Core\ConfigFile;
-use OxidEsales\Facts\Facts;
 
 /**
  * Auto-generated Migration: Please modify to your needs!
@@ -37,8 +36,7 @@ class Version20180703135728 extends AbstractMigration
      */
     public function up(Schema $schema): void
     {
-        $facts = new Facts();
-        $configFile = new ConfigFile($facts->getSourcePath() . '/config.inc.php');
+        $configFile = new ConfigFile();
         $configKey = is_null($configFile->getVar('sConfigKey')) ? Config::DEFAULT_CONFIG_KEY : $configFile->getVar('sConfigKey');
         $varName = 'contactFormRequiredFields';
         $varType = 'arr';

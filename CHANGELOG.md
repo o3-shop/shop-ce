@@ -8,6 +8,34 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Added
 - Send the shop log and PHP errors to a syslog server (UDP or TCP) with the `O3SHOP_CONF_LOG_SYSLOG_*` environment variables and optionally switch the file log off (`O3SHOP_CONF_LOG_FILE=0`), see `docs/syslog-logging.md`. Internal API: `ContextInterface` gains `getLogSyslogSettings()` and `MonologConfigurationInterface` gains `getSyslogConfiguration()`, custom implementations must add them. [o3-shop/o3-shop#287](https://github.com/o3-shop/o3-shop/issues/287)
+- `php o3` console: lists and runs tooling without a database; `make:module`, `make:theme`, `make:lang`,
+  `shop:doctor`, `shop:update`; short command names (`module:activate`, `cache:clear`, …) with the `oe:*` names
+  kept as aliases. `convert-to-public-layout.php` adds `./o3` to the project.
+- `php o3 shop:install --admin-email=… [--demodata] [--lang=de] [--country=DE]`: installs the shop from the command
+  line with the database settings from `.env`, in the order of the web wizard; creates the database if missing and
+  never touches one that already holds a shop (o3-shop/o3-shop#310).
+- `php o3 shop:maintenance on|off|status`: the storefront answers 503 while the flag `var/maintenance` exists, checked
+  in `bootstrap.php` before any shop code loads; the admin keeps working. `shop:update` runs in maintenance mode and
+  leaves it on when a step fails (o3-shop/o3-shop#309).
+- Public layout (opt-in, `"extra": {"oxideshop": {"layout": "public"}}` with shop-composer-plugin): the shop, its
+  themes and modules stay in `vendor/`; the project keeps `public/` (document root), `config/`
+  (`bootstrap.custom.php`), `var/` (logs in `var/log`, compile dir `var/tmp`, module and theme links in `var/modules`
+  and `var/themes`) and `packages/` (own modules, themes and libraries as Composer path packages). The setup wizard runs from `public/Setup`.
+  `bin/convert-to-public-layout.php [--dry-run]` converts an existing `source/` install and lists own code that a move
+  breaks (`__DIR__ . '/...'` paths that reach another target from `packages/`). The legacy layout is unchanged.
+- Health endpoint `GET /health` (fallback `/health.php`) for monitoring and Docker/Kubernetes probes: JSON
+  `{"status":"ok|degraded|fail","checks":{"database":…,"filesystem":…,"shop":…,"mail":…}}`, HTTP 200 for
+  `ok`/`degraded`, 503 for `fail`, `Cache-Control: no-store`, no session. Checks: database (`SELECT 1`) and writable
+  `sCompileDir` are critical; SMTP reachability (only if `oxsmtp` is set, 2 s timeout, cached 60 s) only degrades.
+  A deactivated shop reports `"shop":"offline"` with status `ok`/HTTP 200 (the application is healthy). The response
+  holds statuses only; error details go to `oxideshop.log`, at most once per minute and check. An unreachable
+  database answers 503 within ~2 s (connect/read timeout for this request only). Modules add checks by tagging a
+  `HealthCheckInterface` service with `oxid.health.check`; a check that cannot be loaded or reuses a name is left out
+  and logged (a broken one degrades the status). The dev Docker stack uses it as shop healthcheck.
+- `oe:module:check-compat` console command: static check (nothing is loaded) of the installed modules for
+  overrides PHP rejects against the 2.0 core, removed classes, legacy `service:method` factories in
+  `services.yaml` and Smarty access via `getTemplateEngine()`. Table or `--format=json`, exit 1 on errors
+  (`--strict`: on warnings too).
 - Twig 3 engine core in `source/Internal/Framework/Twig/` (service `oxid_esales.templating.twig_engine`).
   Adopted OXID twig-component v1.1.0 (GPL-3.0) into the core, ported to Twig 3; adds the
   `twig/twig` dependency. The Twig cache lives in `<sCompileDir>/twig/` and is emptied by
@@ -31,8 +59,31 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   changing the module activation state. Module settings configured in the admin are kept.
   `--from-metadata` additionally merges the module's own metadata configuration into the
   project configuration first.
+- Admin child theme: the config param `sAdminCustomTheme` (`O3SHOP_CONF_ADMINCUSTOMTHEME`) names a folder in
+  `Application/views/` and `out/` whose templates, CSS/JS/images and language files override the admin theme
+  file by file; the stock admin templates now request their CSS/JS/images by file name
+  ([o3-shop/o3-shop#25](https://github.com/o3-shop/o3-shop/issues/25)). CSS `@import`/`url()` resolve relative to
+  the child folder: a child `main.css` must import the stock files (e.g. `../../admin/src/main_facelift.css`) or
+  bring its own rules. Existing installs need the `O3SHOP_CONF_ADMINCUSTOMTHEME` block from `config.inc.php.dist`
+  in their `config.inc.php` to use the env variable; the DB value works without it.
+- MariaDB 11 LTS (11.8) is supported next to MariaDB 10.11 (oldest supported) and MySQL 8.0; CI-tested via the
+  migration e2e matrix. MariaDB 11 images no longer ship `mysql`/`mysqladmin`, so the CI DB health checks use the image's
+  `healthcheck.sh`, and the worktree DB creation in `docker.sh` and the e2e script pick the client that exists; the code-quality jobs now use `mariadb:10.11`
+  instead of 10.10. The docker stack can start another image via `O3SHOP_DB_IMAGE` (default `mariadb:10.11`).
+  [o3-shop/o3-shop#81](https://github.com/o3-shop/o3-shop/issues/81)
 
 ### Changed
+- `bin/pre-update.php` also pins the `o3-shop/*` requirements to the newest 2.x release of `o3-shop/o3-shop` (the newest stable once one exists, until then the newest beta/RC) and can be re-run to move to the next one. [o3-shop/o3-shop#162](https://github.com/o3-shop/o3-shop/issues/162)
+- **BC break:** the configuration comes from `.env` only
+  ([o3-shop/o3-shop#304](https://github.com/o3-shop/o3-shop/issues/304)). `source/config.inc.php` and
+  `cust_config.inc.php` are no longer read: move custom values to `O3SHOP_CONF_*` variables in `.env` (all of
+  them, with defaults, are listed in `.env.example`) and delete the files; the admin warns while they exist.
+  A setting without a documented variable (e.g. one a module reads) is set with `O3SHOP_CONF_<exact setting
+  name>`, e.g. `O3SHOP_CONF_toscaUrl`; the type follows the OXID prefix (`bl` bool, `i` int, `a` list/JSON).
+  The values are loaded by the core file `Core/config.inc.php`, which only exists in
+  `vendor/o3-shop/shop-ce`. `ConfigFile` ignores its path argument and always loads it; `setFile()` still adds
+  a file on top. The admin and the system requirements check `.env`: readable and not writable by the web
+  server (setup needs it writable).
 - the v2 dev setup (`docker/entrypoint.sh`) and CI install O3-Theme 2.x (Twig, branch `b-2.0` of
   `o3-shop/o3-Theme`); `main` stays the Smarty 1.x line. An existing `source/Application/views/o3-theme`
   checkout is kept as is: switch it with `git -C source/Application/views/o3-theme switch b-2.0`.
@@ -51,6 +102,29 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   scripts need to account for the new exit code.
 
 ### Fixed
+- `bin/release` also writes the tag into a module's `metadata.php` `version` (like `theme.php` for themes), so the admin module list shows the released version; gdpr-optin-module v2.3.5 still showed 1.0.1. [o3-shop/o3-shop#236](https://github.com/o3-shop/o3-shop/issues/236)
+- `bin/release` marks the draft of a pre-release tag as pre-release and not latest, so a published RC or beta can no longer become "Latest"; pre-release detection follows Composer's stability rules (`-p1` is stable). [o3-shop/o3-shop#256](https://github.com/o3-shop/o3-shop/issues/256)
+- admin login: no more `Undefined array key 2` warning per screen-size profile on every login page view; only the previously chosen profile carries the selected flag.
+- A registered customer can change the email address to one a guest order used before; the guest record makes room instead of the change failing without a message. [o3-shop/o3-shop#96](https://github.com/o3-shop/o3-shop/issues/96)
+- `composer install` on native Windows: the `oe:ide-helper:generate` script ran POSIX shell; it now runs
+  `@php o3 ide-helper` (o3-shop/o3-shop#249).
+- dead documentation links: the admin version-checker and module hints now point to
+  docs.o3-shop.com, the scale price help drops its dead OXID link, and the storefront credits
+  page links the GPL FAQ at gnu.org and points to `composer licenses --no-dev` for the
+  third-party licenses instead of missing www.o3-shop.com pages. A migration rewrites the
+  two dead links in the credits page of existing shops ([o3-shop/o3-shop#283](https://github.com/o3-shop/o3-shop/issues/283))
+- the maintenance page of an offline shop and the one shown after a database error now answer with
+  `503 Service Unavailable` and a `Retry-After` header instead of `500 Internal Server Error`
+  ([o3-shop/o3-shop#26](https://github.com/o3-shop/o3-shop/issues/26)). Unexpected errors keep `500`.
+  A custom `oxTriggerOfflinePageDisplay()` in `modules/functions.php` still sends its own status.
+- search: the sorting is passed to `Search::getSearchArticles()` on every result page again (as before
+  v1.7.0), so modules that replace `Search` and bring their own sort (e.g. D³ extsearch) work on page 1
+  too. The core relevance ranking on page 1 of a fresh search is now opt-in via the new shop setting
+  `blSearchRelevanceSort` (Master settings > Core settings > Settings > Search).
+  [o3-shop/o3-shop#263](https://github.com/o3-shop/o3-shop/issues/263)
+- login: `User::_ldapLogin()` no longer fails with a class-not-found error for the `LDAP` class, which
+  does not exist in O3-Shop. It logs a warning and rejects the login with the normal wrong-login message.
+  The method stays (deprecated) for modules overriding it. [o3-shop/o3-shop#295](https://github.com/o3-shop/o3-shop/issues/295)
 - no more "Undefined property: Category::$_blIsVisible" warning on every page that renders the category
   tree: `Category::setHasVisibleSubCats()` resets the cached visibility instead of unsetting it, and
   `BaseModel::isPropertyLoaded()` no longer reads a declared property that was unset [shop-ce#275](https://github.com/o3-shop/shop-ce/issues/275)
@@ -97,6 +171,18 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   permissions (0700), since the shop configuration can contain credentials.
 - A failed module configuration merge no longer leaves a partially updated class-extension
   chain behind: the chain is merged on a copy and only swapped in when every step succeeds.
+
+### Removed
+- `source/config.inc.php.dist` and `bin/import-env`, which rewrote `config.inc.php` from `.env`
+  ([o3-shop/o3-shop#304](https://github.com/o3-shop/o3-shop/issues/304))
+- unused language key `VERSION_UPDATE_LINK` ([o3-shop/o3-shop#283](https://github.com/o3-shop/o3-shop/issues/283))
+
+### Security
+- `o3-shop/smarty` `~2.6.38`: escapes the remaining raw attributes of `{html_options}`, `{html_select_date}`, `{html_select_time}` and `{html_image}` (GHSA-966m-5mq6-5q48), and `{html_image}` checks the secure dirs before it reads a file or URL in security mode. [o3-shop/o3-shop#289](https://github.com/o3-shop/o3-shop/issues/289)
+- `phpmailer/phpmailer`: shop-ce now requires `^v7.4.0` (was `^v7.2.0`), and `composer.lock` has
+  v7.4.1. It fixes the 8 advisories published on 2026-12-04 for versions below 7.4.0 (header and
+  address injection, STARTTLS buffer data, IDN addresses, attachment file names, ReDoS in
+  `html2text()`). [o3-shop/o3-shop#302](https://github.com/o3-shop/o3-shop/issues/302)
 
 ## [v1.2.0] - 2023-04-25
 

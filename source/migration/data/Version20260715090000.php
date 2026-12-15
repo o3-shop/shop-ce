@@ -26,7 +26,6 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 use OxidEsales\EshopCommunity\Core\ConfigFile;
 use OxidEsales\EshopCommunity\Core\Utils;
-use OxidEsales\Facts\Facts;
 
 /**
  * EU guarantee labels (issue #219; Directive (EU) 2024/825, Implementing
@@ -83,8 +82,8 @@ final class Version20260715090000 extends AbstractMigration
      *
      * A migration runs WITHOUT the shop bootstrap — `oxNew()` is not defined,
      * so `Registry::getUtils()` is unusable here. The compile dir is therefore
-     * resolved straight from `config.inc.php` via `ConfigFile` (+ `Facts` for
-     * the source path, both dependency-free) and handed to the static
+     * resolved straight from `.env` via `ConfigFile` (dependency-free) and
+     * handed to the static
      * `Utils::clearTableFieldCacheIn()`.
      *
      * Never throws: the schema change has already been applied at this point,
@@ -131,7 +130,7 @@ final class Version20260715090000 extends AbstractMigration
      */
     private function resolveCompileDir()
     {
-        $configFile = new ConfigFile((new Facts())->getSourcePath() . '/config.inc.php');
+        $configFile = new ConfigFile();
         $compileDir = $configFile->getVar('sCompileDir');
 
         return is_string($compileDir) && $compileDir !== '' ? $compileDir : false;

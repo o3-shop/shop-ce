@@ -21,7 +21,7 @@
                 [{if $oModule->getInfo('thumbnail')}]
                     <img src="[{$oViewConf->getBaseDir()}]/modules/[{$oModule->getModulePath()}]/[{$oModule->getInfo('thumbnail')}]" hspace="20" vspace="10"></td>
                 [{else}]
-                    <img src="[{$oViewConf->getResourceUrl()}]bg/module.png" hspace="20" vspace="10">
+                    <img src="[{$oViewConf->getResourceUrl('bg/module.png')}]" hspace="20" vspace="10">
                 [{/if}]
             </td>
             <td width="" valign="top">

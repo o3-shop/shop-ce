@@ -143,7 +143,7 @@ class DatabaseProvider
     /**
      * Sets class properties needed for a successful database connection
      *
-     * @param ConfigFile $configFile The file config.inc.php wrapped in an object
+     * @param ConfigFile $configFile The shop configuration (from .env)
      */
     public function setConfigFile(\OxidEsales\Eshop\Core\ConfigFile $configFile)
     {
@@ -257,7 +257,7 @@ class DatabaseProvider
 
         if (!$isDatabaseConfigured) {
             throw new \OxidEsales\Eshop\Core\Exception\DatabaseNotConfiguredException(
-                'The database connection has not been configured in config.inc.php',
+                'The database connection has not been configured in .env',
                 0
             );
         }

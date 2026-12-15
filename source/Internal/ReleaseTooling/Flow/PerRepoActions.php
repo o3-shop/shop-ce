@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow;
 
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Composer\PackageRepoSlug;
+use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Version\CandidateVersionResolver;
 use RuntimeException;
 
 /**
@@ -81,6 +82,16 @@ class PerRepoActions
     }
 
     /**
+     * True when origin already has $tag, i.e. an earlier run that failed
+     * further down already released this package.
+     */
+    public function tagExistsOnOrigin(string $repoPath, string $tag): bool
+    {
+        $out = $this->run(['git', 'ls-remote', '--tags', 'origin', 'refs/tags/' . $tag], $repoPath);
+        return str_contains($out, 'refs/tags/' . $tag);
+    }
+
+    /**
      * 10.9: cut a tag at the current HEAD and push it.
      */
     public function createTag(string $repoPath, string $tag, string $tagMessage = ''): void
@@ -102,6 +113,12 @@ class PerRepoActions
             '--draft',
             '--title', $tag,
         ];
+        if (CandidateVersionResolver::isPreRelease($tag)) {
+            // Per tag, not per --to: an RC cut can give a leaf a final tag. --latest=false keeps a
+            // published RC from becoming "Latest" even if the pre-release box gets unticked.
+            $args[] = '--prerelease';
+            $args[] = '--latest=false';
+        }
         if ($bodyOverride !== null) {
             $args[] = '--notes';
             $args[] = $bodyOverride;

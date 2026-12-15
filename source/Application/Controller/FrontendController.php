@@ -473,7 +473,7 @@ class FrontendController extends BaseController
      * Returns component names.
      *
      * At the moment it is not possible to override $_aCollectedComponentNames in oxUBase,
-     * so aUserComponentNames was added to config.inc.php file.
+     * so aUserComponentNames was added to .env.
      *
      * @return array
      * @deprecated underscore prefix violates PSR12, will be renamed to "getComponentNames" in next major

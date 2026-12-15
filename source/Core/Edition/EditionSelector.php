@@ -75,7 +75,7 @@ class EditionSelector
     protected function findEdition()
     {
         if (!class_exists(\OxidEsales\EshopCommunity\Core\Registry::class) || !Registry::instanceExists('oxConfigFile')) {
-            $configFile = new ConfigFile(OX_BASE_PATH . DIRECTORY_SEPARATOR . 'config.inc.php');
+            $configFile = new ConfigFile();
         }
         $configFile ??= Registry::get(\OxidEsales\Eshop\Core\ConfigFile::class);
         $edition = $configFile->getVar('edition') ?: $this->getEditionByExistingClasses();
