@@ -355,14 +355,24 @@ final class MakeBlockAndMigrationCommandTest extends TestCase
             "$this->module/metadata.php",
             file_get_contents("$this->module/metadata.php") . "function acmeHelper() {}\nclass AcmeHelper {}\necho 'noise';\n"
         );
-        $before = glob(sys_get_temp_dir() . '/o3meta*') ?: [];
+        $tester = $this->block();
+
+        $this->assertSame(0, $tester->getStatusCode(), $tester->getDisplay());
+        $this->assertCount(1, $this->blocks());
+        $this->assertSame([], glob("$this->module/.o3meta*") ?: []);
+        $this->assertSame(0, $this->block('acme_hello', 'other')->getStatusCode());
+    }
+
+    public function testMetadataUsingDirAndRelativeIncludeIsEdited(): void
+    {
+        file_put_contents("$this->module/lang.php", "<?php\nreturn ['a' => 1];\n");
+        $this->metadata("    'settings' => require __DIR__ . '/lang.php',\n    'path' => __FILE__,\n    'blocks' => [],\n");
 
         $tester = $this->block();
 
         $this->assertSame(0, $tester->getStatusCode(), $tester->getDisplay());
         $this->assertCount(1, $this->blocks());
-        $this->assertSame($before, glob(sys_get_temp_dir() . '/o3meta*') ?: []);
-        $this->assertSame(0, $this->block('acme_hello', 'other')->getStatusCode());
+        $this->assertSame([], glob("$this->module/.o3meta*") ?: []);
     }
 
     public function testBracketsInsideStringsAreNotStructure(): void

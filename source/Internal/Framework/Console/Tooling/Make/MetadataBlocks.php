@@ -44,8 +44,11 @@ final class MetadataBlocks
         return implode("\n", $lines);
     }
 
-    /** @param array{template: string, block: string, file: string} $block */
-    public static function add(string $source, array $block): ?string
+    /**
+     * @param array{template: string, block: string, file: string} $block
+     * @param string $dir directory of the metadata.php the source comes from
+     */
+    public static function add(string $source, array $block, string $dir): ?string
     {
         try {
             $tokens = token_get_all($source, TOKEN_PARSE);
@@ -180,14 +183,25 @@ final class MetadataBlocks
             $result = substr($source, 0, $at) . $comma . substr($source, $at, $end - $at) . $body . substr($source, $end);
         }
 
-        return self::keepsEverything($source, $result, $block) ? $result : null;
+        return self::keepsEverything($source, $result, $block, $dir) ? $result : null;
     }
 
-    /** Runs old and new source: the new one must hold the old blocks plus the entry and every other key unchanged. */
-    private static function keepsEverything(string $old, string $new, array $block): bool
+    /**
+     * Runs old and new source: the new one must hold the old blocks plus the entry and every other key unchanged.
+     * Both run from one temp file next to the original, so __DIR__, __FILE__ and relative includes resolve as in the real file.
+     */
+    private static function keepsEverything(string $old, string $new, array $block, string $dir): bool
     {
-        $before = self::evaluate($old);
-        $after = self::evaluate($new);
+        $file = @tempnam($dir, '.o3meta');
+        if ($file === false) {
+            return false;
+        }
+        try {
+            $before = self::evaluate($file, $old);
+            $after = self::evaluate($file, $new);
+        } finally {
+            @unlink($file);
+        }
         if ($before === null || $after === null) {
             return false;
         }
@@ -198,15 +212,8 @@ final class MetadataBlocks
     }
 
     /** @return array<string, mixed>|null */
-    private static function evaluate(string $source): ?array
+    private static function evaluate(string $file, string $source): ?array
     {
-        $file = tempnam(sys_get_temp_dir(), 'o3meta');
-        try {
-            file_put_contents($file, $source);
-
-            return ModuleLocator::load($file);
-        } finally {
-            unlink($file);
-        }
+        return file_put_contents($file, $source) === false ? null : ModuleLocator::load($file);
     }
 }

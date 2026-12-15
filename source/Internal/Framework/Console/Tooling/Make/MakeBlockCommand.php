@@ -78,7 +78,7 @@ final class MakeBlockCommand extends Command
             }
         }
 
-        $edited = MetadataBlocks::add((string) file_get_contents($metadata), $entry);
+        $edited = MetadataBlocks::add((string) file_get_contents($metadata), $entry, dirname($metadata));
         if (!is_dir(dirname($dir . $relative)) && !@mkdir(dirname($dir . $relative), 0775, true) && !is_dir(dirname($dir . $relative))) {
             $output->writeln('<error>' . OutputFormatter::escape('Could not create the directory ' . dirname($dir . $relative) . '.') . ' Nothing was written.</error>');
             return self::FAILURE;
