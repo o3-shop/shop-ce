@@ -175,7 +175,9 @@ class ListComponentAjaxRoleRightsTest extends \OxidTestCase
             }
             $ajax = oxNew($ajaxClass);
             $ajax->setName($container);
-            $viewClass = (new \ReflectionMethod($ajax, 'getOwningViewClass'))->invoke($ajax);
+            $method = new \ReflectionMethod($ajax, 'getOwningViewClass');
+            $method->setAccessible(true); // required before PHP 8.1
+            $viewClass = $method->invoke($ajax);
             if (!$viewClass || !oxNew($viewClass)->getViewId()) {
                 $unguarded[] = $container;
             }
