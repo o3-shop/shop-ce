@@ -115,6 +115,21 @@ class UpdateCheckService implements UpdateCheckServiceInterface
         ];
     }
 
+    /**
+     * Dev checkouts (`dev-b-2.0`, `2.0.x-dev`, `2.0-dev`) count as at least every release of their line,
+     * so they only see a notice for a higher line. Releases and pre-releases use version_compare()
+     * (`2.0.0-beta4` < `2.0.0`).
+     */
+    private static function isNewerThanInstalled(string $latest, string $installed): bool
+    {
+        $installed = self::normalizeVersion($installed);
+        if (preg_match('/^dev-b-(\d+\.\d+)$|^(\d+\.\d+)(?:\.x)?-dev$/', $installed, $m)) {
+            $installed = ($m[1] ?: $m[2]) . '.' . PHP_INT_MAX;
+        }
+
+        return version_compare($installed, self::normalizeVersion($latest), '<');
+    }
+
     private static function normalizeVersion(string $version): string
     {
         if ($version !== '' && ($version[0] === 'v' || $version[0] === 'V')) {
@@ -192,10 +207,17 @@ class UpdateCheckService implements UpdateCheckServiceInterface
      *
      * @return UpdateCheckResult
      */
-    private function parseEndpointResponse(array $response, array $installedModules = []): UpdateCheckResult
-    {
-        $coreUpdateAvailable = !empty($response['core_not_actual']);
+    private function parseEndpointResponse(
+        array $response,
+        array $installedModules = [],
+        ?string $installedVersion = null
+    ): UpdateCheckResult {
         $latestCoreVersion = $response['actual_version'] ?? '';
+        // Never claim a version that is not newer than the installed one, whatever the server says.
+        // Without an `actual_version` there is nothing to compare, so the server flag stands.
+        $coreUpdateAvailable = !empty($response['core_not_actual'])
+            && ($latestCoreVersion === ''
+                || self::isNewerThanInstalled($latestCoreVersion, $installedVersion ?? ShopVersion::getVersion()));
         $updateLink = $response['update_link'] ?? '';
 
         $outdatedModules = [];
@@ -271,7 +293,7 @@ class UpdateCheckService implements UpdateCheckServiceInterface
         $latestVersion = self::normalizeVersion((string) ($data['tag_name'] ?? $data['name'] ?? ''));
         $currentVersion = self::normalizeVersion(ShopVersion::getVersion());
 
-        if ($latestVersion !== '' && version_compare($currentVersion, $latestVersion, '<')) {
+        if ($latestVersion !== '' && self::isNewerThanInstalled($latestVersion, $currentVersion)) {
             return new UpdateCheckResult(
                 true,
                 $latestVersion,

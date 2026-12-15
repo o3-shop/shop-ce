@@ -282,12 +282,58 @@ class UpdateCheckServiceTest extends TestCase
             'actual_version'  => '1.6.0',
             'update_link'     => 'https://example.com/download',
             'plugins'         => [],
-        ], []);
+        ], [], '1.5.0');
 
         $this->assertTrue($result->isCoreUpdateAvailable());
         $this->assertSame('1.6.0', $result->getLatestCoreVersion());
         $this->assertSame('https://example.com/download', $result->getUpdateLink());
         $this->assertSame([], $result->getOutdatedModules());
+    }
+
+    /**
+     * @dataProvider coreUpdateVersionProvider
+     */
+    public function testParseEndpointResponseComparesVersions(
+        string $installed,
+        string $latest,
+        bool $serverFlag,
+        bool $expected
+    ): void {
+        $service = $this->makeServiceWithEmptyShopConfig();
+        $method = new \ReflectionMethod($service, 'parseEndpointResponse');
+        $method->setAccessible(true);
+
+        $result = $method->invoke(
+            $service,
+            ['core_not_actual' => $serverFlag, 'actual_version' => $latest],
+            [],
+            $installed
+        );
+
+        $this->assertSame($expected, $result->isCoreUpdateAvailable());
+    }
+
+    public static function coreUpdateVersionProvider(): array
+    {
+        return [
+            'release older, server true'           => ['1.7.0', '1.7.1', true, true],
+            'release equal, server true'           => ['1.7.1', '1.7.1', true, false],
+            'release newer, server true'           => ['1.7.3', '1.7.1', true, false],
+            'v prefix on installed'                => ['v1.7.3', '1.7.1', true, false],
+            'release older, server false'          => ['1.7.0', '1.7.1', false, false],
+            'dev branch, same line, server true'   => ['dev-b-1.7', '1.7.1', true, false],
+            'dev branch, higher line'              => ['dev-b-1.7', '1.8.0', true, true],
+            'dev branch 2.0 vs 1.7'                => ['dev-b-2.0', '1.7.9', true, false],
+            'branch alias, same line, server true' => ['1.7.x-dev', '1.7.1', true, false],
+            'branch alias short form'              => ['2.0-dev', '2.0.3', true, false],
+            'branch alias, higher line'            => ['2.0.x-dev', '2.1.0', true, true],
+            'beta sees final'                      => ['2.0.0-beta4', '2.0.0', true, true],
+            'beta sees newer beta'                 => ['2.0.0-beta3', '2.0.0-beta4', true, true],
+            'beta ignores older beta'              => ['2.0.0-beta4', '2.0.0-beta3', true, false],
+            'beta ignores 1.7.x'                   => ['2.0.0-beta4', '1.7.9', true, false],
+            'RC sees final'                        => ['2.0.0-RC1', '2.0.0', true, true],
+            'no actual_version, server flag stands' => ['1.7.0', '', true, true],
+        ];
     }
 
     public function testParseEndpointResponseFiltersInactiveModulesFromOutdatedList(): void
