@@ -374,6 +374,55 @@ final class MakeBlockAndMigrationCommandTest extends TestCase
         $this->assertCount(1, $this->blocks());
     }
 
+    public function testMigrationDerivesValidNamespaceFromHyphenatedId(): void
+    {
+        unlink("$this->module/composer.json");
+        file_put_contents("$this->module/metadata.php", "<?php\n\$sMetadataVersion = '2.1';\n\$aModule = ['id' => 'acme-hello'];\n");
+        $tester = new CommandTester(new MakeMigrationCommand($this->project->paths()));
+
+        $this->assertSame(0, $tester->execute(['module' => 'acme-hello']), $tester->getDisplay());
+
+        $this->assertStringContainsString("migrations_namespace: AcmeHello\\Migrations\n", (string) file_get_contents("$this->module/migration/migrations.yml"));
+        $files = glob("$this->module/migration/data/Version*.php");
+        token_get_all((string) file_get_contents($files[0]), TOKEN_PARSE);
+    }
+
+    public function testMigrationRefusesIdThatYieldsNoValidNamespace(): void
+    {
+        unlink("$this->module/composer.json");
+        file_put_contents("$this->module/metadata.php", "<?php\n\$sMetadataVersion = '2.1';\n\$aModule = ['id' => '1acme'];\n");
+        $tester = new CommandTester(new MakeMigrationCommand($this->project->paths()));
+
+        $this->assertSame(1, $tester->execute(['module' => '1acme']));
+
+        $this->assertStringContainsString('Cannot derive a valid PHP namespace', $tester->getDisplay());
+        $this->assertFileDoesNotExist("$this->module/migration");
+    }
+
+    public function testBlockFailsWhenTheTemplateCannotBeWritten(): void
+    {
+        $this->metadata("    'blocks' => [],\n");
+        file_put_contents("$this->module/Application", 'not a directory');
+
+        $tester = $this->block();
+
+        $this->assertSame(1, $tester->getStatusCode());
+        $this->assertStringContainsString('Could not create the directory', $tester->getDisplay());
+        $this->assertSame([], $this->blocks());
+    }
+
+    public function testMigrationFailsWhenTheFilesCannotBeWritten(): void
+    {
+        $this->metadata('');
+        file_put_contents("$this->module/migration", 'not a directory');
+        $tester = new CommandTester(new MakeMigrationCommand($this->project->paths()));
+
+        $this->assertSame(1, $tester->execute(['module' => 'acme_hello']));
+
+        $this->assertStringContainsString('Could not create the directory', $tester->getDisplay());
+        $this->assertStringNotContainsString('Created', $tester->getDisplay());
+    }
+
     public function testRefusesComposerCopyOfAPackage(): void
     {
         $this->metadata('');

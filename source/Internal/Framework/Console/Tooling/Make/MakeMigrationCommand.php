@@ -25,6 +25,7 @@ namespace OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Make;
 
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\ProjectPaths;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -53,7 +54,7 @@ final class MakeMigrationCommand extends Command
         try {
             [$dir, $id] = ($locator = new ModuleLocator($this->paths))->find((string) $input->getArgument('module'));
         } catch (\RuntimeException $e) {
-            $output->writeln('<error>' . $e->getMessage() . '</error>');
+            $output->writeln('<error>' . OutputFormatter::escape($e->getMessage()) . '</error>');
             return self::FAILURE;
         }
 
@@ -63,35 +64,49 @@ final class MakeMigrationCommand extends Command
             try {
                 $yaml = Yaml::parseFile($config);
             } catch (ParseException $e) {
-                $output->writeln("<error>$config is not valid YAML: {$e->getMessage()}</error>");
+                $output->writeln('<error>' . OutputFormatter::escape("$config is not valid YAML: {$e->getMessage()}") . '</error>');
                 return self::FAILURE;
             }
             $namespace = is_array($yaml) && is_string($yaml['migrations_namespace'] ?? null) ? trim($yaml['migrations_namespace'], '\\') : '';
             $directory = is_array($yaml) && is_string($yaml['migrations_directory'] ?? null) ? $yaml['migrations_directory'] : 'data';
             if ($namespace === '' || !preg_match('{^(?!/)(?!.*\.\.)[\w./-]+\z}', $directory)) {
-                $output->writeln("<error>$config needs a migrations_namespace and a migrations_directory inside the module.</error>");
+                $output->writeln('<error>' . OutputFormatter::escape($config) . ' needs a migrations_namespace and a migrations_directory inside the module.</error>');
                 return self::FAILURE;
             }
         } else {
             $composer = is_file("$dir/composer.json") ? json_decode((string) file_get_contents("$dir/composer.json"), true) : null;
             $psr4 = array_keys($composer['autoload']['psr-4'] ?? []);
-            $namespace = ($psr4 !== [] ? trim((string) $psr4[0], '\\') : str_replace(' ', '', ucwords(str_replace('_', ' ', $id)))) . '\\Migrations';
-            @mkdir(dirname($config), 0775, true);
-            file_put_contents(
+            $slug = preg_replace('/\W+/', '_', $id);
+            $namespace = ($psr4 !== [] ? trim((string) $psr4[0], '\\') : str_replace(' ', '', ucwords(str_replace('_', ' ', $slug)))) . '\\Migrations';
+            if (!preg_match('/^[A-Za-z_]\w*(\\\\[A-Za-z_]\w*)*\z/', $namespace)) {
+                $output->writeln('<error>' . OutputFormatter::escape("Cannot derive a valid PHP namespace from module id '$id'.") . ' Add a PSR-4 autoload entry to the module composer.json first.</error>');
+                return self::FAILURE;
+            }
+            if (!is_dir(dirname($config)) && !@mkdir(dirname($config), 0775, true) && !is_dir(dirname($config))) {
+                $output->writeln('<error>' . OutputFormatter::escape('Could not create the directory ' . dirname($config) . '.') . '</error>');
+                return self::FAILURE;
+            }
+            if (@file_put_contents(
                 $config,
-                "name: $id migrations\nmigrations_namespace: " . $namespace . "\ntable_name: {$id}_migrations\nmigrations_directory: data\n"
-            );
+                "name: $id migrations\nmigrations_namespace: " . $namespace . "\ntable_name: {$slug}_migrations\nmigrations_directory: data\n"
+            ) === false) {
+                $output->writeln('<error>' . OutputFormatter::escape("Could not write $config.") . '</error>');
+                return self::FAILURE;
+            }
             $output->writeln("<info>Created $config</info>");
         }
 
         $version = 'Version' . gmdate('YmdHis');
         $file = "$dir/migration/$directory/$version.php";
         if (file_exists($file)) {
-            $output->writeln("<error>'$file' already exists. Wait a second and run it again.</error>");
+            $output->writeln('<error>' . OutputFormatter::escape("'$file'") . ' already exists. Wait a second and run it again.</error>');
             return self::FAILURE;
         }
-        is_dir(dirname($file)) || mkdir(dirname($file), 0775, true);
-        file_put_contents($file, <<<PHP
+        if (!is_dir(dirname($file)) && !@mkdir(dirname($file), 0775, true) && !is_dir(dirname($file))) {
+            $output->writeln('<error>' . OutputFormatter::escape('Could not create the directory ' . dirname($file) . '.') . '</error>');
+            return self::FAILURE;
+        }
+        $written = @file_put_contents($file, <<<PHP
 <?php
 
 declare(strict_types=1);
@@ -114,6 +129,10 @@ final class $version extends AbstractMigration
 }
 
 PHP);
+        if ($written === false) {
+            $output->writeln('<error>' . OutputFormatter::escape("Could not write $file.") . '</error>');
+            return self::FAILURE;
+        }
         $output->writeln("<info>Created $file</info>");
         $output->writeln('Fill in up(). ' . $locator->nextSteps($dir, $id, true));
 

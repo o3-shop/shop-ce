@@ -59,7 +59,7 @@ final class MakeBlockCommand extends Command
         try {
             [$dir, $id, $aModule] = ($locator = new ModuleLocator($this->paths))->find((string) $input->getArgument('module'));
         } catch (\RuntimeException $e) {
-            $output->writeln('<error>' . $e->getMessage() . '</error>');
+            $output->writeln('<error>' . OutputFormatter::escape($e->getMessage()) . '</error>');
             return self::FAILURE;
         }
 
@@ -68,30 +68,38 @@ final class MakeBlockCommand extends Command
         $entry = ['template' => $template, 'block' => $block, 'file' => $relative];
         $metadata = "$dir/metadata.php";
         if (is_file($dir . $relative)) {
-            $output->writeln("<error>'$dir$relative' already exists. Nothing was written.</error>");
+            $output->writeln('<error>' . OutputFormatter::escape("'$dir$relative'") . ' already exists. Nothing was written.</error>');
             return self::FAILURE;
         }
         foreach (is_array($aModule['blocks'] ?? null) ? $aModule['blocks'] : [] as $registered) {
             if (is_array($registered) && ($registered['template'] ?? null) === $template && ($registered['block'] ?? null) === $block) {
-                $output->writeln("<error>Block '$block' of '$template' is already registered in $metadata. Nothing was written.</error>");
+                $output->writeln('<error>' . OutputFormatter::escape("Block '$block' of '$template' is already registered in $metadata.") . ' Nothing was written.</error>');
                 return self::FAILURE;
             }
         }
 
         $edited = MetadataBlocks::add((string) file_get_contents($metadata), $entry);
-        if (!is_dir(dirname($dir . $relative))) {
-            mkdir(dirname($dir . $relative), 0775, true);
+        if (!is_dir(dirname($dir . $relative)) && !@mkdir(dirname($dir . $relative), 0775, true) && !is_dir(dirname($dir . $relative))) {
+            $output->writeln('<error>' . OutputFormatter::escape('Could not create the directory ' . dirname($dir . $relative) . '.') . ' Nothing was written.</error>');
+            return self::FAILURE;
         }
-        file_put_contents($dir . $relative, "[{\$smarty.block.parent}]\n");
+        if (@file_put_contents($dir . $relative, "[{\$smarty.block.parent}]\n") === false) {
+            $output->writeln('<error>' . OutputFormatter::escape("Could not write $dir$relative.") . '</error>');
+            return self::FAILURE;
+        }
         $output->writeln("<info>Created $dir$relative</info>");
 
         if ($edited === null) {
-            $output->writeln("<error>Could not edit $metadata safely. Add this to its 'blocks' array by hand:</error>");
+            $output->writeln('<error>Could not edit ' . OutputFormatter::escape($metadata) . " safely. Add this to its 'blocks' array by hand:</error>");
             $output->writeln(OutputFormatter::escape(MetadataBlocks::entry($entry, '')));
             $output->writeln($locator->nextSteps($dir, $id, false));
             return self::FAILURE;
         }
-        file_put_contents($metadata, $edited);
+        if (@file_put_contents($metadata, $edited) === false) {
+            $output->writeln('<error>' . OutputFormatter::escape("Could not write $metadata.") . " The block file was created; add this to its 'blocks' array by hand:</error>");
+            $output->writeln(OutputFormatter::escape(MetadataBlocks::entry($entry, '')));
+            return self::FAILURE;
+        }
         $output->writeln("<info>Registered the block in $metadata</info>");
         $output->writeln($locator->nextSteps($dir, $id, false));
 
