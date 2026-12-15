@@ -443,6 +443,32 @@ final class ConvertToPublicLayoutTest extends TestCase
         $this->assertSame("__DIR__ . '/../packages/local/tronet/installTroLogger.php'", $blocker['fix']);
     }
 
+    public function testAFileRequiredFromOutsideTheProjectIsReportedButNeverRewritten(): void
+    {
+        $shared = dirname($this->root) . '/o3-shared-' . uniqid();
+        $common = "<?php\nrequire __DIR__ . '/../" . basename($this->root) . "/source/tronet/a.php';\n";
+        try {
+            $this->dump(['common.php' => $common], $shared);
+            $this->dump([
+                'source/bootstrap.custom.php' => "<?php\nrequire __DIR__ . '/../../" . basename($shared) . "/common.php';\n",
+                'source/tronet/a.php' => '<?php',
+            ]);
+
+            $findings = array_values(array_filter(
+                conversionReport($this->root, $this->plan()['moves'])['findings'],
+                fn (array $f) => $f['source'] === "$shared/common.php"
+            ));
+
+            $this->assertCount(1, $findings, 'reported for manual review');
+            $this->assertSame('BLOCKER', $findings[0]['severity']);
+            $this->assertNull($findings[0]['replacement'], 'not below the project root: --fix leaves it alone');
+            applyFixes($findings);
+            $this->assertSame($common, file_get_contents("$shared/common.php"));
+        } finally {
+            (new Filesystem())->remove($shared);
+        }
+    }
+
     public function testUnguardedTopLevelPathsInBootstrapCodeAreBlockers(): void
     {
         $this->dumpTronetLogger();

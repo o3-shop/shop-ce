@@ -566,6 +566,9 @@ function relativePathFindings(string $root, array $moves, ?array $files = null):
     $backup = "$root/" . BACKUP_DIR;
     $shopSource = "$root/vendor/o3-shop/shop-ce/source";
     $converting = is_dir("$root/" . LEGACY_DIR);
+    // --fix rewrites only files below the project root; a required file outside it (shared with other projects) is only reported
+    $realRoot = (string) realpath($root);
+    $inProject = fn (string $path): bool => str_starts_with((string) realpath($path) . '/', "$realRoot/");
 
     // what runs during bootstrap: config/bootstrap.custom.php and everything it requires through literals
     $bootstrap = [];
@@ -645,7 +648,7 @@ function relativePathFindings(string $root, array $moves, ?array $files = null):
                 'path' => $newFile,
                 'offset' => $expression['offset'],
                 'literal' => $expression['literal'],
-                'replacement' => $replacement,
+                'replacement' => $inProject($file) ? $replacement : null,
             ];
         }
     }
