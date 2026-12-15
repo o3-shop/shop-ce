@@ -21,6 +21,8 @@
 namespace OxidEsales\EshopCommunity\Tests\Unit\Application\Controller\Admin;
 
 use OxidEsales\Eshop\Core\Exception\AccessDeniedException;
+use OxidEsales\EshopCommunity\Application\Controller\Admin\ActionsArticleAjax;
+use OxidEsales\EshopCommunity\Application\Controller\Admin\ActionsMain;
 use OxidEsales\EshopCommunity\Application\Controller\Admin\AdminRightsMain;
 use OxidEsales\EshopCommunity\Application\Controller\Admin\AdminRightsMainAjax;
 use OxidEsales\EshopCommunity\Core\AdminNaviRights;
@@ -83,6 +85,57 @@ class ListComponentAjaxRoleRightsTest extends \OxidTestCase
             ->getMock();
         $ajax->method('getAdminNaviRights')->willReturn($rights);
         $ajax->setName('adminrights_main');
+
+        return $ajax;
+    }
+
+    public function testPopupContainerIsCheckedAgainstTheViewServingIt(): void
+    {
+        $rights = $this->getMockBuilder(AdminNaviRights::class)->onlyMethods(['applyRights'])->getMock();
+        $rights->expects($this->once())
+            ->method('applyRights')
+            ->with($this->isInstanceOf(ActionsMain::class))
+            ->willThrowException(new AccessDeniedException());
+
+        $ajax = $this->getMockBuilder(ActionsArticleAjax::class)
+            ->onlyMethods(['getAdminNaviRights', 'setActionArticle'])
+            ->getMock();
+        $ajax->method('getAdminNaviRights')->willReturn($rights);
+        $ajax->expects($this->never())->method('setActionArticle');
+        $ajax->setName('actions_article');
+
+        $this->expectException(AccessDeniedException::class);
+        $ajax->processRequest('setActionArticle');
+    }
+
+    public function testUnknownContainerIsDeniedForARestrictedAdmin(): void
+    {
+        $ajax = $this->getUnknownContainerAjax(true);
+        $ajax->expects($this->never())->method('removeuserfromrole');
+
+        $this->expectException(AccessDeniedException::class);
+        $ajax->processRequest('removeuserfromrole');
+    }
+
+    public function testUnknownContainerRunsForAnUnrestrictedAdmin(): void
+    {
+        $ajax = $this->getUnknownContainerAjax(false);
+        $ajax->expects($this->once())->method('removeuserfromrole');
+
+        $ajax->processRequest('removeuserfromrole');
+    }
+
+    private function getUnknownContainerAjax(bool $restricted)
+    {
+        $rights = $this->getMockBuilder(AdminNaviRights::class)->onlyMethods(['applyRights', 'hasRestrictions'])->getMock();
+        $rights->expects($this->never())->method('applyRights');
+        $rights->method('hasRestrictions')->willReturn($restricted);
+
+        $ajax = $this->getMockBuilder(AdminRightsMainAjax::class)
+            ->onlyMethods(['getAdminNaviRights', 'removeuserfromrole'])
+            ->getMock();
+        $ajax->method('getAdminNaviRights')->willReturn($rights);
+        $ajax->setName('some_module_popup_without_view');
 
         return $ajax;
     }

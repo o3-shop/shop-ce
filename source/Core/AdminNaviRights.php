@@ -71,6 +71,18 @@ class AdminNaviRights extends Base
         }
     }
 
+    /**
+     * Whether the current admin has any hidden menu items, i.e. is restricted by role or view settings.
+     */
+    public function hasRestrictions(): bool
+    {
+        if (!$this->getUser()) { // @phpstan-ignore booleanNot.alwaysFalse (getUser() returns false when logged out; its PHPDoc omits that)
+            return false;
+        }
+
+        return in_array(RightsRolesElement::TYPE_HIDDEN, $this->getMenuItemRights() ?? [], true);
+    }
+
     protected function isDenied(BaseController $view)
     {
         $menuItemRights = $this->getMenuItemRights() ?? [];

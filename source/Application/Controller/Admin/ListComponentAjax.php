@@ -66,6 +66,27 @@ class ListComponentAjax extends Base
     protected $_sContainer = null;
 
     /**
+     * AJAX containers whose popup is served by an admin view of another name => that view.
+     */
+    protected const OWNING_VIEWS = [
+        'actions_article'       => 'actions_main',
+        'actions_groups'        => 'actions_main',
+        'article_accessories'   => 'article_crossselling',
+        'article_bundle'        => 'article_extend',
+        'article_selection'     => 'article_attribute',
+        'attribute_order'       => 'attribute_category',
+        'delivery_categories'   => 'delivery_articles',
+        'delivery_groups'       => 'delivery_users',
+        'deliveryset_country'   => 'deliveryset_payment',
+        'deliveryset_groups'    => 'deliveryset_users',
+        'discount_categories'   => 'discount_articles',
+        'discount_groups'       => 'discount_users',
+        'discount_item'         => 'discount_main',
+        'selectlist_order'      => 'selectlist_main',
+        'shop_default_category' => 'shop_config',
+    ];
+
+    /**
      * If true extended column selection will be build
      * (currently checks if variants must be shown in lists and column name is "oxtitle")
      *
@@ -261,10 +282,31 @@ class ListComponentAjax extends Base
     protected function applyAdminRoleRights(): void
     {
         $rights = $this->getAdminNaviRights();
-        $viewClass = Registry::getControllerClassNameResolver()->getClassNameById((string) $this->_sContainer);
-        if ($rights && $viewClass && class_exists($viewClass)) {
-            $rights->applyRights(oxNew($viewClass));
+        if (!$rights) {
+            return;
         }
+
+        $viewClass = $this->getOwningViewClass();
+        if ($viewClass) {
+            $rights->applyRights(oxNew($viewClass));
+        } elseif ($rights->hasRestrictions()) {
+            // fail closed: without the owning view the role cannot be checked
+            throw oxNew(AccessDeniedException::class);
+        }
+    }
+
+    /**
+     * Admin view whose role rights guard this container. Most containers are named after it;
+     * popups served by a view of another name are mapped in OWNING_VIEWS (modules may override).
+     */
+    protected function getOwningViewClass(): ?string
+    {
+        $container = (string) $this->_sContainer;
+        $viewClass = Registry::getControllerClassNameResolver()->getClassNameById(
+            self::OWNING_VIEWS[$container] ?? $container
+        );
+
+        return $viewClass && class_exists($viewClass) ? $viewClass : null;
     }
 
     /**
