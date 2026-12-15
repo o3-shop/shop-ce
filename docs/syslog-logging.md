@@ -30,9 +30,10 @@ Invalid values (unknown transport, port, level) are reported to PHP's error log 
 - `O3SHOP_CONF_LOG_FILE=0` also stops the last-resort fatal error line that bootstrap writes to the log file.
 - Stack traces are kept and sent as one message per line (at most 100 lines per record, 8000 bytes per line).
 - A syslog problem never breaks a request: the handler is wrapped in Monolog's `WhatFailureGroupHandler`, connect and
-  write time out after 2 seconds. After the first failed connect or write nothing more is sent in that request, so an
-  unreachable or blackholed host costs the timeout at most once per logger (the shop log and the PHP error log each
-  count once) and request. The file log is not affected.
+  write time out after 2 seconds. After the first failed connect or write to a server, nothing more is sent to it by that
+  PHP process, so an unreachable or blackholed host costs the timeout once per process, shared by the shop log and the
+  PHP error log, and one line is written to PHP's error log. A long-running CLI process (queue worker, console loop)
+  therefore stays without syslog after one failure; there is no retry. The file log is not affected.
 - If syslog cannot be set up (e.g. unknown facility) while the file log is switched off, the file log is used anyway.
 - PHP errors: Monolog's `ErrorHandler` is registered at bootstrap on a separate syslog-only logger (channel `php`,
   ident and facility as above, level `warning` unless `O3SHOP_CONF_LOG_SYSLOG_LEVEL` is set). The previous error

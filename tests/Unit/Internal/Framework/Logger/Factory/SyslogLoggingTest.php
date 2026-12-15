@@ -28,6 +28,7 @@ use Monolog\Handler\WhatFailureGroupHandler;
 use OxidEsales\EshopCommunity\Internal\Framework\Logger\Configuration\MonologConfiguration;
 use OxidEsales\EshopCommunity\Internal\Framework\Logger\Configuration\SyslogConfiguration;
 use OxidEsales\EshopCommunity\Internal\Framework\Logger\Factory\MonologLoggerFactory;
+use OxidEsales\EshopCommunity\Internal\Framework\Logger\Handler\SyslogStreamHandler;
 use OxidEsales\EshopCommunity\Internal\Framework\Logger\Validator\PsrLoggerConfigurationValidator;
 use PHPUnit\Framework\TestCase;
 
@@ -38,6 +39,8 @@ class SyslogLoggingTest extends TestCase
     protected function setUp(): void
     {
         $this->logFile = tempnam(sys_get_temp_dir(), 'o3log');
+        // the failed-target list is process-wide; a port freed by an earlier test must not count as failed
+        (new \ReflectionProperty(SyslogStreamHandler::class, 'failedTargets'))->setValue(null, []);
     }
 
     protected function tearDown(): void
