@@ -237,6 +237,6 @@ final class ModuleRequireCommandTest extends TestCase
         $tester = $this->tester(new FakeProcessRunner());
         $tester->execute(['package' => 'acme/mod']);
 
-        $this->assertStringContainsString('existing module files are kept', $tester->getDisplay());
+        $this->assertStringContainsString('module files are synced from the installed version', $tester->getDisplay());
     }
 }

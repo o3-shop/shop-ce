@@ -70,9 +70,7 @@ final class ModuleRequireCommand extends Command
             return $this->fail($package, $alreadyInstalled, $output);
         }
         if ($alreadyInstalled) {
-            $output->writeln($this->paths->isPublicLayout()
-                ? "<comment>'$package' was already installed; its files were replaced by the installed version.</comment>"
-                : "<comment>'$package' was already installed; existing module files are kept.</comment>");
+            $output->writeln("<comment>'$package' was already installed; its module files are synced from the installed version.</comment>");
         }
 
         $steps = ['module:install-configuration' => [...$console, 'module:install-configuration', $modulePath]];
@@ -112,11 +110,17 @@ final class ModuleRequireCommand extends Command
         return true;
     }
 
+    private function packageJson(string $package): ?array
+    {
+        $composerJson = $this->paths->root() . '/vendor/' . $package . '/composer.json';
+
+        return is_file($composerJson) ? json_decode((string) file_get_contents($composerJson), true) : null;
+    }
+
     /** Where the shop composer plugin put the module: the package's target-directory, default its name. */
     private function modulePath(string $package): string
     {
-        $composerJson = $this->paths->root() . '/vendor/' . $package . '/composer.json';
-        $json = is_file($composerJson) ? json_decode((string) file_get_contents($composerJson), true) : null;
+        $json = $this->packageJson($package);
         $target = $json['extra']['oxideshop']['target-directory'] ?? $package;
         $modules = $this->paths->isPublicLayout() ? $this->paths->root() . '/var/modules' : $this->paths->sourcePath() . '/modules';
 
@@ -125,13 +129,13 @@ final class ModuleRequireCommand extends Command
 
     private function moduleId(string $package, string $modulePath, OutputInterface $output): ?string
     {
-        $composerJson = $this->paths->root() . '/vendor/' . $package . '/composer.json';
-        $json = is_file($composerJson) ? json_decode((string) file_get_contents($composerJson), true) : null;
+        $json = $this->packageJson($package);
         if (($json['type'] ?? null) !== 'oxideshop-module') {
             $output->writeln("<error>✖ '$package' is installed but is not an O3/OXID module (composer type is not 'oxideshop-module'). Later steps were not run.</error>");
             return null;
         }
         // read, not included: metadata.php is not executed
+        // shortcut: first 'id' => '...' wins (a commented-out one above it would too) and constants are not resolved, upgrade if a module needs it
         $metadata = is_file($modulePath . '/metadata.php') ? (string) file_get_contents($modulePath . '/metadata.php') : '';
         if (!preg_match('~[\'"]id[\'"]\s*=>\s*[\'"]([^\'"]+)[\'"]~', $metadata, $match)) {
             $output->writeln("<error>✖ Could not read the module id from '$modulePath/metadata.php'. Later steps were not run.</error>");
