@@ -810,7 +810,10 @@ class OrderTest extends \OxidTestCase
      */
     public function testGetDelAddress()
     {
-        $this->setRequestParameter('deladrid', '_testDelAddrId');
+        // The delivery address is resolved from the session only (GHSA-9mf4-236v-hqrh):
+        // a request-supplied deladrid is no longer honored, so the test selects the
+        // address via the session the same way User::_assignAddress() does.
+        $this->getSession()->setVariable('deladrid', '_testDelAddrId');
 
         $oDelAdress = oxNew('oxBase');
         $oDelAdress->init('oxaddress');
