@@ -77,3 +77,5 @@ template(name="perProgram" type="string" string="/var/log/services/%programname%
 ```
 
 Graylog: add a Syslog UDP or TCP input and point `O3SHOP_CONF_LOG_SYSLOG_HOST` to it.
+
+UDP and TCP send the log as plain text, without TLS. Keep the syslog server on a trusted network: at debug level the log can contain customer data.
