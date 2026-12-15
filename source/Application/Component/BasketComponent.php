@@ -216,15 +216,18 @@ class BasketComponent extends BaseController
 
     /**
      * Forms rendered before the visitor had a session carry no stoken (see Session::hiddenSid()), so a
-     * request without any stoken is accepted for anonymous visitors. Their basket is open to cross-site adds
-     * on the first, session-less request anyway. Logged-in users and wrong or empty tokens are still checked.
+     * POST without any stoken is accepted for anonymous visitors. Their basket is open to cross-site adds
+     * on the first, session-less request anyway. GET requests (img tags, prefetch), logged-in users and
+     * wrong or empty tokens are still checked; all add-to-basket forms in the themes use POST.
      */
     private function isAnonymousRequestWithoutToken(): bool
     {
         /** @var \OxidEsales\Eshop\Application\Model\User|false $user getUser() returns false without a user */
         $user = $this->getUser();
 
-        return Registry::getRequest()->getRequestParameter('stoken') === null && !$user;
+        return Registry::getUtilsServer()->getServerVar('REQUEST_METHOD') === 'POST'
+            && Registry::getRequest()->getRequestParameter('stoken') === null
+            && !$user;
     }
 
     /**

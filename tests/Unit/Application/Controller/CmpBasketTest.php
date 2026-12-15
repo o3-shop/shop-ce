@@ -33,6 +33,21 @@ use stdClass;
 
 class CmpBasketTest extends \OxidTestCase
 {
+    /** @var array */
+    private $originalServer;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->originalServer = $_SERVER;
+    }
+
+    protected function tearDown(): void
+    {
+        $_SERVER = $this->originalServer;
+        parent::tearDown();
+    }
+
     /**
      * Fresh visitor: no session and no sid cookie yet, so the first add to basket works (#299).
      */
@@ -53,6 +68,18 @@ class CmpBasketTest extends \OxidTestCase
         $this->setRequestParameter('stoken', null);
 
         $this->assertToBasketAddsItem(true, false);
+    }
+
+    /**
+     * A token-less add to basket over GET (img tag, link prefetch) is not tolerated once a session exists.
+     */
+    public function testToBasketRejectsAnonymousGetRequestWithoutToken()
+    {
+        $this->setSession('existingSessionId', true);
+        $this->setRequestParameter('stoken', null);
+        $_SERVER['REQUEST_METHOD'] = 'GET';
+
+        $this->assertToBasketAddsItem(false, false);
     }
 
     /**
@@ -123,6 +150,7 @@ class CmpBasketTest extends \OxidTestCase
 
     private function setSession(?string $sessionId, bool $sidInCookie): void
     {
+        $_SERVER['REQUEST_METHOD'] = 'POST';
         $session = $this->getMock(Session::class, ['getId', 'isActualSidInCookie']);
         $session->method('getId')->willReturn($sessionId);
         $session->method('isActualSidInCookie')->willReturn($sidInCookie);
