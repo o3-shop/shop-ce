@@ -2014,98 +2014,98 @@
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 304,
+            "line": 346,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getData",
             "reason": "method has an inverted shim pair (\\_getData() body delegates UP to getData()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 548,
+            "line": 590,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getViewName",
             "reason": "method has an inverted shim pair (\\_getViewName() body delegates UP to getViewName()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 678,
+            "line": 720,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getSortDir",
             "reason": "method has an inverted shim pair (\\_getSortDir() body delegates UP to getSortDir()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 775,
+            "line": 817,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getViewName",
             "reason": "method has an inverted shim pair (\\_getViewName() body delegates UP to getViewName()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 899,
+            "line": 941,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getSortDir",
             "reason": "method has an inverted shim pair (\\_getSortDir() body delegates UP to getSortDir()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 925,
+            "line": 967,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getStartIndex",
             "reason": "method has an inverted shim pair (\\_getStartIndex() body delegates UP to getStartIndex()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 949,
+            "line": 991,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getTotalCount",
             "reason": "method has an inverted shim pair (\\_getTotalCount() body delegates UP to getTotalCount()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 1015,
+            "line": 1057,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "outputResponse",
             "reason": "method has an inverted shim pair (\\_outputResponse() body delegates UP to outputResponse()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 1036,
+            "line": 1078,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "output",
             "reason": "method has an inverted shim pair (\\_output() body delegates UP to output()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 1059,
+            "line": 1101,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getViewName",
             "reason": "method has an inverted shim pair (\\_getViewName() body delegates UP to getViewName()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 1087,
+            "line": 1129,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getData",
             "reason": "method has an inverted shim pair (\\_getData() body delegates UP to getData()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 1105,
+            "line": 1147,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getStartIndex",
             "reason": "method has an inverted shim pair (\\_getStartIndex() body delegates UP to getStartIndex()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 1107,
+            "line": 1149,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getSortDir",
             "reason": "method has an inverted shim pair (\\_getSortDir() body delegates UP to getSortDir()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
         },
         {
             "file": "source/Application/Controller/Admin/ListComponentAjax.php",
-            "line": 1117,
+            "line": 1159,
             "class": "OxidEsales\\EshopCommunity\\Application\\Controller\\Admin\\ListComponentAjax",
             "method": "getTotalCount",
             "reason": "method has an inverted shim pair (\\_getTotalCount() body delegates UP to getTotalCount()); sweep risks recursion or unnecessary indirection through a buggy shim. Structural fix tracked separately."
