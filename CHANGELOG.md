@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [unreleased]
 
 ### Added
+- `php o3 make:block <module> <template> <block>` creates the block template under the module's
+  `Application/views/blocks/` (mirroring the core template path) and registers it in `metadata.php`;
+  `php o3 make:migration <module>` creates a Doctrine migration (and `migration/migrations.yml` if missing) in the
+  module. `<module>` is the module id or package name ([o3-shop/o3-shop#312](https://github.com/o3-shop/o3-shop/issues/312)).
 - `php o3 module:require vendor/package[:constraint] [--no-activate]`: `composer require`, `module:install-configuration`,
   `module:activate` and `cache:clear` in one command; stops at the first failing step and names it
   ([o3-shop/o3-shop#313](https://github.com/o3-shop/o3-shop/issues/313)).
