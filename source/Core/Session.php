@@ -440,7 +440,7 @@ class Session extends \OxidEsales\Eshop\Core\Base
     {
         if (!$this->preSessionChallengeToken) {
             // the page carries a per-visitor token (and maybe Set-Cookie), so shared caches must not store it
-            Registry::getUtils()->setHeader('Cache-Control: no-store, private');
+            Registry::getUtils()->setHeader('Cache-Control: private, no-cache');
             $this->preSessionChallengeToken = $this->getPreSessionChallengeTokenFromCookie();
             if (!$this->preSessionChallengeToken) {
                 $this->preSessionChallengeToken = bin2hex(random_bytes(16));

@@ -156,12 +156,29 @@ class CmpBasketTest extends \OxidTestCase
     public function testHiddenSidWithoutSessionMarksResponseAsPrivate()
     {
         $utils = $this->getMock(Utils::class, ['setHeader']);
-        $utils->expects($this->once())->method('setHeader')->with('Cache-Control: no-store, private');
+        $utils->expects($this->once())->method('setHeader')->with('Cache-Control: private, no-cache');
         Registry::set(Utils::class, $utils);
 
         $session = $this->mockSession(['getId']);
         $session->method('getId')->willReturn(null);
         $session->hiddenSid();
+        $session->hiddenSid();
+    }
+
+    /**
+     * A page that reuses the token from an existing pre-session cookie is private as well.
+     */
+    public function testHiddenSidWithPreSessionCookieMarksResponseAsPrivate()
+    {
+        [, $cookieValue] = $this->renderFormWithoutSession($this->captureSentCookies());
+        $_COOKIE[self::PRE_SESSION_TOKEN_COOKIE] = $cookieValue;
+
+        $utils = $this->getMock(Utils::class, ['setHeader']);
+        $utils->expects($this->once())->method('setHeader')->with('Cache-Control: private, no-cache');
+        Registry::set(Utils::class, $utils);
+
+        $session = $this->mockSession(['getId']);
+        $session->method('getId')->willReturn(null);
         $session->hiddenSid();
     }
 
