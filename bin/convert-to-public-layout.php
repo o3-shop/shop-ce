@@ -31,7 +31,7 @@ declare(strict_types=1);
  * It lists what needs your attention: files changed inside Composer copies and files it cannot place, then
  * what the moves break, most severe last, with a summary line ("2 blockers, 7 wrong targets, 41 to review"):
  *   REVIEW        heuristic matches (getShopBasePath().'log/', source/, bootstrap.php, ...), grouped by kind
- *   WRONG TARGET  a __DIR__ / dirname(__DIR__, n) . '/literal' path (in moved files and own scripts such as cron/)
+ *   WRONG TARGET  a __DIR__ / dirname(__DIR__, n) . '/literal' path (in moved files and own scripts such as cron/, tools/, tests/)
  *                 that reaches another file after the move, with the corrected expression
  *   BLOCKER       such a path at top level of code that runs when config/bootstrap.custom.php is loaded (the file
  *                 and what it requires): it breaks the bootstrap, so composer update fails. The conversion refuses
@@ -80,7 +80,7 @@ const USAGE = 'Usage: php convert-to-public-layout.php [--root=<dir>] [--dry-run
 const EXIT_BLOCKERS = 3;
 
 /** Own code outside packages/ that may build shop paths too (cron scripts, tools). */
-const SCAN_SKIP_DIRS = ['vendor', 'var', 'public', 'config', 'node_modules', 'tests', LEGACY_DIR, BACKUP_DIR, PACKAGES_DIR];
+const SCAN_SKIP_DIRS = ['vendor', 'var', 'public', 'config', 'node_modules', LEGACY_DIR, BACKUP_DIR, PACKAGES_DIR];
 
 /** The shop's own entry points in public/ (generated, not project code). */
 const SHOP_ENTRY_POINTS = '#/(index|widget|getimg|oxseo|health)\.php$#';
@@ -1620,7 +1620,7 @@ function main(array $argv): void
     if ($unfixedBlockers !== [] && !$force) {
         report($report['findings'], $report['review']);
         $fixable = array_filter($unfixedBlockers, fn (array $finding): bool => $finding['replacement'] !== null);
-        $message = count(findingsByLine($unfixedBlockers)) . ' BLOCKER(s) above break the bootstrap, composer update would fail: '
+        $message = count(findingsByLine($unfixedBlockers)) . ' BLOCKER(s) above break the bootstrap, composer update may fail: '
             . 'fix them in ' . LEGACY_DIR . '/' . ($fixable !== [] ? ', add --fix to rewrite them' : '') . ', or add --force to convert anyway';
         if ($problems === []) {
             fwrite(STDERR, "Nothing was changed. $message.\n");

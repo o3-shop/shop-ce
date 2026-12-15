@@ -520,7 +520,7 @@ final class ConvertToPublicLayoutTest extends TestCase
         [$exitCode, $output] = $this->runScript('--fix');
 
         $this->assertSame(3, $exitCode, $output);
-        $this->assertStringContainsString('1 BLOCKER(s) above break the bootstrap, composer update would fail: fix them in source/, or add --force', $output);
+        $this->assertStringContainsString('1 BLOCKER(s) above break the bootstrap, composer update may fail: fix them in source/, or add --force', $output);
         $this->assertDirectoryExists("{$this->root}/source");
 
         [$exitCode, $output] = $this->runScript('--fix --force');
@@ -563,6 +563,21 @@ final class ConvertToPublicLayoutTest extends TestCase
             'a guarded optional file that never existed, and a path that pointed nowhere before, are not reported'
         );
         $this->assertSame([], array_filter($report['review'], fn (array $hit) => str_starts_with($hit['file'], 'cron/')));
+    }
+
+    public function testRootTestsDirectoryIsScanned(): void
+    {
+        $this->dump([
+            'vendor/o3-shop/shop-ce/source/bootstrap.php' => '<?php',
+            'tests/bootstrap.php' => "<?php\nrequire __DIR__ . '/../source/bootstrap.php';\n",
+        ]);
+
+        $report = conversionReport($this->root, $this->plan()['moves']);
+
+        $this->assertSame(
+            ["WRONG TARGET tests/bootstrap.php:2 -> __DIR__ . '/../vendor/o3-shop/shop-ce/source/bootstrap.php'"],
+            $this->brief(array_filter($report['findings'], fn (array $f) => str_starts_with($f['file'], 'tests/')))
+        );
     }
 
     public function testFindsRelativePathsThatMovedFilesNoLongerReach(): void
