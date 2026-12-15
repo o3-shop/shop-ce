@@ -46,6 +46,17 @@ class ComposerVersionFieldGateTest extends TestCase
         $this->assertTrue($this->evaluate('{"version":"v2.0.0"}', 'v2.0.0')->isPassed());
     }
 
+    public function testVersionsAreComparedNormalised(): void
+    {
+        $this->assertTrue($this->evaluate('{"version":"2.0"}', 'v2.0.0')->isPassed());
+        $this->assertTrue($this->evaluate('{"version":"2.0.0-rc1"}', 'v2.0.0-RC1')->isPassed());
+    }
+
+    public function testNonStringVersionAborts(): void
+    {
+        $this->assertTrue($this->evaluate('{"version":["2.0.0"]}', 'v2.0.0')->aborts());
+    }
+
     public function testMismatchingVersionAbortsNamingRepoValueAndTag(): void
     {
         $outcome = $this->evaluate('{"version":"dev-b-1.7"}', 'v2.0.0');

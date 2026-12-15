@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\Gates;
 
+use Composer\Semver\VersionParser;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\GateOutcome;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\ProcessExecutor;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\TagAwarePreFlightGate;
@@ -30,7 +31,7 @@ use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\TagAwarePreFlightGate
  * Packagist skips a tag whose commit's composer.json carries a `version`
  * that differs from the tag. Fails when the composer.json at HEAD (the
  * commit that will be tagged) has such a field. A missing field passes;
- * a leading `v` is ignored on both sides. Fails CLOSED when unreadable.
+ * versions are compared normalised, as Packagist does. Fails CLOSED when unreadable.
  */
 class ComposerVersionFieldGate implements TagAwarePreFlightGate
 {
@@ -65,8 +66,13 @@ class ComposerVersionFieldGate implements TagAwarePreFlightGate
         if (!isset($data['version'])) {
             return GateOutcome::passed(self::NAME);
         }
-        $version = (string) $data['version'];
-        if (ltrim($version, 'vV') === ltrim($tag, 'vV')) {
+        $version = $data['version'];
+        if (!is_string($version)) {
+            return GateOutcome::abort(self::NAME, [
+                sprintf('%s has a composer.json "version" that is not a string; cannot compare it with tag %s. Fix: remove the "version" field.', $packageName, $tag),
+            ]);
+        }
+        if ($this->sameVersion($version, $tag)) {
             return GateOutcome::passed(self::NAME);
         }
         return GateOutcome::abort(self::NAME, [
@@ -78,5 +84,16 @@ class ComposerVersionFieldGate implements TagAwarePreFlightGate
                 $tag
             ),
         ]);
+    }
+
+    /** Compares like Packagist: normalised versions, so `2.0` equals `v2.0.0` and `RC1` equals `rc1`. */
+    private function sameVersion(string $a, string $b): bool
+    {
+        $parser = new VersionParser();
+        try {
+            return $parser->normalize($a) === $parser->normalize($b);
+        } catch (\UnexpectedValueException $e) {
+            return $a === $b; // not a parsable version (e.g. dev-b-1.7): only identical strings match
+        }
     }
 }
