@@ -83,6 +83,50 @@ class CmpBasketTest extends \OxidTestCase
     }
 
     /**
+     * The token-less exception is add-only: removing or overwriting existing basket items needs the token.
+     *
+     * @dataProvider providerBasketChangingParameters
+     */
+    public function testToBasketRejectsAnonymousRequestWithoutTokenThatChangesBasketItems(string $name, $value)
+    {
+        $this->setSession('existingSessionId', true);
+        $this->setRequestParameter('stoken', null);
+        $this->setRequestParameter($name, $value);
+
+        $this->assertToBasketAddsItem(false, false);
+    }
+
+    public function providerBasketChangingParameters(): array
+    {
+        return [
+            'remove item'        => ['removeBtn', '1'],
+            'aproducts remove'   => ['aproducts', ['key' => ['aid' => 'a1', 'remove' => '1']]],
+            'aproducts override' => ['aproducts', ['a1' => ['am' => '0', 'override' => '1']]],
+            'basket item index'  => ['bindex', 'key'],
+        ];
+    }
+
+    /**
+     * Same check with the real getUser(): a remember-me/logged-in session ('usr' set) is not anonymous.
+     */
+    public function testToBasketRejectsRealLoggedInUserWithoutToken()
+    {
+        $this->setSession('existingSessionId', true);
+        $this->setRequestParameter('stoken', null);
+        Registry::getSession()->setVariable('usr', 'oxdefaultadmin');
+        $basketComponent = $this->getMock(BasketComponent::class, ['_getItems']);
+        $basketComponent->setUser(null);
+        $basketComponent->expects($this->never())->method('_getItems');
+
+        try {
+            $this->assertInstanceOf(User::class, $basketComponent->getUser());
+            $basketComponent->tobasket();
+        } finally {
+            $basketComponent->setUser(null);
+        }
+    }
+
+    /**
      * Only a missing token is tolerated for anonymous visitors: a wrong or empty one is still rejected.
      *
      * @dataProvider providerWrongRequestTokens

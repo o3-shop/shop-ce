@@ -219,14 +219,21 @@ class BasketComponent extends BaseController
      * POST without any stoken is accepted for anonymous visitors. Their basket is open to cross-site adds
      * on the first, session-less request anyway. GET requests (img tags, prefetch), logged-in users and
      * wrong or empty tokens are still checked; all add-to-basket forms in the themes use POST.
+     * Only a plain add (aid/am/sel/persparam) is tolerated: requests that can remove items or change
+     * existing ones (aproducts, removeBtn, bindex) always need the token.
      */
     private function isAnonymousRequestWithoutToken(): bool
     {
         /** @var \OxidEsales\Eshop\Application\Model\User|false $user getUser() returns false without a user */
         $user = $this->getUser();
 
+        $request = Registry::getRequest();
+
         return Registry::getUtilsServer()->getServerVar('REQUEST_METHOD') === 'POST'
-            && Registry::getRequest()->getRequestParameter('stoken') === null
+            && $request->getRequestParameter('stoken') === null
+            && $request->getRequestParameter('aproducts') === null
+            && $request->getRequestParameter('removeBtn') === null
+            && $request->getRequestParameter('bindex') === null
             && !$user;
     }
 
