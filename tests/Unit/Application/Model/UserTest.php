@@ -2444,6 +2444,59 @@ class UserTest extends \OxidTestCase
     }
 
     /**
+     * GHSA-9mf4-236v-hqrh: a foreign oxaddressid must not hijack another user's address.
+     */
+    public function testAssignAddressDoesNotHijackForeignAddress()
+    {
+        $oVictim = $this->createUser();
+
+        $oAttacker = oxNew('oxUser');
+        $oAttacker->oxuser__oxshopid = new oxField($this->getConfig()->getShopId(), oxField::T_RAW);
+        $oAttacker->oxuser__oxusername = new oxField('ghsa-9mf4-attacker@o3-shop.com', oxField::T_RAW);
+        $oAttacker->oxuser__oxpassword = new oxField('ghsa-9mf4-attacker-secret', oxField::T_RAW);
+        $oAttacker->oxuser__oxactive = new oxField(1, oxField::T_RAW);
+        $oAttacker->oxuser__oxrights = new oxField('user', oxField::T_RAW);
+        $oAttacker->oxuser__oxsal = new oxField('mr', oxField::T_RAW);
+        $oAttacker->oxuser__oxfname = new oxField('attacker', oxField::T_RAW);
+        $oAttacker->oxuser__oxlname = new oxField('user', oxField::T_RAW);
+        $oAttacker->oxuser__oxcountryid = new oxField('testCountry', oxField::T_RAW);
+        $oAttacker->save();
+
+        // positive control: the owner updates their own fixture address (test_user1)
+        $aVictimAddress = [];
+        $aVictimAddress['oxaddress__oxfname'] = 'victim-first';
+        $aVictimAddress['oxaddress__oxlname'] = 'victim-last';
+        $aVictimAddress['oxaddress__oxcountryid'] = 'a7c40f631fc920687.20179984';
+        $this->setRequestParameter('oxaddressid', 'test_user1');
+        $oVictim->UNITassignAddress($aVictimAddress);
+        $this->assertEquals('test_user1', oxRegistry::getSession()->getVariable('deladrid'));
+
+        // attack: another user points oxaddressid at the victim's address
+        $aAttackerAddress = [];
+        $aAttackerAddress['oxaddress__oxfname'] = 'attacker-first';
+        $aAttackerAddress['oxaddress__oxlname'] = 'attacker-last';
+        $aAttackerAddress['oxaddress__oxcountryid'] = 'a7c40f631fc920687.20179984';
+        $this->setRequestParameter('oxaddressid', 'test_user1');
+        $oAttacker->UNITassignAddress($aAttackerAddress);
+
+        $oDb = $this->getDb();
+
+        // the victim's address is untouched: still theirs, still their data
+        $sOwner = $oDb->getOne('select oxaddress.oxuserid from oxaddress where oxaddress.oxid = "test_user1"');
+        $sFirstName = $oDb->getOne('select oxaddress.oxfname from oxaddress where oxaddress.oxid = "test_user1"');
+        $this->assertEquals($oVictim->getId(), $sOwner);
+        $this->assertEquals('victim-first', $sFirstName);
+
+        // the attacker got a new address of their own instead
+        $sAttackerAddressId = oxRegistry::getSession()->getVariable('deladrid');
+        $this->assertNotEquals('test_user1', $sAttackerAddressId);
+        $sAttackerOwner = $oDb->getOne('select oxaddress.oxuserid from oxaddress where oxaddress.oxid = "' . $sAttackerAddressId . '"');
+        $sAttackerFirstName = $oDb->getOne('select oxaddress.oxfname from oxaddress where oxaddress.oxid = "' . $sAttackerAddressId . '"');
+        $this->assertEquals($oAttacker->getId(), $sAttackerOwner);
+        $this->assertEquals('attacker-first', $sAttackerFirstName);
+    }
+
+    /**
      * oxuser::getSelectedAddress() test
      */
     public function testGetSelectedAddress()
