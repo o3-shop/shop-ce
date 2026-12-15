@@ -1,0 +1,89 @@
+<?php
+
+/**
+ * This file is part of O3-Shop.
+ *
+ * O3-Shop is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, version 3.
+ *
+ * O3-Shop is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ * General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with O3-Shop.  If not, see <http://www.gnu.org/licenses/>
+ *
+ * @copyright  Copyright (c) 2026 O3-Shop (https://www.o3-shop.com)
+ * @license    https://www.gnu.org/licenses/gpl-3.0  GNU General Public License 3 (GPLv3)
+ */
+
+namespace OxidEsales\EshopCommunity\Tests\Unit\Application\Controller\Admin;
+
+use OxidEsales\Eshop\Core\Exception\AccessDeniedException;
+use OxidEsales\EshopCommunity\Application\Controller\Admin\AdminRightsMain;
+use OxidEsales\EshopCommunity\Application\Controller\Admin\AdminRightsMainAjax;
+use OxidEsales\EshopCommunity\Core\AdminNaviRights;
+
+/**
+ * Admin role rights must also guard admin/oxajax.php, which bypasses ShopControl.
+ */
+class ListComponentAjaxRoleRightsTest extends \OxidTestCase
+{
+    public function testDeniedRoleRightsStopTheAjaxFunction(): void
+    {
+        $rights = $this->getMockBuilder(AdminNaviRights::class)->onlyMethods(['applyRights'])->getMock();
+        $rights->expects($this->once())
+            ->method('applyRights')
+            ->with($this->isInstanceOf(AdminRightsMain::class))
+            ->willThrowException(new AccessDeniedException());
+
+        $ajax = $this->getAjaxWithRights($rights);
+        $ajax->expects($this->never())->method('removeuserfromrole');
+
+        $this->expectException(AccessDeniedException::class);
+        $ajax->processRequest('removeuserfromrole');
+    }
+
+    public function testDeniedRoleRightsAlsoStopTheListQuery(): void
+    {
+        $rights = $this->getMockBuilder(AdminNaviRights::class)->onlyMethods(['applyRights'])->getMock();
+        $rights->method('applyRights')->willThrowException(new AccessDeniedException());
+
+        $ajax = $this->getAjaxWithRights($rights);
+        $ajax->expects($this->never())->method('getQuery');
+
+        $this->expectException(AccessDeniedException::class);
+        $ajax->processRequest();
+    }
+
+    public function testAllowedRoleRightsRunTheAjaxFunction(): void
+    {
+        $rights = $this->getMockBuilder(AdminNaviRights::class)->onlyMethods(['applyRights'])->getMock();
+        $rights->expects($this->once())->method('applyRights');
+
+        $ajax = $this->getAjaxWithRights($rights);
+        $ajax->expects($this->once())->method('removeuserfromrole');
+
+        $ajax->processRequest('removeuserfromrole');
+    }
+
+    public function testAjaxFunctionRunsWhenRolesAreDisabled(): void
+    {
+        $ajax = $this->getAjaxWithRights(null);
+        $ajax->expects($this->once())->method('removeuserfromrole');
+
+        $ajax->processRequest('removeuserfromrole');
+    }
+
+    private function getAjaxWithRights(?AdminNaviRights $rights)
+    {
+        $ajax = $this->getMockBuilder(AdminRightsMainAjax::class)
+            ->onlyMethods(['getAdminNaviRights', 'removeuserfromrole', 'getQuery'])
+            ->getMock();
+        $ajax->method('getAdminNaviRights')->willReturn($rights);
+        $ajax->setName('adminrights_main');
+
+        return $ajax;
+    }
+}

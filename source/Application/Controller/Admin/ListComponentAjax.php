@@ -23,6 +23,7 @@ namespace OxidEsales\EshopCommunity\Application\Controller\Admin;
 
 use OxidEsales\Eshop\Core\Base;
 use OxidEsales\Eshop\Core\DatabaseProvider;
+use OxidEsales\Eshop\Core\Exception\AccessDeniedException;
 use OxidEsales\Eshop\Core\Exception\DatabaseConnectionException;
 use OxidEsales\Eshop\Core\Exception\DatabaseErrorException;
 use OxidEsales\Eshop\Core\Registry;
@@ -254,14 +255,32 @@ class ListComponentAjax extends Base
     }
 
     /**
+     * admin/oxajax.php bypasses ShopControl, which applies admin role rights to normal admin requests.
+     * Apply the rights of the view this container belongs to, so a role cannot be escaped via AJAX.
+     *
+     * @throws AccessDeniedException
+     */
+    protected function applyAdminRoleRights(): void
+    {
+        $rights = $this->getAdminNaviRights();
+        $viewClass = Registry::getControllerClassNameResolver()->getClassNameById((string) $this->_sContainer);
+        if ($rights && $viewClass && class_exists($viewClass)) {
+            $rights->applyRights(oxNew($viewClass));
+        }
+    }
+
+    /**
      * AJAX call processor function
      *
      * @param null $function name of action to execute (optional)
      * @throws DatabaseConnectionException
      * @throws DatabaseErrorException
+     * @throws AccessDeniedException when the admin role hides the view this container belongs to
      */
     public function processRequest($function = null)
     {
+        $this->applyAdminRoleRights();
+
         if ($function) {
             $this->$function();
             $this->dispatchEvent(new AfterAdminAjaxRequestProcessedEvent());
