@@ -114,6 +114,18 @@ class Session extends \OxidEsales\Eshop\Core\Base
     protected $_blStarted = false;
 
     /**
+     * Cookie carrying the CSRF token of forms rendered before a session existed (see hiddenSid()).
+     */
+    private const PRE_SESSION_TOKEN_COOKIE = 'presession_stoken';
+
+    /**
+     * Token rendered into forms of this request while there is no session.
+     *
+     * @var string
+     */
+    private $preSessionChallengeToken = '';
+
+    /**
      * Force session start by defined parameter rules.
      * First level array keys are parameters to check which point to
      * array of values which need session.
@@ -394,9 +406,45 @@ class Session extends \OxidEsales\Eshop\Core\Base
         }
 
         $this->_initNewSessionChallenge();
+        $this->adoptPreSessionChallengeToken();
 
         // (re)setting actual user agent when initiating new session
         $this->setVariable('sessionagent', Registry::getUtilsServer()->getServerVar('HTTP_USER_AGENT'));
+    }
+
+    /**
+     * Makes forms rendered before this session existed (see hiddenSid()) pass the CSRF check.
+     * The token comes from an httponly cookie that only this browser holds, and it is used once.
+     */
+    private function adoptPreSessionChallengeToken(): void
+    {
+        $token = $this->getPreSessionChallengeTokenFromCookie();
+        if ($token && !$this->isAdmin()) {
+            $this->setVariable('sess_stoken', $token);
+            Registry::getUtilsServer()->setOxCookie(self::PRE_SESSION_TOKEN_COOKIE, '', 1, '/', null, false);
+        }
+    }
+
+    /**
+     * Returns the CSRF token for forms rendered without a session and keeps it in a cookie,
+     * so that initNewSession() can take it over when this browser starts a session later.
+     */
+    private function getPreSessionChallengeToken(): string
+    {
+        if (!$this->preSessionChallengeToken) {
+            $this->preSessionChallengeToken = $this->getPreSessionChallengeTokenFromCookie();
+        }
+        if (!$this->preSessionChallengeToken) {
+            $this->preSessionChallengeToken = sprintf('%X', crc32(Registry::getUtilsObject()->generateUID()));
+            Registry::getUtilsServer()->setOxCookie(self::PRE_SESSION_TOKEN_COOKIE, $this->preSessionChallengeToken, 0, '/', null, false);
+        }
+
+        return $this->preSessionChallengeToken;
+    }
+
+    private function getPreSessionChallengeTokenFromCookie(): string
+    {
+        return preg_replace('/[^a-z0-9]/i', '', (string) ($_COOKIE[self::PRE_SESSION_TOKEN_COOKIE] ?? ''));
     }
 
     /**
@@ -552,6 +600,8 @@ class Session extends \OxidEsales\Eshop\Core\Base
         }
         if ($this->getId()) {
             $sToken = '<input type="hidden" name="stoken" value="' . $this->getSessionChallengeToken() . '" />';
+        } elseif (!$this->isAdmin()) {
+            $sToken = '<input type="hidden" name="stoken" value="' . $this->getPreSessionChallengeToken() . '" />';
         }
 
         return $sToken . $sSid;
