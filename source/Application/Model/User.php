@@ -1367,7 +1367,16 @@ class User extends BaseModel
 
             $oAddress = oxNew(Address::class);
             $oAddress->setId($sAddressId);
-            $oAddress->load($sAddressId);
+            $blAddressLoaded = $oAddress->load($sAddressId);
+
+            // Only the owner of an address may update it through this flow: the address
+            // selection only ever lists the current user's own addresses, so a foreign
+            // oxaddressid is either an attack (IDOR) or stale data. Fall back to creating
+            // a new address instead of taking over the loaded record (GHSA-9mf4-236v-hqrh).
+            if ($blAddressLoaded && $oAddress->oxaddress__oxuserid->value != $this->getId()) {
+                $oAddress = oxNew(Address::class);
+            }
+
             $oAddress->assign($aDelAddress);
             $oAddress->oxaddress__oxuserid = new Field($this->getId(), Field::T_RAW);
             $oAddress->oxaddress__oxcountry = $this->getUserCountry($oAddress->oxaddress__oxcountryid->value);
