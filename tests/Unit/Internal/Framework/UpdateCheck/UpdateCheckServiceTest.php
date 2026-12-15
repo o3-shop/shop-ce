@@ -333,6 +333,41 @@ class UpdateCheckServiceTest extends TestCase
             'beta ignores 1.7.x'                   => ['2.0.0-beta4', '1.7.9', true, false],
             'RC sees final'                        => ['2.0.0-RC1', '2.0.0', true, true],
             'no actual_version, server flag stands' => ['1.7.0', '', true, true],
+            'unrankable actual_version, flag stands' => ['1.7.0', 'latest', true, true],
+            'v-only actual_version, flag stands'   => ['1.7.0', 'v', true, true],
+            'plain dev, server true'               => ['dev', '1.7.1', true, true],
+            'dev-main, server true'                => ['dev-main', '1.7.1', true, true],
+            'dev feature branch, server true'      => ['dev-285-update-check', '1.7.1', true, true],
+            'dev feature branch, server false'     => ['dev-285-update-check', '1.7.1', false, false],
+        ];
+    }
+
+    /**
+     * @dataProvider gitHubReleaseProvider
+     */
+    public function testParseGitHubRelease(string $installed, array $release, bool $expected, string $latest): void
+    {
+        $service = $this->makeServiceWithEmptyShopConfig();
+        $method = new \ReflectionMethod($service, 'parseGitHubRelease');
+        $method->setAccessible(true);
+
+        $result = $method->invoke($service, $release, $installed);
+
+        $this->assertSame($expected, $result->isCoreUpdateAvailable());
+        $this->assertSame($latest, $result->getLatestCoreVersion());
+    }
+
+    public static function gitHubReleaseProvider(): array
+    {
+        return [
+            'newer tag, v prefix'      => ['v1.7.0', ['tag_name' => 'v1.7.1', 'html_url' => 'u'], true, '1.7.1'],
+            'falls back to name'       => ['1.7.0', ['name' => 'v1.7.1'], true, '1.7.1'],
+            'same version'             => ['v1.7.1', ['tag_name' => 'v1.7.1'], false, ''],
+            'dev branch, same line'    => ['dev-b-1.7', ['tag_name' => 'v1.7.1'], false, ''],
+            'dev branch, higher line'  => ['dev-b-1.7', ['tag_name' => 'v1.8.0'], true, '1.8.0'],
+            'plain dev gives no notice' => ['dev', ['tag_name' => 'v1.7.1'], false, ''],
+            'feature branch no notice' => ['dev-285-x', ['tag_name' => 'v1.7.1'], false, ''],
+            'empty release'            => ['1.7.0', [], false, ''],
         ];
     }
 
