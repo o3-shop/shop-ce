@@ -2497,6 +2497,49 @@ class UserTest extends \OxidTestCase
     }
 
     /**
+     * The owner check must use a strict comparison: two magic-hash ids (0e followed by
+     * digits only) compare equal under PHP's loose ==, which would let a caller whose id
+     * happens to be such a hash take over an address owned by a different one
+     * (GHSA-9mf4-236v-hqrh).
+     */
+    public function testAssignAddressOwnerCheckUsesStrictComparison()
+    {
+        $sOwnerMagicId = '0e' . str_repeat('1', 30);
+        $sCallerMagicId = '0e' . str_repeat('2', 30);
+        $this->assertTrue($sOwnerMagicId == $sCallerMagicId); // they really are loosely equal
+
+        $oDb = $this->getDb();
+        $sCountryId = $oDb->getOne('select oxid from oxcountry where oxactive = "1"');
+        $oDb->Execute('insert into oxaddress (oxid, oxuserid, oxaddressuserid, oxcountryid, oxfname) values ("ghsa9mf4magic", "' . $sOwnerMagicId . '", "' . $sOwnerMagicId . '", "' . $sCountryId . '", "victim-magic")');
+
+        $oAttacker = oxNew('oxUser');
+        $oAttacker->setId($sCallerMagicId);
+        $oAttacker->oxuser__oxshopid = new oxField($this->getConfig()->getShopId(), oxField::T_RAW);
+        $oAttacker->oxuser__oxusername = new oxField('ghsa-9mf4-magic-caller@o3-shop.com', oxField::T_RAW);
+        $oAttacker->oxuser__oxpassword = new oxField('ghsa-9mf4-secret', oxField::T_RAW);
+        $oAttacker->oxuser__oxactive = new oxField(1, oxField::T_RAW);
+        $oAttacker->oxuser__oxrights = new oxField('user', oxField::T_RAW);
+        $oAttacker->oxuser__oxsal = new oxField('mr', oxField::T_RAW);
+        $oAttacker->oxuser__oxfname = new oxField('magic', oxField::T_RAW);
+        $oAttacker->oxuser__oxlname = new oxField('caller', oxField::T_RAW);
+        $oAttacker->oxuser__oxcountryid = new oxField('testCountry', oxField::T_RAW);
+        $oAttacker->save();
+
+        $aDelAddress = [];
+        $aDelAddress['oxaddress__oxfname'] = 'attacker-first';
+        $aDelAddress['oxaddress__oxlname'] = 'attacker-last';
+        $aDelAddress['oxaddress__oxcountryid'] = 'a7c40f631fc920687.20179984';
+        $this->setRequestParameter('oxaddressid', 'ghsa9mf4magic');
+        $oAttacker->UNITassignAddress($aDelAddress);
+
+        // the magic-owner row is untouched: the strict comparison caught the difference
+        $sOwner = $oDb->getOne('select oxaddress.oxuserid from oxaddress where oxaddress.oxid = "ghsa9mf4magic"');
+        $sFirstName = $oDb->getOne('select oxaddress.oxfname from oxaddress where oxaddress.oxid = "ghsa9mf4magic"');
+        $this->assertEquals($sOwnerMagicId, $sOwner);
+        $this->assertEquals('victim-magic', $sFirstName);
+    }
+
+    /**
      * oxuser::getSelectedAddress() test
      */
     public function testGetSelectedAddress()

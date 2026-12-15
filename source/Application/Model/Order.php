@@ -1227,9 +1227,11 @@ class Order extends BaseModel
     public function getDelAddressInfo()
     {
         $oDelAddress = null;
-        if (!($soxAddressId = Registry::getRequest()->getRequestEscapedParameter('deladrid'))) {
-            $soxAddressId = Registry::getSession()->getVariable('deladrid');
-        }
+        // The delivery address id comes from the session only. It is set server-side by
+        // User::_assignAddress() to the caller's own addresses; reading deladrid from the
+        // request would let anyone load another user's address (the read side of the IDOR
+        // in GHSA-9mf4-236v-hqrh), and no shipped template submits it anyway.
+        $soxAddressId = Registry::getSession()->getVariable('deladrid');
         if ($soxAddressId) {
             $oDelAddress = oxNew(Address::class);
             $oDelAddress->load($soxAddressId);
