@@ -23,6 +23,7 @@ namespace OxidEsales\EshopCommunity\Application\Controller\Admin;
 
 use OxidEsales\Eshop\Core\Base;
 use OxidEsales\Eshop\Core\DatabaseProvider;
+use OxidEsales\Eshop\Core\Exception\AccessDeniedException;
 use OxidEsales\Eshop\Core\Exception\DatabaseConnectionException;
 use OxidEsales\Eshop\Core\Exception\DatabaseErrorException;
 use OxidEsales\Eshop\Core\Registry;
@@ -63,6 +64,27 @@ class ListComponentAjax extends Base
      * @var string
      */
     protected $_sContainer = null;
+
+    /**
+     * AJAX containers whose popup is served by an admin view of another name => that view.
+     */
+    protected const OWNING_VIEWS = [
+        'actions_article'       => 'actions_main',
+        'actions_groups'        => 'actions_main',
+        'article_accessories'   => 'article_crossselling',
+        'article_bundle'        => 'article_extend',
+        'article_selection'     => 'article_attribute',
+        'attribute_order'       => 'attribute_category',
+        'delivery_categories'   => 'delivery_articles',
+        'delivery_groups'       => 'delivery_users',
+        'deliveryset_country'   => 'deliveryset_payment',
+        'deliveryset_groups'    => 'deliveryset_users',
+        'discount_categories'   => 'discount_articles',
+        'discount_groups'       => 'discount_users',
+        'discount_item'         => 'discount_main',
+        'selectlist_order'      => 'selectlist_main',
+        'shop_default_category' => 'shop_config',
+    ];
 
     /**
      * If true extended column selection will be build
@@ -252,15 +274,58 @@ class ListComponentAjax extends Base
     }
 
     /**
+     * admin/oxajax.php bypasses ShopControl, which applies admin role rights to normal admin requests.
+     * Apply the rights of the view this container belongs to, so a role cannot be escaped via AJAX.
+     *
+     * @throws AccessDeniedException
+     */
+    protected function applyAdminRoleRights(): void
+    {
+        $rights = $this->getAdminNaviRights();
+        if (!$rights) {
+            return;
+        }
+
+        $viewClass = $this->getOwningViewClass();
+        if ($viewClass) {
+            $rights->applyRights(oxNew($viewClass));
+        } elseif ($rights->hasRestrictions()) {
+            // fail closed: without the owning view the role cannot be checked
+            throw oxNew(AccessDeniedException::class);
+        }
+    }
+
+    /**
+     * Admin view whose role rights guard this container. Most containers are named after it;
+     * popups served by a view of another name are mapped in OWNING_VIEWS (modules may override).
+     */
+    protected function getOwningViewClass(): ?string
+    {
+        $container = (string) $this->_sContainer;
+        $viewClass = Registry::getControllerClassNameResolver()->getClassNameById(
+            self::OWNING_VIEWS[$container] ?? $container
+        );
+
+        return $viewClass && class_exists($viewClass) ? $viewClass : null;
+    }
+
+    /**
      * AJAX call processor function
      *
      * @param null $function name of action to execute (optional)
      * @throws DatabaseConnectionException
      * @throws DatabaseErrorException
+     * @throws AccessDeniedException when the admin role hides the view this container belongs to
      */
     public function processRequest($function = null)
     {
+        $this->applyAdminRoleRights();
+
         if ($function) {
+            // $this->$function() would also reach protected/private methods
+            if (!method_exists($this, $function) || !(new \ReflectionMethod($this, $function))->isPublic()) {
+                throw oxNew(AccessDeniedException::class);
+            }
             $this->$function();
             $this->dispatchEvent(new AfterAdminAjaxRequestProcessedEvent());
         } else {

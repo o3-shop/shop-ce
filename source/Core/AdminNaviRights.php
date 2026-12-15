@@ -23,9 +23,9 @@ namespace OxidEsales\EshopCommunity\Core;
 use DOMNode;
 use DOMXPath;
 use OxidEsales\Eshop\Core\Controller\BaseController;
+use OxidEsales\Eshop\Core\Exception\AccessDeniedException;
 use OxidEsales\EshopCommunity\Application\Model\RightsRolesElement;
 use OxidEsales\EshopCommunity\Application\Model\RightsRolesElementsList;
-use OxidEsales\EshopCommunity\Core\Exception\AccessDeniedException;
 
 class AdminNaviRights extends Base
 {
@@ -69,6 +69,18 @@ class AdminNaviRights extends Base
         if ($this->isDenied($view)) {
             throw oxNew(AccessDeniedException::class);
         }
+    }
+
+    /**
+     * Whether the current admin has any hidden menu items, i.e. is restricted by role or view settings.
+     */
+    public function hasRestrictions(): bool
+    {
+        if (!$this->getUser()) { // @phpstan-ignore booleanNot.alwaysFalse (getUser() returns false when logged out; its PHPDoc omits that)
+            return false;
+        }
+
+        return in_array(RightsRolesElement::TYPE_HIDDEN, $this->getMenuItemRights() ?? [], true);
     }
 
     protected function isDenied(BaseController $view)
