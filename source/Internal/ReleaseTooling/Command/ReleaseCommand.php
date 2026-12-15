@@ -28,6 +28,7 @@ use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Constraint\ConstraintUpdat
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\ComposerJsonConstraintWriter;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\Gates\BranchGate;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\Gates\ComposerInstallGate;
+use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\Gates\ComposerVersionFieldGate;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\Gates\DeleteBranchOnMergeGate;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\Gates\IncomingPrGate;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\Gates\MergeBackPrGate;
@@ -350,6 +351,7 @@ class ReleaseCommand extends Command
             new BranchGate($exec),
             new UpToDateGate($exec),
             new ComposerInstallGate($exec, $this->resolveBundledComposer()),
+            new ComposerVersionFieldGate($exec),
             new TestSuiteGate($exec, $skipTestsResolver),
             new IncomingPrGate($exec),
             // Adjacent to MergeBackPrGate because they concern the same

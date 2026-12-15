@@ -56,6 +56,26 @@ class DefaultBranchResolverTest extends TestCase
         }
     }
 
+    public function testShopLineMatchesHighestBranchAliasOfShopCe(): void
+    {
+        // Keeps the next line (b-2.1, ...) from drifting: the highest
+        // dev-b-X.Y alias in composer.json is the shop's current line.
+        $composer = json_decode((string) file_get_contents(__DIR__ . '/../../../../../composer.json'), true);
+        $branches = array_keys($composer['extra']['branch-alias']);
+        usort($branches, static fn (string $a, string $b): int => version_compare(substr($a, 6), substr($b, 6)));
+        $line = 'b-' . substr((string) end($branches), 6);
+
+        $shopLinePackages = [
+            'o3-shop/o3-shop', 'o3-shop/shop-ce', 'o3-shop/testing-library', 'o3-shop/shop-facts',
+            'o3-shop/shop-ide-helper', 'o3-shop/shop-unified-namespace-generator',
+            'o3-shop/shop-doctrine-migration-wrapper', 'o3-shop/shop-demodata-installer',
+            'o3-shop/paypal-checkout',
+        ];
+        foreach ($shopLinePackages as $package) {
+            $this->assertSame($line, DefaultBranchResolver::PACKAGE_TO_BRANCH[$package] ?? null, $package);
+        }
+    }
+
     public function testEveryLineVersionedPackageIsMappedToALineBranch(): void
     {
         foreach (ReleaseLine::LINE_VERSIONED_PACKAGES as $package) {

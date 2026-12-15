@@ -219,7 +219,8 @@ class ReleasePlanner
                 $preFlightReports[$package] = $this->preFlightRunner->runFor(
                     $repoPaths[$package],
                     ($this->branchResolver)($package),
-                    $package
+                    $package,
+                    $candidate->tagCut() !== null ? $candidate->tagCut()->newTag() : null
                 );
             }
             // Also run for o3-shop itself if path supplied
@@ -227,7 +228,8 @@ class ReleasePlanner
                 $preFlightReports[self::O3_SHOP_PROJECT] = $this->preFlightRunner->runFor(
                     $repoPaths[self::O3_SHOP_PROJECT],
                     ($this->branchResolver)(self::O3_SHOP_PROJECT),
-                    self::O3_SHOP_PROJECT
+                    self::O3_SHOP_PROJECT,
+                    $toTag
                 );
             }
         }

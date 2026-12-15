@@ -41,11 +41,13 @@ class PreFlightRunner
         $this->gates = $gates;
     }
 
-    public function runFor(string $repoPath, string $expectedBranch, string $packageName): PreFlightReport
+    public function runFor(string $repoPath, string $expectedBranch, string $packageName, ?string $tag = null): PreFlightReport
     {
         $outcomes = [];
         foreach ($this->gates as $gate) {
-            $outcomes[] = $gate->evaluate($repoPath, $expectedBranch, $packageName);
+            $outcomes[] = $tag !== null && $gate instanceof TagAwarePreFlightGate
+                ? $gate->evaluateForTag($repoPath, $expectedBranch, $packageName, $tag)
+                : $gate->evaluate($repoPath, $expectedBranch, $packageName);
         }
         return new PreFlightReport($outcomes);
     }
