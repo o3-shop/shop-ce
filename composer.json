@@ -53,7 +53,7 @@
         "nikic/php-parser": "^5.0"
     },
     "require-dev": {
-        "o3-shop/testing-library": "^v2.0.1",
+        "o3-shop/testing-library": "^v2.0.3",
         "incenteev/composer-parameter-handler": "~v2.0",
         "o3-shop/shop-ide-helper": "^v2.0.0-beta1",
         "squizlabs/php_codesniffer": "^4.0.4",
