@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   `Application/views/blocks/` (mirroring the core template path) and registers it in `metadata.php`;
   `php o3 make:migration <module>` creates a Doctrine migration (and `migration/migrations.yml` if missing) in the
   module. `<module>` is the module id or package name ([o3-shop/o3-shop#312](https://github.com/o3-shop/o3-shop/issues/312)).
+- `php o3 module:require vendor/package[:constraint] [--no-activate]`: `composer require`, `module:install-configuration`,
+  `module:activate` and `cache:clear` in one command; stops at the first failing step and names it
+  ([o3-shop/o3-shop#313](https://github.com/o3-shop/o3-shop/issues/313)).
+- `php o3 shop:doctor` warns about known security advisories of the installed packages (`composer audit`) and about a newer shop
+  release (same endpoint as the admin update check); both need no database and only warn; `--offline` skips them
+  ([o3-shop/o3-shop#311](https://github.com/o3-shop/o3-shop/issues/311)).
 - `php o3` console: lists and runs tooling without a database; `make:module`, `make:theme`, `make:lang`,
   `shop:doctor`, `shop:update`; short command names (`module:activate`, `cache:clear`, …) with the `oe:*` names
   kept as aliases. `convert-to-public-layout.php` adds `./o3` to the project.
@@ -105,6 +111,16 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   scripts need to account for the new exit code.
 
 ### Fixed
+- `bin/convert-to-public-layout.php` resolves the `__DIR__`-relative paths of every moved file, not only of those
+  moving to `packages/`: a `require __DIR__ . '/tronet/…'` in `bootstrap.custom.php` (moved to `config/`) was only a
+  line among 64 to check, then `composer update` died on it. Own scripts that stay (`cron/`) are resolved too.
+  Findings are now `BLOCKER` (an unguarded top-level path, required or used as a value, in code that runs when
+  `bootstrap.custom.php` is loaded), `WRONG TARGET` (with the corrected
+  expression) and grouped `REVIEW` (comments skipped, no duplicates), one entry per line, blockers last with a
+  summary line; the conversion refuses blockers unless `--fix` (rewrites the literals, also in own scripts that stay)
+  or `--force` is given, and exit code 3 means blockers are present (`--dry-run`, a refused run, a run that leaves
+  some, `--check`). `--check` scans a converted shop for dangling paths and boots it in a subprocess
+  (30 s timeout); the conversion runs that boot check at its end.
 - `bin/release` also writes the tag into a module's `metadata.php` `version` (like `theme.php` for themes), so the admin module list shows the released version; gdpr-optin-module v2.3.5 still showed 1.0.1. [o3-shop/o3-shop#236](https://github.com/o3-shop/o3-shop/issues/236)
 - `bin/release` marks the draft of a pre-release tag as pre-release and not latest, so a published RC or beta can no longer become "Latest"; pre-release detection follows Composer's stability rules (`-p1` is stable). [o3-shop/o3-shop#256](https://github.com/o3-shop/o3-shop/issues/256)
 - admin login: no more `Undefined array key 2` warning per screen-size profile on every login page view; only the previously chosen profile carries the selected flag.

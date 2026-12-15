@@ -42,6 +42,11 @@ class NavigationTreeTest extends \OxidTestCase
     {
         parent::setUp();
 
+        // the role rights cache is static; earlier tests (e.g. admin ajax calls) may have filled it
+        $rights = new \ReflectionProperty(\OxidEsales\EshopCommunity\Core\Base::class, 'rights');
+        $rights->setAccessible(true);
+        $rights->setValue(null, null);
+
         // files for test
         switch ($this->getName()) {
             case 'testCheckDynFileWrongFileContent':

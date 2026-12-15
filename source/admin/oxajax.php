@@ -19,6 +19,7 @@
  * @license    https://www.gnu.org/licenses/gpl-3.0  GNU General Public License 3 (GPLv3)
  */
 
+use OxidEsales\Eshop\Core\Exception\AccessDeniedException;
 use OxidEsales\Eshop\Core\Exception\FileException;
 use OxidEsales\Eshop\Core\Exception\SystemComponentException;
 use OxidEsales\Eshop\Core\Registry;
@@ -84,7 +85,13 @@ if ($blAjaxCall) {
         }
 
         $oAjaxComponent->setName($sContainer);
-        $oAjaxComponent->processRequest(Registry::get(Request::class)->getRequestParameter('fnc'));
+        try {
+            $oAjaxComponent->processRequest(Registry::get(Request::class)->getRequestParameter('fnc'));
+        } catch (AccessDeniedException $oEx) {
+            // the admin role hides the view this container belongs to
+            http_response_code(403);
+            Registry::getUtils()->showMessageAndExit('');
+        }
     }
 
     $myConfig->pageClose();

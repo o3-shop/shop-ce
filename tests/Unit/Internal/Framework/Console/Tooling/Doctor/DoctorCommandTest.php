@@ -25,6 +25,7 @@ namespace OxidEsales\EshopCommunity\Tests\Unit\Internal\Framework\Console\Toolin
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Doctor\CheckResult;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Doctor\DoctorCheck;
 use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Doctor\DoctorCommand;
+use OxidEsales\EshopCommunity\Internal\Framework\Console\Tooling\Doctor\NetworkCheck;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -67,5 +68,23 @@ final class DoctorCommandTest extends TestCase
                 return $this->result;
             }
         };
+    }
+
+    public function testOfflineSkipsNetworkChecks(): void
+    {
+        $network = new class () implements NetworkCheck {
+            public function name(): string
+            {
+                return 'Net';
+            }
+
+            public function run(): CheckResult
+            {
+                throw new \LogicException('must not run');
+            }
+        };
+        $tester = new CommandTester(new DoctorCommand(fn () => [$network]));
+        $this->assertSame(0, $tester->execute(['--offline' => true]));
+        $this->assertStringContainsString('Skipped (--offline)', $tester->getDisplay());
     }
 }
