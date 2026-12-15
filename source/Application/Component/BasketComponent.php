@@ -161,7 +161,7 @@ class BasketComponent extends BaseController
             Registry::getSession()->getId() &&
             Registry::getSession()->isActualSidInCookie() &&
             !Registry::getSession()->checkSessionChallenge() &&
-            !$this->isAnonymousRequestWithoutToken()
+            !(!$blOverride && $this->isAnonymousRequestWithoutToken())
         ) {
             $this->getContainer()->get(LoggerInterface::class)->warning('EXCEPTION_NON_MATCHING_CSRF_TOKEN');
             Registry::getUtilsView()->addErrorToDisplay('ERROR_MESSAGE_NON_MATCHING_CSRF_TOKEN');

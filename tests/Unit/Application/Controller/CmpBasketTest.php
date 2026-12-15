@@ -96,6 +96,17 @@ class CmpBasketTest extends \OxidTestCase
         $this->assertToBasketAddsItem(false, false);
     }
 
+    /**
+     * A caller (e.g. a module calling parent::toBasket()) asking to overwrite an existing line needs the token.
+     */
+    public function testToBasketRejectsAnonymousOverrideWithoutToken()
+    {
+        $this->setSession('existingSessionId', true);
+        $this->setRequestParameter('stoken', null);
+
+        $this->assertToBasketAddsItem(false, false, true);
+    }
+
     public function providerBasketChangingParameters(): array
     {
         return [
@@ -202,12 +213,12 @@ class CmpBasketTest extends \OxidTestCase
         Registry::set(Session::class, $session);
     }
 
-    private function assertToBasketAddsItem(bool $expected, bool $loggedIn): void
+    private function assertToBasketAddsItem(bool $expected, bool $loggedIn, bool $override = false): void
     {
         $basketComponent = $this->getMock(BasketComponent::class, ['_getItems', 'getUser']);
         $basketComponent->method('getUser')->willReturn($loggedIn ? oxNew(User::class) : false);
         $basketComponent->expects($expected ? $this->once() : $this->never())->method('_getItems')->willReturn(false);
-        $basketComponent->tobasket();
+        $basketComponent->tobasket(null, null, null, null, $override);
     }
 
     public function testToBasketReturnsNull()
