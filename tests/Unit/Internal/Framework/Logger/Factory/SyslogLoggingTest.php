@@ -225,4 +225,35 @@ class SyslogLoggingTest extends TestCase
         $this->assertLessThan(3.5, microtime(true) - $start); // 3 x 2 s without the failed flag
         $this->assertStringContainsString('Three.', (string) file_get_contents($this->logFile));
     }
+
+    public function testIpv6HostIsBracketed(): void
+    {
+        $server = @stream_socket_server('udp://[::1]:0', $errno, $error, STREAM_SERVER_BIND);
+        if ($server === false) {
+            $this->markTestSkipped('IPv6 loopback is not available.');
+        }
+        $port = (int) substr(strrchr((string) stream_socket_get_name($server, false), ':'), 1);
+
+        $this->createLogger(['host' => '::1', 'port' => $port])->error('Over IPv6.');
+
+        $this->assertStringContainsString('Over IPv6.', $this->receive($server));
+    }
+
+    public function testFailureIsReportedOnceAndSharedBetweenHandlers(): void
+    {
+        $errorLog = tempnam(sys_get_temp_dir(), 'o3err');
+        $previous = ini_set('error_log', $errorLog);
+        try {
+            // port 2: connection refused; two loggers stand for the shop log and the PHP error logger
+            $settings = ['host' => '127.0.0.1', 'port' => 2, 'transport' => 'tcp'];
+            $this->createLogger($settings)->error('One.');
+            $this->createLogger($settings)->error('Two.');
+            $this->createLogger($settings)->error('Three.');
+        } finally {
+            ini_set('error_log', (string) $previous);
+        }
+
+        $this->assertSame(1, substr_count((string) file_get_contents($errorLog), "Syslog connection to '127.0.0.1:2' failed"));
+        @unlink($errorLog);
+    }
 }

@@ -46,8 +46,13 @@ class SyslogStreamHandler extends AbstractSyslogHandler
     /** @var resource|null */
     private $stream = null;
 
-    /** After the first failure nothing is sent any more in this process, so a dead server costs the timeout once. */
-    private bool $failed = false;
+    /**
+     * Targets that failed once. Static, so all handlers of this process (shop log and PHP errors) share it
+     * and a dead server costs the timeout once per request.
+     *
+     * @var array<string, true>
+     */
+    private static array $failedTargets = [];
 
     public function __construct(
         private readonly string $host,
@@ -103,19 +108,18 @@ class SyslogStreamHandler extends AbstractSyslogHandler
      */
     private function send(string $message): void
     {
-        if ($this->failed) {
+        if (isset(self::$failedTargets[$this->getTarget()])) {
             return;
         }
         if (!is_resource($this->stream)) {
             $stream = @stream_socket_client(
-                "{$this->transport}://{$this->host}:{$this->port}",
+                $this->getTarget(),
                 $errorCode,
                 $errorMessage,
                 self::TIMEOUT_SECONDS
             );
             if ($stream === false) {
-                $this->failed = true;
-                throw new \RuntimeException("Syslog connection to '{$this->host}:{$this->port}' failed: '$errorMessage'.");
+                $this->markFailed("Syslog connection to '{$this->host}:{$this->port}' failed: '$errorMessage'.");
             }
             stream_set_timeout($stream, self::TIMEOUT_SECONDS);
             $this->stream = $stream;
@@ -123,9 +127,27 @@ class SyslogStreamHandler extends AbstractSyslogHandler
 
         $payload = $this->transport === 'tcp' ? $message . "\n" : $message;
         if (@fwrite($this->stream, $payload) !== strlen($payload)) {
-            $this->failed = true;
             $this->close();
-            throw new \RuntimeException("Writing to syslog '{$this->host}:{$this->port}' failed.");
+            $this->markFailed("Writing to syslog '{$this->host}:{$this->port}' failed.");
         }
+    }
+
+    private function getTarget(): string
+    {
+        // IPv6 literals need brackets in a stream target
+        $host = str_contains($this->host, ':') ? "[{$this->host}]" : $this->host;
+
+        return "{$this->transport}://$host:{$this->port}";
+    }
+
+    /**
+     * The logging handler swallows the exception, so report once in PHP's own error log.
+     */
+    private function markFailed(string $reason): never
+    {
+        self::$failedTargets[$this->getTarget()] = true;
+        error_log(__METHOD__ . " - $reason Nothing more is sent to syslog in this process.");
+
+        throw new \RuntimeException($reason);
     }
 }
