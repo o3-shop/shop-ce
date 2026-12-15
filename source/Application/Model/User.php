@@ -1373,7 +1373,7 @@ class User extends BaseModel
             // selection only ever lists the current user's own addresses, so a foreign
             // oxaddressid is either an attack (IDOR) or stale data. Fall back to creating
             // a new address instead of taking over the loaded record (GHSA-9mf4-236v-hqrh).
-            if ($blAddressLoaded && $oAddress->oxaddress__oxuserid->value != $this->getId()) {
+            if ($blAddressLoaded && $oAddress->oxaddress__oxuserid->value !== $this->getId()) {
                 $oAddress = oxNew(Address::class);
             }
 
