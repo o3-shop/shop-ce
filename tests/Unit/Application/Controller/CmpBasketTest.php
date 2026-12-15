@@ -24,7 +24,6 @@ namespace OxidEsales\EshopCommunity\Tests\Unit\Application\Controller;
 use OxidEsales\Eshop\Application\Component\BasketComponent;
 use OxidEsales\Eshop\Core\Registry;
 use OxidEsales\Eshop\Core\Session;
-use OxidEsales\Eshop\Core\UtilsServer;
 use oxRegistry;
 use oxTestModules;
 use stdClass;
@@ -32,6 +31,15 @@ use stdClass;
 class CmpBasketTest extends \OxidTestCase
 {
     private const PRE_SESSION_TOKEN_COOKIE = 'presession_stoken';
+
+    /** @var \ArrayObject */
+    private $sentCookies;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->sentCookies = new \ArrayObject();
+    }
 
     protected function tearDown(): void
     {
@@ -44,7 +52,7 @@ class CmpBasketTest extends \OxidTestCase
      */
     public function testToBasketWithoutSessionAddsItem()
     {
-        $session = $this->getMock(Session::class, ['getId', 'isActualSidInCookie']);
+        $session = $this->mockSession(['getId', 'isActualSidInCookie']);
         $session->method('getId')->willReturn(null);
         $session->method('isActualSidInCookie')->willReturn(false);
         Registry::set(Session::class, $session);
@@ -91,6 +99,25 @@ class CmpBasketTest extends \OxidTestCase
     }
 
     /**
+     * A signed pre-session token is only usable for two hours after it was issued.
+     */
+    public function testExpiredPreSessionCookieIsNotAdopted()
+    {
+        $sentCookies = $this->captureSentCookies();
+        $this->setTime(1700000000);
+        [$formToken, $cookieValue] = $this->renderFormWithoutSession($sentCookies);
+        $_COOKIE[self::PRE_SESSION_TOKEN_COOKIE] = $cookieValue;
+
+        $this->setTime(1700000000 + 7200);
+        $this->assertSame($formToken, $this->createNewSession()->getSessionChallengeToken(), 'Still valid after exactly two hours.');
+
+        $this->setTime(1700000000 + 7201);
+        $this->assertNotSame($formToken, $this->createNewSession()->getSessionChallengeToken());
+        [$renderedToken] = $this->renderFormWithoutSession($sentCookies);
+        $this->assertNotSame($formToken, $renderedToken);
+    }
+
+    /**
      * A cookie the shop did not sign (set by someone who can write cookies for the shop domain) is never adopted.
      *
      * @dataProvider providerForgedPreSessionCookies
@@ -111,7 +138,8 @@ class CmpBasketTest extends \OxidTestCase
     {
         return [
             'unsigned token'    => [str_repeat('a', 32)],
-            'wrong signature'   => [str_repeat('a', 32) . str_repeat('b', 64)],
+            'wrong signature'   => [str_repeat('a', 32) . sprintf('%010d', time()) . str_repeat('b', 64)],
+            'no issue time'     => [str_repeat('a', 32) . str_repeat('b', 64)],
             'old crc32 format'  => ['AAAAAAAA'],
         ];
     }
@@ -126,7 +154,7 @@ class CmpBasketTest extends \OxidTestCase
         [$cookieToken, $cookieValue] = $this->renderFormWithoutSession($sentCookies);
         $_COOKIE[self::PRE_SESSION_TOKEN_COOKIE] = $cookieValue;
 
-        $session = $this->getMock(Session::class, ['_sessionStart', '_getNewSessionId', 'isSessionStarted', 'getId', 'isAdmin']);
+        $session = $this->mockSession(['_sessionStart', '_getNewSessionId', 'isSessionStarted', 'getId', 'isAdmin']);
         $session->method('_getNewSessionId')->willReturn('regeneratedSessionId');
         $session->method('isSessionStarted')->willReturn(true);
         $session->method('getId')->willReturn('existingSessionId');
@@ -153,7 +181,7 @@ class CmpBasketTest extends \OxidTestCase
         $_COOKIE[self::PRE_SESSION_TOKEN_COOKIE] = $cookieValue;
         $requestToken = ['wrong' => 'WRONGTOKEN', 'missing' => null, 'pre-session' => $cookieToken][$requestTokenKind];
 
-        $session = $this->getMock(Session::class, ['getId', 'isActualSidInCookie']);
+        $session = $this->mockSession(['getId', 'isActualSidInCookie']);
         $session->method('getId')->willReturn('existingSessionId');
         $session->method('isActualSidInCookie')->willReturn(true);
         $session->setVariable('sess_stoken', 'VALIDTOKEN');
@@ -172,16 +200,23 @@ class CmpBasketTest extends \OxidTestCase
         ];
     }
 
+    /**
+     * Returns the record of pre-session cookies sent by sessions created with mockSession() from now on.
+     */
     private function captureSentCookies(): \ArrayObject
     {
-        $sentCookies = new \ArrayObject();
-        $utilsServer = $this->getMock(UtilsServer::class, ['setOxCookie']);
-        $utilsServer->method('setOxCookie')->willReturnCallback(function ($name, $value = '') use ($sentCookies) {
-            $sentCookies[$name] = $value;
-        });
-        Registry::set(UtilsServer::class, $utilsServer);
+        return $this->sentCookies = new \ArrayObject();
+    }
 
-        return $sentCookies;
+    private function mockSession(array $methods): Session
+    {
+        $session = $this->getMock(Session::class, array_merge($methods, ['setPreSessionTokenCookie']));
+        $sentCookies = $this->sentCookies;
+        $session->method('setPreSessionTokenCookie')->willReturnCallback(function ($value) use ($sentCookies) {
+            $sentCookies[self::PRE_SESSION_TOKEN_COOKIE] = $value;
+        });
+
+        return $session;
     }
 
     /**
@@ -189,7 +224,7 @@ class CmpBasketTest extends \OxidTestCase
      */
     private function renderFormWithoutSession(\ArrayObject $sentCookies, bool $expectNewCookie = true): array
     {
-        $session = $this->getMock(Session::class, ['getId']);
+        $session = $this->mockSession(['getId']);
         $session->method('getId')->willReturn(null);
         $this->assertSame(1, preg_match('/^<input type="hidden" name="stoken" value="([a-f0-9]{32})" \/>$/', $session->hiddenSid(), $match));
         if (!$expectNewCookie) {
@@ -197,14 +232,14 @@ class CmpBasketTest extends \OxidTestCase
         }
         $cookieValue = $sentCookies[self::PRE_SESSION_TOKEN_COOKIE];
         $this->assertStringStartsWith($match[1], $cookieValue);
-        $this->assertSame(96, strlen($cookieValue), 'The cookie must carry the token and its signature.');
+        $this->assertSame(106, strlen($cookieValue), 'The cookie must carry the token, its issue time and its signature.');
 
         return [$match[1], $cookieValue];
     }
 
     private function createNewSession(): Session
     {
-        $session = $this->getMock(Session::class, ['_sessionStart', '_getNewSessionId', 'isActualSidInCookie', 'isAdmin']);
+        $session = $this->mockSession(['_sessionStart', '_getNewSessionId', 'isActualSidInCookie', 'isAdmin']);
         $session->method('_getNewSessionId')->willReturn('newSessionId');
         $session->method('isActualSidInCookie')->willReturn(true);
         $session->method('isAdmin')->willReturn(false);

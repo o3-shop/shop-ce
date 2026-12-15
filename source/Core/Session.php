@@ -119,6 +119,11 @@ class Session extends \OxidEsales\Eshop\Core\Base
     private const PRE_SESSION_TOKEN_COOKIE = 'presession_stoken';
 
     /**
+     * Seconds a pre-session token cookie stays usable.
+     */
+    private const PRE_SESSION_TOKEN_LIFETIME = 7200;
+
+    /**
      * Token rendered into forms of this request while there is no session.
      *
      * @var string
@@ -415,19 +420,19 @@ class Session extends \OxidEsales\Eshop\Core\Base
     /**
      * Makes forms rendered before this session existed (see hiddenSid()) pass the CSRF check.
      * Only called while a new session is created, so an existing session's token is never replaced.
-     * The cookie is used once and only if its signature is valid.
+     * The cookie is used once and only if its signature is valid and it is not expired.
      */
     private function adoptPreSessionChallengeToken(): void
     {
         $token = $this->getPreSessionChallengeTokenFromCookie();
         if ($token && !$this->isAdmin()) {
             $this->setVariable('sess_stoken', $token);
-            Registry::getUtilsServer()->setOxCookie(self::PRE_SESSION_TOKEN_COOKIE, '', 1, '/', null, false);
+            $this->setPreSessionTokenCookie('', 1);
         }
     }
 
     /**
-     * Returns the CSRF token for forms rendered without a session and keeps it, signed, in an httponly cookie,
+     * Returns the CSRF token for forms rendered without a session and keeps it, signed, in a cookie,
      * so that initNewSession() can take it over when this browser starts a session later.
      */
     private function getPreSessionChallengeToken(): string
@@ -437,36 +442,58 @@ class Session extends \OxidEsales\Eshop\Core\Base
         }
         if (!$this->preSessionChallengeToken) {
             $this->preSessionChallengeToken = bin2hex(random_bytes(16));
-            $cookieValue = $this->preSessionChallengeToken . $this->signPreSessionChallengeToken($this->preSessionChallengeToken);
-            Registry::getUtilsServer()->setOxCookie(self::PRE_SESSION_TOKEN_COOKIE, $cookieValue, 0, '/', null, false);
+            $issuedAt = sprintf('%010d', Registry::getUtilsDate()->getTime());
+            $this->setPreSessionTokenCookie(
+                $this->preSessionChallengeToken . $issuedAt . $this->signPreSessionChallengeToken($this->preSessionChallengeToken, $issuedAt)
+            );
         }
 
         return $this->preSessionChallengeToken;
     }
 
     /**
-     * Returns the token from the pre-session cookie, or '' if the cookie is missing, malformed or not signed by this shop.
+     * Returns the token from the pre-session cookie, or '' if the cookie is missing, malformed,
+     * not signed by this shop or older than PRE_SESSION_TOKEN_LIFETIME (a minute of clock skew is tolerated).
      */
     private function getPreSessionChallengeTokenFromCookie(): string
     {
         $cookie = $_COOKIE[self::PRE_SESSION_TOKEN_COOKIE] ?? '';
         if (
             !is_string($cookie)
-            || !preg_match('/^([a-f0-9]{32})([a-f0-9]{64})$/', $cookie, $parts)
-            || !hash_equals($this->signPreSessionChallengeToken($parts[1]), $parts[2])
+            || !preg_match('/^([a-f0-9]{32})([0-9]{10})([a-f0-9]{64})$/', $cookie, $parts)
+            || !hash_equals($this->signPreSessionChallengeToken($parts[1], $parts[2]), $parts[3])
         ) {
             return '';
         }
+        $age = Registry::getUtilsDate()->getTime() - (int) $parts[2];
 
-        return $parts[1];
+        return ($age >= -60 && $age <= self::PRE_SESSION_TOKEN_LIFETIME) ? $parts[1] : '';
     }
 
-    private function signPreSessionChallengeToken(string $token): string
+    private function signPreSessionChallengeToken(string $token, string $issuedAt): string
     {
         $config = Registry::getConfig();
         $secret = $config->getConfigParam('sConfigKey') . '|' . $config->getConfigParam('dbPwd');
 
-        return hash_hmac('sha256', self::PRE_SESSION_TOKEN_COOKIE . '|' . $token, $secret);
+        return hash_hmac('sha256', self::PRE_SESSION_TOKEN_COOKIE . '|' . $token . '|' . $issuedAt, $secret);
+    }
+
+    /**
+     * Sends the pre-session token cookie: httponly, SameSite=Lax, secure on https.
+     * Not via UtilsServer::setOxCookie(), which cannot set SameSite.
+     */
+    protected function setPreSessionTokenCookie(string $value, int $expires = 0): void
+    {
+        if (defined('OXID_PHP_UNIT') || PHP_SAPI === 'cli' || headers_sent()) {
+            return;
+        }
+        setcookie(self::PRE_SESSION_TOKEN_COOKIE, $value, [
+            'expires'  => $expires,
+            'path'     => '/',
+            'secure'   => (bool) Registry::getConfig()->isSsl(),
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
     }
 
     /**
