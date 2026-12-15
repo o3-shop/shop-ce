@@ -24,6 +24,7 @@ namespace OxidEsales\EshopCommunity\Tests\Unit\Application\Controller;
 use OxidEsales\Eshop\Application\Component\BasketComponent;
 use OxidEsales\Eshop\Core\Registry;
 use OxidEsales\Eshop\Core\Session;
+use OxidEsales\Eshop\Core\Utils;
 use oxRegistry;
 use oxTestModules;
 use stdClass;
@@ -99,7 +100,7 @@ class CmpBasketTest extends \OxidTestCase
     }
 
     /**
-     * A signed pre-session token is only usable for two hours after it was issued.
+     * A pre-session token is only usable for two hours after it was issued.
      */
     public function testExpiredPreSessionCookieIsNotAdopted()
     {
@@ -118,11 +119,11 @@ class CmpBasketTest extends \OxidTestCase
     }
 
     /**
-     * A cookie the shop did not sign (set by someone who can write cookies for the shop domain) is never adopted.
+     * A malformed cookie (set by someone who can write cookies for the shop domain) is never adopted.
      *
-     * @dataProvider providerForgedPreSessionCookies
+     * @dataProvider providerMalformedPreSessionCookies
      */
-    public function testForgedPreSessionCookieIsNotAdopted(string $cookieValue)
+    public function testMalformedPreSessionCookieIsNotAdopted(string $cookieValue)
     {
         $forgedToken = str_repeat('a', 32);
         $sentCookies = $this->captureSentCookies();
@@ -134,18 +135,62 @@ class CmpBasketTest extends \OxidTestCase
         $this->assertNotSame($forgedToken, $renderedToken);
     }
 
-    public function providerForgedPreSessionCookies(): array
+    public function providerMalformedPreSessionCookies(): array
     {
+        $now = sprintf('%010d', time());
+
         return [
-            'unsigned token'    => [str_repeat('a', 32)],
-            'wrong signature'   => [str_repeat('a', 32) . sprintf('%010d', time()) . str_repeat('b', 64)],
-            'no issue time'     => [str_repeat('a', 32) . str_repeat('b', 64)],
-            'old crc32 format'  => ['AAAAAAAA'],
+            'no issue time'        => [str_repeat('a', 32)],
+            'short token'          => [str_repeat('a', 30) . $now],
+            'uppercase hex'        => [str_repeat('A', 32) . $now],
+            'non-numeric time'     => [str_repeat('a', 32) . 'abcdefghij'],
+            'trailing newline'     => [str_repeat('a', 32) . $now . "\n"],
+            'trailing garbage'     => [str_repeat('a', 32) . $now . str_repeat('b', 64)],
+            'old crc32 format'     => ['AAAAAAAA'],
         ];
     }
 
     /**
-     * An existing session's token is never replaced by the pre-session cookie, not even by a validly signed one,
+     * Pages carrying a pre-session token must not be stored by shared caches, or all visitors would share one token.
+     */
+    public function testHiddenSidWithoutSessionMarksResponseAsPrivate()
+    {
+        $utils = $this->getMock(Utils::class, ['setHeader']);
+        $utils->expects($this->once())->method('setHeader')->with('Cache-Control: no-store, private');
+        Registry::set(Utils::class, $utils);
+
+        $session = $this->mockSession(['getId']);
+        $session->method('getId')->willReturn(null);
+        $session->hiddenSid();
+        $session->hiddenSid();
+    }
+
+    /**
+     * Admin never renders a pre-session token and never adopts one.
+     */
+    public function testAdminIgnoresPreSessionToken()
+    {
+        $sentCookies = $this->captureSentCookies();
+        [$cookieToken, $cookieValue] = $this->renderFormWithoutSession($sentCookies);
+        $sentCookies->exchangeArray([]);
+        $_COOKIE[self::PRE_SESSION_TOKEN_COOKIE] = $cookieValue;
+
+        $session = $this->mockSession(['getId', 'isAdmin']);
+        $session->method('getId')->willReturn(null);
+        $session->method('isAdmin')->willReturn(true);
+        $this->assertStringNotContainsString('stoken', $session->hiddenSid());
+        $this->assertCount(0, $sentCookies);
+
+        $session = $this->mockSession(['_sessionStart', '_getNewSessionId', 'isActualSidInCookie', 'isAdmin']);
+        $session->method('_getNewSessionId')->willReturn('newSessionId');
+        $session->method('isAdmin')->willReturn(true);
+        $session->initNewSession();
+        $this->assertNotSame($cookieToken, $session->getSessionChallengeToken());
+        $this->assertCount(0, $sentCookies, 'Admin must not delete the frontend pre-session cookie.');
+    }
+
+    /**
+     * An existing session's token is never replaced by the pre-session cookie, not even by a valid one,
      * and logging in (regenerateSessionId()) still rotates the token.
      */
     public function testExistingSessionTokenIsNotReplacedByPreSessionCookie()
@@ -171,7 +216,7 @@ class CmpBasketTest extends \OxidTestCase
 
     /**
      * A form rendered with a session must still be rejected when its token is wrong or missing,
-     * even if a validly signed pre-session token cookie is present.
+     * even if a valid pre-session token cookie is present.
      *
      * @dataProvider providerInvalidRequestTokens
      */
@@ -232,7 +277,7 @@ class CmpBasketTest extends \OxidTestCase
         }
         $cookieValue = $sentCookies[self::PRE_SESSION_TOKEN_COOKIE];
         $this->assertStringStartsWith($match[1], $cookieValue);
-        $this->assertSame(106, strlen($cookieValue), 'The cookie must carry the token, its issue time and its signature.');
+        $this->assertSame(42, strlen($cookieValue), 'The cookie must carry the token and its issue time.');
 
         return [$match[1], $cookieValue];
     }
