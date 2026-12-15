@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [unreleased]
 
 ### Added
+- `php o3 module:require vendor/package[:constraint] [--no-activate]`: `composer require`, `module:install-configuration`,
+  `module:activate` and `cache:clear` in one command; stops at the first failing step and names it
+  ([o3-shop/o3-shop#313](https://github.com/o3-shop/o3-shop/issues/313)).
 - `php o3 shop:doctor` warns about known security advisories of the installed packages (`composer audit`) and about a newer shop
   release (same endpoint as the admin update check); both need no database and only warn; `--offline` skips them
   ([o3-shop/o3-shop#311](https://github.com/o3-shop/o3-shop/issues/311)).
