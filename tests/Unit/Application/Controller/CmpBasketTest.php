@@ -22,297 +22,118 @@
 namespace OxidEsales\EshopCommunity\Tests\Unit\Application\Controller;
 
 use OxidEsales\Eshop\Application\Component\BasketComponent;
+use OxidEsales\Eshop\Application\Model\User;
 use OxidEsales\Eshop\Core\Registry;
 use OxidEsales\Eshop\Core\Session;
 use OxidEsales\Eshop\Core\Utils;
+use OxidEsales\Eshop\Core\UtilsServer;
 use oxRegistry;
 use oxTestModules;
 use stdClass;
 
 class CmpBasketTest extends \OxidTestCase
 {
-    private const PRE_SESSION_TOKEN_COOKIE = 'presession_stoken';
-
-    /** @var \ArrayObject */
-    private $sentCookies;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->sentCookies = new \ArrayObject();
-    }
-
-    protected function tearDown(): void
-    {
-        unset($_COOKIE[self::PRE_SESSION_TOKEN_COOKIE]);
-        parent::tearDown();
-    }
-
     /**
      * Fresh visitor: no session and no sid cookie yet, so the first add to basket works (#299).
      */
     public function testToBasketWithoutSessionAddsItem()
     {
-        $session = $this->mockSession(['getId', 'isActualSidInCookie']);
-        $session->method('getId')->willReturn(null);
-        $session->method('isActualSidInCookie')->willReturn(false);
-        Registry::set(Session::class, $session);
+        $this->setSession(null, false);
 
-        $this->assertToBasketAddsItem(true);
+        $this->assertToBasketAddsItem(true, false);
     }
 
     /**
-     * Issue #299: tab 2 is rendered without a session, tab 1 then starts the session by adding to basket,
-     * and the add to basket from tab 2 must still pass the CSRF check.
+     * Issue #299: tab 2 was rendered without a session (its form has no stoken), tab 1 then started the
+     * session, so tab 2 now posts without a token but with the sid cookie. Anonymous visitors pass.
      */
-    public function testToBasketAcceptsFormRenderedBeforeSessionStartedInAnotherTab()
+    public function testToBasketAcceptsAnonymousRequestWithoutTokenAfterSessionStarted()
     {
-        $sentCookies = $this->captureSentCookies();
+        $this->setSession('existingSessionId', true);
+        $this->setRequestParameter('stoken', null);
 
-        // Request 1: tab 2 renders its form without a session.
-        [$formToken, $cookieValue] = $this->renderFormWithoutSession($sentCookies);
-
-        // Request 2: tab 1 adds to basket, the browser sends the pre-session cookie and a new session starts.
-        $_COOKIE[self::PRE_SESSION_TOKEN_COOKIE] = $cookieValue;
-        $session = $this->createNewSession();
-        $this->assertSame($formToken, $session->getSessionChallengeToken());
-        $this->assertSame('', $sentCookies[self::PRE_SESSION_TOKEN_COOKIE], 'The adopted pre-session token cookie must be deleted.');
-        unset($_COOKIE[self::PRE_SESSION_TOKEN_COOKIE]);
-
-        // Request 3: tab 2 posts its form with the sid cookie now set.
-        Registry::set(Session::class, $session);
-        $this->setRequestParameter('stoken', $formToken);
-        $this->assertToBasketAddsItem(true);
+        $this->assertToBasketAddsItem(true, false);
     }
 
     /**
-     * A second page rendered without a session reuses the token from the cookie, so all open tabs share it.
-     */
-    public function testHiddenSidWithoutSessionReusesPreSessionTokenFromCookie()
-    {
-        $sentCookies = $this->captureSentCookies();
-        [$formToken, $cookieValue] = $this->renderFormWithoutSession($sentCookies);
-        $sentCookies->exchangeArray([]);
-        $_COOKIE[self::PRE_SESSION_TOKEN_COOKIE] = $cookieValue;
-
-        $this->assertSame([$formToken, $cookieValue], $this->renderFormWithoutSession($sentCookies, false));
-        $this->assertCount(0, $sentCookies, 'A valid cookie must not be replaced.');
-    }
-
-    /**
-     * A pre-session token is only usable for two hours after it was issued.
-     */
-    public function testExpiredPreSessionCookieIsNotAdopted()
-    {
-        $sentCookies = $this->captureSentCookies();
-        $this->setTime(1700000000);
-        [$formToken, $cookieValue] = $this->renderFormWithoutSession($sentCookies);
-        $_COOKIE[self::PRE_SESSION_TOKEN_COOKIE] = $cookieValue;
-
-        $this->setTime(1700000000 + 7200);
-        $this->assertSame($formToken, $this->createNewSession()->getSessionChallengeToken(), 'Still valid after exactly two hours.');
-
-        $this->setTime(1700000000 + 7201);
-        $this->assertNotSame($formToken, $this->createNewSession()->getSessionChallengeToken());
-        [$renderedToken] = $this->renderFormWithoutSession($sentCookies);
-        $this->assertNotSame($formToken, $renderedToken);
-    }
-
-    /**
-     * A malformed cookie (set by someone who can write cookies for the shop domain) is never adopted.
+     * Only a missing token is tolerated for anonymous visitors: a wrong or empty one is still rejected.
      *
-     * @dataProvider providerMalformedPreSessionCookies
+     * @dataProvider providerWrongRequestTokens
      */
-    public function testMalformedPreSessionCookieIsNotAdopted(string $cookieValue)
+    public function testToBasketRejectsAnonymousRequestWithWrongToken(string $requestToken)
     {
-        $forgedToken = str_repeat('a', 32);
-        $sentCookies = $this->captureSentCookies();
-        $_COOKIE[self::PRE_SESSION_TOKEN_COOKIE] = $cookieValue;
-
-        $this->assertNotSame($forgedToken, $this->createNewSession()->getSessionChallengeToken());
-
-        [$renderedToken] = $this->renderFormWithoutSession($sentCookies);
-        $this->assertNotSame($forgedToken, $renderedToken);
-    }
-
-    public function providerMalformedPreSessionCookies(): array
-    {
-        $now = sprintf('%010d', time());
-
-        return [
-            'no issue time'        => [str_repeat('a', 32)],
-            'short token'          => [str_repeat('a', 30) . $now],
-            'uppercase hex'        => [str_repeat('A', 32) . $now],
-            'non-numeric time'     => [str_repeat('a', 32) . 'abcdefghij'],
-            'trailing newline'     => [str_repeat('a', 32) . $now . "\n"],
-            'trailing garbage'     => [str_repeat('a', 32) . $now . str_repeat('b', 64)],
-            'old crc32 format'     => ['AAAAAAAA'],
-        ];
-    }
-
-    /**
-     * Pages carrying a pre-session token must not be stored by shared caches, or all visitors would share one token.
-     */
-    public function testHiddenSidWithoutSessionMarksResponseAsPrivate()
-    {
-        $utils = $this->getMock(Utils::class, ['setHeader']);
-        $utils->expects($this->once())->method('setHeader')->with('Cache-Control: private, no-cache');
-        Registry::set(Utils::class, $utils);
-
-        $session = $this->mockSession(['getId']);
-        $session->method('getId')->willReturn(null);
-        $session->hiddenSid();
-        $session->hiddenSid();
-    }
-
-    /**
-     * A page that reuses the token from an existing pre-session cookie is private as well.
-     */
-    public function testHiddenSidWithPreSessionCookieMarksResponseAsPrivate()
-    {
-        [, $cookieValue] = $this->renderFormWithoutSession($this->captureSentCookies());
-        $_COOKIE[self::PRE_SESSION_TOKEN_COOKIE] = $cookieValue;
-
-        $utils = $this->getMock(Utils::class, ['setHeader']);
-        $utils->expects($this->once())->method('setHeader')->with('Cache-Control: private, no-cache');
-        Registry::set(Utils::class, $utils);
-
-        $session = $this->mockSession(['getId']);
-        $session->method('getId')->willReturn(null);
-        $session->hiddenSid();
-    }
-
-    /**
-     * Admin never renders a pre-session token and never adopts one.
-     */
-    public function testAdminIgnoresPreSessionToken()
-    {
-        $sentCookies = $this->captureSentCookies();
-        [$cookieToken, $cookieValue] = $this->renderFormWithoutSession($sentCookies);
-        $sentCookies->exchangeArray([]);
-        $_COOKIE[self::PRE_SESSION_TOKEN_COOKIE] = $cookieValue;
-
-        $session = $this->mockSession(['getId', 'isAdmin']);
-        $session->method('getId')->willReturn(null);
-        $session->method('isAdmin')->willReturn(true);
-        $this->assertStringNotContainsString('stoken', $session->hiddenSid());
-        $this->assertCount(0, $sentCookies);
-
-        $session = $this->mockSession(['_sessionStart', '_getNewSessionId', 'isActualSidInCookie', 'isAdmin']);
-        $session->method('_getNewSessionId')->willReturn('newSessionId');
-        $session->method('isAdmin')->willReturn(true);
-        $session->initNewSession();
-        $this->assertNotSame($cookieToken, $session->getSessionChallengeToken());
-        $this->assertCount(0, $sentCookies, 'Admin must not delete the frontend pre-session cookie.');
-    }
-
-    /**
-     * An existing session's token is never replaced by the pre-session cookie, not even by a valid one,
-     * and logging in (regenerateSessionId()) still rotates the token.
-     */
-    public function testExistingSessionTokenIsNotReplacedByPreSessionCookie()
-    {
-        $sentCookies = $this->captureSentCookies();
-        [$cookieToken, $cookieValue] = $this->renderFormWithoutSession($sentCookies);
-        $_COOKIE[self::PRE_SESSION_TOKEN_COOKIE] = $cookieValue;
-
-        $session = $this->mockSession(['_sessionStart', '_getNewSessionId', 'isSessionStarted', 'getId', 'isAdmin']);
-        $session->method('_getNewSessionId')->willReturn('regeneratedSessionId');
-        $session->method('isSessionStarted')->willReturn(true);
-        $session->method('getId')->willReturn('existingSessionId');
-        $session->method('isAdmin')->willReturn(false);
-        $session->setVariable('sess_stoken', 'EXISTINGTOKEN');
-
-        $this->assertSame('<input type="hidden" name="stoken" value="EXISTINGTOKEN" />', $session->hiddenSid());
-        $this->assertSame('EXISTINGTOKEN', $session->getSessionChallengeToken());
-
-        $session->regenerateSessionId();
-        $this->assertNotSame($cookieToken, $session->getSessionChallengeToken());
-        $this->assertNotSame('EXISTINGTOKEN', $session->getSessionChallengeToken());
-    }
-
-    /**
-     * A form rendered with a session must still be rejected when its token is wrong or missing,
-     * even if a valid pre-session token cookie is present.
-     *
-     * @dataProvider providerInvalidRequestTokens
-     */
-    public function testToBasketWithSessionRejectsInvalidToken(string $requestTokenKind)
-    {
-        [$cookieToken, $cookieValue] = $this->renderFormWithoutSession($this->captureSentCookies());
-        $_COOKIE[self::PRE_SESSION_TOKEN_COOKIE] = $cookieValue;
-        $requestToken = ['wrong' => 'WRONGTOKEN', 'missing' => null, 'pre-session' => $cookieToken][$requestTokenKind];
-
-        $session = $this->mockSession(['getId', 'isActualSidInCookie']);
-        $session->method('getId')->willReturn('existingSessionId');
-        $session->method('isActualSidInCookie')->willReturn(true);
-        $session->setVariable('sess_stoken', 'VALIDTOKEN');
-        Registry::set(Session::class, $session);
+        $this->setSession('existingSessionId', true);
         $this->setRequestParameter('stoken', $requestToken);
 
-        $this->assertToBasketAddsItem(false);
+        $this->assertToBasketAddsItem(false, false);
     }
 
-    public function providerInvalidRequestTokens(): array
+    /**
+     * Logged-in customers keep the full CSRF check: a missing or wrong token is rejected.
+     *
+     * @dataProvider providerMissingOrWrongRequestTokens
+     */
+    public function testToBasketRejectsLoggedInRequestWithoutValidToken(?string $requestToken)
+    {
+        $this->setSession('existingSessionId', true);
+        $this->setRequestParameter('stoken', $requestToken);
+
+        $this->assertToBasketAddsItem(false, true);
+    }
+
+    public function testToBasketAcceptsLoggedInRequestWithValidToken()
+    {
+        $this->setSession('existingSessionId', true);
+        $this->setRequestParameter('stoken', 'VALIDTOKEN');
+
+        $this->assertToBasketAddsItem(true, true);
+    }
+
+    public function providerWrongRequestTokens(): array
     {
         return [
-            'wrong token'                 => ['wrong'],
-            'missing token'               => ['missing'],
-            'pre-session cookie token'    => ['pre-session'],
+            'wrong token' => ['WRONGTOKEN'],
+            'empty token' => [''],
         ];
     }
 
-    /**
-     * Returns the record of pre-session cookies sent by sessions created with mockSession() from now on.
-     */
-    private function captureSentCookies(): \ArrayObject
+    public function providerMissingOrWrongRequestTokens(): array
     {
-        return $this->sentCookies = new \ArrayObject();
-    }
-
-    private function mockSession(array $methods): Session
-    {
-        $session = $this->getMock(Session::class, array_merge($methods, ['setPreSessionTokenCookie']));
-        $sentCookies = $this->sentCookies;
-        $session->method('setPreSessionTokenCookie')->willReturnCallback(function ($value) use ($sentCookies) {
-            $sentCookies[self::PRE_SESSION_TOKEN_COOKIE] = $value;
-        });
-
-        return $session;
+        return array_merge(['missing token' => [null]], $this->providerWrongRequestTokens());
     }
 
     /**
-     * Renders a form without a session and returns [form token, pre-session cookie value the browser holds].
+     * Pages rendered without a session stay cacheable: no token, no cookie, no header.
      */
-    private function renderFormWithoutSession(\ArrayObject $sentCookies, bool $expectNewCookie = true): array
+    public function testHiddenSidWithoutSessionRendersNothingAndSendsNoCookieOrHeader()
     {
-        $session = $this->mockSession(['getId']);
+        $utils = $this->getMock(Utils::class, ['setHeader']);
+        $utils->expects($this->never())->method('setHeader');
+        Registry::set(Utils::class, $utils);
+        $utilsServer = $this->getMock(UtilsServer::class, ['setOxCookie']);
+        $utilsServer->expects($this->never())->method('setOxCookie');
+        Registry::set(UtilsServer::class, $utilsServer);
+
+        $session = $this->getMock(Session::class, ['getId', 'isSidNeeded']);
         $session->method('getId')->willReturn(null);
-        $this->assertSame(1, preg_match('/^<input type="hidden" name="stoken" value="([a-f0-9]{32})" \/>$/', $session->hiddenSid(), $match));
-        if (!$expectNewCookie) {
-            return [$match[1], $_COOKIE[self::PRE_SESSION_TOKEN_COOKIE]];
-        }
-        $cookieValue = $sentCookies[self::PRE_SESSION_TOKEN_COOKIE];
-        $this->assertStringStartsWith($match[1], $cookieValue);
-        $this->assertSame(42, strlen($cookieValue), 'The cookie must carry the token and its issue time.');
+        $session->method('isSidNeeded')->willReturn(false);
 
-        return [$match[1], $cookieValue];
+        $this->assertSame('', $session->hiddenSid());
     }
 
-    private function createNewSession(): Session
+    private function setSession(?string $sessionId, bool $sidInCookie): void
     {
-        $session = $this->mockSession(['_sessionStart', '_getNewSessionId', 'isActualSidInCookie', 'isAdmin']);
-        $session->method('_getNewSessionId')->willReturn('newSessionId');
-        $session->method('isActualSidInCookie')->willReturn(true);
-        $session->method('isAdmin')->willReturn(false);
-        $session->initNewSession();
-
-        return $session;
+        $session = $this->getMock(Session::class, ['getId', 'isActualSidInCookie']);
+        $session->method('getId')->willReturn($sessionId);
+        $session->method('isActualSidInCookie')->willReturn($sidInCookie);
+        $session->setVariable('sess_stoken', 'VALIDTOKEN');
+        Registry::set(Session::class, $session);
     }
 
-    private function assertToBasketAddsItem(bool $expected): void
+    private function assertToBasketAddsItem(bool $expected, bool $loggedIn): void
     {
-        $basketComponent = $this->getMock(BasketComponent::class, ['_getItems']);
+        $basketComponent = $this->getMock(BasketComponent::class, ['_getItems', 'getUser']);
+        $basketComponent->method('getUser')->willReturn($loggedIn ? oxNew(User::class) : false);
         $basketComponent->expects($expected ? $this->once() : $this->never())->method('_getItems')->willReturn(false);
         $basketComponent->tobasket();
     }

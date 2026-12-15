@@ -160,7 +160,8 @@ class BasketComponent extends BaseController
         if (
             Registry::getSession()->getId() &&
             Registry::getSession()->isActualSidInCookie() &&
-            !Registry::getSession()->checkSessionChallenge()
+            !Registry::getSession()->checkSessionChallenge() &&
+            !$this->isAnonymousRequestWithoutToken()
         ) {
             $this->getContainer()->get(LoggerInterface::class)->warning('EXCEPTION_NON_MATCHING_CSRF_TOKEN');
             Registry::getUtilsView()->addErrorToDisplay('ERROR_MESSAGE_NON_MATCHING_CSRF_TOKEN');
@@ -211,6 +212,19 @@ class BasketComponent extends BaseController
 
             return $redirectUrl;
         }
+    }
+
+    /**
+     * Forms rendered before the visitor had a session carry no stoken (see Session::hiddenSid()), so a
+     * request without any stoken is accepted for anonymous visitors. Their basket is open to cross-site adds
+     * on the first, session-less request anyway. Logged-in users and wrong or empty tokens are still checked.
+     */
+    private function isAnonymousRequestWithoutToken(): bool
+    {
+        /** @var \OxidEsales\Eshop\Application\Model\User|false $user getUser() returns false without a user */
+        $user = $this->getUser();
+
+        return Registry::getRequest()->getRequestParameter('stoken') === null && !$user;
     }
 
     /**

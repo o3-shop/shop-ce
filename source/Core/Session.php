@@ -114,23 +114,6 @@ class Session extends \OxidEsales\Eshop\Core\Base
     protected $_blStarted = false;
 
     /**
-     * Cookie carrying the CSRF token of forms rendered before a session existed (see hiddenSid()).
-     */
-    private const PRE_SESSION_TOKEN_COOKIE = 'presession_stoken';
-
-    /**
-     * Seconds a pre-session token cookie stays usable.
-     */
-    private const PRE_SESSION_TOKEN_LIFETIME = 7200;
-
-    /**
-     * Token rendered into forms of this request while there is no session.
-     *
-     * @var string
-     */
-    private $preSessionChallengeToken = '';
-
-    /**
      * Force session start by defined parameter rules.
      * First level array keys are parameters to check which point to
      * array of values which need session.
@@ -411,82 +394,9 @@ class Session extends \OxidEsales\Eshop\Core\Base
         }
 
         $this->_initNewSessionChallenge();
-        $this->adoptPreSessionChallengeToken();
 
         // (re)setting actual user agent when initiating new session
         $this->setVariable('sessionagent', Registry::getUtilsServer()->getServerVar('HTTP_USER_AGENT'));
-    }
-
-    /**
-     * Makes forms rendered before this session existed (see hiddenSid()) pass the CSRF check.
-     * Only called while a new session is created, so an existing session's token is never replaced.
-     * The cookie is used once and only if it is well-formed and not expired.
-     */
-    private function adoptPreSessionChallengeToken(): void
-    {
-        $token = $this->getPreSessionChallengeTokenFromCookie();
-        if ($token && !$this->isAdmin()) {
-            $this->setVariable('sess_stoken', $token);
-            $this->setPreSessionTokenCookie('', 1);
-        }
-    }
-
-    /**
-     * Returns the CSRF token for forms rendered without a session and keeps it in a cookie,
-     * so that initNewSession() can take it over when this browser starts a session later.
-     * The cookie is unsigned on purpose: whoever can write it can also fetch a valid one from their own visit.
-     */
-    private function getPreSessionChallengeToken(): string
-    {
-        if (!$this->preSessionChallengeToken) {
-            // the page carries a per-visitor token (and maybe Set-Cookie), so shared caches must not store it
-            Registry::getUtils()->setHeader('Cache-Control: private, no-cache');
-            $this->preSessionChallengeToken = $this->getPreSessionChallengeTokenFromCookie();
-            if (!$this->preSessionChallengeToken) {
-                $this->preSessionChallengeToken = bin2hex(random_bytes(16));
-                $this->setPreSessionTokenCookie(
-                    $this->preSessionChallengeToken . sprintf('%010d', Registry::getUtilsDate()->getTime())
-                );
-            }
-        }
-
-        return $this->preSessionChallengeToken;
-    }
-
-    /**
-     * Returns the token from the pre-session cookie, or '' if the cookie is missing, malformed
-     * or older than PRE_SESSION_TOKEN_LIFETIME (a minute of clock skew is tolerated).
-     */
-    private function getPreSessionChallengeTokenFromCookie(): string
-    {
-        $cookie = $_COOKIE[self::PRE_SESSION_TOKEN_COOKIE] ?? '';
-        if (
-            !is_string($cookie)
-            || !preg_match('/^([a-f0-9]{32})([0-9]{10})$/D', $cookie, $parts)
-        ) {
-            return '';
-        }
-        $age = Registry::getUtilsDate()->getTime() - (int) $parts[2];
-
-        return ($age >= -60 && $age <= self::PRE_SESSION_TOKEN_LIFETIME) ? $parts[1] : '';
-    }
-
-    /**
-     * Sends the pre-session token cookie: httponly, SameSite=Lax, secure on https.
-     * Not via UtilsServer::setOxCookie(), which cannot set SameSite.
-     */
-    protected function setPreSessionTokenCookie(string $value, int $expires = 0): void
-    {
-        if (defined('OXID_PHP_UNIT') || PHP_SAPI === 'cli' || headers_sent()) {
-            return;
-        }
-        setcookie(self::PRE_SESSION_TOKEN_COOKIE, $value, [
-            'expires'  => $expires,
-            'path'     => '/',
-            'secure'   => (bool) Registry::getConfig()->isSsl(),
-            'httponly' => true,
-            'samesite' => 'Lax',
-        ]);
     }
 
     /**
@@ -642,8 +552,6 @@ class Session extends \OxidEsales\Eshop\Core\Base
         }
         if ($this->getId()) {
             $sToken = '<input type="hidden" name="stoken" value="' . $this->getSessionChallengeToken() . '" />';
-        } elseif (!$this->isAdmin()) {
-            $sToken = '<input type="hidden" name="stoken" value="' . $this->getPreSessionChallengeToken() . '" />';
         }
 
         return $sToken . $sSid;
