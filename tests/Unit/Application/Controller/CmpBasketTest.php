@@ -984,8 +984,9 @@ class CmpBasketTest extends \OxidTestCase
         $oB = $this->getMock(\OxidEsales\Eshop\Application\Model\Basket::class, ['deleteBasket']);
         $oB->expects($this->once())->method('deleteBasket')->will($this->returnValue(null));
 
-        $oS = $this->getMock(\OxidEsales\Eshop\Core\Session::class, ['getBasket']);
+        $oS = $this->getMock(\OxidEsales\Eshop\Core\Session::class, ['getBasket', 'checkSessionChallenge']);
         $oS->expects($this->once())->method('getBasket')->will($this->returnValue($oB));
+        $oS->method('checkSessionChallenge')->willReturn(true);
 
         // Production uses Registry::getSession(), not $this->getSession()
         \OxidEsales\Eshop\Core\Registry::set(\OxidEsales\Eshop\Core\Session::class, $oS);
@@ -996,6 +997,24 @@ class CmpBasketTest extends \OxidTestCase
         $oCB = $this->getMock(\OxidEsales\Eshop\Application\Component\BasketComponent::class, ['getParent']);
         $oCB->expects($this->any())->method('getParent')->will($this->returnValue($oP));
 
+        $this->assertNull($oCB->executeuserchoice());
+    }
+
+    public function testExecuteUserChoiceWithoutValidTokenKeepsBasket()
+    {
+        $oB = $this->getMock(\OxidEsales\Eshop\Application\Model\Basket::class, ['deleteBasket']);
+        $oB->expects($this->never())->method('deleteBasket');
+
+        $oS = $this->getMock(\OxidEsales\Eshop\Core\Session::class, ['getBasket', 'checkSessionChallenge']);
+        $oS->method('getBasket')->willReturn($oB);
+        $oS->method('checkSessionChallenge')->willReturn(false);
+        \OxidEsales\Eshop\Core\Registry::set(\OxidEsales\Eshop\Core\Session::class, $oS);
+
+        $oUV = $this->getMock(\OxidEsales\Eshop\Core\UtilsView::class, ['addErrorToDisplay']);
+        $oUV->expects($this->once())->method('addErrorToDisplay')->with('ERROR_MESSAGE_NON_MATCHING_CSRF_TOKEN');
+        \OxidEsales\Eshop\Core\Registry::set(\OxidEsales\Eshop\Core\UtilsView::class, $oUV);
+
+        $oCB = oxNew('oxcmp_basket');
         $this->assertNull($oCB->executeuserchoice());
     }
 
