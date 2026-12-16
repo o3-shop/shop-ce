@@ -278,13 +278,13 @@ run_npm_audits() {
   fi
 
   # Themes audited as part of the regular test suite. Wave's production
-  # dependencies (jQuery 3.7.1, Bootstrap 4.6.2, Popper 1.16.1) audit clean since
+  # dependencies (jQuery 3.7.1, Bootstrap 4.6.2 incl. Popper, jQuery UI widget factory) audit clean since
   # o3-shop/o3-shop#173; its build tooling (grunt) still carries glob/minimatch
   # advisories with no patched release, which --omit=dev below keeps out of the gate.
   local audit_themes=("o3-theme" "wave")
 
   # Audit only the theme's production dependencies (--omit=dev: bootstrap,
-  # @popperjs/core, splide; wave: jquery, bootstrap, popper.js), which are bundled
+  # @popperjs/core, splide; wave: jquery, jquery-ui, bootstrap), which are bundled
   # into out/. The build tooling (gulp/grunt, del, …) is skipped: its known advisory (GHSA-vfj7-8cjw-p6xm in
   # braces, no patched version) would otherwise block every test run — see
   # o3-shop/o3-shop#243. Not covered: hand-vendored copies in out/…/js —
