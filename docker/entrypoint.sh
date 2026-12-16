@@ -112,7 +112,8 @@ EOF
 }
 
 install_theme() {
-    install_theme_from_git wave https://github.com/o3-shop/wave-theme.git
+    # Wave 2.x lives on b-2.0 (package-lock.json + grunt build, see o3-shop/o3-shop#173).
+    install_theme_from_git wave https://github.com/o3-shop/wave-theme.git b-2.0
 }
 
 install_o3_theme() {
