@@ -365,6 +365,87 @@ class ReleasePlannerTest extends TestCase
     }
 
     /**
+     * PR #396 review: on the older line the patch bump of its own latest
+     * tag can be a tag the newer line already cut. The live run would skip
+     * it as "resumed" and pin the newer line's code, so planning fails.
+     */
+    public function testPlannerFailsWhenTheCutTagExistsOnAnotherBranch(): void
+    {
+        $manifests = [
+            'o3-shop/o3-shop|v1.7.4' => [
+                'require-dev' => ['o3-shop/testing-library' => '^v2.0.1'],
+            ],
+            'o3-shop/o3-shop|b-1.6' => [
+                'require-dev' => ['o3-shop/testing-library' => '^v2.0.1'],
+            ],
+            'o3-shop/testing-library|b-1.6' => ['require' => []],
+        ];
+        $planner = $this->wirePlanner(
+            $manifests,
+            ['o3-shop/testing-library' => ['v2.0.1' => 'sha-201', 'v2.0.2' => 'sha-202']],
+            ['o3-shop/testing-library' => ['b-1.6' => 'sha-fix']], // commits beyond v2.0.1
+            [],
+            ['o3-shop/testing-library' => ['v2.0.2']]
+        );
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('v2.0.2 already exists in o3-shop/testing-library (release branch b-1.6)');
+        $planner->plan('v1.7.4', 'v1.7.5', []);
+    }
+
+    /**
+     * PR #402 review: after the 2.0 merge-back into main, o3-theme's main
+     * carries the final v2.0.0. A 1.7 plan must not adopt or cut a 2.0 tag.
+     *
+     * @dataProvider o3ThemeMainHeadProvider
+     */
+    public function testPlannerRefusesANewerMajorOnTheReleaseBranch(string $mainHead, string $expected): void
+    {
+        $planner = $this->wirePlanner(
+            $this->o3ThemeManifests(),
+            ['o3-shop/o3-theme' => ['v1.6.10' => 'sha-1610', 'v2.0.0' => 'sha-200']],
+            ['o3-shop/o3-theme' => ['b-1.6' => $mainHead]]
+        );
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('o3-shop/o3-theme would move from ^v1.3.0 to ' . $expected . ', a new major.');
+        $planner->plan('v1.7.5', 'v1.7.6', []);
+    }
+
+    public function o3ThemeMainHeadProvider(): array
+    {
+        return [
+            'merge commit beyond v2.0.0 (cut)' => ['sha-merge', 'v2.0.1'],
+            'head at v2.0.0 (reuse)' => ['sha-200', 'v2.0.0'],
+        ];
+    }
+
+    public function testPlannerAllowsANewerMajorWhenBumpNamesThePackage(): void
+    {
+        $planner = $this->wirePlanner(
+            $this->o3ThemeManifests(),
+            ['o3-shop/o3-theme' => ['v1.6.10' => 'sha-1610', 'v2.0.0' => 'sha-200']],
+            ['o3-shop/o3-theme' => ['b-1.6' => 'sha-200']]
+        );
+
+        $plan = $planner->plan('v1.7.5', 'v1.7.6', ['o3-theme' => 'patch']);
+
+        $this->assertSame('v2.0.0', $plan->candidates()[0]->chosenVersion());
+    }
+
+    /**
+     * @return array<string,array<string,mixed>>
+     */
+    private function o3ThemeManifests(): array
+    {
+        return [
+            'o3-shop/o3-shop|v1.7.5' => ['require' => ['o3-shop/o3-theme' => '^v1.3.0']],
+            'o3-shop/o3-shop|b-1.6' => ['require' => ['o3-shop/o3-theme' => '^v1.3.0']],
+            'o3-shop/o3-theme|b-1.6' => ['require' => []],
+        ];
+    }
+
+    /**
      * Wires a `ReleasePlanner` from an in-memory fixture set so tests
      * never touch the network or shell out.
      *
@@ -372,12 +453,14 @@ class ReleasePlannerTest extends TestCase
      * @param array<string,array<string,string>>          $tagsByPackage    package => [tag => sha]
      * @param array<string,array<string,string>>          $branchHeads      package => [branch => sha]
      * @param array<string,string>                        $cannedNotes      "<pkg>|<previous>|<new>" => markdown body
+     * @param array<string,list<string>>                  $offBranchTags    package => tags not on its release branch
      */
     private function wirePlanner(
         array $manifests,
         array $tagsByPackage = [],
         array $branchHeads = [],
-        array $cannedNotes = []
+        array $cannedNotes = [],
+        array $offBranchTags = []
     ): ReleasePlanner {
         $composerFetcher = new InMemoryComposerJsonFetcher($manifests);
         $fileFetcher = new InMemoryFileFetcher([]); // no .next-bump fixtures
@@ -385,7 +468,7 @@ class ReleasePlannerTest extends TestCase
 
         $snapshotBuilder = new FromSnapshotBuilder($composerFetcher);
         $walker = new DepTreeWalker($composerFetcher, $branchResolver);
-        $repos = new InMemoryRepoIntrospector($tagsByPackage, $branchHeads);
+        $repos = new InMemoryRepoIntrospector($tagsByPackage, $branchHeads, $offBranchTags);
         $versionResolver = new CandidateVersionResolver($repos);
         $tagCutter = new TagCutter($fileFetcher);
         $constraintUpdater = new ConstraintUpdater();
@@ -447,15 +530,24 @@ final class InMemoryRepoIntrospector implements RemoteRepoIntrospector
     /** @var array<string,array<string,string>> */
     private array $branches;
 
-    public function __construct(array $tags, array $branches)
+    /** @var array<string,list<string>> */
+    private array $offBranch;
+
+    public function __construct(array $tags, array $branches, array $offBranch = [])
     {
         $this->tags = $tags;
         $this->branches = $branches;
+        $this->offBranch = $offBranch;
     }
 
     public function tags(string $package): array
     {
         return $this->tags[$package] ?? [];
+    }
+
+    public function tagsOnBranch(string $package, string $branch): array
+    {
+        return array_diff_key($this->tags($package), array_flip($this->offBranch[$package] ?? []));
     }
 
     public function refCommit(string $package, string $ref): ?string

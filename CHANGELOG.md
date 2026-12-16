@@ -70,6 +70,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   permissions (0700), since the shop configuration can contain credentials.
 - A failed module configuration merge no longer leaves a partially updated class-extension
   chain behind: the chain is merged on a copy and only swapped in when every step succeeds.
+- `bin/release` plans a 1.7 release from the 1.7 release branches again: a leaf's latest tag is
+  the highest tag in its release branch's history (newer-major pre-releases skipped), so the
+  2.0 tags in the shared leaf repos no longer turn into `v2.0.1` cuts. Planning fails when a
+  tag to cut already exists, or when a leaf would leave its from-pin major without a `--bump`
+  for it [o3-shop/o3-shop#308](https://github.com/o3-shop/o3-shop/issues/308)
 
 ### Security
 - `phpmailer/phpmailer`: shop-ce now requires `^v7.4.0` (was `^v6.5.0`). It fixes the 8 advisories

@@ -114,3 +114,13 @@ another line's tag or whose cut changes the major.
 Also: docs.o3-shop.com versions come from tags in `o3-documentation`; v1.7.1 to
 v1.7.3 were never tagged (so `stable` stayed on v1.7.0) and were tagged
 afterwards. The `/release` skill now has gate H for that tag.
+
+**Fixed on b-1.7 (308-release-plan-1-7):** non-line-versioned leaves now take
+`latest_tag` from the tags in their release branch's history (one commits-only
+`git clone --bare --filter=tree:0` per package), skipping newer-major
+pre-releases (`v2.0.0-beta1` sits on the same commit as shop-facts v1.0.6 /
+db-views-generator v1.0.2 heads). Planning fails if a tag to cut exists on
+another branch. Gotchas when dry-running inside a worktree container: run with
+`docker exec -w /tmp … php /var/www/html/bin/release` (the worktree's `.git`
+file points at a host path, so git in `/var/www/html` dies with "not a git
+repository"); `gh` is missing there, so notes come back as stubs.

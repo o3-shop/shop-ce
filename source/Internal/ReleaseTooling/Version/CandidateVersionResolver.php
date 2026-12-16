@@ -24,6 +24,7 @@ namespace OxidEsales\EshopCommunity\Internal\ReleaseTooling\Version;
 
 use Composer\Semver\Comparator;
 use Composer\Semver\VersionParser;
+use RuntimeException;
 
 /**
  * Algorithm Step 3: per-candidate version resolution.
@@ -38,8 +39,15 @@ use Composer\Semver\VersionParser;
  *   - otherwise (newer + stability OK + tag matches branch HEAD)
  *       → CASE_USABLE_TAG, use latest_tag
  *
- * latest_tag is the highest semver tag of the repo, or of the release
- * line for a line-versioned package (see ReleaseLine).
+ * latest_tag is the highest semver tag of the release line for a
+ * line-versioned package (see ReleaseLine). For any other package it is
+ * the highest tag in the history of its release branch, so a repo shared
+ * by two shop lines never hands the older line the newer line's tags
+ * (o3-shop/o3-shop#308). A newer-major pre-release on that history is
+ * skipped too: the 2.0 betas were tagged on the 1.7 branch heads of
+ * shop-facts and shop-db-views-generator (same commit as v1.0.6/v1.0.2).
+ * A final newer major on the branch still becomes latest_tag; the planner
+ * then refuses it unless --bump names the package (assertMajorKept).
  *
  * See: openspec/.../release-graph-derivation/spec.md
  */
@@ -68,16 +76,17 @@ class CandidateVersionResolver
      */
     public function resolve(string $package, string $fromPin, string $shopTo, string $packageRef): VersionResolution
     {
-        $tags = $this->repos->tags($package);
         $linePrefix = ReleaseLine::tagPrefix($package, $packageRef);
         if ($linePrefix !== null) {
             // A line-versioned package's latest tag is the latest of its line,
             // not of the repo: other lines' tags never describe this branch.
             $tags = array_filter(
-                $tags,
+                $this->repos->tags($package),
                 static fn (string $tag): bool => strpos($tag, $linePrefix) === 0,
                 ARRAY_FILTER_USE_KEY
             );
+        } else {
+            $tags = self::withoutNewerMajorPreReleases($this->repos->tagsOnBranch($package, $packageRef), $fromPin);
         }
         $latestTag = $this->highestSemverTag(array_keys($tags));
 
@@ -162,6 +171,57 @@ class CandidateVersionResolver
     }
 
     /**
+     * Fails the plan when $tag already exists in the repo. b-1.7's live run
+     * has no resume: it commits and pushes the pin edits, then `git tag -a`
+     * fails on any existing tag and leaves the repo half-released. An
+     * existing tag off the branch would also pin the other line's code.
+     *
+     * @throws RuntimeException
+     */
+    public function assertTagFree(string $package, string $tag, string $packageRef): void
+    {
+        if (!isset($this->repos->tags($package)[$tag])) {
+            return;
+        }
+        throw new RuntimeException(sprintf(
+            '%s already exists in %s (release branch %s). Pick a free version with --bump %s=v<semver>.',
+            $tag,
+            $package,
+            $packageRef,
+            substr($package, strrpos($package, '/') + 1)
+        ));
+    }
+
+    /**
+     * Fails the plan when $version leaves the from-pin's major
+     * (o3-shop/o3-shop#308): a newer major on the release branch is the
+     * other line's code (the 2.0 merge-back into `main`), so a maintenance
+     * release must not adopt or cut it. The caller skips this check when
+     * `--bump` names the package. No check without a from-pin (a dependency
+     * new since --from) or for a version without a major.
+     *
+     * @throws RuntimeException
+     */
+    public static function assertMajorKept(string $package, string $fromPin, string $version): void
+    {
+        $pinMajor = self::major($fromPin);
+        $major = self::major($version);
+        if ($pinMajor === null || $major === null || $major <= $pinMajor) {
+            return;
+        }
+        throw new RuntimeException(sprintf(
+            '%s would move from %s to %s, a new major. A maintenance release keeps a package on its from-pin major. '
+            . 'If its release branch now holds the newer line (e.g. the 2.0 merge-back into main), map the package '
+            . 'to a branch of its old line in DefaultBranchResolver; do not --bump it to an old-line version, that '
+            . 'would tag the newer code. Only if the major change is intended, pass --bump %s=<patch|minor|major|v<semver>>.',
+            $package,
+            $fromPin,
+            $version,
+            substr($package, strrpos($package, '/') + 1)
+        ));
+    }
+
+    /**
      * Returns true when $shopTo is final (no `-rc`/`-alpha`/`-beta`/...
      * pre-release segment) and $depTag is also final. RC `--to` accepts
      * either; only final `--to` rejects pre-release dep tags.
@@ -183,6 +243,33 @@ class CandidateVersionResolver
     {
         $stripped = ltrim($tag, 'v');
         return (new VersionParser())->parseStability($stripped) !== 'stable';
+    }
+
+    /**
+     * @param array<string,string> $tags tag-name => SHA
+     * @return array<string,string>
+     */
+    private static function withoutNewerMajorPreReleases(array $tags, string $fromPin): array
+    {
+        $pinMajor = self::major($fromPin);
+        if ($pinMajor === null) {
+            // A dependency new since --from has no pin and keeps every tag: its own
+            // numbering need not follow the shop line, so there is no major to fall back to.
+            return $tags;
+        }
+        return array_filter(
+            $tags,
+            static fn (string $tag): bool => (self::major($tag) ?? 0) <= $pinMajor || !self::isPreRelease($tag),
+            ARRAY_FILTER_USE_KEY
+        );
+    }
+
+    /**
+     * Major of a tag or pin (`v2.0.1`, `^v1.3.0`, `~2.6.34`); null when there is none.
+     */
+    private static function major(string $versionOrPin): ?int
+    {
+        return preg_match('/^[\^~]?v?(\d+)\./', trim($versionOrPin), $m) === 1 ? (int) $m[1] : null;
     }
 
     /**

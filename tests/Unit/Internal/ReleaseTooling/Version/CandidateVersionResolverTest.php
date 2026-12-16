@@ -346,6 +346,156 @@ class CandidateVersionResolverTest extends TestCase
         $this->assertSame(VersionResolution::CASE_UNCHANGED, $resolution->case());
         $this->assertSame('v1.2.6', $resolution->latestTag());
     }
+
+    /* ---------- Tags of another line in the same repo (o3-shop/o3-shop#308) ---------- */
+
+    /**
+     * @param array<string,string> $tags      every tag of the repo
+     * @param list<string>         $offBranch tags not reachable from $branch
+     */
+    private function branchResolverWith(string $package, array $tags, array $offBranch, string $branch, string $head): CandidateVersionResolver
+    {
+        return new CandidateVersionResolver(new InMemoryRepoIntrospector([
+            $package => ['tags' => $tags, 'branches' => [$branch => $head], 'off_branch' => $offBranch],
+        ]));
+    }
+
+    /**
+     * shop-facts as of 2026-12: v2.0.0-beta1 was tagged on the b-1.7 head
+     * (the same commit as v1.0.6), beta2/beta3 live on b-2.0 only.
+     */
+    private const SHOP_FACTS_TAGS = [
+        'v1.0.5' => 'sha-105',
+        'v1.0.6' => 'sha-106',
+        'v2.0.0-beta1' => 'sha-106',
+        'v2.0.0-beta2' => 'sha-beta2',
+        'v2.0.0-beta3' => 'sha-beta3',
+    ];
+
+    public function testLeafOnTheOlderLineIgnoresTheNewerLinesTags(): void
+    {
+        $resolver = $this->branchResolverWith(
+            'o3-shop/shop-facts',
+            self::SHOP_FACTS_TAGS,
+            ['v2.0.0-beta2', 'v2.0.0-beta3'],
+            'b-1.7',
+            'sha-106',
+        );
+        $resolution = $resolver->resolve('o3-shop/shop-facts', 'v1.0.6', 'v1.7.5', 'b-1.7');
+
+        $this->assertSame(VersionResolution::CASE_UNCHANGED, $resolution->case());
+        $this->assertSame('v1.0.6', $resolution->chosenVersion());
+        $this->assertSame('v1.0.6', $resolution->latestTag());
+    }
+
+    public function testLeafWithNewCommitsOnTheOlderLineBumpsFromItsOwnLatestTag(): void
+    {
+        $resolver = $this->branchResolverWith(
+            'o3-shop/shop-facts',
+            self::SHOP_FACTS_TAGS,
+            ['v2.0.0-beta2', 'v2.0.0-beta3'],
+            'b-1.7',
+            'sha-security-fix',
+        );
+        $resolution = $resolver->resolve('o3-shop/shop-facts', 'v1.0.6', 'v1.7.5', 'b-1.7');
+
+        $this->assertSame(VersionResolution::CASE_NEEDS_NEW_TAG, $resolution->case());
+        $this->assertSame('v1.0.6', $resolution->latestTag());
+    }
+
+    /**
+     * testing-library: v2.0.0/v2.0.1 were released from b-1.7 (shipped
+     * with shop 1.7.4), v2.0.2/v2.0.3 from b-2.0. A major filter alone
+     * would keep v2.0.3; only the branch history tells them apart.
+     */
+    public function testLeafKeepsANewerMajorReleasedFromItsOwnBranch(): void
+    {
+        $tags = ['v1.2.7' => 'sha-127', 'v2.0.0' => 'sha-201', 'v2.0.1' => 'sha-201', 'v2.0.2' => 'sha-202', 'v2.0.3' => 'sha-203'];
+        $resolver = $this->branchResolverWith('o3-shop/testing-library', $tags, ['v2.0.2', 'v2.0.3'], 'b-1.7', 'sha-201');
+
+        $from174 = $resolver->resolve('o3-shop/testing-library', '^v2.0.1', 'v1.7.5', 'b-1.7');
+        $this->assertSame(VersionResolution::CASE_UNCHANGED, $from174->case());
+        $this->assertSame('v2.0.1', $from174->latestTag());
+
+        // --from v1.7.3 pinned ^1.2.0; v2.0.1 was the 1.7 line's next version.
+        // The planner then refuses the new major unless --bump names testing-library.
+        $from173 = $resolver->resolve('o3-shop/testing-library', '^1.2.0', 'v1.7.4', 'b-1.7');
+        $this->assertSame(VersionResolution::CASE_USABLE_TAG, $from173->case());
+        $this->assertSame('v2.0.1', $from173->chosenVersion());
+    }
+
+    public function testLeafReleasedFromMainIgnoresTheNewerLinesBranchTags(): void
+    {
+        $resolver = $this->branchResolverWith(
+            'o3-shop/o3-theme',
+            ['v1.6.9' => 'sha-169', 'v1.6.10' => 'sha-1610', 'v2.0.0-beta1' => 'sha-beta1'],
+            ['v2.0.0-beta1'],
+            'main',
+            'sha-1610',
+        );
+        $resolution = $resolver->resolve('o3-shop/o3-theme', '^v1.6.0', 'v1.7.5', 'main');
+
+        $this->assertSame(VersionResolution::CASE_USABLE_TAG, $resolution->case());
+        $this->assertSame('v1.6.10', $resolution->chosenVersion());
+    }
+
+    /**
+     * @dataProvider existingTagProvider
+     */
+    public function testAssertTagFreeFailsForAnyExistingTag(string $tag): void
+    {
+        // v2.0.2 is b-2.0's; v2.0.1 sits on b-1.7 but not at its head (an explicit
+        // --bump testing-library=v2.0.1). b-1.7's live run would fail at `git tag -a`.
+        $resolver = $this->branchResolverWith(
+            'o3-shop/testing-library',
+            ['v2.0.1' => 'sha-201', 'v2.0.2' => 'sha-202'],
+            ['v2.0.2'],
+            'b-1.7',
+            'sha-fix',
+        );
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage($tag . ' already exists in o3-shop/testing-library (release branch b-1.7)');
+        $resolver->assertTagFree('o3-shop/testing-library', $tag, 'b-1.7');
+    }
+
+    public function existingTagProvider(): array
+    {
+        return ['tag of another branch' => ['v2.0.2'], 'older tag on the branch' => ['v2.0.1']];
+    }
+
+    public function testAssertTagFreeAcceptsANewTag(): void
+    {
+        $resolver = $this->branchResolverWith('o3-shop/testing-library', ['v2.0.1' => 'sha-201'], [], 'b-1.7', 'sha-fix');
+
+        $resolver->assertTagFree('o3-shop/testing-library', 'v2.0.2', 'b-1.7');
+        $this->addToAssertionCount(1);
+    }
+
+    /**
+     * @dataProvider majorKeptProvider
+     */
+    public function testAssertMajorKeptAcceptsTheFromPinMajor(string $fromPin, string $version): void
+    {
+        CandidateVersionResolver::assertMajorKept('o3-shop/o3-theme', $fromPin, $version);
+        $this->addToAssertionCount(1);
+    }
+
+    public function majorKeptProvider(): array
+    {
+        return [
+            'same major' => ['^v1.3.0', 'v1.6.11'],
+            'testing-library on its 1.7 pin' => ['^v2.0.1', 'v2.0.2'],
+            'no from-pin (new dependency)' => ['', 'v2.0.0'],
+        ];
+    }
+
+    public function testAssertMajorKeptRefusesANewerMajor(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('o3-shop/o3-theme would move from ^v1.3.0 to v2.0.1, a new major.');
+        CandidateVersionResolver::assertMajorKept('o3-shop/o3-theme', '^v1.3.0', 'v2.0.1');
+    }
 }
 
 /**
@@ -361,7 +511,7 @@ class CandidateVersionResolverTest extends TestCase
  */
 final class InMemoryRepoIntrospector implements RemoteRepoIntrospector
 {
-    /** @var array<string,array{tags:array<string,string>,branches:array<string,string|null>}> */
+    /** @var array<string,array{tags:array<string,string>,branches:array<string,string|null>,off_branch?:list<string>}> */
     private array $fixtures;
 
     public function __construct(array $fixtures)
@@ -372,6 +522,12 @@ final class InMemoryRepoIntrospector implements RemoteRepoIntrospector
     public function tags(string $package): array
     {
         return $this->fixtures[$package]['tags'] ?? [];
+    }
+
+    public function tagsOnBranch(string $package, string $branch): array
+    {
+        $offBranch = $this->fixtures[$package]['off_branch'] ?? [];
+        return array_diff_key($this->tags($package), array_flip($offBranch));
     }
 
     public function refCommit(string $package, string $ref): ?string

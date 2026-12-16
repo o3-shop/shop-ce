@@ -153,10 +153,19 @@ class ReleasePlanner
                     $packageRef
                 );
                 $chosenVersion = $tagCut->newTag();
+                $this->versionResolver->assertTagFree($package, $chosenVersion, $packageRef);
                 $candidate = new CandidatePlan($package, $fromPin, $chosenVersion, $resolution, $tagCut);
             } else {
                 $chosenVersion = (string) $resolution->chosenVersion();
                 $candidate = new CandidatePlan($package, $fromPin, $chosenVersion, $resolution, null);
+            }
+            if (
+                $candidate->isChanged()
+                && !isset($bumpFlags[$shortSlug])
+                && $package !== TagCutter::SHOP_CE_PACKAGE
+                && $package !== TagCutter::METAPACKAGE_PACKAGE
+            ) {
+                CandidateVersionResolver::assertMajorKept($package, $fromPin, $chosenVersion);
             }
             $candidates[] = $candidate;
             $chosen[$package] = $chosenVersion;

@@ -25,10 +25,9 @@ namespace OxidEsales\EshopCommunity\Internal\ReleaseTooling\Version;
 /**
  * Probes a remote o3-shop git repo for tag and branch state.
  *
- * Reference impl is `git ls-remote --tags --heads <repo-url>`. Tests
- * inject a fake to avoid live network. The Version-resolution logic
- * (`CandidateVersionResolver`) only needs tag-name -> SHA and a
- * single ref-name -> SHA lookup to decide between Cases 1, 2, 3.
+ * Reference impl is `git ls-remote --tags --heads <repo-url>` plus a
+ * commits-only clone for the branch history. Tests inject a fake to
+ * avoid live network.
  */
 interface RemoteRepoIntrospector
 {
@@ -36,6 +35,14 @@ interface RemoteRepoIntrospector
      * @return array<string,string> tag-name => SHA
      */
     public function tags(string $package): array;
+
+    /**
+     * The tags whose commit is in the history of $branch (o3-shop/o3-shop#308):
+     * a repo shared by two shop lines also carries the other line's tags.
+     *
+     * @return array<string,string> tag-name => SHA, a subset of tags()
+     */
+    public function tagsOnBranch(string $package, string $branch): array;
 
     /**
      * @param string $ref branch or tag name
