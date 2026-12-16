@@ -350,6 +350,7 @@ run_composer_audit() {
   RED='\033[0;31m'
   NC='\033[0m'
   cd "$MY_DIR/docker" || { echo "Error: Docker directory not found"; exit 1; }
+  check_docker_compose
   echo "---------------------------"
   echo "Running composer audit:"
   echo "---------------------------"
