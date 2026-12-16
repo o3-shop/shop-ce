@@ -418,6 +418,7 @@ class CandidateVersionResolverTest extends TestCase
         $this->assertSame('v2.0.1', $from174->latestTag());
 
         // --from v1.7.3 pinned ^1.2.0; v2.0.1 was the 1.7 line's next version.
+        // The planner then refuses the new major unless --bump names testing-library.
         $from173 = $resolver->resolve('o3-shop/testing-library', '^1.2.0', 'v1.7.4', 'b-1.7');
         $this->assertSame(VersionResolution::CASE_USABLE_TAG, $from173->case());
         $this->assertSame('v2.0.1', $from173->chosenVersion());
@@ -438,8 +439,13 @@ class CandidateVersionResolverTest extends TestCase
         $this->assertSame('v1.6.10', $resolution->chosenVersion());
     }
 
-    public function testAssertTagFreeFailsForATagOfAnotherBranch(): void
+    /**
+     * @dataProvider existingTagProvider
+     */
+    public function testAssertTagFreeFailsForAnyExistingTag(string $tag): void
     {
+        // v2.0.2 is b-2.0's; v2.0.1 sits on b-1.7 but not at its head (an explicit
+        // --bump testing-library=v2.0.1). b-1.7's live run would fail at `git tag -a`.
         $resolver = $this->branchResolverWith(
             'o3-shop/testing-library',
             ['v2.0.1' => 'sha-201', 'v2.0.2' => 'sha-202'],
@@ -449,24 +455,46 @@ class CandidateVersionResolverTest extends TestCase
         );
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('v2.0.2 already exists in o3-shop/testing-library but is not on b-1.7');
-        $resolver->assertTagFree('o3-shop/testing-library', 'v2.0.2', 'b-1.7');
+        $this->expectExceptionMessage($tag . ' already exists in o3-shop/testing-library (release branch b-1.7)');
+        $resolver->assertTagFree('o3-shop/testing-library', $tag, 'b-1.7');
     }
 
-    public function testAssertTagFreeAcceptsANewTagAndOneAlreadyOnTheBranch(): void
+    public function existingTagProvider(): array
     {
-        // On the branch = cut by an earlier, interrupted run (LiveExecutor resumes it).
-        $resolver = $this->branchResolverWith(
-            'o3-shop/testing-library',
-            ['v2.0.1' => 'sha-201', 'v2.0.2' => 'sha-202'],
-            ['v2.0.2'],
-            'b-1.7',
-            'sha-201',
-        );
+        return ['tag of another branch' => ['v2.0.2'], 'older tag on the branch' => ['v2.0.1']];
+    }
 
-        $resolver->assertTagFree('o3-shop/testing-library', 'v2.0.1', 'b-1.7');
-        $resolver->assertTagFree('o3-shop/testing-library', 'v2.0.9', 'b-1.7');
+    public function testAssertTagFreeAcceptsANewTag(): void
+    {
+        $resolver = $this->branchResolverWith('o3-shop/testing-library', ['v2.0.1' => 'sha-201'], [], 'b-1.7', 'sha-fix');
+
+        $resolver->assertTagFree('o3-shop/testing-library', 'v2.0.2', 'b-1.7');
         $this->addToAssertionCount(1);
+    }
+
+    /**
+     * @dataProvider majorKeptProvider
+     */
+    public function testAssertMajorKeptAcceptsTheFromPinMajor(string $fromPin, string $version): void
+    {
+        CandidateVersionResolver::assertMajorKept('o3-shop/o3-theme', $fromPin, $version);
+        $this->addToAssertionCount(1);
+    }
+
+    public function majorKeptProvider(): array
+    {
+        return [
+            'same major' => ['^v1.3.0', 'v1.6.11'],
+            'testing-library on its 1.7 pin' => ['^v2.0.1', 'v2.0.2'],
+            'no from-pin (new dependency)' => ['', 'v2.0.0'],
+        ];
+    }
+
+    public function testAssertMajorKeptRefusesANewerMajor(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('o3-shop/o3-theme would move from ^v1.3.0 to v2.0.1, a new major.');
+        CandidateVersionResolver::assertMajorKept('o3-shop/o3-theme', '^v1.3.0', 'v2.0.1');
     }
 }
 

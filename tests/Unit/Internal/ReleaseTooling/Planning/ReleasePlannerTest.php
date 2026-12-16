@@ -389,8 +389,60 @@ class ReleasePlannerTest extends TestCase
         );
 
         $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage('v2.0.2 already exists in o3-shop/testing-library but is not on b-1.6');
+        $this->expectExceptionMessage('v2.0.2 already exists in o3-shop/testing-library (release branch b-1.6)');
         $planner->plan('v1.7.4', 'v1.7.5', []);
+    }
+
+    /**
+     * PR #402 review: after the 2.0 merge-back into main, o3-theme's main
+     * carries the final v2.0.0. A 1.7 plan must not adopt or cut a 2.0 tag.
+     *
+     * @dataProvider o3ThemeMainHeadProvider
+     */
+    public function testPlannerRefusesANewerMajorOnTheReleaseBranch(string $mainHead, string $expected): void
+    {
+        $planner = $this->wirePlanner(
+            $this->o3ThemeManifests(),
+            ['o3-shop/o3-theme' => ['v1.6.10' => 'sha-1610', 'v2.0.0' => 'sha-200']],
+            ['o3-shop/o3-theme' => ['b-1.6' => $mainHead]]
+        );
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('o3-shop/o3-theme would move from ^v1.3.0 to ' . $expected . ', a new major.');
+        $planner->plan('v1.7.5', 'v1.7.6', []);
+    }
+
+    public function o3ThemeMainHeadProvider(): array
+    {
+        return [
+            'merge commit beyond v2.0.0 (cut)' => ['sha-merge', 'v2.0.1'],
+            'head at v2.0.0 (reuse)' => ['sha-200', 'v2.0.0'],
+        ];
+    }
+
+    public function testPlannerAllowsANewerMajorWhenBumpNamesThePackage(): void
+    {
+        $planner = $this->wirePlanner(
+            $this->o3ThemeManifests(),
+            ['o3-shop/o3-theme' => ['v1.6.10' => 'sha-1610', 'v2.0.0' => 'sha-200']],
+            ['o3-shop/o3-theme' => ['b-1.6' => 'sha-200']]
+        );
+
+        $plan = $planner->plan('v1.7.5', 'v1.7.6', ['o3-theme' => 'patch']);
+
+        $this->assertSame('v2.0.0', $plan->candidates()[0]->chosenVersion());
+    }
+
+    /**
+     * @return array<string,array<string,mixed>>
+     */
+    private function o3ThemeManifests(): array
+    {
+        return [
+            'o3-shop/o3-shop|v1.7.5' => ['require' => ['o3-shop/o3-theme' => '^v1.3.0']],
+            'o3-shop/o3-shop|b-1.6' => ['require' => ['o3-shop/o3-theme' => '^v1.3.0']],
+            'o3-shop/o3-theme|b-1.6' => ['require' => []],
+        ];
     }
 
     /**

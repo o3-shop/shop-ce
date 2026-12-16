@@ -46,8 +46,8 @@ use RuntimeException;
  * (o3-shop/o3-shop#308). A newer-major pre-release on that history is
  * skipped too: the 2.0 betas were tagged on the 1.7 branch heads of
  * shop-facts and shop-db-views-generator (same commit as v1.0.6/v1.0.2).
- * A final newer major on the branch counts (testing-library v2.0.x,
- * released from b-1.7).
+ * A final newer major on the branch still becomes latest_tag; the planner
+ * then refuses it unless --bump names the package (assertMajorKept).
  *
  * See: openspec/.../release-graph-derivation/spec.md
  */
@@ -171,23 +171,50 @@ class CandidateVersionResolver
     }
 
     /**
-     * Fails the plan when $tag already exists in the repo outside the
-     * history of $packageRef: the live run would take it as already cut
-     * ("resumed run") and pin the other branch's code. A tag on the branch
-     * is fine, an interrupted run cut it.
+     * Fails the plan when $tag already exists in the repo. b-1.7's live run
+     * has no resume: it commits and pushes the pin edits, then `git tag -a`
+     * fails on any existing tag and leaves the repo half-released. An
+     * existing tag off the branch would also pin the other line's code.
      *
      * @throws RuntimeException
      */
     public function assertTagFree(string $package, string $tag, string $packageRef): void
     {
-        if (!isset($this->repos->tags($package)[$tag]) || isset($this->repos->tagsOnBranch($package, $packageRef)[$tag])) {
+        if (!isset($this->repos->tags($package)[$tag])) {
             return;
         }
         throw new RuntimeException(sprintf(
-            '%s already exists in %s but is not on %s. Pick a free version with --bump %s=v<semver>.',
+            '%s already exists in %s (release branch %s). Pick a free version with --bump %s=v<semver>.',
             $tag,
             $package,
             $packageRef,
+            substr($package, strrpos($package, '/') + 1)
+        ));
+    }
+
+    /**
+     * Fails the plan when $version leaves the from-pin's major
+     * (o3-shop/o3-shop#308): a newer major on the release branch is the
+     * other line's code (the 2.0 merge-back into `main`), so a maintenance
+     * release must not adopt or cut it. The caller skips this check when
+     * `--bump` names the package. No check without a from-pin (a dependency
+     * new since --from) or for a version without a major.
+     *
+     * @throws RuntimeException
+     */
+    public static function assertMajorKept(string $package, string $fromPin, string $version): void
+    {
+        $pinMajor = self::major($fromPin);
+        $major = self::major($version);
+        if ($pinMajor === null || $major === null || $major <= $pinMajor) {
+            return;
+        }
+        throw new RuntimeException(sprintf(
+            '%s would move from %s to %s, a new major. A maintenance release keeps a package on its from-pin major; '
+            . 'if the major change is intended, pass --bump %s=<patch|minor|major|v<semver>>.',
+            $package,
+            $fromPin,
+            $version,
             substr($package, strrpos($package, '/') + 1)
         ));
     }
@@ -222,16 +249,25 @@ class CandidateVersionResolver
      */
     private static function withoutNewerMajorPreReleases(array $tags, string $fromPin): array
     {
-        if (preg_match('/^[\^~]?v?(\d+)\./', trim($fromPin), $pin) !== 1) {
-            return $tags; // no pin (new dependency) or an unparseable one: nothing to compare with
+        $pinMajor = self::major($fromPin);
+        if ($pinMajor === null) {
+            // A dependency new since --from has no pin and keeps every tag: its own
+            // numbering need not follow the shop line, so there is no major to fall back to.
+            return $tags;
         }
         return array_filter(
             $tags,
-            static fn (string $tag): bool => preg_match('/^v(\d+)\./', $tag, $m) !== 1
-                || (int) $m[1] <= (int) $pin[1]
-                || !self::isPreRelease($tag),
+            static fn (string $tag): bool => (self::major($tag) ?? 0) <= $pinMajor || !self::isPreRelease($tag),
             ARRAY_FILTER_USE_KEY
         );
+    }
+
+    /**
+     * Major of a tag or pin (`v2.0.1`, `^v1.3.0`, `~2.6.34`); null when there is none.
+     */
+    private static function major(string $versionOrPin): ?int
+    {
+        return preg_match('/^[\^~]?v?(\d+)\./', trim($versionOrPin), $m) === 1 ? (int) $m[1] : null;
     }
 
     /**
