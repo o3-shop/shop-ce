@@ -190,6 +190,24 @@ export class DbClient {
     return rows[0]?.OXID ?? null;
   }
 
+  /**
+   * Store a saved shipping address for a customer, for specs that need a choice
+   * of addresses on the user step. `deleteCustomerByEmail` removes it again.
+   */
+  async seedShippingAddress(
+    userId: string,
+    input: { firstName: string; lastName: string; street: string; streetNo: string; zip: string; city: string },
+  ): Promise<string> {
+    const oxid = cryptoRandom();
+    await this.execute(
+      `INSERT INTO oxaddress
+         (OXID, OXADDRESSUSERID, OXUSERID, OXFNAME, OXLNAME, OXSTREET, OXSTREETNR, OXZIP, OXCITY, OXCOUNTRYID, OXCOUNTRY)
+       VALUES (?, '', ?, ?, ?, ?, ?, ?, ?, 'a7c40f631fc920687.20179984', 'Deutschland')`,
+      [oxid, userId, input.firstName, input.lastName, input.street, input.streetNo, input.zip, input.city],
+    );
+    return oxid;
+  }
+
   async findOrdersByUserEmail(
     email: string,
   ): Promise<{ oxid: string; orderNr: number; totalSum: number; paymentType: string; email: string }[]> {

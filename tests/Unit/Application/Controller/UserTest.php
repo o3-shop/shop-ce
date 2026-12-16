@@ -128,17 +128,42 @@ class UserTest extends \OxidTestCase
     }
 
     /**
-     * Tests User::getOrderRemark() when logged in
+     * Tests User::getOrderRemark() when a remark was posted
      */
     public function testGetOrderRemarkFromPost()
     {
-        // gettin order remark from post (when not logged in)
+        // getting order remark from post
         $this->setRequestParameter('order_remark', 'test');
 
-        // get user returns false (not logged in)
+        // a posted remark wins, the login state is not needed
         $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Controller\UserController::class, ['getUser']);
-        $oUserView->expects($this->once())->method('getUser')->will($this->returnValue(false));
+        $oUserView->expects($this->never())->method('getUser');
         $this->assertEquals('test', $oUserView->getOrderRemark());
+    }
+
+    /**
+     * A logged-in shopper's posted remark wins over the stored one, e.g. when the
+     * user step is shown again after switching the shipping address.
+     */
+    public function testGetOrderRemarkPostedWinsOverSessionWhenLoggedIn()
+    {
+        $this->getSession()->setVariable('ordrem', 'stored remark');
+        $this->setRequestParameter('order_remark', 'typed remark');
+        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Controller\UserController::class, ['getUser']);
+        $oUserView->method('getUser')->will($this->returnValue(true));
+        $this->assertEquals('typed remark', $oUserView->getOrderRemark());
+    }
+
+    /**
+     * A remark the logged-in shopper cleared stays cleared.
+     */
+    public function testGetOrderRemarkPostedEmptyClearsSessionRemarkWhenLoggedIn()
+    {
+        $this->getSession()->setVariable('ordrem', 'stored remark');
+        $this->setRequestParameter('order_remark', '');
+        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Controller\UserController::class, ['getUser']);
+        $oUserView->method('getUser')->will($this->returnValue(true));
+        $this->assertFalse($oUserView->getOrderRemark());
     }
 
     /**
@@ -146,7 +171,8 @@ class UserTest extends \OxidTestCase
      */
     public function testGetOrderRemarkFromSession()
     {
-        // setting the variable
+        // setting the variable, nothing posted
+        $this->setRequestParameter('order_remark', null);
         $this->getSession()->setVariable('ordrem', 'test');
         $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Controller\UserController::class, ['getUser']);
         $oUserView->expects($this->once())->method('getUser')->will($this->returnValue(true));
@@ -169,6 +195,38 @@ class UserTest extends \OxidTestCase
         $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Controller\UserController::class, ['getUser']);
         $oUserView->expects($this->once())->method('getUser')->will($this->returnValue($oUser));
         $this->assertTrue($oUserView->isNewsSubscribed());
+    }
+
+    /**
+     * A logged-in shopper's posted newsletter choice wins over the stored one.
+     */
+    public function testIsNewsSubscribedPostedSubscriptionWinsWhenLoggedIn()
+    {
+        $this->setRequestParameter('blnewssubscribed', '1');
+        $oUserView = $this->getUserViewWithNewsOptIn(0);
+        $this->assertTrue((bool) $oUserView->isNewsSubscribed());
+    }
+
+    public function testIsNewsSubscribedPostedUnsubscriptionWinsWhenLoggedIn()
+    {
+        $this->setRequestParameter('blnewssubscribed', '0');
+        $oUserView = $this->getUserViewWithNewsOptIn(1);
+        $this->assertFalse((bool) $oUserView->isNewsSubscribed());
+    }
+
+    /**
+     * User view whose logged-in user has the given stored newsletter opt-in status.
+     */
+    private function getUserViewWithNewsOptIn(int $optInStatus): \OxidEsales\Eshop\Application\Controller\UserController
+    {
+        $oNewsSubscribed = $this->getMock(\OxidEsales\Eshop\Application\Model\NewsSubscribed::class, ['getOptInStatus']);
+        $oNewsSubscribed->method('getOptInStatus')->will($this->returnValue($optInStatus));
+        $oUser = $this->getMock(\OxidEsales\Eshop\Application\Model\User::class, ['getNewsSubscription']);
+        $oUser->method('getNewsSubscription')->will($this->returnValue($oNewsSubscribed));
+        $oUserView = $this->getMock(\OxidEsales\Eshop\Application\Controller\UserController::class, ['getUser']);
+        $oUserView->method('getUser')->will($this->returnValue($oUser));
+
+        return $oUserView;
     }
 
     public function testShowShipAddress()
