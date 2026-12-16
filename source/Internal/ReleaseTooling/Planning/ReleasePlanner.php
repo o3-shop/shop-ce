@@ -153,6 +153,7 @@ class ReleasePlanner
                     $packageRef
                 );
                 $chosenVersion = $tagCut->newTag();
+                $this->versionResolver->assertTagFree($package, $chosenVersion, $packageRef);
                 $candidate = new CandidatePlan($package, $fromPin, $chosenVersion, $resolution, $tagCut);
             } else {
                 $chosenVersion = (string) $resolution->chosenVersion();

@@ -25,6 +25,7 @@ namespace OxidEsales\EshopCommunity\Internal\ReleaseTooling\Version;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Composer\PackageRepoSlug;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\ProcessExecutor;
 use RuntimeException;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * Reference impl: shells `git ls-remote --tags --heads
@@ -45,6 +46,9 @@ class GitLsRemoteRepoIntrospector implements RemoteRepoIntrospector
     /** @var array<string,array{tags:array<string,string>,heads:array<string,string>}> */
     private array $cache = [];
 
+    /** @var array<string,array<string,int>> "<package>@<branch>" => set of the commit SHAs in the branch history */
+    private array $branchCommits = [];
+
     public function __construct(ProcessExecutor $exec)
     {
         $this->exec = $exec;
@@ -56,6 +60,52 @@ class GitLsRemoteRepoIntrospector implements RemoteRepoIntrospector
     public function tags(string $package): array
     {
         return $this->snapshot($package)['tags'];
+    }
+
+    /**
+     * Clones only the commits of $branch (no trees, blobs or tags) into a
+     * temp dir and keeps the tags whose commit is in that history.
+     *
+     * @return array<string,string>
+     */
+    public function tagsOnBranch(string $package, string $branch): array
+    {
+        $key = $package . '@' . $branch;
+        if (!isset($this->branchCommits[$key])) {
+            $this->branchCommits[$key] = array_flip($this->branchHistory($package, $branch));
+        }
+        $commits = $this->branchCommits[$key];
+        return array_filter($this->tags($package), static fn (string $sha): bool => isset($commits[$sha]));
+    }
+
+    /**
+     * @return list<string> commit SHAs
+     */
+    private function branchHistory(string $package, string $branch): array
+    {
+        $url = self::GITHUB_BASE . '/' . PackageRepoSlug::resolve($package);
+        $dir = sys_get_temp_dir() . '/o3-release-' . bin2hex(random_bytes(6)) . '.git';
+        try {
+            $clone = $this->exec->execute(
+                ['git', 'clone', '--quiet', '--bare', '--filter=tree:0', '--no-tags', '--single-branch', '--branch', $branch, $url, $dir],
+                null,
+                300
+            );
+            $revList = $clone->isSuccess()
+                ? $this->exec->execute(['git', '--git-dir', $dir, 'rev-list', $branch], null, 60)
+                : $clone;
+        } finally {
+            (new Filesystem())->remove($dir);
+        }
+        if (!$revList->isSuccess()) {
+            throw new RuntimeException(sprintf(
+                'Reading the history of %s in %s failed: %s',
+                $branch,
+                $url,
+                trim($revList->stderr())
+            ));
+        }
+        return preg_split('/\s+/', trim($revList->stdout()), -1, PREG_SPLIT_NO_EMPTY) ?: [];
     }
 
     public function refCommit(string $package, string $ref): ?string

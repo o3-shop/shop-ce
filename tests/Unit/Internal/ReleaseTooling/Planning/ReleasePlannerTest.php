@@ -365,6 +365,35 @@ class ReleasePlannerTest extends TestCase
     }
 
     /**
+     * PR #396 review: on the older line the patch bump of its own latest
+     * tag can be a tag the newer line already cut. The live run would skip
+     * it as "resumed" and pin the newer line's code, so planning fails.
+     */
+    public function testPlannerFailsWhenTheCutTagExistsOnAnotherBranch(): void
+    {
+        $manifests = [
+            'o3-shop/o3-shop|v1.7.4' => [
+                'require-dev' => ['o3-shop/testing-library' => '^v2.0.1'],
+            ],
+            'o3-shop/o3-shop|b-1.6' => [
+                'require-dev' => ['o3-shop/testing-library' => '^v2.0.1'],
+            ],
+            'o3-shop/testing-library|b-1.6' => ['require' => []],
+        ];
+        $planner = $this->wirePlanner(
+            $manifests,
+            ['o3-shop/testing-library' => ['v2.0.1' => 'sha-201', 'v2.0.2' => 'sha-202']],
+            ['o3-shop/testing-library' => ['b-1.6' => 'sha-fix']], // commits beyond v2.0.1
+            [],
+            ['o3-shop/testing-library' => ['v2.0.2']]
+        );
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('v2.0.2 already exists in o3-shop/testing-library but is not on b-1.6');
+        $planner->plan('v1.7.4', 'v1.7.5', []);
+    }
+
+    /**
      * Wires a `ReleasePlanner` from an in-memory fixture set so tests
      * never touch the network or shell out.
      *
@@ -372,12 +401,14 @@ class ReleasePlannerTest extends TestCase
      * @param array<string,array<string,string>>          $tagsByPackage    package => [tag => sha]
      * @param array<string,array<string,string>>          $branchHeads      package => [branch => sha]
      * @param array<string,string>                        $cannedNotes      "<pkg>|<previous>|<new>" => markdown body
+     * @param array<string,list<string>>                  $offBranchTags    package => tags not on its release branch
      */
     private function wirePlanner(
         array $manifests,
         array $tagsByPackage = [],
         array $branchHeads = [],
-        array $cannedNotes = []
+        array $cannedNotes = [],
+        array $offBranchTags = []
     ): ReleasePlanner {
         $composerFetcher = new InMemoryComposerJsonFetcher($manifests);
         $fileFetcher = new InMemoryFileFetcher([]); // no .next-bump fixtures
@@ -385,7 +416,7 @@ class ReleasePlannerTest extends TestCase
 
         $snapshotBuilder = new FromSnapshotBuilder($composerFetcher);
         $walker = new DepTreeWalker($composerFetcher, $branchResolver);
-        $repos = new InMemoryRepoIntrospector($tagsByPackage, $branchHeads);
+        $repos = new InMemoryRepoIntrospector($tagsByPackage, $branchHeads, $offBranchTags);
         $versionResolver = new CandidateVersionResolver($repos);
         $tagCutter = new TagCutter($fileFetcher);
         $constraintUpdater = new ConstraintUpdater();
@@ -447,15 +478,24 @@ final class InMemoryRepoIntrospector implements RemoteRepoIntrospector
     /** @var array<string,array<string,string>> */
     private array $branches;
 
-    public function __construct(array $tags, array $branches)
+    /** @var array<string,list<string>> */
+    private array $offBranch;
+
+    public function __construct(array $tags, array $branches, array $offBranch = [])
     {
         $this->tags = $tags;
         $this->branches = $branches;
+        $this->offBranch = $offBranch;
     }
 
     public function tags(string $package): array
     {
         return $this->tags[$package] ?? [];
+    }
+
+    public function tagsOnBranch(string $package, string $branch): array
+    {
+        return array_diff_key($this->tags($package), array_flip($this->offBranch[$package] ?? []));
     }
 
     public function refCommit(string $package, string $ref): ?string

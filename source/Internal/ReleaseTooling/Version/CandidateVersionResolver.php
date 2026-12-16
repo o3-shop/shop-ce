@@ -24,6 +24,7 @@ namespace OxidEsales\EshopCommunity\Internal\ReleaseTooling\Version;
 
 use Composer\Semver\Comparator;
 use Composer\Semver\VersionParser;
+use RuntimeException;
 
 /**
  * Algorithm Step 3: per-candidate version resolution.
@@ -38,8 +39,15 @@ use Composer\Semver\VersionParser;
  *   - otherwise (newer + stability OK + tag matches branch HEAD)
  *       → CASE_USABLE_TAG, use latest_tag
  *
- * latest_tag is the highest semver tag of the repo, or of the release
- * line for a line-versioned package (see ReleaseLine).
+ * latest_tag is the highest semver tag of the release line for a
+ * line-versioned package (see ReleaseLine). For any other package it is
+ * the highest tag in the history of its release branch, so a repo shared
+ * by two shop lines never hands the older line the newer line's tags
+ * (o3-shop/o3-shop#308). A newer-major pre-release on that history is
+ * skipped too: the 2.0 betas were tagged on the 1.7 branch heads of
+ * shop-facts and shop-db-views-generator (same commit as v1.0.6/v1.0.2).
+ * A final newer major on the branch counts (testing-library v2.0.x,
+ * released from b-1.7).
  *
  * See: openspec/.../release-graph-derivation/spec.md
  */
@@ -68,16 +76,17 @@ class CandidateVersionResolver
      */
     public function resolve(string $package, string $fromPin, string $shopTo, string $packageRef): VersionResolution
     {
-        $tags = $this->repos->tags($package);
         $linePrefix = ReleaseLine::tagPrefix($package, $packageRef);
         if ($linePrefix !== null) {
             // A line-versioned package's latest tag is the latest of its line,
             // not of the repo: other lines' tags never describe this branch.
             $tags = array_filter(
-                $tags,
+                $this->repos->tags($package),
                 static fn (string $tag): bool => strpos($tag, $linePrefix) === 0,
                 ARRAY_FILTER_USE_KEY
             );
+        } else {
+            $tags = self::withoutNewerMajorPreReleases($this->repos->tagsOnBranch($package, $packageRef), $fromPin);
         }
         $latestTag = $this->highestSemverTag(array_keys($tags));
 
@@ -162,6 +171,28 @@ class CandidateVersionResolver
     }
 
     /**
+     * Fails the plan when $tag already exists in the repo outside the
+     * history of $packageRef: the live run would take it as already cut
+     * ("resumed run") and pin the other branch's code. A tag on the branch
+     * is fine, an interrupted run cut it.
+     *
+     * @throws RuntimeException
+     */
+    public function assertTagFree(string $package, string $tag, string $packageRef): void
+    {
+        if (!isset($this->repos->tags($package)[$tag]) || isset($this->repos->tagsOnBranch($package, $packageRef)[$tag])) {
+            return;
+        }
+        throw new RuntimeException(sprintf(
+            '%s already exists in %s but is not on %s. Pick a free version with --bump %s=v<semver>.',
+            $tag,
+            $package,
+            $packageRef,
+            substr($package, strrpos($package, '/') + 1)
+        ));
+    }
+
+    /**
      * Returns true when $shopTo is final (no `-rc`/`-alpha`/`-beta`/...
      * pre-release segment) and $depTag is also final. RC `--to` accepts
      * either; only final `--to` rejects pre-release dep tags.
@@ -183,6 +214,24 @@ class CandidateVersionResolver
     {
         $stripped = ltrim($tag, 'v');
         return (new VersionParser())->parseStability($stripped) !== 'stable';
+    }
+
+    /**
+     * @param array<string,string> $tags tag-name => SHA
+     * @return array<string,string>
+     */
+    private static function withoutNewerMajorPreReleases(array $tags, string $fromPin): array
+    {
+        if (preg_match('/^[\^~]?v?(\d+)\./', trim($fromPin), $pin) !== 1) {
+            return $tags; // no pin (new dependency) or an unparseable one: nothing to compare with
+        }
+        return array_filter(
+            $tags,
+            static fn (string $tag): bool => preg_match('/^v(\d+)\./', $tag, $m) !== 1
+                || (int) $m[1] <= (int) $pin[1]
+                || !self::isPreRelease($tag),
+            ARRAY_FILTER_USE_KEY
+        );
     }
 
     /**
