@@ -25,6 +25,7 @@ namespace OxidEsales\EshopCommunity\Application\Controller;
 use OxidEsales\Eshop\Application\Controller\FrontendController;
 use OxidEsales\Eshop\Core\Registry;
 use OxidEsales\EshopCommunity\Application\Model\O3Revocation;
+use OxidEsales\EshopCommunity\Internal\Domain\Captcha\CaptchaServiceInterface;
 use OxidEsales\EshopCommunity\Internal\Domain\Revocation\AntiSpam\RevocationAntiSpamServiceInterface;
 use Throwable;
 
@@ -95,7 +96,7 @@ class RevocationController extends FrontendController
     }
 
     /**
-     * Submit action: token check → anti-spam → validate → persist →
+     * Submit action: token check → anti-spam → captcha → validate → persist →
      * send emails → 303 to receipt. On any rejection, falls through to
      * a re-render of the same form template with submitted values
      * preserved via the template-getter methods.
@@ -128,6 +129,16 @@ class RevocationController extends FrontendController
                 __METHOD__ . ' - Anti-spam rejected revocation submit.'
             );
             $this->addError('form', 'O3_REVOCATION_VALIDATION_SPAM');
+            return false;
+        }
+
+        $captchaService = $this->getContainer()->get(CaptchaServiceInterface::class);
+        if (!$captchaService->verifyForForm('revocation', $request)) {
+            Registry::getLogger()->warning(
+                __METHOD__ . ' - Captcha rejected revocation submit.'
+            );
+            $this->addError('form', 'O3_CAPTCHA_FAILED');
+            $antiSpam->recordFailure($oxidRequest);
             return false;
         }
 

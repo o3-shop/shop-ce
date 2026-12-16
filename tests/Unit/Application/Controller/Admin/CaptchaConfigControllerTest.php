@@ -108,7 +108,8 @@ class CaptchaConfigControllerTest extends UnitTestCase
     {
         $controller = $this->makeController('');
 
-        $this->assertCount(7, $controller->getCaptchaFormIds());
+        $this->assertCount(8, $controller->getCaptchaFormIds());
+        $this->assertContains('revocation', $controller->getCaptchaFormIds());
     }
 
     public function testSavePersistsProviderConsentAndPerFormFlags(): void

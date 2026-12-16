@@ -27,10 +27,10 @@ use PHPUnit\Framework\TestCase;
 
 class CaptchaFormRegistryTest extends TestCase
 {
-    public function testListsTheSevenFormIds(): void
+    public function testListsTheEightFormIds(): void
     {
         $this->assertSame(
-            ['contact', 'newsletter', 'suggest', 'forgotpwd', 'register', 'pricealarm', 'invite'],
+            ['contact', 'newsletter', 'suggest', 'forgotpwd', 'register', 'pricealarm', 'invite', 'revocation'],
             (new CaptchaFormRegistry())->getFormIds()
         );
     }
@@ -39,6 +39,23 @@ class CaptchaFormRegistryTest extends TestCase
     {
         $registry = new CaptchaFormRegistry();
         $this->assertTrue($registry->has('contact'));
+        $this->assertTrue($registry->has('revocation'));
         $this->assertFalse($registry->has('checkout'));
+    }
+
+    /** @dataProvider adminLanguageProvider */
+    public function testEveryFormIdHasAnAdminLabel(string $language): void
+    {
+        $aLang = [];
+        require __DIR__ . '/../../../../../../source/Application/views/admin/' . $language . '/lang.php';
+
+        foreach ((new CaptchaFormRegistry())->getFormIds() as $formId) {
+            $this->assertArrayHasKey('O3_CAPTCHA_FORM_' . $formId, $aLang, "Missing '$language' admin label for '$formId'.");
+        }
+    }
+
+    public function adminLanguageProvider(): array
+    {
+        return [['de'], ['en']];
     }
 }

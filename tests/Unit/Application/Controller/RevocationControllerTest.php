@@ -29,8 +29,10 @@ use OxidEsales\Eshop\Core\Request;
 use OxidEsales\Eshop\Core\Session;
 use OxidEsales\Eshop\Core\Utils;
 use OxidEsales\EshopCommunity\Application\Controller\RevocationController;
+use OxidEsales\EshopCommunity\Internal\Domain\Captcha\CaptchaServiceInterface;
 use OxidEsales\EshopCommunity\Internal\Domain\Revocation\AntiSpam\RevocationAntiSpamServiceInterface;
 use OxidEsales\TestingLibrary\UnitTestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
@@ -248,6 +250,84 @@ class RevocationControllerTest extends UnitTestCase
         $this->configValues['blRevocationRequireLogin'] = false;
         $this->assertTrue($controller->isFeatureEnabled());
         $this->assertFalse($controller->isLoginRequired());
+    }
+
+    public function testSubmitRejectsAndKeepsInputWhenCaptchaFails(): void
+    {
+        $this->requestParams = $this->validSubmission();
+
+        $controller = $this->makeControllerWithCaptcha(false);
+        $result = $controller->submit();
+
+        $this->assertFalse($result);
+        $this->assertSame(['form' => 'O3_CAPTCHA_FAILED'], $controller->getValidationErrors());
+        $this->assertSame(1, $this->antiSpamCalls['recordFailure']);
+        $this->assertSame(0, $this->antiSpamCalls['recordSuccess']);
+        $this->assertSame([], $this->redirects);
+        // Form input survives the captcha rejection.
+        $this->assertSame('Maria Schmidt', $controller->getName());
+        $this->assertSame('_revctrl_CAPTCHA', $controller->getOrderIdent());
+        $this->assertSame('maria@example.com', $controller->getEmail());
+        $this->assertSame('Partial revocation only.', $controller->getFreeText());
+    }
+
+    public function testSubmitPassesWhenCaptchaIsValid(): void
+    {
+        $this->requestParams = $this->validSubmission();
+
+        $controller = $this->makeControllerWithCaptcha(true);
+        $result = $controller->submit();
+
+        $this->assertNull($result);
+        $this->assertSame([], $controller->getValidationErrors());
+        $this->assertSame(1, $this->antiSpamCalls['recordSuccess']);
+        $this->assertCount(1, $this->redirects);
+    }
+
+    public function testSubmitPassesWhenCaptchaIsEnabledButNoProviderIsInstalled(): void
+    {
+        // Real container + CaptchaService: the form is switched on, but the
+        // active provider id resolves to the NullCaptchaProvider → no-op.
+        $this->configValues['blCaptchaForm_revocation'] = true;
+        $this->configValues['sCaptchaProvider'] = 'not-installed';
+        $this->requestParams = $this->validSubmission();
+
+        $controller = $this->makeController();
+        $result = $controller->submit();
+
+        $this->assertNull($result);
+        $this->assertSame([], $controller->getValidationErrors());
+        $this->assertCount(1, $this->redirects);
+    }
+
+    /** @return array<string, string> */
+    private function validSubmission(): array
+    {
+        return [
+            'o3rev_name' => 'Maria Schmidt',
+            'o3rev_orderident' => '_revctrl_CAPTCHA',
+            'o3rev_email' => 'maria@example.com',
+            'o3rev_freetext' => 'Partial revocation only.',
+        ];
+    }
+
+    private function makeControllerWithCaptcha(bool $captchaValid): RevocationController
+    {
+        $service = $this->createMock(CaptchaServiceInterface::class);
+        $service->expects($this->once())
+            ->method('verifyForForm')
+            ->with('revocation', $this->anything())
+            ->willReturn($captchaValid);
+
+        $container = $this->createMock(ContainerInterface::class);
+        $container->method('get')
+            ->willReturnCallback(fn ($id) => $id === CaptchaServiceInterface::class ? $service : null);
+
+        $controller = $this->getMock(RevocationController::class, ['getContainer']);
+        $controller->method('getContainer')->willReturn($container);
+        $controller->setAntiSpamService($this->antiSpamMock);
+
+        return $controller;
     }
 
     private function makeController(): RevocationController
