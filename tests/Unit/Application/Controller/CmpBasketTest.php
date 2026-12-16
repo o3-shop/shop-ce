@@ -816,6 +816,10 @@ class CmpBasketTest extends \OxidTestCase
         $oS->method('checkSessionChallenge')->willReturn(false);
         \OxidEsales\Eshop\Core\Registry::set(\OxidEsales\Eshop\Core\Session::class, $oS);
 
+        $oUV = $this->getMock(\OxidEsales\Eshop\Core\UtilsView::class, ['addErrorToDisplay']);
+        $oUV->expects($this->once())->method('addErrorToDisplay')->with('ERROR_MESSAGE_NON_MATCHING_CSRF_TOKEN');
+        \OxidEsales\Eshop\Core\Registry::set(\OxidEsales\Eshop\Core\UtilsView::class, $oUV);
+
         $oCB = oxNew('oxcmp_basket');
         $this->assertNull($oCB->executeuserchoice());
     }

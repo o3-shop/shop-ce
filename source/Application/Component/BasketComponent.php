@@ -669,6 +669,7 @@ class BasketComponent extends BaseController
             $this->getContainer()->get(LoggerInterface::class)->warning(
                 __METHOD__ . ' - Session challenge token is missing or invalid. Basket is not cleared.'
             );
+            Registry::getUtilsView()->addErrorToDisplay('ERROR_MESSAGE_NON_MATCHING_CSRF_TOKEN');
         } else {
             // clear basket
             Registry::getSession()->getBasket()->deleteBasket();
