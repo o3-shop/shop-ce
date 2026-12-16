@@ -21,12 +21,206 @@
 
 namespace OxidEsales\EshopCommunity\Tests\Unit\Application\Controller;
 
+use OxidEsales\Eshop\Application\Component\BasketComponent;
+use OxidEsales\Eshop\Application\Model\User;
+use OxidEsales\Eshop\Core\Registry;
+use OxidEsales\Eshop\Core\Session;
+use OxidEsales\Eshop\Core\Utils;
+use OxidEsales\Eshop\Core\UtilsServer;
 use oxRegistry;
 use oxTestModules;
 use stdClass;
 
 class CmpBasketTest extends \OxidTestCase
 {
+    /** @var array */
+    private $originalServer;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->originalServer = $_SERVER;
+    }
+
+    protected function tearDown(): void
+    {
+        $_SERVER = $this->originalServer;
+        parent::tearDown();
+    }
+
+    /**
+     * Fresh visitor: no session and no sid cookie yet, so the first add to basket works (#299).
+     */
+    public function testToBasketWithoutSessionAddsItem()
+    {
+        $this->setSession(null, false);
+
+        $this->assertToBasketAddsItem(true, false);
+    }
+
+    /**
+     * Issue #299: tab 2 was rendered without a session (its form has no stoken), tab 1 then started the
+     * session, so tab 2 now posts without a token but with the sid cookie. Anonymous visitors pass.
+     */
+    public function testToBasketAcceptsAnonymousRequestWithoutTokenAfterSessionStarted()
+    {
+        $this->setSession('existingSessionId', true);
+        $this->setRequestParameter('stoken', null);
+
+        $this->assertToBasketAddsItem(true, false);
+    }
+
+    /**
+     * A token-less add to basket over GET (img tag, link prefetch) is not tolerated once a session exists.
+     */
+    public function testToBasketRejectsAnonymousGetRequestWithoutToken()
+    {
+        $this->setSession('existingSessionId', true);
+        $this->setRequestParameter('stoken', null);
+        $_SERVER['REQUEST_METHOD'] = 'GET';
+
+        $this->assertToBasketAddsItem(false, false);
+    }
+
+    /**
+     * The token-less exception is add-only: removing or overwriting existing basket items needs the token.
+     *
+     * @dataProvider providerBasketChangingParameters
+     */
+    public function testToBasketRejectsAnonymousRequestWithoutTokenThatChangesBasketItems(string $name, $value)
+    {
+        $this->setSession('existingSessionId', true);
+        $this->setRequestParameter('stoken', null);
+        $this->setRequestParameter($name, $value);
+
+        $this->assertToBasketAddsItem(false, false);
+    }
+
+    /**
+     * A caller (e.g. a module calling parent::toBasket()) asking to overwrite an existing line needs the token.
+     */
+    public function testToBasketRejectsAnonymousOverrideWithoutToken()
+    {
+        $this->setSession('existingSessionId', true);
+        $this->setRequestParameter('stoken', null);
+
+        $this->assertToBasketAddsItem(false, false, true);
+    }
+
+    public function providerBasketChangingParameters(): array
+    {
+        return [
+            'remove item'        => ['removeBtn', '1'],
+            'aproducts remove'   => ['aproducts', ['key' => ['aid' => 'a1', 'remove' => '1']]],
+            'aproducts override' => ['aproducts', ['a1' => ['am' => '0', 'override' => '1']]],
+            'basket item index'  => ['bindex', 'key'],
+        ];
+    }
+
+    /**
+     * Same check with the real getUser(): a remember-me/logged-in session ('usr' set) is not anonymous.
+     */
+    public function testToBasketRejectsRealLoggedInUserWithoutToken()
+    {
+        $this->setSession('existingSessionId', true);
+        $this->setRequestParameter('stoken', null);
+        Registry::getSession()->setVariable('usr', 'oxdefaultadmin');
+        $basketComponent = $this->getMock(BasketComponent::class, ['_getItems']);
+        $basketComponent->setUser(null);
+        $basketComponent->expects($this->never())->method('_getItems');
+
+        try {
+            $this->assertInstanceOf(User::class, $basketComponent->getUser());
+            $basketComponent->tobasket();
+        } finally {
+            $basketComponent->setUser(null);
+        }
+    }
+
+    /**
+     * Only a missing token is tolerated for anonymous visitors: a wrong or empty one is still rejected.
+     *
+     * @dataProvider providerWrongRequestTokens
+     */
+    public function testToBasketRejectsAnonymousRequestWithWrongToken(string $requestToken)
+    {
+        $this->setSession('existingSessionId', true);
+        $this->setRequestParameter('stoken', $requestToken);
+
+        $this->assertToBasketAddsItem(false, false);
+    }
+
+    /**
+     * Logged-in customers keep the full CSRF check: a missing or wrong token is rejected.
+     *
+     * @dataProvider providerMissingOrWrongRequestTokens
+     */
+    public function testToBasketRejectsLoggedInRequestWithoutValidToken(?string $requestToken)
+    {
+        $this->setSession('existingSessionId', true);
+        $this->setRequestParameter('stoken', $requestToken);
+
+        $this->assertToBasketAddsItem(false, true);
+    }
+
+    public function testToBasketAcceptsLoggedInRequestWithValidToken()
+    {
+        $this->setSession('existingSessionId', true);
+        $this->setRequestParameter('stoken', 'VALIDTOKEN');
+
+        $this->assertToBasketAddsItem(true, true);
+    }
+
+    public function providerWrongRequestTokens(): array
+    {
+        return [
+            'wrong token' => ['WRONGTOKEN'],
+            'empty token' => [''],
+        ];
+    }
+
+    public function providerMissingOrWrongRequestTokens(): array
+    {
+        return array_merge(['missing token' => [null]], $this->providerWrongRequestTokens());
+    }
+
+    /**
+     * Pages rendered without a session stay cacheable: no token, no cookie, no header.
+     */
+    public function testHiddenSidWithoutSessionRendersNothingAndSendsNoCookieOrHeader()
+    {
+        $utils = $this->getMock(Utils::class, ['setHeader']);
+        $utils->expects($this->never())->method('setHeader');
+        Registry::set(Utils::class, $utils);
+        $utilsServer = $this->getMock(UtilsServer::class, ['setOxCookie']);
+        $utilsServer->expects($this->never())->method('setOxCookie');
+        Registry::set(UtilsServer::class, $utilsServer);
+
+        $session = $this->getMock(Session::class, ['getId', 'isSidNeeded']);
+        $session->method('getId')->willReturn(null);
+        $session->method('isSidNeeded')->willReturn(false);
+
+        $this->assertSame('', $session->hiddenSid());
+    }
+
+    private function setSession(?string $sessionId, bool $sidInCookie): void
+    {
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $session = $this->getMock(Session::class, ['getId', 'isActualSidInCookie']);
+        $session->method('getId')->willReturn($sessionId);
+        $session->method('isActualSidInCookie')->willReturn($sidInCookie);
+        $session->setVariable('sess_stoken', 'VALIDTOKEN');
+        Registry::set(Session::class, $session);
+    }
+
+    private function assertToBasketAddsItem(bool $expected, bool $loggedIn, bool $override = false): void
+    {
+        $basketComponent = $this->getMock(BasketComponent::class, ['_getItems', 'getUser']);
+        $basketComponent->method('getUser')->willReturn($loggedIn ? oxNew(User::class) : false);
+        $basketComponent->expects($expected ? $this->once() : $this->never())->method('_getItems')->willReturn(false);
+        $basketComponent->tobasket(null, null, null, null, $override);
+    }
+
     public function testToBasketReturnsNull()
     {
         /** @var oxcmp_basket|PHPUnit\Framework\MockObject\MockObject $o */
