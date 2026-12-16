@@ -301,14 +301,14 @@ toggle_xdebug() {
           exit 1
       fi
       cp "$dist" "$active" || { echo -e "${RED}Failed to write $active${NC}"; exit 1; }
-      $DOCKER_COMPOSE exec shop apache2ctl graceful
+      $DOCKER_COMPOSE exec shop apache2ctl graceful || { echo -e "${RED}Apache reload failed; the PHP config is unchanged until the next restart.${NC}"; exit 1; }
       echo -e "${GREEN}✓ xdebug step debugging ENABLED.${NC}"
       echo -e "${YELLOW}  → Start your IDE's debug listener on port 9003, then load a page.${NC}"
       echo -e "${YELLOW}  → Connection log: $DOCKER_COMPOSE exec shop cat /tmp/xdebug.log${NC}"
       echo -e "${YELLOW}  → Setup guide: docs/development/xdebug-step-debugging.md${NC}"
   else
       rm -f "$active"
-      $DOCKER_COMPOSE exec shop apache2ctl graceful
+      $DOCKER_COMPOSE exec shop apache2ctl graceful || { echo -e "${RED}Apache reload failed; the PHP config is unchanged until the next restart.${NC}"; exit 1; }
       echo -e "${GREEN}✓ xdebug step debugging DISABLED (coverage-only).${NC}"
   fi
 
