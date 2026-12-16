@@ -300,6 +300,11 @@ run_npm_audits() {
           echo -e "${YELLOW}⚠ Skipping npm audit for ${theme} — no package.json found.${NC}"
           continue
       fi
+      if ! $DOCKER_COMPOSE exec shop test -f "/var/www/html/${theme_path}/package-lock.json"; then
+          # An old dev checkout still on the theme's 1.x branch; npm audit would fail with ENOLOCK.
+          echo -e "${YELLOW}⚠ Skipping npm audit for ${theme} — no package-lock.json found (theme checkout on an old branch?). Fix: git -C ${theme_path} checkout b-2.0${NC}"
+          continue
+      fi
       echo -e "${GREEN}✓ Auditing ${theme_path}...${NC}"
       if ! $DOCKER_COMPOSE exec -w "/var/www/html/${theme_path}" shop npm audit --omit=dev; then
           echo -e "${RED}"
