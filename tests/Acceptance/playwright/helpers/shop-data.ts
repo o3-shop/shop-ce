@@ -7,6 +7,12 @@ export const DEMO_PRODUCT = {
   price: '9,00 €',
 } as const;
 
+/** A second demo product, for specs that need two different basket rows. */
+export const SECOND_DEMO_PRODUCT = {
+  id: '2b1e89a1794c231af95c49283c3fa377',
+  title: 'Fox No. 6',
+} as const;
+
 /** Payment method that needs no external service ("Vorauskasse"). */
 export const PREPAYMENT_ID = 'oxidpayadvance';
 
