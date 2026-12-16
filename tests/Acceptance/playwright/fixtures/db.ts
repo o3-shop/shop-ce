@@ -108,6 +108,28 @@ export class DbClient {
   }
 
   // ───────────────────────────────────────────────────────────────────────
+  // oxobject2payment — shipping sets offered on the payment step.
+  //
+  // A shipping set is only offered when a payment method is assigned to it.
+  // The demo UPS sets only carry the credit card payment, which the 2.0
+  // demo data does not contain, so specs that need a choice of shipping sets assign
+  // prepayment to them and remove the assignment afterwards.
+  // ───────────────────────────────────────────────────────────────────────
+
+  async assignPaymentToDeliverySet(paymentId: string, deliverySetId: string): Promise<string> {
+    const oxid = cryptoRandom();
+    await this.execute(
+      `INSERT INTO oxobject2payment (OXID, OXPAYMENTID, OXOBJECTID, OXTYPE) VALUES (?, ?, ?, 'oxdelset')`,
+      [oxid, paymentId, deliverySetId],
+    );
+    return oxid;
+  }
+
+  async removePaymentAssignment(oxid: string): Promise<void> {
+    await this.execute(`DELETE FROM oxobject2payment WHERE OXID = ?`, [oxid]);
+  }
+
+  // ───────────────────────────────────────────────────────────────────────
   // oxcategories — used by the issue #141 menu specs.
   //
   // We only need the cleanup side (DELETE) here: tests create categories
