@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [unreleased]
 
 ### Added
+- The § 356a revocation form can be protected by the captcha framework like the other public forms: new form id
+  `revocation`, enabled under Admin > CAPTCHA > Protected forms; works with any installed captcha provider module
+  and needs the matching o3-theme/wave-theme release. The IP rate limit stays
+  ([o3-shop/o3-shop#144](https://github.com/o3-shop/o3-shop/issues/144)).
 - Send the shop log and PHP errors to a syslog server (UDP or TCP) with the `O3SHOP_CONF_LOG_SYSLOG_*` environment variables and optionally switch the file log off (`O3SHOP_CONF_LOG_FILE=0`), see `docs/syslog-logging.md`. Internal API: `ContextInterface` gains `getLogSyslogSettings()` and `MonologConfigurationInterface` gains `getSyslogConfiguration()`, custom implementations must add them. [o3-shop/o3-shop#287](https://github.com/o3-shop/o3-shop/issues/287)
 - `php o3 make:block <module> <template> <block>` creates the block template under the module's
   `Application/views/blocks/` (mirroring the core template path) and registers it in `metadata.php`;

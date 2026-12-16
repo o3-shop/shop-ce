@@ -24,7 +24,7 @@ namespace OxidEsales\EshopCommunity\Internal\Domain\Captcha\Form;
 
 final class CaptchaFormRegistry
 {
-    private const FORM_IDS = ['contact', 'newsletter', 'suggest', 'forgotpwd', 'register', 'pricealarm', 'invite'];
+    private const FORM_IDS = ['contact', 'newsletter', 'suggest', 'forgotpwd', 'register', 'pricealarm', 'invite', 'revocation'];
 
     /** @return string[] */
     public function getFormIds(): array

@@ -1958,6 +1958,7 @@ $aLang = [
     'O3_CAPTCHA_FORM_register' => 'Registration form',
     'O3_CAPTCHA_FORM_pricealarm' => 'Price-alarm form',
     'O3_CAPTCHA_FORM_invite' => 'Invite-a-friend form',
+    'O3_CAPTCHA_FORM_revocation' => 'Revocation form (§ 356a BGB)',
     // EU guarantee labels (Issue #219, Reg. (EU) 2025/1960)
     'mxguaranteeconfig' => 'EU Guarantee Labels',
     'tbclguarantee_config' => 'Settings',
