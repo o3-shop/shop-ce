@@ -159,11 +159,39 @@ class PerRepoActionsTest extends TestCase
         $exec = new FakeProcessExecutor();
         (new PerRepoActions($exec))->createDraftRelease('o3-shop/o3-theme', $tag);
 
-        $cmd = $exec->commands()[0];
+        $cmd = $exec->commands()[1];
         $this->assertContains('--prerelease=false', $cmd);
         $this->assertContains('--latest', $cmd);
+        $this->assertNotContains('--latest=false', $cmd);
         $this->assertNotContains('--prerelease', $cmd);
         $this->assertNotContains('--latest=false', $cmd);
+    }
+
+    /**
+     * @dataProvider latestDecisions
+     * @param string[] $existingTags
+     */
+    public function testCreateDraftReleaseMarksOnlyTheNewestStableTagAsLatest(array $existingTags, string $tag, string $expected): void
+    {
+        $lines = array_map(static fn (string $t): string => "abc123\trefs/tags/$t", $existingTags);
+        $exec = new FakeProcessExecutor([
+            'git ls-remote --tags --heads https://github.com/o3-shop/shop-ce'
+                => new ProcessOutcome(0, implode("\n", $lines) . "\n", ''),
+        ]);
+        (new PerRepoActions($exec))->createDraftRelease('o3-shop/shop-ce', $tag);
+
+        $cmd = $exec->commands()[1];
+        $this->assertContains($expected, $cmd);
+        $this->assertContains('--prerelease=false', $cmd);
+    }
+
+    public static function latestDecisions(): array
+    {
+        return [
+            'newest final' => [['v1.7.5', 'v1.7.6'], 'v1.7.6', '--latest'],
+            'older-line final' => [['v1.7.5', 'v1.7.6', 'v2.0.0'], 'v1.7.6', '--latest=false'],
+            'newer line only has pre-releases' => [['v1.7.5', 'v1.7.6', 'v2.0.0-beta6'], 'v1.7.6', '--latest'],
+        ];
     }
 
     public static function finalTags(): array
