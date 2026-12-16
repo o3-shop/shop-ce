@@ -2671,16 +2671,16 @@
         },
         {
             "name": "symfony/cache",
-            "version": "v5.4.57",
+            "version": "v5.4.59",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/cache.git",
-                "reference": "41c2fce62857d7115ee8a2b68f90917e2a4cc1fa"
+                "reference": "054d7793a850cdf760dd63ec3008235bee65af9d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/cache/zipball/41c2fce62857d7115ee8a2b68f90917e2a4cc1fa",
-                "reference": "41c2fce62857d7115ee8a2b68f90917e2a4cc1fa",
+                "url": "https://api.github.com/repos/symfony/cache/zipball/054d7793a850cdf760dd63ec3008235bee65af9d",
+                "reference": "054d7793a850cdf760dd63ec3008235bee65af9d",
                 "shasum": ""
             },
             "require": {
@@ -2748,7 +2748,7 @@
                 "psr6"
             ],
             "support": {
-                "source": "https://github.com/symfony/cache/tree/v5.4.57"
+                "source": "https://github.com/symfony/cache/tree/v5.4.59"
             },
             "funding": [
                 {
@@ -2768,7 +2768,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-12T12:11:29+00:00"
+            "time": "2026-12-14T20:48:18+00:00",
+            "published-time": "2026-12-16T08:14:02+00:00"
         },
         {
             "name": "symfony/cache-contracts",
@@ -3362,16 +3363,16 @@
         },
         {
             "name": "symfony/expression-language",
-            "version": "v5.4.57",
+            "version": "v5.4.59",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/expression-language.git",
-                "reference": "0489cc7d90902e5b55f1f338515733e70b2bf9b6"
+                "reference": "1ac7525c19ea125c37b1f40f923c5325ce133ad5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/expression-language/zipball/0489cc7d90902e5b55f1f338515733e70b2bf9b6",
-                "reference": "0489cc7d90902e5b55f1f338515733e70b2bf9b6",
+                "url": "https://api.github.com/repos/symfony/expression-language/zipball/1ac7525c19ea125c37b1f40f923c5325ce133ad5",
+                "reference": "1ac7525c19ea125c37b1f40f923c5325ce133ad5",
                 "shasum": ""
             },
             "require": {
@@ -3406,7 +3407,7 @@
             "description": "Provides an engine that can compile and evaluate expressions",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/expression-language/tree/v5.4.57"
+                "source": "https://github.com/symfony/expression-language/tree/v5.4.59"
             },
             "funding": [
                 {
@@ -3426,7 +3427,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-22T10:14:06+00:00"
+            "time": "2026-12-11T22:03:35+00:00",
+            "published-time": "2026-12-16T08:13:10+00:00"
         },
         {
             "name": "symfony/filesystem",

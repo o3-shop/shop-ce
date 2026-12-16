@@ -884,6 +884,7 @@ $aLang = [
     'O3_REVOCATION_ADMIN_FIELD_SUBMITTED' => 'Eingegangen am',
     'O3_REVOCATION_ADMIN_FLAG_SEND_FAILED' => 'Versand fehlgeschlagen',
     'O3_REVOCATION_ADMIN_FLAG_SENT' => 'Versand erfolgreich',
+    'O3_REVOCATION_ADMIN_STARTUP_WARNING' => 'Das Widerrufsformular (§356a) ist aktiviert, aber erforderliche Templates oder Übersetzungen fehlen:',
     'O3_REVOCATION_ADMIN_GATE_HEADING' => 'Aktivierung nicht möglich – fehlende Vorlagen oder Übersetzungen',
     'O3_REVOCATION_ADMIN_GATE_HINT_EMAIL_TEMPLATE' => 'Bitte fehlende E-Mail-Vorlage im aktiven Theme anlegen: %1$s',
     'O3_REVOCATION_ADMIN_GATE_HINT_PAGE_TEMPLATE' => 'Bitte fehlende Seitenvorlage im aktiven Theme anlegen: %1$s',

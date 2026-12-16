@@ -23,6 +23,8 @@ namespace OxidEsales\EshopCommunity\Tests\Unit\Application\Controller\Admin;
 
 use Exception;
 use OxidEsales\Eshop\Application\Controller\Admin\NavigationController;
+use OxidEsales\EshopCommunity\Internal\Domain\Revocation\TemplateValidator\MissingAsset;
+use OxidEsales\EshopCommunity\Internal\Domain\Revocation\TemplateValidator\RevocationTemplateValidator;
 use OxidEsales\EshopCommunity\Internal\Framework\UpdateCheck\UpdateCheckResult;
 use OxidEsales\EshopCommunity\Internal\Framework\UpdateCheck\UpdateCheckServiceInterface;
 use oxRegistry;
@@ -281,5 +283,89 @@ class NavigationTest extends \OxidTestCase
         $method->setAccessible(true);
 
         $this->assertSame([], $method->invoke($view));
+    }
+
+    private function invokeRevocationWarnings(NavigationController $view): array
+    {
+        $method = new \ReflectionMethod(NavigationController::class, 'getRevocationTemplateWarnings');
+        $method->setAccessible(true);
+
+        return $method->invoke($view);
+    }
+
+    public function testNoRevocationWarningsWhenRevocationFormIsOff()
+    {
+        $this->getConfig()->setConfigParam('blShowRevocationForm', false);
+
+        $this->assertSame([], $this->invokeRevocationWarnings(oxNew(NavigationController::class)));
+    }
+
+    public function testRevocationWarningsListMissingAssetsWhenFormIsOn()
+    {
+        $this->getConfig()->setConfigParam('blShowRevocationForm', true);
+        $this->getConfig()->setConfigParam('sTheme', 'nonexistent-theme');
+        $this->getConfig()->setConfigParam('sCustomTheme', '');
+
+        $warnings = $this->invokeRevocationWarnings(oxNew(NavigationController::class));
+
+        $this->assertGreaterThan(1, count($warnings));
+        $this->assertStringContainsString('revocation.tpl', implode(' ', $warnings));
+    }
+
+    public function testRevocationValidatorFailureDoesNotBreakStartUpChecks()
+    {
+        $this->getConfig()->setConfigParam('blShowRevocationForm', true);
+        $validator = $this->createMock(RevocationTemplateValidator::class);
+        $validator->method('validate')->willThrowException(new \RuntimeException('boom'));
+        $view = $this->getMock(NavigationController::class, ['getRevocationTemplateValidator']);
+        $view->method('getRevocationTemplateValidator')->willReturn($validator);
+
+        $this->assertSame([], $this->invokeRevocationWarnings($view));
+    }
+
+    public function testRevocationWarningsEscapeHtmlInAssetPaths()
+    {
+        $this->getConfig()->setConfigParam('blShowRevocationForm', true);
+        $validator = $this->createMock(RevocationTemplateValidator::class);
+        $validator->method('validate')->willReturn([
+            new MissingAsset(MissingAsset::TYPE_PAGE_TEMPLATE, '/themes/x<b>y/revocation.tpl', null, 'hint'),
+        ]);
+        $view = $this->getMock(NavigationController::class, ['getRevocationTemplateValidator']);
+        $view->method('getRevocationTemplateValidator')->willReturn($validator);
+
+        $output = implode(' ', $this->invokeRevocationWarnings($view));
+
+        $this->assertStringContainsString('x&lt;b&gt;y', $output);
+        $this->assertStringNotContainsString('<b>', $output);
+    }
+
+    public function testRevocationWarningsValidateOnlyActiveLanguages()
+    {
+        $this->getConfig()->setConfigParam('blShowRevocationForm', true);
+        $this->getConfig()->setConfigParam('aLanguageParams', [
+            'de' => ['baseId' => 0, 'active' => 1],
+            'en' => ['baseId' => 1, 'active' => 0],
+            'fr' => ['baseId' => 2, 'active' => 1],
+        ]);
+        $validator = $this->createMock(RevocationTemplateValidator::class);
+        $validator->expects($this->once())->method('validate')
+            ->with($this->anything(), $this->anything(), [0, 2])
+            ->willReturn([]);
+        $view = $this->getMock(NavigationController::class, ['getRevocationTemplateValidator']);
+        $view->method('getRevocationTemplateValidator')->willReturn($validator);
+
+        $this->assertSame([], $this->invokeRevocationWarnings($view));
+    }
+
+    public function testStartUpChecksIncludeRevocationTemplateWarnings()
+    {
+        $view = $this->getMock(NavigationController::class, ['getRevocationTemplateWarnings']);
+        $view->method('getRevocationTemplateWarnings')->willReturn(['heading', 'missing one']);
+
+        $method = new \ReflectionMethod(NavigationController::class, '_doStartUpChecks');
+        $method->setAccessible(true);
+        $messages = $method->invoke($view);
+
+        $this->assertStringContainsString('heading<br>missing one', $messages['warning']);
     }
 }
