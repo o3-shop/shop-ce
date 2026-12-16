@@ -153,13 +153,15 @@ class PerRepoActionsTest extends TestCase
     /**
      * @dataProvider finalTags
      */
-    public function testCreateDraftReleaseLeavesAFinalTagAsANormalRelease(string $tag): void
+    public function testCreateDraftReleaseMarksAFinalTagAsLatestNotPreRelease(string $tag): void
     {
         // In an RC cut, leaves can get final tags: decided per tag, not from --to.
         $exec = new FakeProcessExecutor();
         (new PerRepoActions($exec))->createDraftRelease('o3-shop/o3-theme', $tag);
 
         $cmd = $exec->commands()[0];
+        $this->assertContains('--prerelease=false', $cmd);
+        $this->assertContains('--latest', $cmd);
         $this->assertNotContains('--prerelease', $cmd);
         $this->assertNotContains('--latest=false', $cmd);
     }

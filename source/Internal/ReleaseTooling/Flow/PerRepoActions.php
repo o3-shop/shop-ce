@@ -118,6 +118,10 @@ class PerRepoActions
             // published RC from becoming "Latest" even if the pre-release box gets unticked.
             $args[] = '--prerelease';
             $args[] = '--latest=false';
+        } else {
+            // Explicit, so "just click Publish" is right and a wrongly ticked box cannot demote a final tag.
+            $args[] = '--prerelease=false';
+            $args[] = '--latest';
         }
         if ($bodyOverride !== null) {
             $args[] = '--notes';
