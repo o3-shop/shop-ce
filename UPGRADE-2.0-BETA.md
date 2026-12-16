@@ -121,12 +121,43 @@ are in `.env`, then:
    - files it cannot place (e.g. `source/modules/functions.php`: move its code
      into `config/bootstrap.custom.php`).
 
-   It also lists your code (packages, scripts moved to `public/`, and your own
-   directories such as `cronjobs/`) that builds paths which change. The shop
-   base path (`getShopBasePath()`, `sShopDir`) is now `public/`: paths into
-   `out/`, `export/`, `modules/` and `../` still work and are not listed, but
-   `log/` and `tmp/` (now in `var/`), `bootstrap.php`, `source/` and
-   `__DIR__`-relative climbs (`../../../`) need a look.
+   At the end it lists what the moves break, most severe last, with a summary
+   line such as `2 blockers, 7 wrong targets, 41 to review`:
+   - `BLOCKER`: a `__DIR__ . '/…'` path at top level of code that runs when
+     `config/bootstrap.custom.php` is loaded (the file and what it requires),
+     which points elsewhere after the move: a `require`/`include` as well as
+     a value (`$file = __DIR__ . '/…'`, `define()`, an argument). It breaks
+     the bootstrap, so `composer update` fails.
+   - `WRONG TARGET`: a path built from the file's own location
+     (`__DIR__ . '/…'`, `dirname(__DIR__, n) . '/…'`,
+     `__DIR__ . DIRECTORY_SEPARATOR . '…'`) that reaches another file after
+     the move. This covers moved files and your own scripts that stay
+     (`cron/`, `tools/`, …), and in bootstrap code a path guarded by
+     `file_exists()`/`is_file()`/`is_dir()`/`is_readable()` in the same scope
+     or code inside a function, closure or class. A path to a file that did
+     not exist before the move either (an optional local file) is not listed.
+     A line with several paths is one entry. Each finding shows what it
+     pointed to, where it points now and the corrected expression, e.g.
+     `fix: __DIR__ . '/../packages/local/tronet/installTroLogger.php'`.
+   - `REVIEW`: code that may build paths into the shop, grouped by kind with
+     a replacement each (`requires source/bootstrap.php`,
+     `writes getShopBasePath().'log|tmp/'`, …). The shop base path
+     (`getShopBasePath()`, `sShopDir`) is now `public/`: paths into `out/`,
+     `export/`, `modules/` and `../` still work and are not listed; comments
+     are skipped.
+
+   `--fix` rewrites the literal of every `BLOCKER` and `WRONG TARGET` that
+   has a corrected expression, in the moved files and in your own scripts
+   that stay (`cron/`, …); with `--dry-run` it shows the lines it would
+   change. A path into a move that was skipped (its target existed) is left
+   alone.
+
+   Exit code 3 always means blockers are present: `--dry-run` (with `--fix`:
+   only blockers it cannot rewrite), a conversion that refuses to start
+   because of them (nothing is changed; fix them, add `--fix`, or add
+   `--force`), and a conversion that leaves some behind (`--force`, or a
+   rewrite `--fix` had to skip): the shop does not boot until you fix them,
+   then run `--check`. 0 means done without blockers; 1 is an error.
 
 2. Convert, then install your packages. This also publishes `public/` and
    links themes and modules. The converter prints the exact command:
@@ -150,6 +181,18 @@ are in `.env`, then:
    Then commit: `source/` leaves the repository and `packages/` comes in (git
    records your module files as moved). Delete `source.pre-public-layout/`
    and the `*.pre-public-layout.bak` files.
+
+   The conversion ends with a boot check: it loads the shop bootstrap with
+   `config/bootstrap.custom.php` in a separate PHP process and prints the
+   first fatal error (it gives up after 30 seconds). Run the same check (plus
+   a scan of `config/`, `packages/`, your `public/*.php` and own scripts for
+   paths that point nowhere; an optional file behind `file_exists()` may be
+   missing) on a converted shop at any time; it exits with code 3 on a
+   blocker or a failed boot. Symlinked files and directories are skipped:
+
+   ```bash
+   php vendor/o3-shop/shop-ce/bin/convert-to-public-layout.php --check
+   ```
 
 To go back, restore the backup of the shop directory you made before the
 update (see Requirements) and point the document root at `source/` again.

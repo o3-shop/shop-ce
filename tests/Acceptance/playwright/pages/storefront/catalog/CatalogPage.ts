@@ -76,4 +76,9 @@ export class CatalogPage extends BaseStorefrontPage {
   get miniBasketItems(): Locator {
     return this.miniBasketPanel.locator('.component__basketarticle');
   }
+
+  /** Trash button of a mini basket item. */
+  miniBasketRemoveButton(index: number): Locator {
+    return this.miniBasketItems.nth(index).locator('button[data-js="remove-from-basket"]');
+  }
 }
