@@ -28,6 +28,10 @@ services:
       args:
         # O3SHOP_PHP_VERSION=8.4 ./docker.sh rebuild  (supported: 8.2 - 8.5)
         PHP_VERSION: "${O3SHOP_PHP_VERSION:-8.2}"
+    extra_hosts:
+      # Makes host.docker.internal resolve to the host on Colima / plain Linux
+      # Docker (auto on Docker Desktop). Required for Xdebug to reach the IDE.
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./../:/var/www/html
     environment:
