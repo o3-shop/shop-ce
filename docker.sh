@@ -277,16 +277,15 @@ run_npm_audits() {
       exit 1
   fi
 
-  # Themes audited as part of the regular test suite. Wave-theme is intentionally
-  # NOT included — it's being deprecated and pins known-vulnerable jQuery 2.1.4
-  # / Bootstrap 4.1.3 by design (see .claude/memory/project_o3-theme-dep-audit.md).
-  # Auditing wave here would block every test run on issues we explicitly chose
-  # not to fix.
-  local audit_themes=("o3-theme")
+  # Themes audited as part of the regular test suite. Wave's production
+  # dependencies (jQuery 3.7.1, Bootstrap 4.6.2 incl. Popper, jQuery UI widget factory) audit clean since
+  # o3-shop/o3-shop#173; its build tooling (grunt) still carries glob/minimatch
+  # advisories with no patched release, which --omit=dev below keeps out of the gate.
+  local audit_themes=("o3-theme" "wave")
 
   # Audit only the theme's production dependencies (--omit=dev: bootstrap,
-  # @popperjs/core, splide), which are bundled into out/. The build tooling
-  # (gulp, del, …) is skipped: its known advisory (GHSA-vfj7-8cjw-p6xm in
+  # @popperjs/core, splide; wave: jquery, jquery-ui, bootstrap), which are bundled
+  # into out/. The build tooling (gulp/grunt, del, …) is skipped: its known advisory (GHSA-vfj7-8cjw-p6xm in
   # braces, no patched version) would otherwise block every test run — see
   # o3-shop/o3-shop#243. Not covered: hand-vendored copies in out/…/js —
   # PhotoSwipe 4.1.1 (a devDependency, o3-shop#245) and jQuery 2.2.4 (not in
@@ -299,6 +298,11 @@ run_npm_audits() {
       local theme_path="source/Application/views/${theme}"
       if ! $DOCKER_COMPOSE exec shop test -f "/var/www/html/${theme_path}/package.json"; then
           echo -e "${YELLOW}⚠ Skipping npm audit for ${theme} — no package.json found.${NC}"
+          continue
+      fi
+      if ! $DOCKER_COMPOSE exec shop test -f "/var/www/html/${theme_path}/package-lock.json"; then
+          # An old dev checkout still on the theme's 1.x branch; npm audit would fail with ENOLOCK.
+          echo -e "${YELLOW}⚠ Skipping npm audit for ${theme} — no package-lock.json found (theme checkout on an old branch?). Fix: git -C ${theme_path} checkout b-2.0${NC}"
           continue
       fi
       echo -e "${GREEN}✓ Auditing ${theme_path}...${NC}"
@@ -323,7 +327,7 @@ run_npm_audits() {
           echo "  3. Rebuild the theme bundle so the fix lands in the runtime CSS/JS:"
           echo ""
           echo "       $DOCKER_COMPOSE exec -w /var/www/html/${theme_path} \\"
-          echo "                   shop npx gulp prod"
+          echo "                   shop $([ "$theme" = wave ] && echo 'npm run build' || echo 'npx gulp prod')"
           echo ""
           echo "  4. Commit the updated package-lock.json (and rebuilt out/...) inside"
           echo "     the ${theme} repo — NOT shop-ce. Themes are separate git repos."
