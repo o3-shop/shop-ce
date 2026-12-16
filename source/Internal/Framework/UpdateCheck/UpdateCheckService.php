@@ -115,6 +115,29 @@ class UpdateCheckService implements UpdateCheckServiceInterface
         ];
     }
 
+    /**
+     * Dev checkouts (`dev-b-2.0`, `2.0.x-dev`, `2.0-dev`) count as at least every release of their line,
+     * so they only see a notice for a higher line. Releases and pre-releases use version_compare()
+     * (`2.0.0-beta4` < `2.0.0`).
+     *
+     * @return bool|null null when either side is not a rankable version (plain `dev`, `dev-main`,
+     *                   `dev-<feature-branch>`, garbage): callers decide what to do without a verdict.
+     */
+    private static function isNewerThanInstalled(string $latest, string $installed): ?bool
+    {
+        $installed = self::normalizeVersion($installed);
+        $latest = self::normalizeVersion($latest);
+        if (preg_match('/^dev-b-(\d+\.\d+)$|^(\d+\.\d+)(?:\.x)?-dev$/', $installed, $m)) {
+            $installed = ($m[1] ?: $m[2]) . '.9999';
+        }
+
+        if (!preg_match('/^\d+(\.\d+)*/', $installed) || !preg_match('/^\d+(\.\d+)*/', $latest)) {
+            return null;
+        }
+
+        return version_compare($installed, $latest, '<');
+    }
+
     private static function normalizeVersion(string $version): string
     {
         if ($version !== '' && ($version[0] === 'v' || $version[0] === 'V')) {
@@ -192,10 +215,17 @@ class UpdateCheckService implements UpdateCheckServiceInterface
      *
      * @return UpdateCheckResult
      */
-    private function parseEndpointResponse(array $response, array $installedModules = []): UpdateCheckResult
-    {
-        $coreUpdateAvailable = !empty($response['core_not_actual']);
+    private function parseEndpointResponse(
+        array $response,
+        array $installedModules = [],
+        ?string $installedVersion = null
+    ): UpdateCheckResult {
         $latestCoreVersion = $response['actual_version'] ?? '';
+        // Never claim a version that is not newer than the installed one, whatever the server says.
+        // Where nothing can be compared (no or unparsable `actual_version`, dev checkout without a
+        // version line) the server flag stands, so a real notice is never hidden by our parser.
+        $coreUpdateAvailable = !empty($response['core_not_actual'])
+            && (self::isNewerThanInstalled($latestCoreVersion, $installedVersion ?? ShopVersion::getVersion()) ?? true);
         $updateLink = $response['update_link'] ?? '';
 
         $outdatedModules = [];
@@ -264,14 +294,22 @@ class UpdateCheckService implements UpdateCheckServiceInterface
             return UpdateCheckResult::unreachable();
         }
 
+        return $this->parseGitHubRelease($data, ShopVersion::getVersion());
+    }
+
+    /**
+     * Without the server flag an unrankable version (e.g. a `dev-<feature-branch>` checkout) gives no
+     * notice: a missed hint is cheaper than a false one on every developer checkout.
+     */
+    private function parseGitHubRelease(array $data, string $installedVersion): UpdateCheckResult
+    {
         // Prefer `tag_name` (the immutable git tag, e.g. `v1.6.0`) over
         // `name` (release title, freeform). Normalize both sides so the
         // comparison is robust regardless of whether either string carries
         // the `v` prefix the o3-shop release tagging convention uses.
         $latestVersion = self::normalizeVersion((string) ($data['tag_name'] ?? $data['name'] ?? ''));
-        $currentVersion = self::normalizeVersion(ShopVersion::getVersion());
 
-        if ($latestVersion !== '' && version_compare($currentVersion, $latestVersion, '<')) {
+        if (self::isNewerThanInstalled($latestVersion, $installedVersion) === true) {
             return new UpdateCheckResult(
                 true,
                 $latestVersion,
