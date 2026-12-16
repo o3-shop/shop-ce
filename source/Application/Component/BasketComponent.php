@@ -664,6 +664,11 @@ class BasketComponent extends BaseController
         // redirect to basket
         if (Registry::getRequest()->getRequestEscapedParameter('tobasket')) {
             return 'basket';
+        } elseif (!Registry::getSession()->checkSessionChallenge()) {
+            // clearing the basket is state-changing, so it needs a valid CSRF token
+            $this->getContainer()->get(LoggerInterface::class)->warning(
+                __METHOD__ . ' - Session challenge token is missing or invalid. Basket is not cleared.'
+            );
         } else {
             // clear basket
             Registry::getSession()->getBasket()->deleteBasket();
