@@ -217,19 +217,21 @@ export async function writeRevocationConfig(
   }
 
   for (const entry of entries) {
-    await db.query(
-      `DELETE FROM oxconfig WHERE oxshopid = ? AND oxvarname = ?`,
-      [OXSHOPID, entry.name],
-    );
-    // oxconfig.OXID is CHAR(32); UUID() returns 36 chars w/ hyphens. Strip
-    // them — matches what UtilsObject::generateUID() produces. OXVARVALUE
-    // is plain TEXT post-2023 migration (Version20230322213324).
-    await db.query(
-      `INSERT INTO oxconfig (oxid, oxshopid, oxvarname, oxvartype, oxvarvalue)
-       VALUES (REPLACE(UUID(), '-', ''), ?, ?, ?, ?)`,
-      [OXSHOPID, entry.name, entry.type, entry.value],
-    );
+    await writeConfigVar(db, entry);
   }
+}
+
+/** Set a single oxconfig entry, replacing any existing value. */
+export async function writeConfigVar(db: DbClient, entry: OxConfigEntry): Promise<void> {
+  await db.query(`DELETE FROM oxconfig WHERE oxshopid = ? AND oxvarname = ?`, [OXSHOPID, entry.name]);
+  // oxconfig.OXID is CHAR(32); UUID() returns 36 chars w/ hyphens. Strip
+  // them — matches what UtilsObject::generateUID() produces. OXVARVALUE
+  // is plain TEXT post-2023 migration (Version20230322213324).
+  await db.query(
+    `INSERT INTO oxconfig (oxid, oxshopid, oxvarname, oxvartype, oxvarvalue)
+     VALUES (REPLACE(UUID(), '-', ''), ?, ?, ?, ?)`,
+    [OXSHOPID, entry.name, entry.type, entry.value],
+  );
 }
 
 /**
