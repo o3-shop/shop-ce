@@ -53,9 +53,16 @@ class PerRepoActions
     private ProcessExecutor $exec;
     private string $ghBin;
     private RemoteRepoIntrospector $repos;
+    /** @var callable|null */
+    private $progress;
 
-    public function __construct(ProcessExecutor $exec, string $ghBin = 'gh', ?RemoteRepoIntrospector $repos = null)
-    {
+    public function __construct(
+        ProcessExecutor $exec,
+        string $ghBin = 'gh',
+        ?RemoteRepoIntrospector $repos = null,
+        ?callable $progress = null
+    ) {
+        $this->progress = $progress;
         $this->exec = $exec;
         $this->ghBin = $ghBin;
         $this->repos = $repos ?? new GitLsRemoteRepoIntrospector($exec);
@@ -112,7 +119,12 @@ class PerRepoActions
         $parser = new VersionParser();
         foreach (array_keys($this->repos->tags($packageName)) as $other) {
             try {
-                if ($parser->parseStability($other) === 'stable' && Comparator::greaterThan($other, $tag)) {
+                // Normalize both sides like CandidateVersionResolver::isStrictlyNewer(): raw strings
+                // compare wrongly ('release-3' > 'v1.7.6'), and normalize() rejects non-version tags.
+                if (
+                    $parser->parseStability($other) === 'stable'
+                    && Comparator::greaterThan($parser->normalize($other), $parser->normalize($tag))
+                ) {
                     return false;
                 }
             } catch (\UnexpectedValueException $e) {
@@ -120,6 +132,28 @@ class PerRepoActions
             }
         }
         return true;
+    }
+
+    /**
+     * The tag is already pushed when this runs, and a re-run skips the package, so a failing tag
+     * listing must not abort: fall back to --latest=false (never steals Latest) and tell the maintainer.
+     */
+    private function latestFlag(string $packageName, string $tag): string
+    {
+        try {
+            return $this->isNewestStableTag($packageName, $tag) ? '--latest' : '--latest=false';
+        } catch (RuntimeException $e) {
+            if ($this->progress !== null) {
+                ($this->progress)(sprintf(
+                    "WARNING: %s - Listing tags of '%s' failed: '%s'. Creating the draft for tag '%s' with --latest=false; tick Latest by hand if it is the newest stable release.",
+                    __METHOD__,
+                    $packageName,
+                    str_replace(["\r", "\n"], ' ', $e->getMessage()),
+                    $tag
+                ));
+            }
+            return '--latest=false';
+        }
     }
 
     /**
@@ -143,7 +177,7 @@ class PerRepoActions
             // Explicit, so "just click Publish" is right. Only the newest stable tag of the repo is
             // Latest: a final on an older line (1.7.x while 2.0.0 exists) must not take it over.
             $args[] = '--prerelease=false';
-            $args[] = $this->isNewestStableTag($packageName, $tag) ? '--latest' : '--latest=false';
+            $args[] = $this->latestFlag($packageName, $tag);
         }
         if ($bodyOverride !== null) {
             $args[] = '--notes';

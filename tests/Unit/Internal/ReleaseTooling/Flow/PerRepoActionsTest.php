@@ -164,7 +164,6 @@ class PerRepoActionsTest extends TestCase
         $this->assertContains('--latest', $cmd);
         $this->assertNotContains('--latest=false', $cmd);
         $this->assertNotContains('--prerelease', $cmd);
-        $this->assertNotContains('--latest=false', $cmd);
     }
 
     /**
@@ -185,12 +184,33 @@ class PerRepoActionsTest extends TestCase
         $this->assertContains('--prerelease=false', $cmd);
     }
 
+    public function testCreateDraftReleaseFallsBackToNotLatestAndWarnsWhenTagListingFails(): void
+    {
+        $exec = new FakeProcessExecutor([
+            'git ls-remote --tags --heads https://github.com/o3-shop/shop-ce'
+                => new ProcessOutcome(128, '', 'network down'),
+        ]);
+        $warnings = [];
+        $actions = new PerRepoActions($exec, 'gh', null, static function (string $m) use (&$warnings): void {
+            $warnings[] = $m;
+        });
+
+        $actions->createDraftRelease('o3-shop/shop-ce', 'v1.7.6');
+
+        $this->assertContains('--latest=false', $exec->commands()[1]);
+        $this->assertCount(1, $warnings);
+        $this->assertStringContainsString('WARNING: ', $warnings[0]);
+        $this->assertStringContainsString("tag 'v1.7.6'", $warnings[0]);
+    }
+
     public static function latestDecisions(): array
     {
         return [
             'newest final' => [['v1.7.5', 'v1.7.6'], 'v1.7.6', '--latest'],
             'older-line final' => [['v1.7.5', 'v1.7.6', 'v2.0.0'], 'v1.7.6', '--latest=false'],
             'newer line only has pre-releases' => [['v1.7.5', 'v1.7.6', 'v2.0.0-beta6'], 'v1.7.6', '--latest'],
+            'non-version tag is skipped' => [['v1.7.5', 'release-3', 'latest'], 'v1.7.6', '--latest'],
+            'bare-version tag is compared normalized' => [['v1.7.5', '1.7.7'], 'v1.7.6', '--latest=false'],
         ];
     }
 
