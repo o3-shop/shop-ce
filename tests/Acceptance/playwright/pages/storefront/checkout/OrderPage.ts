@@ -23,6 +23,48 @@ export class OrderPage extends BaseStorefrontPage {
     return this.page.locator('form.basket__proceed button[type="submit"]');
   }
 
+  // ── basket rows ─────────────────────────────────────────────────────
+
+  /** One row per article in the editable basket form. */
+  get basketRows(): Locator {
+    return this.page.locator('form.basket__articles .component__basketarticle');
+  }
+
+  /** Article titles of all rows, in basket order. */
+  get basketRowTitles(): Locator {
+    return this.basketRows.locator('.component__basketarticle-title');
+  }
+
+  basketQuantityInput(index: number): Locator {
+    return this.basketRows.nth(index).locator('input[data-js="tobasket-input"]');
+  }
+
+  basketRemoveButton(index: number): Locator {
+    return this.basketRows.nth(index).locator('button[data-js="remove-from-basket"]');
+  }
+
+  /** Press Enter in a row's quantity field and wait for the basket reload. */
+  async pressQuantityEnter(index: number): Promise<void> {
+    await Promise.all([
+      this.page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+      this.basketQuantityInput(index).press('Enter'),
+    ]);
+  }
+
+  /** Set a row's quantity, press Enter and wait for the basket reload. */
+  async setQuantityAndPressEnter(index: number, amount: number): Promise<void> {
+    await this.basketQuantityInput(index).fill(String(amount));
+    await this.pressQuantityEnter(index);
+  }
+
+  /** Remove a row with its trash button and wait for the basket reload. */
+  async removeRow(index: number): Promise<void> {
+    await Promise.all([
+      this.page.waitForNavigation({ waitUntil: 'domcontentloaded' }),
+      this.basketRemoveButton(index).click(),
+    ]);
+  }
+
   // ── totals (basket / payment / order) ───────────────────────────────
 
   get productsTotalGross(): Locator {
