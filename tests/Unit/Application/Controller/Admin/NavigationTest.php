@@ -23,6 +23,7 @@ namespace OxidEsales\EshopCommunity\Tests\Unit\Application\Controller\Admin;
 
 use Exception;
 use OxidEsales\Eshop\Application\Controller\Admin\NavigationController;
+use OxidEsales\EshopCommunity\Internal\Domain\Revocation\TemplateValidator\MissingAsset;
 use OxidEsales\EshopCommunity\Internal\Domain\Revocation\TemplateValidator\RevocationTemplateValidator;
 use OxidEsales\EshopCommunity\Internal\Framework\UpdateCheck\UpdateCheckResult;
 use OxidEsales\EshopCommunity\Internal\Framework\UpdateCheck\UpdateCheckServiceInterface;
@@ -316,6 +317,40 @@ class NavigationTest extends \OxidTestCase
         $this->getConfig()->setConfigParam('blShowRevocationForm', true);
         $validator = $this->createMock(RevocationTemplateValidator::class);
         $validator->method('validate')->willThrowException(new \RuntimeException('boom'));
+        $view = $this->getMock(NavigationController::class, ['getRevocationTemplateValidator']);
+        $view->method('getRevocationTemplateValidator')->willReturn($validator);
+
+        $this->assertSame([], $this->invokeRevocationWarnings($view));
+    }
+
+    public function testRevocationWarningsEscapeHtmlInAssetPaths()
+    {
+        $this->getConfig()->setConfigParam('blShowRevocationForm', true);
+        $validator = $this->createMock(RevocationTemplateValidator::class);
+        $validator->method('validate')->willReturn([
+            new MissingAsset(MissingAsset::TYPE_PAGE_TEMPLATE, '/themes/x<b>y/revocation.tpl', null, 'hint'),
+        ]);
+        $view = $this->getMock(NavigationController::class, ['getRevocationTemplateValidator']);
+        $view->method('getRevocationTemplateValidator')->willReturn($validator);
+
+        $output = implode(' ', $this->invokeRevocationWarnings($view));
+
+        $this->assertStringContainsString('x&lt;b&gt;y', $output);
+        $this->assertStringNotContainsString('<b>', $output);
+    }
+
+    public function testRevocationWarningsValidateOnlyActiveLanguages()
+    {
+        $this->getConfig()->setConfigParam('blShowRevocationForm', true);
+        $this->getConfig()->setConfigParam('aLanguageParams', [
+            'de' => ['baseId' => 0, 'active' => 1],
+            'en' => ['baseId' => 1, 'active' => 0],
+            'fr' => ['baseId' => 2, 'active' => 1],
+        ]);
+        $validator = $this->createMock(RevocationTemplateValidator::class);
+        $validator->expects($this->once())->method('validate')
+            ->with($this->anything(), $this->anything(), [0, 2])
+            ->willReturn([]);
         $view = $this->getMock(NavigationController::class, ['getRevocationTemplateValidator']);
         $view->method('getRevocationTemplateValidator')->willReturn($validator);
 
