@@ -32,6 +32,9 @@ use OxidEsales\EshopCommunity\Internal\Domain\Captcha\Provider\ConsentExemptCapt
 
 final class CaptchaService implements CaptchaServiceInterface
 {
+    /** Forms that must not be blocked by a missing captcha consent. */
+    private const CONSENT_OPTIONAL_FORMS = ['revocation'];
+
     /** @var CaptchaProviderLocator */
     private $locator;
     /** @var CaptchaConfigurationInterface */
@@ -93,6 +96,15 @@ final class CaptchaService implements CaptchaServiceInterface
         $provider = $this->activeProvider();
         if (!($provider instanceof ConsentExemptCaptchaProviderInterface)
             && !$this->consent->isConsentGranted($request)) {
+            // The § 356a BGB revocation must stay submittable without third-party cookies;
+            // the IP rate limit still protects this form.
+            if (in_array($formId, self::CONSENT_OPTIONAL_FORMS, true)) {
+                Registry::getLogger()->notice(
+                    __METHOD__ . " - Letting submission for form '$formId' pass without captcha: "
+                    . 'consent is not granted, but this form is legally required to stay usable.'
+                );
+                return true;
+            }
             // Fail closed: consent is required but not granted, so the captcha cannot
             // load or verify. Passing the submission through would let bots bypass the
             // captcha entirely, so the verification fails instead.

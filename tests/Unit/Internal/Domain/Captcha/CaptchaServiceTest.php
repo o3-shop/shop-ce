@@ -98,6 +98,15 @@ class CaptchaServiceTest extends TestCase
         $this->assertFalse($svc->verifyForForm('contact', $this->createMock(Request::class)));
     }
 
+    public function testRevocationFormIsNotBlockedWithoutConsent(): void
+    {
+        $svc = $this->service($this->provider('p'), [
+            'mode' => CaptchaConfigurationInterface::MODE_GATE,
+            'consent' => false,
+        ]);
+        $this->assertTrue($svc->verifyForForm('revocation', $this->createMock(Request::class)));
+    }
+
     public function testHeadScriptEmittedOncePerRequest(): void
     {
         $svc = $this->service($this->provider('p'), ['consent' => true]);
