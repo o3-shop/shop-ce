@@ -845,14 +845,14 @@ class ViewConfig extends \OxidEsales\Eshop\Core\Base
         $config = \OxidEsales\Eshop\Core\Registry::getConfig();
 
         if ($this->guaranteeNoticeAssetExists($abbr)) {
-            return $config->getOutUrl(null, false) . 'pictures/guarantee/notice-' . $abbr . '.png';
+            return $config->getPictureUrl(null, false) . 'guarantee/notice-' . $abbr . '.png';
         }
 
         if ($abbr !== 'en' && $this->guaranteeNoticeAssetExists('en')) {
             \OxidEsales\Eshop\Core\Registry::getLogger()->warning(
                 __METHOD__ . " - No legal-guarantee notice artwork for language '$abbr'. Falling back to the 'en' asset. Bundle 'notice-$abbr.png' under 'out/pictures/guarantee/' to fix this."
             );
-            return $config->getOutUrl(null, false) . 'pictures/guarantee/notice-en.png';
+            return $config->getPictureUrl(null, false) . 'guarantee/notice-en.png';
         }
 
         \OxidEsales\Eshop\Core\Registry::getLogger()->error(
