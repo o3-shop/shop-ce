@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [unreleased]
 
 ### Added
+- Send the shop log and PHP errors to a syslog server (UDP or TCP) with the `O3SHOP_CONF_LOG_SYSLOG_*` environment variables and optionally switch the file log off (`O3SHOP_CONF_LOG_FILE=0`), see `docs/syslog-logging.md`. Internal API: `ContextInterface` gains `getLogSyslogSettings()` and `MonologConfigurationInterface` gains `getSyslogConfiguration()`, custom implementations must add them. [o3-shop/o3-shop#287](https://github.com/o3-shop/o3-shop/issues/287)
 - `php o3 make:block <module> <template> <block>` creates the block template under the module's
   `Application/views/blocks/` (mirroring the core template path) and registers it in `metadata.php`;
   `php o3 make:migration <module>` creates a Doctrine migration (and `migration/migrations.yml` if missing) in the

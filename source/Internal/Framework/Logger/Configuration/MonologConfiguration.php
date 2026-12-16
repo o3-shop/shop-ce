@@ -47,11 +47,20 @@ class MonologConfiguration implements MonologConfigurationInterface
      * @param string $logFilePath
      * @param string $logLevel
      */
-    public function __construct($loggerName, $logFilePath, $logLevel)
-    {
+    public function __construct(
+        $loggerName,
+        $logFilePath,
+        $logLevel,
+        private readonly ?SyslogConfiguration $syslogConfiguration = null
+    ) {
         $this->loggerName = $loggerName;
         $this->logFilePath = $logFilePath;
         $this->logLevel = $logLevel;
+    }
+
+    public function getSyslogConfiguration(): ?SyslogConfiguration
+    {
+        return $this->syslogConfiguration;
     }
 
     /**

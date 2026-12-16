@@ -11,6 +11,7 @@ services:
       $loggerName: 'OXID Logger'
       $logFilePath: '@utility.context.log_file_path'
       $logLevel: '@utility.context.log_level'
+      $syslogConfiguration: '@utility.context.log_syslog_configuration'
   OxidEsales\EshopCommunity\Internal\Framework\Logger\Factory\LoggerFactoryInterface:
     class: OxidEsales\EshopCommunity\Internal\Framework\Logger\Factory\MonologLoggerFactory
   oxid_esales.monolog.logger:
@@ -28,3 +29,11 @@ services:
   utility.context.log_level:
     class: OxidEsales\EshopCommunity\Internal\Transition\Utility\ContextInterface
     factory: ['@OxidEsales\EshopCommunity\Internal\Transition\Utility\ContextInterface', 'getLogLevel']
+  utility.context.log_syslog_configuration:
+    class: OxidEsales\EshopCommunity\Internal\Framework\Logger\Configuration\SyslogConfiguration
+    factory: ['OxidEsales\EshopCommunity\Internal\Framework\Logger\Configuration\SyslogConfiguration', 'fromArrayOrDisabled']
+    arguments:
+      - '@utility.context.log_syslog_settings'
+  utility.context.log_syslog_settings:
+    class: OxidEsales\EshopCommunity\Internal\Transition\Utility\ContextInterface
+    factory: ['@OxidEsales\EshopCommunity\Internal\Transition\Utility\ContextInterface', 'getLogSyslogSettings']

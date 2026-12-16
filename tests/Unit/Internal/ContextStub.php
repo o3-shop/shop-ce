@@ -29,6 +29,8 @@ class ContextStub extends BasicContextStub implements ContextInterface
 {
     private $logLevel;
     private $logFilePath;
+
+    private array $logSyslogSettings = [];
     private $currentShopId;
     private $shopIds;
     private $configurationEncryptionKey;
@@ -51,6 +53,7 @@ class ContextStub extends BasicContextStub implements ContextInterface
         $this->currentShopId = $context->getCurrentShopId();
         $this->configurationEncryptionKey = $context->getConfigurationEncryptionKey();
         $this->logFilePath = $context->getLogFilePath();
+        $this->logSyslogSettings = $context->getLogSyslogSettings();
         $this->adminLogFilePath = $context->getAdminLogFilePath();
         $this->doLogAdminQueries = $context->isEnabledAdminQueryLog();
         $this->isAdmin = $context->isAdmin();
@@ -79,6 +82,11 @@ class ContextStub extends BasicContextStub implements ContextInterface
     public function getLogLevel(): string
     {
         return $this->logLevel;
+    }
+
+    public function getLogSyslogSettings(): array
+    {
+        return $this->logSyslogSettings;
     }
 
     /**

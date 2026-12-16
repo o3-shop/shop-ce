@@ -121,6 +121,17 @@ $this->offlineWarningInterval = $o3Env('O3SHOP_CONF_OFFLINEWARNINGINTERVAL', 60 
 
 // Logging and debugging
 $this->sLogLevel = $o3Env('O3SHOP_CONF_LOG_LEVEL', 'error');
+// Send the shop log (and PHP errors) to a syslog server; off as long as no host is set (docs/syslog-logging.md)
+$this->aLogSyslog = [
+    'host'      => $o3Env('O3SHOP_CONF_LOG_SYSLOG_HOST', ''),
+    'port'      => $o3Env('O3SHOP_CONF_LOG_SYSLOG_PORT', '514'),
+    'transport' => $o3Env('O3SHOP_CONF_LOG_SYSLOG_TRANSPORT', 'udp'),
+    'ident'     => $o3Env('O3SHOP_CONF_LOG_SYSLOG_IDENT', 'o3shop'),
+    'facility'  => $o3Env('O3SHOP_CONF_LOG_SYSLOG_FACILITY', 'local0'),
+    'level'     => $o3Env('O3SHOP_CONF_LOG_SYSLOG_LEVEL', ''),
+    'file'      => $o3Env('O3SHOP_CONF_LOG_FILE', '1'),
+    'phpErrors' => $o3Env('O3SHOP_CONF_LOG_SYSLOG_PHP_ERRORS', '1'),
+];
 $this->blLogChangesInAdmin = $o3Env('O3SHOP_CONF_LOGCHANGESINADMIN', false, 'bool');
 $this->blSeoLogging = $o3Env('O3SHOP_CONF_SEOLOGGING', false, 'bool');
 $this->iDebug = $o3Env('O3SHOP_CONF_DEBUG', 0, 'int');

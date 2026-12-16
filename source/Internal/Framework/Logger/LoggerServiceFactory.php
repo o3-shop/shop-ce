@@ -25,6 +25,7 @@ namespace OxidEsales\EshopCommunity\Internal\Framework\Logger;
 
 use OxidEsales\EshopCommunity\Internal\Framework\Logger\Configuration\MonologConfiguration;
 use OxidEsales\EshopCommunity\Internal\Framework\Logger\Configuration\MonologConfigurationInterface;
+use OxidEsales\EshopCommunity\Internal\Framework\Logger\Configuration\SyslogConfiguration;
 use OxidEsales\EshopCommunity\Internal\Framework\Logger\Factory\MonologLoggerFactory;
 use OxidEsales\EshopCommunity\Internal\Framework\Logger\Validator\PsrLoggerConfigurationValidator;
 use OxidEsales\EshopCommunity\Internal\Framework\Logger\Wrapper\LoggerWrapper;
@@ -77,7 +78,8 @@ class LoggerServiceFactory
         return new MonologConfiguration(
             'OXID Logger',
             $this->context->getLogFilePath(),
-            $this->context->getLogLevel()
+            $this->context->getLogLevel(),
+            SyslogConfiguration::fromArrayOrDisabled($this->context->getLogSyslogSettings())
         );
     }
 

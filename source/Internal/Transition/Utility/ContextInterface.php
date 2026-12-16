@@ -41,6 +41,11 @@ interface ContextInterface extends BasicContextInterface
     public function getLogFilePath(): string;
 
     /**
+     * Raw settings of the `aLogSyslog` config parameter, see SyslogConfiguration::fromArray().
+     */
+    public function getLogSyslogSettings(): array;
+
+    /**
      * @return array
      */
     public function getRequiredContactFormFields(): array;
