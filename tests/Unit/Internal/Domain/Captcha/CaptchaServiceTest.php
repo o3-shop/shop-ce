@@ -107,6 +107,55 @@ class CaptchaServiceTest extends TestCase
         $this->assertTrue($svc->verifyForForm('revocation', $this->createMock(Request::class)));
     }
 
+    public function testRevocationFormStillVerifiesWithExemptProviderWithoutConsent(): void
+    {
+        $p = new class () implements CaptchaProviderInterface, ConsentExemptCaptchaProviderInterface {
+            public int $verifyCalls = 0;
+            public function getId(): string
+            {
+                return 'exempt';
+            }
+            public function getTitle(): string
+            {
+                return 'Exempt';
+            }
+            public function isConfigured(): bool
+            {
+                return true;
+            }
+            public function getConfigFields(): array
+            {
+                return [];
+            }
+            public function getHeadScript(): ?string
+            {
+                return null;
+            }
+            public function renderWidget(string $formId): string
+            {
+                return '';
+            }
+            public function verify(Request $request, string $formId): bool
+            {
+                $this->verifyCalls++;
+                return false;
+            }
+        };
+        $svc = $this->service($p, ['consent' => false]);
+        $this->assertFalse($svc->verifyForForm('revocation', $this->createMock(Request::class)));
+        $this->assertSame(1, $p->verifyCalls);
+    }
+
+    public function testRevocationFormEnforcesProviderResultWithConsent(): void
+    {
+        $p = $this->createMock(CaptchaProviderInterface::class);
+        $p->method('getId')->willReturn('p');
+        $p->method('isConfigured')->willReturn(true);
+        $p->expects($this->once())->method('verify')->willReturn(false);
+        $svc = $this->service($p, ['consent' => true]);
+        $this->assertFalse($svc->verifyForForm('revocation', $this->createMock(Request::class)));
+    }
+
     public function testHeadScriptEmittedOncePerRequest(): void
     {
         $svc = $this->service($this->provider('p'), ['consent' => true]);

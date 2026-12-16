@@ -1960,7 +1960,7 @@ $aLang = [
     'O3_CAPTCHA_FORM_register' => 'Registrierungsformular',
     'O3_CAPTCHA_FORM_pricealarm' => 'Preisalarm-Formular',
     'O3_CAPTCHA_FORM_invite' => 'Einladungs-Formular',
-    'O3_CAPTCHA_FORM_revocation' => 'Widerrufsformular (§ 356a BGB)',
+    'O3_CAPTCHA_FORM_revocation' => 'Widerrufsformular (§ 356a BGB). Hinweis: Bei einem Anbieter, der Cookie-Einwilligung braucht, können Besucher ohne Einwilligung den Widerruf trotzdem senden und werden nur per Rate-Limit begrenzt; für vollen Schutz einen einwilligungsfreien Anbieter wie Altcha nutzen.',
     // EU-Garantie-Labels (Issue #219, Reg. (EU) 2025/1960)
     'mxguaranteeconfig' => 'EU-Garantie-Labels',
     'tbclguarantee_config' => 'Einstellungen',
