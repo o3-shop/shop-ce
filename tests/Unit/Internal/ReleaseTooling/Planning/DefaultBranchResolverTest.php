@@ -56,6 +56,33 @@ class DefaultBranchResolverTest extends TestCase
         }
     }
 
+    public function testShopLineMatchesHighestBranchAliasOfShopCe(): void
+    {
+        // Keeps the next line (b-2.1, ...) from drifting: the highest
+        // dev-b-X.Y alias in composer.json is the shop's current line.
+        $composer = json_decode((string) file_get_contents(__DIR__ . '/../../../../../composer.json'), true);
+        $aliases = array_keys($composer['extra']['branch-alias'] ?? []);
+        $versions = [];
+        foreach ($aliases as $alias) {
+            if (preg_match('/^dev-b-(\\d+\\.\\d+)$/', (string) $alias, $m) === 1) {
+                $versions[] = $m[1];
+            }
+        }
+        $this->assertNotEmpty($versions, 'composer.json needs an extra.branch-alias entry of the form "dev-b-X.Y"; found: ' . implode(', ', $aliases));
+        usort($versions, 'version_compare');
+        $line = 'b-' . end($versions);
+
+        $shopLinePackages = [
+            'o3-shop/o3-shop', 'o3-shop/shop-ce', 'o3-shop/testing-library', 'o3-shop/shop-facts',
+            'o3-shop/shop-ide-helper', 'o3-shop/shop-unified-namespace-generator',
+            'o3-shop/shop-doctrine-migration-wrapper', 'o3-shop/shop-demodata-installer',
+            'o3-shop/paypal-checkout',
+        ];
+        foreach ($shopLinePackages as $package) {
+            $this->assertSame($line, DefaultBranchResolver::PACKAGE_TO_BRANCH[$package] ?? null, $package);
+        }
+    }
+
     public function testEveryLineVersionedPackageIsMappedToALineBranch(): void
     {
         foreach (ReleaseLine::LINE_VERSIONED_PACKAGES as $package) {

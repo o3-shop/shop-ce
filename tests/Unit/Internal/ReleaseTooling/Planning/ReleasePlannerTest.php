@@ -26,6 +26,9 @@ use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Composer\RawComposerJsonFe
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Composer\RawRepoFetchException;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Composer\RawRepoFileFetcher;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Constraint\ConstraintUpdater;
+use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\GateOutcome;
+use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\PreFlightRunner;
+use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\TagAwarePreFlightGate;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Graph\DepTreeWalker;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Notes\ReleaseNotesAggregator;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Notes\ReleaseNotesProvider;
@@ -270,6 +273,30 @@ class ReleasePlannerTest extends TestCase
         $this->assertFalse($plan->shouldAbort());
     }
 
+    public function testPlannerPassesTheTagBeingCutToPreFlightGates(): void
+    {
+        $manifests = [
+            'o3-shop/o3-shop|v1.6.1' => ['require' => ['o3-shop/shop-ce' => 'v1.6.1']],
+            'o3-shop/o3-shop|b-1.6' => ['require' => ['o3-shop/shop-ce' => 'v1.6.1']],
+            'o3-shop/shop-ce|b-1.6' => ['require' => []],
+        ];
+        $gate = new RecordingTagGate();
+        $planner = $this->wirePlanner(
+            $manifests,
+            ['o3-shop/shop-ce' => ['v1.6.1' => 'sha']],
+            ['o3-shop/shop-ce' => ['b-1.6' => 'sha-newer']], // forces v1.6.2-RC1 for shop-ce
+            ['o3-shop/shop-ce|v1.6.1|v1.6.2-RC1' => "## Changes\n* x\n"],
+            new PreFlightRunner([$gate])
+        );
+
+        $planner->plan('v1.6.1', 'v1.6.2-RC1', [], [
+            'o3-shop/shop-ce' => '/shop-ce',
+            'o3-shop/o3-shop' => '/o3-shop',
+        ]);
+
+        $this->assertSame(['o3-shop/shop-ce' => 'v1.6.2-RC1', 'o3-shop/o3-shop' => 'v1.6.2-RC1'], $gate->tags);
+    }
+
     public function testPlannerPropagatesFetcherFailures(): void
     {
         $planner = $this->wirePlanner(
@@ -343,7 +370,8 @@ class ReleasePlannerTest extends TestCase
         array $manifests,
         array $tagsByPackage = [],
         array $branchHeads = [],
-        array $cannedNotes = []
+        array $cannedNotes = [],
+        ?PreFlightRunner $preFlightRunner = null
     ): ReleasePlanner {
         $composerFetcher = new InMemoryComposerJsonFetcher($manifests);
         $fileFetcher = new InMemoryFileFetcher([]); // no .next-bump fixtures
@@ -365,8 +393,30 @@ class ReleasePlannerTest extends TestCase
             $constraintUpdater,
             $notesAggregator,
             $branchResolver,
-            null
+            $preFlightRunner
         );
+    }
+}
+
+final class RecordingTagGate implements TagAwarePreFlightGate
+{
+    /** @var array<string,string> */
+    public array $tags = [];
+
+    public function name(): string
+    {
+        return 'recording';
+    }
+
+    public function evaluate(string $repoPath, string $expectedBranch, string $packageName): GateOutcome
+    {
+        return GateOutcome::abort('recording', ['evaluate() called without a tag for ' . $packageName]);
+    }
+
+    public function evaluateForTag(string $repoPath, string $expectedBranch, string $packageName, string $tag): GateOutcome
+    {
+        $this->tags[$packageName] = $tag;
+        return GateOutcome::passed('recording');
     }
 }
 

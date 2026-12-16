@@ -25,6 +25,7 @@ namespace OxidEsales\EshopCommunity\Tests\Unit\Internal\ReleaseTooling\Flow;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\GateOutcome;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\PreFlightGate;
 use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\PreFlightRunner;
+use OxidEsales\EshopCommunity\Internal\ReleaseTooling\Flow\TagAwarePreFlightGate;
 use PHPUnit\Framework\TestCase;
 
 class PreFlightRunnerTest extends TestCase
@@ -95,6 +96,51 @@ class PreFlightRunnerTest extends TestCase
         $this->assertSame('/abs/repo/path', $gate->lastRepoPath);
         $this->assertSame('b-1.6', $gate->lastExpectedBranch);
         $this->assertSame('o3-shop/shop-facts', $gate->lastPackageName);
+    }
+
+    public function testTagReachesTagAwareGateAndPlainGateIsUnaffected(): void
+    {
+        $tagAware = new TagRecordingGate();
+        $plain = new StubGate('plain', GateOutcome::passed('plain'));
+        $runner = new PreFlightRunner([$tagAware, $plain]);
+
+        $runner->runFor('/repo', 'b-2.0', 'o3-shop/shop-ce', 'v2.0.0');
+
+        $this->assertSame('v2.0.0', $tagAware->tag);
+        $this->assertFalse($tagAware->evaluateCalled);
+        $this->assertTrue($plain->wasEvaluated);
+    }
+
+    public function testWithoutTagTagAwareGateGetsPlainEvaluate(): void
+    {
+        $tagAware = new TagRecordingGate();
+        (new PreFlightRunner([$tagAware]))->runFor('/repo', 'b-2.0', 'o3-shop/shop-ce');
+
+        $this->assertTrue($tagAware->evaluateCalled);
+        $this->assertNull($tagAware->tag);
+    }
+}
+
+final class TagRecordingGate implements TagAwarePreFlightGate
+{
+    public ?string $tag = null;
+    public bool $evaluateCalled = false;
+
+    public function name(): string
+    {
+        return 'tag-recording';
+    }
+
+    public function evaluate(string $repoPath, string $expectedBranch, string $packageName): GateOutcome
+    {
+        $this->evaluateCalled = true;
+        return GateOutcome::passed('tag-recording');
+    }
+
+    public function evaluateForTag(string $repoPath, string $expectedBranch, string $packageName, string $tag): GateOutcome
+    {
+        $this->tag = $tag;
+        return GateOutcome::passed('tag-recording');
     }
 }
 
