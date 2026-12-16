@@ -56,6 +56,33 @@ class ViewConfigGuaranteeTest extends UnitTestCase
         $this->assertStringEndsWith('pictures/guarantee/notice-de.png', $url);
     }
 
+    /**
+     * Email::_includeImages() only embeds images whose URL starts with
+     * getPictureUrl(null, false); the notice must share that prefix (#251).
+     *
+     * @dataProvider nativeImagesProvider
+     */
+    public function testNoticeUrlSharesPictureUrlPrefixForMailEmbedding(bool $nativeImages): void
+    {
+        $config = Registry::getConfig();
+        $config->setConfigParam('blNativeImages', $nativeImages);
+        // Per-language shop URL: with native images getOutUrl() follows it, the plain sShopURL does not.
+        $config->setConfigParam('aLanguageURLs', [0 => 'http://de.example.test/', 1 => 'http://en.example.test/']);
+        Registry::getLang()->setBaseLanguage(0);
+        $viewConfig = oxNew(ViewConfig::class);
+
+        foreach (['de', 'fr'] as $abbr) { // 'fr' takes the English fallback branch
+            $url = $viewConfig->getGuaranteeNoticeUrlForLanguage($abbr);
+            $this->assertNotNull($url);
+            $this->assertStringStartsWith($config->getPictureUrl(null, false) . 'guarantee/notice-', $url);
+        }
+    }
+
+    public function nativeImagesProvider(): array
+    {
+        return [[false], [true]];
+    }
+
     public function testNoticeUrlFallsBackToEnglishWhenLanguageAssetMissing(): void
     {
         Registry::getConfig()->setConfigParam('blShowLegalGuaranteeNotice', true);
