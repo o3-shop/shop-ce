@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "61104212845c39ce963db7bf9befbae0",
+    "content-hash": "22cb236ea7a50a3655724a1a486484a7",
     "packages": [
         {
             "name": "composer/ca-bundle",
@@ -5407,16 +5407,16 @@
         },
         {
             "name": "o3-shop/testing-library",
-            "version": "v2.0.2",
+            "version": "v2.0.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/o3-shop/testing-library.git",
-                "reference": "8036c6c6f3f560cba640955e6be4a43846c89dd5"
+                "reference": "197350b6762fafd6122654578a54767e03649ee1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/o3-shop/testing-library/zipball/8036c6c6f3f560cba640955e6be4a43846c89dd5",
-                "reference": "8036c6c6f3f560cba640955e6be4a43846c89dd5",
+                "url": "https://api.github.com/repos/o3-shop/testing-library/zipball/197350b6762fafd6122654578a54767e03649ee1",
+                "reference": "197350b6762fafd6122654578a54767e03649ee1",
                 "shasum": ""
             },
             "require": {
@@ -5479,10 +5479,10 @@
             ],
             "support": {
                 "issues": "https://github.com/o3-shop/testing-library/issues",
-                "source": "https://github.com/o3-shop/testing-library/tree/v2.0.2"
+                "source": "https://github.com/o3-shop/testing-library/tree/v2.0.3"
             },
-            "time": "2026-12-08T08:06:55+00:00",
-            "published-time": "2026-12-08T08:07:00+00:00"
+            "time": "2026-12-14T13:57:38+00:00",
+            "published-time": "2026-12-14T14:21:36+00:00"
         },
         {
             "name": "pdepend/pdepend",
