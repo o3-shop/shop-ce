@@ -38,8 +38,10 @@ use Composer\Semver\VersionParser;
  *   - otherwise (newer + stability OK + tag matches branch HEAD)
  *       → CASE_USABLE_TAG, use latest_tag
  *
- * latest_tag is the highest semver tag of the repo, or of the release
- * line for a line-versioned package (see ReleaseLine).
+ * latest_tag is the highest semver tag reachable from the release branch
+ * (of the release line for a line-versioned package, see ReleaseLine).
+ * Tags cut on another branch, e.g. a newer line's v2.0.0-beta3 seen from
+ * b-1.7, never describe this branch (o3-shop/o3-shop#308).
  *
  * See: openspec/.../release-graph-derivation/spec.md
  */
@@ -79,11 +81,12 @@ class CandidateVersionResolver
                 ARRAY_FILTER_USE_KEY
             );
         }
-        $latestTag = $this->highestSemverTag(array_keys($tags));
+        $branchSha = $this->repos->refCommit($package, $packageRef);
+        $latestTag = $this->highestTagOnBranch($package, $tags, $branchSha);
 
         if ($latestTag === null) {
             $note = $linePrefix === null
-                ? 'no semver tags found; Step 4 cuts the first tag'
+                ? sprintf('no semver tags found on %s; Step 4 cuts the first tag', $packageRef)
                 : sprintf(
                     'no %s* tags on release line %s yet; cut its first tag with --bump %s=%s0',
                     $linePrefix,
@@ -100,7 +103,6 @@ class CandidateVersionResolver
             );
         }
 
-        $branchSha = $this->repos->refCommit($package, $packageRef);
         $latestTagSha = $tags[$latestTag] ?? null;
         $hasCommitsBeyondLatestTag =
             $branchSha !== null
@@ -186,20 +188,29 @@ class CandidateVersionResolver
     }
 
     /**
-     * @param array<int,string> $tags
+     * Highest semver tag whose commit is on the branch. Without a branch
+     * head there is nothing to check against: the highest tag wins.
+     *
+     * @param array<string,string> $tags tag-name => SHA
      */
-    private function highestSemverTag(array $tags): ?string
+    private function highestTagOnBranch(string $package, array $tags, ?string $branchSha): ?string
     {
         $semverTags = array_filter(
-            $tags,
+            array_keys($tags),
             static fn (string $t): bool => (bool) preg_match(self::SEMVER_TAG_PATTERN, $t)
         );
-        if ($semverTags === []) {
-            return null;
-        }
         // Sort by semver, descending. Comparator handles RC vs final.
         usort($semverTags, fn (string $a, string $b): int => Comparator::greaterThan($a, $b) ? -1 : (Comparator::greaterThan($b, $a) ? 1 : 0));
-        return $semverTags[0];
+        foreach ($semverTags as $tag) {
+            if (
+                $branchSha === null
+                || $tags[$tag] === $branchSha
+                || $this->repos->isAncestor($package, $tags[$tag], $branchSha)
+            ) {
+                return $tag;
+            }
+        }
+        return null;
     }
 
     /**

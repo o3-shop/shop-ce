@@ -29,12 +29,20 @@ use PHPUnit\Framework\TestCase;
 
 class CandidateVersionResolverTest extends TestCase
 {
-    private function resolverWith(array $tags, ?string $branchHead = null, string $branchName = 'b-1.6'): CandidateVersionResolver
-    {
+    /**
+     * @param list<string> $offBranchShas tag commits that are not ancestors of the branch head
+     */
+    private function resolverWith(
+        array $tags,
+        ?string $branchHead = null,
+        string $branchName = 'b-1.6',
+        array $offBranchShas = []
+    ): CandidateVersionResolver {
         $repos = new InMemoryRepoIntrospector([
             'o3-shop/usercentrics' => [
                 'tags' => $tags,
                 'branches' => [$branchName => $branchHead],
+                'offBranch' => $offBranchShas,
             ],
         ]);
         return new CandidateVersionResolver($repos);
@@ -332,6 +340,70 @@ class CandidateVersionResolverTest extends TestCase
         $resolver->resolve('o3-shop/paypal-checkout', 'v2.0.0', 'v2.0.1', 'main');
     }
 
+    /**
+     * o3-shop/o3-shop#308, the v1.7.4 dry-run: shop-facts on b-1.7 is past
+     * v1.0.6, while the 2.0 betas were tagged on b-2.0. A tag that is not on
+     * the release branch never describes it, so the cut is v1.0.7, not v2.0.1.
+     */
+    public function testTagsOfANewerLineThatAreNotOnTheReleaseBranchAreIgnored(): void
+    {
+        $resolver = $this->resolverWith(
+            [
+                'v1.0.5' => 'fd4571a',
+                'v1.0.6' => '76a68f4',
+                'v2.0.0-beta1' => 'd8529aa',
+                'v2.0.0-beta2' => '20a5994',
+                'v2.0.0-beta3' => '8833e67',
+            ],
+            'cbf7150',
+            'b-1.7',
+            ['d8529aa', '20a5994', '8833e67'],
+        );
+        $resolution = $resolver->resolve('o3-shop/usercentrics', 'v1.0.6', 'v1.7.4', 'b-1.7');
+
+        $this->assertSame(VersionResolution::CASE_NEEDS_NEW_TAG, $resolution->case());
+        $this->assertSame('v1.0.6', $resolution->latestTag());
+        $this->assertStringContainsString('beyond v1.0.6', implode(' ', $resolution->notes()));
+    }
+
+    /**
+     * testing-library: v2.0.0/v2.0.1 were released from b-1.7, v2.0.2/v2.0.3
+     * only from b-2.0. The line is decided by the branch, not by the major.
+     */
+    public function testHighestTagOnTheReleaseBranchWinsEvenWithinTheSameMajor(): void
+    {
+        $resolver = $this->resolverWith(
+            [
+                'v1.2.7' => '2507ac8',
+                'v2.0.0' => 'a4222ac',
+                'v2.0.1' => 'a4222ac',
+                'v2.0.2' => 'ff00856',
+                'v2.0.3' => '68e3cb3',
+            ],
+            'a4222ac',
+            'b-1.7',
+            ['ff00856', '68e3cb3'],
+        );
+        $resolution = $resolver->resolve('o3-shop/usercentrics', 'v2.0.1', 'v1.7.5', 'b-1.7');
+
+        $this->assertSame(VersionResolution::CASE_UNCHANGED, $resolution->case());
+        $this->assertSame('v2.0.1', $resolution->chosenVersion());
+        $this->assertSame('v2.0.1', $resolution->latestTag());
+    }
+
+    public function testMissingReleaseBranchKeepsTheHighestTagWithoutAncestryCheck(): void
+    {
+        $resolver = $this->resolverWith(
+            ['v1.0.6' => 'sha-106', 'v2.0.0' => 'sha-200'],
+            null,
+            'b-1.7',
+            ['sha-200'],
+        );
+        $resolution = $resolver->resolve('o3-shop/usercentrics', 'v1.0.6', 'v1.7.4', 'b-1.7');
+
+        $this->assertSame('v2.0.0', $resolution->latestTag());
+    }
+
     public function testPackageNotOptedInKeepsTheHighestTagOfTheRepo(): void
     {
         // Shop-line repos branch b-1.7 but tag their own versions (v1.2.x);
@@ -381,5 +453,10 @@ final class InMemoryRepoIntrospector implements RemoteRepoIntrospector
             return $tags[$ref];
         }
         return $this->fixtures[$package]['branches'][$ref] ?? null;
+    }
+
+    public function isAncestor(string $package, string $ancestorSha, string $descendantSha): bool
+    {
+        return !in_array($ancestorSha, $this->fixtures[$package]['offBranch'] ?? [], true);
     }
 }

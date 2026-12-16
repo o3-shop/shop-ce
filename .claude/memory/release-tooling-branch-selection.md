@@ -109,8 +109,14 @@ filtered), so the v1.7.4 dry-run planned `v2.0.1` cuts in 13 leaves from `b-1.7`
 from RC4 by hand instead: shop-ce tagged on the RC4 commit, one pin commit
 (`-RC4` → final) plus tag in shop-metapackage-ce and o3-shop, drafts with
 `gh release create --draft --verify-tag`, merge-backs pushed at the tag. Issue:
-o3-shop/o3-shop#308. Until it is fixed, stop on any plan row whose note names
-another line's tag or whose cut changes the major.
+o3-shop/o3-shop#308. Fixed on `b-2.0` (2026-12-16): latest_tag is the highest
+tag reachable from the release branch (`RemoteRepoIntrospector::isAncestor`,
+GitHub compare API via `gh`, so the planner now needs `gh` even for a dry-run).
+Not by major: testing-library's v2.0.0/v2.0.1 belong to `b-1.7`, v2.0.2+ to
+`b-2.0`. Limits: a leaf released from `main` still sees the newer line's tags
+once `main` carries them, and `b-1.7`'s own copy of the tooling is unfixed
+until backported. There, keep stopping on any plan row whose note names another
+line's tag or whose cut changes the major.
 
 Also: docs.o3-shop.com versions come from tags in `o3-documentation`; v1.7.1 to
 v1.7.3 were never tagged (so `stable` stayed on v1.7.0) and were tagged

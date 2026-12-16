@@ -482,6 +482,11 @@ final class InMemoryRepoIntrospector implements RemoteRepoIntrospector
         }
         return $this->branches[$package][$ref] ?? null;
     }
+
+    public function isAncestor(string $package, string $ancestorSha, string $descendantSha): bool
+    {
+        return true;
+    }
 }
 
 final class InMemoryNotesProvider implements ReleaseNotesProvider

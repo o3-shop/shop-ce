@@ -28,7 +28,8 @@ namespace OxidEsales\EshopCommunity\Internal\ReleaseTooling\Version;
  * Reference impl is `git ls-remote --tags --heads <repo-url>`. Tests
  * inject a fake to avoid live network. The Version-resolution logic
  * (`CandidateVersionResolver`) only needs tag-name -> SHA and a
- * single ref-name -> SHA lookup to decide between Cases 1, 2, 3.
+ * single ref-name -> SHA lookup to decide between Cases 1, 2, 3, plus an
+ * ancestry check that keeps tags of other branches out (o3-shop/o3-shop#308).
  */
 interface RemoteRepoIntrospector
 {
@@ -42,4 +43,10 @@ interface RemoteRepoIntrospector
      * @return string|null SHA at the given ref; null when the ref does not exist
      */
     public function refCommit(string $package, string $ref): ?string;
+
+    /**
+     * True when $ancestorSha is $descendantSha or one of its ancestors,
+     * i.e. a tag at $ancestorSha was cut on the branch at $descendantSha.
+     */
+    public function isAncestor(string $package, string $ancestorSha, string $descendantSha): bool;
 }

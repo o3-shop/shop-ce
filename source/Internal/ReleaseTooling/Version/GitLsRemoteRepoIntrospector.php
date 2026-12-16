@@ -45,6 +45,9 @@ class GitLsRemoteRepoIntrospector implements RemoteRepoIntrospector
     /** @var array<string,array{tags:array<string,string>,heads:array<string,string>}> */
     private array $cache = [];
 
+    /** @var array<string,bool> */
+    private array $ancestry = [];
+
     public function __construct(ProcessExecutor $exec)
     {
         $this->exec = $exec;
@@ -62,6 +65,35 @@ class GitLsRemoteRepoIntrospector implements RemoteRepoIntrospector
     {
         $snapshot = $this->snapshot($package);
         return $snapshot['tags'][$ref] ?? $snapshot['heads'][$ref] ?? null;
+    }
+
+    /**
+     * ls-remote carries no history, so ancestry comes from GitHub's compare
+     * API: `identical` or `ahead` (descendant ahead of ancestor) means reachable.
+     */
+    public function isAncestor(string $package, string $ancestorSha, string $descendantSha): bool
+    {
+        $key = $package . ' ' . $ancestorSha . ' ' . $descendantSha;
+        if (isset($this->ancestry[$key])) {
+            return $this->ancestry[$key];
+        }
+        $outcome = $this->exec->execute([
+            'gh',
+            'api',
+            sprintf('repos/%s/compare/%s...%s', PackageRepoSlug::resolve($package), $ancestorSha, $descendantSha),
+            '--jq',
+            '.status',
+        ], null, 60);
+        if (!$outcome->isSuccess()) {
+            throw new RuntimeException(sprintf(
+                "Comparing '%s' with '%s' in %s failed: %s",
+                $ancestorSha,
+                $descendantSha,
+                $package,
+                trim($outcome->stderr())
+            ));
+        }
+        return $this->ancestry[$key] = in_array(trim($outcome->stdout()), ['identical', 'ahead'], true);
     }
 
     /**
