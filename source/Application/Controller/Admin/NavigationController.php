@@ -31,6 +31,8 @@ use OxidEsales\Eshop\Core\ShopVersion;
 use OxidEsales\EshopCommunity\Core\AdminNaviRights;
 use OxidEsales\EshopCommunity\Core\AdminViewSetting;
 use OxidEsales\EshopCommunity\Internal\Container\ContainerFactory;
+use OxidEsales\EshopCommunity\Internal\Domain\Revocation\TemplateValidator\MissingAssetHintTranslator;
+use OxidEsales\EshopCommunity\Internal\Domain\Revocation\TemplateValidator\RevocationTemplateValidator;
 use OxidEsales\EshopCommunity\Internal\Framework\Templating\Compatibility\ModuleTwigCompatibilityCheckerInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Templating\Compatibility\ThemeEngineMismatchCheckerInterface;
 use OxidEsales\EshopCommunity\Internal\Framework\Templating\Engine\TemplateEngineName;
@@ -218,7 +220,65 @@ class NavigationController extends AdminController
             $messages['warning'] = (!empty($messages['warning']) ? $messages['warning'] . '<br>' : '') . $warning;
         }
 
+        foreach ($this->getRevocationTemplateWarnings() as $warning) {
+            $messages['warning'] = (!empty($messages['warning']) ? $messages['warning'] . '<br>' : '') . $warning;
+        }
+
         return $messages;
+    }
+
+    /**
+     * Warnings about missing §356a revocation templates/translations while the revocation form is on.
+     * The save-time gates only fire when config, language or theme is re-saved, so a shop upgraded
+     * without touching those would never be re-validated. Never breaks the admin start: a validator
+     * failure is logged and the banner skipped.
+     *
+     * @return string[] HTML-safe messages
+     */
+    protected function getRevocationTemplateWarnings(): array
+    {
+        $config = Registry::getConfig();
+        if (!$config->getConfigParam('blShowRevocationForm')) {
+            return [];
+        }
+
+        try {
+            $langIds = [];
+            foreach ((array) $config->getConfigParam('aLanguageParams') as $entry) {
+                if (is_array($entry) && !empty($entry['active'])) {
+                    $langIds[] = (int) ($entry['baseId'] ?? 0);
+                }
+            }
+            $missing = $this->getRevocationTemplateValidator()
+                ->validate(
+                    (int) $config->getShopId(),
+                    (string) oxNew(\OxidEsales\Eshop\Core\Theme::class)->getActiveThemeId(),
+                    $langIds ?: [0]
+                );
+        } catch (\Throwable $exception) {
+            Registry::getLogger()->warning(
+                __METHOD__ . " - Checking the revocation templates failed, skipping the admin warning: '"
+                . $exception->getMessage() . "'."
+            );
+            return [];
+        }
+
+        if ($missing === []) {
+            return [];
+        }
+
+        $lang = Registry::getLang();
+        $warnings = [$lang->translateString('O3_REVOCATION_ADMIN_STARTUP_WARNING')];
+        foreach ($missing as $asset) {
+            $warnings[] = htmlspecialchars(MissingAssetHintTranslator::translate($asset, $lang));
+        }
+
+        return $warnings;
+    }
+
+    protected function getRevocationTemplateValidator(): RevocationTemplateValidator
+    {
+        return ContainerFactory::getInstance()->getContainer()->get(RevocationTemplateValidator::class);
     }
 
     /**

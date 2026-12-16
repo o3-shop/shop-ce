@@ -27,8 +27,8 @@ use OxidEsales\Eshop\Core\Request;
 
 /**
  * Default anti-spam implementation: a two-mode IP rate limit, no CAPTCHA.
- * Issue #113 will replace the DI binding with `AltchaAntiSpamService` for
- * scaled-bot resistance — the controller does not change.
+ * A module may replace the DI binding for scaled-bot resistance — the
+ * controller does not change.
  *
  * Two independent counters live in the OXID file cache (per design D8):
  *

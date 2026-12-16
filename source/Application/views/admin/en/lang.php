@@ -884,6 +884,7 @@ $aLang = [
     'O3_REVOCATION_ADMIN_FIELD_SUBMITTED' => 'Received at',
     'O3_REVOCATION_ADMIN_FLAG_SEND_FAILED' => 'Send failed',
     'O3_REVOCATION_ADMIN_FLAG_SENT' => 'Send succeeded',
+    'O3_REVOCATION_ADMIN_STARTUP_WARNING' => '§356a revocation form is enabled, but required templates or translations are missing:',
     'O3_REVOCATION_ADMIN_GATE_HEADING' => 'Activation blocked — missing templates or translations',
     'O3_REVOCATION_ADMIN_GATE_HINT_EMAIL_TEMPLATE' => 'Install the missing email template under the active theme: %1$s',
     'O3_REVOCATION_ADMIN_GATE_HINT_PAGE_TEMPLATE' => 'Install the missing page template under the active theme: %1$s',

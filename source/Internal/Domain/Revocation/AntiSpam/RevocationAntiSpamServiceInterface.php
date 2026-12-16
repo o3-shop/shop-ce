@@ -28,9 +28,9 @@ use OxidEsales\Eshop\Core\Request;
  * Anti-spam decision-point for the §356a revocation form.
  *
  * The default implementation in this repository is the {@see NoopAntiSpamService}
- * (a small IP rate limit; no CAPTCHA). Issue #113 will introduce
- * `AltchaAntiSpamService` as a drop-in replacement bound by the DI container —
- * the controller does not need to change.
+ * (a small IP rate limit; no CAPTCHA). A module can bind a stronger
+ * implementation through the DI container — the controller does not need to
+ * change. (Altcha, #113, shipped as a CAPTCHA provider module instead.)
  *
  * The contract has three hooks rather than just one verify() so the service
  * can implement the **two-mode rate limit** documented in design D8:
