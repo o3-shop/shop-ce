@@ -210,8 +210,10 @@ class CandidateVersionResolver
             return;
         }
         throw new RuntimeException(sprintf(
-            '%s would move from %s to %s, a new major. A maintenance release keeps a package on its from-pin major; '
-            . 'if the major change is intended, pass --bump %s=<patch|minor|major|v<semver>>.',
+            '%s would move from %s to %s, a new major. A maintenance release keeps a package on its from-pin major. '
+            . 'If its release branch now holds the newer line (e.g. the 2.0 merge-back into main), map the package '
+            . 'to a branch of its old line in DefaultBranchResolver; do not --bump it to an old-line version, that '
+            . 'would tag the newer code. Only if the major change is intended, pass --bump %s=<patch|minor|major|v<semver>>.',
             $package,
             $fromPin,
             $version,
