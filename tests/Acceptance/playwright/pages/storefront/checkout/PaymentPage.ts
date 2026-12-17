@@ -57,11 +57,15 @@ export class CheckoutPaymentPage extends BaseStorefrontPage {
     // "Open Account" (full registration, password required) and
     // `option=1` is the no-password guest flow that creates a passwordless
     // account record. We want the latter.
-    await this.page
-      .locator('form input[name="option"][value="1"]')
-      .first()
-      .evaluate((input) => (input as HTMLInputElement).form?.submit());
-    await this.page.waitForLoadState('domcontentloaded');
+    // form.submit() only starts the navigation: waitForLoadState() would still
+    // see the old, already loaded page, so wait for the navigation itself.
+    await Promise.all([
+      this.page.waitForNavigation({ waitUntil: 'load' }),
+      this.page
+        .locator('form input[name="option"][value="1"]')
+        .first()
+        .evaluate((input) => (input as HTMLInputElement).form?.submit()),
+    ]);
 
     // Fill the minimal billing address. No password fields render on the
     // option=1 path — this is the guest checkout.
@@ -79,13 +83,17 @@ export class CheckoutPaymentPage extends BaseStorefrontPage {
     // Submit the address form to advance to the payment step. Bypass
     // browser-side validation for the same reason as the revocation
     // FormPage — we want to exercise server flow, not block on a
-    // browser tooltip when something goes wrong.
-    await this.page
-      .locator('form')
-      .filter({ has: this.page.locator('input[name="invadr[oxuser__oxfname]"]') })
-      .first()
-      .evaluate((f) => (f as HTMLFormElement).submit());
-    await this.page.waitForLoadState('networkidle', { timeout: 15_000 });
+    // browser tooltip when something goes wrong. Wait for the response page
+    // to load: going on earlier aborts the POST, so the guest account and its
+    // session never arrive and the payment step redirects to an empty basket.
+    await Promise.all([
+      this.page.waitForNavigation({ waitUntil: 'load', timeout: 15_000 }),
+      this.page
+        .locator('form')
+        .filter({ has: this.page.locator('input[name="invadr[oxuser__oxfname]"]') })
+        .first()
+        .evaluate((f) => (f as HTMLFormElement).submit()),
+    ]);
 
     // After the address form submits, we may need to navigate explicitly
     // to the payment step. Some flows land on a confirmation/order step
