@@ -41,6 +41,15 @@ export class CheckoutPaymentPage extends BaseStorefrontPage {
     await this.page.request.post(
       `/index.php?cl=start&fnc=tobasket&aid=${productId}&am=1`,
     );
+    await this.proceedAsGuest(address);
+  }
+
+  /**
+   * From a basket that already holds products: open the user step, choose the
+   * guest ("without registration") option, fill the billing address and land
+   * on `cl=payment`.
+   */
+  async proceedAsGuest(address: GuestCheckoutAddress): Promise<void> {
     await this.page.goto('/index.php?cl=user', { waitUntil: 'domcontentloaded' });
 
     // Click "Without registration" / guest checkout. In o3-theme the
@@ -48,11 +57,15 @@ export class CheckoutPaymentPage extends BaseStorefrontPage {
     // "Open Account" (full registration, password required) and
     // `option=1` is the no-password guest flow that creates a passwordless
     // account record. We want the latter.
-    await this.page
-      .locator('form input[name="option"][value="1"]')
-      .first()
-      .evaluate((input) => (input as HTMLInputElement).form?.submit());
-    await this.page.waitForLoadState('domcontentloaded');
+    // form.submit() only starts the navigation: waitForLoadState() would still
+    // see the old, already loaded page, so wait for the navigation itself.
+    await Promise.all([
+      this.page.waitForNavigation({ waitUntil: 'load' }),
+      this.page
+        .locator('form input[name="option"][value="1"]')
+        .first()
+        .evaluate((input) => (input as HTMLInputElement).form?.submit()),
+    ]);
 
     // Fill the minimal billing address. No password fields render on the
     // option=1 path — this is the guest checkout.
@@ -70,13 +83,17 @@ export class CheckoutPaymentPage extends BaseStorefrontPage {
     // Submit the address form to advance to the payment step. Bypass
     // browser-side validation for the same reason as the revocation
     // FormPage — we want to exercise server flow, not block on a
-    // browser tooltip when something goes wrong.
-    await this.page
-      .locator('form')
-      .filter({ has: this.page.locator('input[name="invadr[oxuser__oxfname]"]') })
-      .first()
-      .evaluate((f) => (f as HTMLFormElement).submit());
-    await this.page.waitForLoadState('networkidle', { timeout: 15_000 });
+    // browser tooltip when something goes wrong. Wait for the response page
+    // to load: going on earlier aborts the POST, so the guest account and its
+    // session never arrive and the payment step redirects to an empty basket.
+    await Promise.all([
+      this.page.waitForNavigation({ waitUntil: 'load', timeout: 15_000 }),
+      this.page
+        .locator('form')
+        .filter({ has: this.page.locator('input[name="invadr[oxuser__oxfname]"]') })
+        .first()
+        .evaluate((f) => (f as HTMLFormElement).submit()),
+    ]);
 
     // After the address form submits, we may need to navigate explicitly
     // to the payment step. Some flows land on a confirmation/order step
@@ -94,6 +111,41 @@ export class CheckoutPaymentPage extends BaseStorefrontPage {
         `setupAndGoto: expected to land on payment step, got url=${this.page.url()} title=${title} errors=${JSON.stringify(errors)}`,
       );
     }
+  }
+
+  /**
+   * Registered-customer path: from a basket that already holds products,
+   * open the user step, log in through its login form and continue from the
+   * pre-filled address step to `cl=payment`.
+   */
+  async proceedAsCustomer(email: string, password: string): Promise<void> {
+    await this.page.goto('/index.php?cl=user', { waitUntil: 'domcontentloaded' });
+    const loginForm = this.page.locator('form[name="login"]');
+    await loginForm.locator('input[name="lgn_usr"]').fill(email);
+    await loginForm.locator('input[name="lgn_pwd"]').fill(password);
+    await loginForm.locator('button[type="submit"]').click();
+    await this.continueFromUserStep();
+  }
+
+  /** Logged-in customer with a filled basket: open the user step and go on to `cl=payment`. */
+  async proceedAsLoggedInCustomer(): Promise<void> {
+    await this.page.goto('/index.php?cl=user', { waitUntil: 'domcontentloaded' });
+    await this.continueFromUserStep();
+  }
+
+  /** On the user step with a stored address: accept it and land on `cl=payment`. */
+  async continueFromUserStep(): Promise<void> {
+    await this.page.locator('form.user button[name="userform"]').click();
+    await this.page.locator('form.payment__payments').waitFor();
+  }
+
+  /**
+   * Pick a payment method and continue to the order overview (`cl=order`).
+   * `oxidpayadvance` (prepayment / Vorkasse) needs no extra input fields.
+   */
+  async payWith(paymentId: string): Promise<void> {
+    await this.selectPayment(paymentId);
+    await this.page.locator('form.payment__payments button[type="submit"]').first().click();
   }
 
   // ── locators ────────────────────────────────────────────────────────

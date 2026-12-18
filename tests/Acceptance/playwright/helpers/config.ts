@@ -31,12 +31,21 @@ const SHOP_ROOT =
     ? path.resolve(__dirname, '..', '..', '..', '..') // …/shop-ce (repo root)
     : '/var/www/html');
 
+// The env values above end up in execFile() calls: accept only an absolute path
+// and a plain container name, never anything a shell could read as syntax.
+if (!path.isAbsolute(SHOP_ROOT) || /[\0\n]/.test(SHOP_ROOT)) {
+  throw new Error(`SHOP_ROOT must be an absolute path, got '${SHOP_ROOT}'.`);
+}
+if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(SHOP_CONTAINER)) {
+  throw new Error(`SHOP_CONTAINER is not a valid container name: '${SHOP_CONTAINER}'.`);
+}
+
 /**
  * Run a command against the shop — inside the container (docker) or directly on
  * the runner (native). Path arguments must be absolute under SHOP_ROOT so they
  * resolve the same way in both modes.
  */
-function runInShop(cmd: string, args: string[]): Promise<{ stdout: string; stderr: string }> {
+export function runInShop(cmd: string, args: string[]): Promise<{ stdout: string; stderr: string }> {
   if (SHOP_EXEC_MODE === 'native') {
     return execFileP(cmd, args, { cwd: SHOP_ROOT });
   }
@@ -208,17 +217,53 @@ export async function writeRevocationConfig(
   }
 
   for (const entry of entries) {
-    await db.query(
-      `DELETE FROM oxconfig WHERE oxshopid = ? AND oxvarname = ?`,
-      [OXSHOPID, entry.name],
+    await writeConfigVar(db, entry);
+  }
+}
+
+/** Set a single oxconfig entry, replacing any existing value. */
+export async function writeConfigVar(db: DbClient, entry: OxConfigEntry): Promise<void> {
+  await db.query(`DELETE FROM oxconfig WHERE oxshopid = ? AND oxvarname = ?`, [OXSHOPID, entry.name]);
+  // oxconfig.OXID is CHAR(32); UUID() returns 36 chars w/ hyphens. Strip
+  // them — matches what UtilsObject::generateUID() produces. OXVARVALUE
+  // is plain TEXT post-2023 migration (Version20230322213324).
+  await db.query(
+    `INSERT INTO oxconfig (oxid, oxshopid, oxvarname, oxvartype, oxvarvalue)
+     VALUES (REPLACE(UUID(), '-', ''), ?, ?, ?, ?)`,
+    [OXSHOPID, entry.name, entry.type, entry.value],
+  );
+}
+
+/**
+ * Make sure a module's configuration is installed in the shop
+ * (`var/configuration/shops/1.yaml`). The admin Extensions -> Modules list only
+ * shows installed configurations, and neither the docker entrypoint nor the CI
+ * provisioning installs one by default.
+ *
+ * CI (native) provisions it in the workflow before Apache starts, so there this
+ * only verifies. In docker mode it installs on demand, as www-data: running the
+ * console as root would leave root-owned files in `var/` and `source/tmp/` that
+ * the web server then cannot write (shop answers 500 / maintenance page).
+ */
+export async function ensureModuleInstalled(moduleId: string, modulePath: string): Promise<void> {
+  const isInstalled = () =>
+    runInShop('sh', ['-c', `grep -q "${moduleId}:" ${SHOP_ROOT}/var/configuration/shops/1.yaml`]).then(
+      () => true,
+      () => false,
     );
-    // oxconfig.OXID is CHAR(32); UUID() returns 36 chars w/ hyphens. Strip
-    // them — matches what UtilsObject::generateUID() produces. OXVARVALUE
-    // is plain TEXT post-2023 migration (Version20230322213324).
-    await db.query(
-      `INSERT INTO oxconfig (oxid, oxshopid, oxvarname, oxvartype, oxvarvalue)
-       VALUES (REPLACE(UUID(), '-', ''), ?, ?, ?, ?)`,
-      [OXSHOPID, entry.name, entry.type, entry.value],
+  if (await isInstalled()) return;
+
+  if (SHOP_EXEC_MODE === 'native') {
+    throw new Error(
+      `Module '${moduleId}' is not installed. CI must run "bin/oe-console oe:module:install-configuration ${modulePath}" before the specs.`,
     );
   }
+  await execFileP('docker', [
+    'exec', '-u', 'root', SHOP_CONTAINER, 'sh', '-c',
+    `chown -R www-data:www-data ${SHOP_ROOT}/var ${SHOP_ROOT}/source/tmp ${SHOP_ROOT}/source/log`,
+  ]);
+  await execFileP('docker', [
+    'exec', '-u', 'www-data', '-w', SHOP_ROOT, SHOP_CONTAINER,
+    'php', 'bin/oe-console', 'oe:module:install-configuration', modulePath,
+  ]);
 }
