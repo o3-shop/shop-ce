@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   Selenium or Codeception.
 
 ### Fixed
+- checkout user step: a logged-in shopper's typed order remark and unsaved newsletter choice are
+  no longer lost when the page is shown again, e.g. after choosing another saved shipping address
+  or when saving the address fails. `UserController::getOrderRemark()` and `isNewsSubscribed()`
+  now prefer the posted values and fall back to the stored ones as before.
 - updating a shop from migration `20250924111451` no longer aborts at migration `20260427090000`
   (§356a revocation) with "Unknown database type enum requested" [o3-shop/o3-shop#237](https://github.com/o3-shop/o3-shop/issues/237)
 - no more "Undefined property: Category::$_blIsVisible" warning on every page that renders the category
