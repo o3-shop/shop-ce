@@ -164,12 +164,14 @@ class UserController extends FrontendController
     public function getOrderRemark()
     {
         if ($this->_sOrderRemark === null) {
-            // if already connected, we can use the session
-            if ($this->getUser()) {
-                $orderRemark = Registry::getSession()->getVariable('ordrem');
-            } else {
-                // not connected so nowhere to save, we're going to use what we get from post
-                $orderRemark = Registry::getRequest()->getRequestParameter('order_remark');
+            // a posted remark is the shopper's latest input, e.g. when the form was sent
+            // to switch the shipping address or could not be saved
+            $orderRemark = Registry::getRequest()->getRequestParameter('order_remark');
+            if ($orderRemark === null) {
+                // if already connected, we can use the session
+                if ($this->getUser()) {
+                    $orderRemark = Registry::getSession()->getVariable('ordrem');
+                }
             }
 
             $this->_sOrderRemark = $orderRemark ? Registry::getConfig()->checkParamSpecialChars($orderRemark) : false;
@@ -187,11 +189,12 @@ class UserController extends FrontendController
     public function isNewsSubscribed()
     {
         if ($this->_blNewsSubscribed === null) {
+            // a posted choice is the shopper's latest input, as for the order remark
             if (($isSubscribedToNews = Registry::getRequest()->getRequestEscapedParameter('blnewssubscribed')) === null) {
                 $isSubscribedToNews = false;
-            }
-            if (($user = $this->getUser())) {
-                $isSubscribedToNews = $user->getNewsSubscription()->getOptInStatus();
+                if (($user = $this->getUser())) {
+                    $isSubscribedToNews = $user->getNewsSubscription()->getOptInStatus();
+                }
             }
             $this->_blNewsSubscribed = $isSubscribedToNews;
         }
