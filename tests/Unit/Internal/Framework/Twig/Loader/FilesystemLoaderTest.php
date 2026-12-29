@@ -72,4 +72,20 @@ class FilesystemLoaderTest extends TestCase
         $templateName = 'internal_index.html.twig';
         $this->assertEquals($templateName, $loader->findTemplate($templateName));
     }
+
+    /**
+     * The file for a template name can change within a process (shop, theme, admin mode), and the compiled
+     * template is stored under the cache key: a remembered key would render the previous file.
+     */
+    public function testCacheKeyFollowsTheFileFound(): void
+    {
+        /** @var TemplateLoaderInterface|MockObject $internalLoader */
+        $internalLoader = $this->createMock(TemplateLoaderInterface::class);
+        $internalLoader->method('getPath')->willReturnOnConsecutiveCalls('/shop1/a.html.twig', '/shop2/a.html.twig');
+
+        $loader = new FilesystemLoader([], null, $internalLoader, $internalLoader);
+
+        $this->assertSame('/shop1/a.html.twig', $loader->getCacheKey('a.html.twig'));
+        $this->assertSame('/shop2/a.html.twig', $loader->getCacheKey('a.html.twig'));
+    }
 }

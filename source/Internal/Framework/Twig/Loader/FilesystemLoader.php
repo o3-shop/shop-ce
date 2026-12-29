@@ -95,10 +95,13 @@ class FilesystemLoader extends TwigLoader
      * active theme and modules. Keying the compiled template by them keeps shops and theme switches apart.
      * Not covered: an extension file added to an already active module in place; that needs a template
      * cache clear (as on deploy), since only a template's own file is checked for freshness.
+     *
+     * The path is looked up on every call: Twig's own getCacheKey() remembers it per template name (since
+     * 3.32), but here the file for a name also depends on the active shop, theme and admin mode.
      */
     public function getCacheKey(string $name): string
     {
-        $key = parent::getCacheKey($name);
+        $key = (string) $this->findTemplate($name);
         if ($this->modulesTemplateDirectoryResolver !== null && $this->twigContext !== null) {
             $key .= '|' . $this->twigContext->getActiveThemeId()
                 . '|' . implode(',', array_keys($this->modulesTemplateDirectoryResolver->getTemplateDirectories()));
