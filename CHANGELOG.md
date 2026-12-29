@@ -207,6 +207,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   v7.4.1. It fixes the 8 advisories published on 2026-12-04 for versions below 7.4.0 (header and
   address injection, STARTTLS buffer data, IDN addresses, attachment file names, ReDoS in
   `html2text()`). [o3-shop/o3-shop#302](https://github.com/o3-shop/o3-shop/issues/302)
+- `twig/twig`: shop-ce now requires `^3.32.1`. It fixes 4 security advisories (CVE-2026-156285 to
+  CVE-2026-156288). The template loader now looks up a template's file on every call, so a process
+  that handles several shops doesn't render another shop's template.
 
 ## [v1.2.0] - 2023-04-25
 
